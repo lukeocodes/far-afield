@@ -1,4 +1,4 @@
-import { BUILD } from '../build.ts'
+import { RELEASE } from '../build.ts'
 import { habitatOf, whereIs } from '../play/data.ts'
 import { PLATFORMS } from '../play/platform.ts'
 import { jobsOn, type Photo, progressOf, progressOfJob } from '../play/save.ts'
@@ -258,7 +258,7 @@ export function createPanels(context: Context, sheet: Sheet, doing: Doing) {
             return row(choose)
           }),
         ),
-        el('p', { className: 'soft', textContent: `Version ${BUILD}` }),
+        el('p', { className: 'soft', textContent: `Version ${RELEASE}` }),
       ],
       { icon: 'cog' },
     )

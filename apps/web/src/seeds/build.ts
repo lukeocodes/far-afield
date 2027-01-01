@@ -14,3 +14,8 @@ export function buildName(): string {
         hash.update(name).update(readFileSync(`${root}/${folder}/${name}`))
   return hash.digest('hex').slice(0, 7)
 }
+
+/** The number of the last release, or nothing before the first */
+export function numberOf(folder: string): string {
+  return JSON.parse(readFileSync(`${folder}/package.json`, 'utf8')).version ?? ''
+}

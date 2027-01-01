@@ -1,7 +1,7 @@
 import { gameApi, pretendLifePlugin } from '@far-afield/dev/vite'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { keptFiles } from './src/offline/kept.ts'
-import { buildName } from './src/seeds/build.ts'
+import { buildName, numberOf } from './src/seeds/build.ts'
 import { baseFiles, seedData, seedFiles } from './src/seeds/plugin.ts'
 import { readSeeds } from './src/seeds/read.ts'
 import { headersFor } from './src/server/headers.ts'
@@ -29,6 +29,7 @@ export default defineConfig(({ command, mode }) => {
     define: {
       __LIFE_ORIGIN__: JSON.stringify(lifeOrigin),
       __BUILD__: JSON.stringify(buildName()),
+      __VERSION__: JSON.stringify(numberOf(import.meta.dirname)),
     },
     // The page's security policy allows files, not data in the styles, so inline nothing.
     build: {

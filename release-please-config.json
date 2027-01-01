@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "bfbc45595fcce75e024f21779764951a1c31ff3300f187be3049ec81c88231a5",
+  "release-type": "node",
+  "initial-version": "1.0.0",
+  "always-update": true,
+  "packages": {
+    "apps/web": { "component": "web" },
+    "apps/graphics-maker": { "component": "graphics-maker" },
+    "packages/life": { "component": "life" }
+  },
+  "plugins": ["node-workspace"]
+}

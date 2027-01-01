@@ -1,0 +1,39 @@
+name: release
+
+# Keeps one release pull request up to date. Merging it makes the releases and puts them live
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+# One at a time, and never stopped half way
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      released: ${{ steps.please.outputs.releases_created }}
+    steps:
+      - uses: googleapis/release-please-action@v5
+        id: please
+        with:
+          # Luke's, for this repository only. GitHub runs no checks on a pull request that a
+          # workflow opens with its own token
+          token: ${{ secrets.RELEASE_TOKEN }}
+
+  # Netlify deploys whichever sites changed when production moves. It only ever moves forwards
+  live:
+    needs: release
+    if: needs.release.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - run: gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/production" -f sha="$GITHUB_SHA" -F force=false
+        env:
+          GH_TOKEN: ${{ github.token }}
