@@ -241,6 +241,7 @@ export function createPanels(context: Context, sheet: Sheet, doing: Doing) {
             ] satisfies (typeof open)[number],
           ]
         : []),
+      ['What’s new', 'The latest changes', 'news', () => options.openNews(openMenu)],
       ['Credits', 'Who and what made this', 'credits', () => options.openCredits(openMenu)],
     ]
     sheet.open(

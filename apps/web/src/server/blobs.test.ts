@@ -25,7 +25,7 @@ beforeAll(async () => {
 afterAll(() => server.stop())
 
 it('keeps a save only if nothing changed it first, and forgets it all when asked', async () => {
-  const store = createBlobStore()
+  const store = createBlobStore('far-afield')
   const save = newSave({}, 'GB-ENG-T1', 0)
   expect(await store.load('sam')).toBeUndefined()
   expect(await store.keep('sam', save)).toBeTruthy()
@@ -42,4 +42,11 @@ it('keeps a save only if nothing changed it first, and forgets it all when asked
   await store.remove('sam')
   expect(await store.load('sam')).toBeUndefined()
   expect(await store.photos('sam', [1])).toEqual([])
+})
+
+it('keeps each preview’s saves apart', async () => {
+  const [one, two] = [createBlobStore('preview-1'), createBlobStore('preview-2')]
+  await one.keep('sam', newSave({}, 'GB-ENG-T1', 0))
+  expect(await one.load('sam')).toBeTruthy()
+  expect(await two.load('sam')).toBeUndefined()
 })

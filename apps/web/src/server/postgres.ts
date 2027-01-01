@@ -6,11 +6,6 @@ import type { Listed, Ranked, Standing, Store } from './store.ts'
 /** Runs one statement and gives its rows */
 export type Query = (text: string, values: unknown[]) => Promise<Record<string, unknown>[]>
 
-export type PostgresStore = Store & {
-  /** Take in a whole game from another store, all or nothing, unless they already have one */
-  bring(player: string, save: Save, photos: Photo[]): Promise<void>
-}
-
 /** How many photos go in a pack. Bigger ones save little more, and take longer to look inside */
 const PACK = 128
 /** Which pack a photo belongs in. They're in the same table, with numbers that no photo has */
@@ -55,7 +50,7 @@ const FIRST = '(extract(epoch from clock_timestamp()) * 1000)::bigint'
  *
  * Each photo has a row to itself until there's a pack's worth, and then they share one.
  */
-export function createPostgresStore(query: Query): PostgresStore {
+export function createPostgresStore(query: Query): Store {
   const known = new Map<string, { version: string; save: string }>()
   function remember(player: string, version: string, save: string) {
     known.delete(player)
@@ -189,18 +184,6 @@ export function createPostgresStore(query: Query): PostgresStore {
         for (const each of isPack(photo) ? unpack(photo.pack) : [photo])
           if (!isPack(photo) || !found.has(each.n)) found.set(each.n, each)
       return numbers.flatMap((n) => found.get(n) ?? [])
-    },
-    async bring(player, save, photos) {
-      await query(
-        `with brought as (
-           insert into saves (player, save, version) values ($1, $2::json, ${FIRST})
-           on conflict (player) do nothing returning player
-         )
-         insert into photos (player, n, photo)
-         select brought.player, (photo ->> 'n')::integer, photo
-         from brought, json_array_elements($3::json) as photo`,
-        [player, JSON.stringify(save), JSON.stringify(photos)],
-      )
     },
     async standing(player) {
       const [row] = await query(

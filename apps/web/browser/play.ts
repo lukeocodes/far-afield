@@ -1080,6 +1080,7 @@ try {
       ['Jobs', '.jobs li'],
       ['Leaderboard', '.board li'],
       ['How to play', 'h3'],
+      ['What’s new', 'h3'],
       ['Credits', '.links button'],
       ['Backup and restore', 'h3'],
       ['Settings', '.keys li'],

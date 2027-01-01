@@ -18,12 +18,18 @@ jobs:
     outputs:
       released: ${{ steps.please.outputs.releases_created }}
     steps:
+      # There's none in a copy of this repository, or before Luke adds it
+      - if: env.TOKEN == ''
+        run: echo "::notice::Releases are off, because there's no RELEASE_TOKEN"
       - uses: googleapis/release-please-action@v5
+        if: env.TOKEN != ''
         id: please
         with:
           # Luke's, for this repository only. GitHub runs no checks on a pull request that a
           # workflow opens with its own token
-          token: ${{ secrets.RELEASE_TOKEN }}
+          token: ${{ env.TOKEN }}
+    env:
+      TOKEN: ${{ secrets.RELEASE_TOKEN }}
 
   # Netlify deploys whichever sites changed when production moves. It only ever moves forwards
   live:

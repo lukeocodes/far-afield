@@ -8,7 +8,7 @@ import { readLetterings } from './lettering.ts'
  * Puts what the invites need inside the server: the lettering, what makes a PNG, and the page,
  * which has to be built first.
  */
-export function inviteParts(page: string, lifeOrigin: string): Plugin {
+export function inviteParts(page: string, lifeOrigin: string, live: boolean): Plugin {
   const id = 'virtual:invite-parts'
   return {
     name: 'invite-parts',
@@ -18,7 +18,7 @@ export function inviteParts(page: string, lifeOrigin: string): Plugin {
       const wasm = createRequire(import.meta.url).resolve('@resvg/resvg-wasm/index_bg.wasm')
       const parts = {
         letterings: readLetterings(),
-        page: { html: readFileSync(page, 'utf8'), headers: headersFor(lifeOrigin) },
+        page: { html: readFileSync(page, 'utf8'), headers: headersFor(lifeOrigin, live) },
       }
       return [
         `export const { letterings, page } = JSON.parse(${JSON.stringify(JSON.stringify(parts))})`,

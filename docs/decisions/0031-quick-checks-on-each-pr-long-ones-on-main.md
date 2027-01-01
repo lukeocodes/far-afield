@@ -33,11 +33,12 @@ On every push to a pull request, all of these have to pass:
 - The linter, types, unit tests and builds, which `pnpm check` also runs.
 - **`test:onboarding`.** It gets from the title into a new game in Safari's engine and Chrome, as a phone, a tablet and a computer. Luke asked for it (2027-01-01).
 - No packages import each other in a circle ([0041](0041-one-repository-of-small-packages.md)).
-- The title is a Conventional Commit, such as `feat: add otters`.
+- The title is a Conventional Commit, such as `feat: add otters`. It has a `!` if the version of saves changes ([0038](0038-number-the-releases.md)).
 - Nobody but Luke has changed `.github` or `scripts/deploy`. This check runs from `main`'s copy of the workflow, so a pull request can't edit it out.
 
-After every merge to `main`, `test:browser` plays all of the game and `test:keys` plays with only a keyboard. A failure opens one issue, and the next run that passes closes it. They run again on each release's pull request, which can't be merged if they fail.
+After every merge to `main`, [`play-through.yml`](../../.github/workflows/play-through.yml) runs the long ones: `test:browser` plays all of the game and `test:keys` plays with only a keyboard. A failure opens one issue, and the next run that passes closes it. They run again on each release's pull request, which can't be merged if they fail.
 
+- A pull request that's been quiet for 14 days gets a warning, and closes at 21 ([`quiet-prs.yml`](../../.github/workflows/quiet-prs.yml)).
 - Every change goes through a pull request, Luke's included. They're squashed into one commit, and commits are signed.
 - Workflows on a pull request from outside wait for approval, and never get secrets.
 - Rules are written so that they can be tested without a browser, which is why `src/play` and `src/world` know nothing about the page.
@@ -52,7 +53,7 @@ After every merge to `main`, `test:browser` plays all of the game and `test:keys
 
 ### Confirmation
 
-The rules on `main` say which checks have to pass. The browser checks are in [`browser`](../../apps/web/browser).
+The rules on `main` say which checks have to pass. [`pull-request.yml`](../../.github/workflows/pull-request.yml) checks the title and the protected folders. The browser checks are in [`browser`](../../apps/web/browser).
 
 ## Pros and Cons of the Options
 
@@ -65,7 +66,3 @@ The rules on `main` say which checks have to pass. The browser checks are in [`b
 
 - Good, because nothing could be merged without it.
 - Bad, because every push would wait many minutes.
-
-## Still open
-
-- **Build it.** The workflows, the rules on `main` and the protected folders check don't exist here yet.

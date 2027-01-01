@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite'
 import { inviteParts } from '../src/invite/plugin.ts'
 import { buildName } from '../src/seeds/build.ts'
 import { seedData } from '../src/seeds/plugin.ts'
+import { blobsFor, isLive } from '../src/server/where.ts'
 
 const root = `${import.meta.dirname}/..`
 
@@ -16,8 +17,14 @@ export default defineConfig(({ mode }) => {
   return {
     root,
     publicDir: false as const,
-    define: { __BUILD__: JSON.stringify(buildName()) },
-    plugins: [seedData(), inviteParts(`${root}/dist/page/index.html`, new URL(LIFE_ORIGIN).origin)],
+    define: {
+      __BUILD__: JSON.stringify(buildName()),
+      __BLOBS__: JSON.stringify(blobsFor(process.env) ?? null),
+    },
+    plugins: [
+      seedData(),
+      inviteParts(`${root}/dist/page/index.html`, new URL(LIFE_ORIGIN).origin, isLive(process.env)),
+    ],
     ssr: { noExternal: true as const },
     build: {
       ssr: true,
