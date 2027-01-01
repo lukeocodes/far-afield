@@ -1,11 +1,13 @@
 import { BUILD } from '@far-afield/api-spec/build'
 import type { Backup, Board, CloudGame, Line, Person, SignedIn } from '@far-afield/api-spec/types'
 import { FORMAT, type Release } from '@far-afield/game/base'
-import { NUMBERS, ownerOf, saveIdOf } from '@far-afield/game/games'
+import { ownerOf, saveIdOf } from '@far-afield/game/games'
 import { nameFrom } from '@far-afield/game/name'
 import type { Platform } from '@far-afield/game/platform'
 import { Refusal } from '@far-afield/game/refusal'
 import { createSealer } from '@far-afield/life/seal'
+import type * as z from 'zod'
+import { ASKED, fitting } from './asked.ts'
 import type { Bases } from './bases.ts'
 import { createCloud, type Who } from './cloud.ts'
 import { createDirect } from './providers/direct.ts'
@@ -91,28 +93,25 @@ export function createApp(settings: Settings, options: Options) {
    * Everyone picks their own name for the leaderboard. One from a provider, such as Life, never
    * goes on it, because people didn't choose to show it here.
    */
-  const whoIs = ({ player, platform }: Session, game: unknown, name?: unknown): Who => ({
+  const whoIs = ({ player, platform }: Session, game?: number, name?: unknown): Who => ({
     id: gameOf(player, game),
     platform,
     name: nameFrom(typeof name === 'string' ? name : ''),
   })
 
   /** Which of their games this is about. Pages from before there were several don't say. */
-  function gameOf(player: Person, game: unknown = 1) {
-    if (!NUMBERS.some((each) => each === game)) throw new Refusal(400, 'bad_request')
-    return saveIdOf(player.id, Number(game))
-  }
+  const gameOf = (player: Person, game = 1) => saveIdOf(player.id, game)
 
   const routes: Record<string, (request: Request) => Promise<unknown>> = {
     'POST /api/session': async (request): Promise<SignedIn> => {
-      const { provider, platform, ...credentials } = await bodyOf(request)
+      const { provider, platform, ...credentials } = await bodyOf(request, ASKED.session)
       const now = clock()
       const through = providerOf(provider)
       if (!through) throw new Refusal(400, 'bad_request')
       const known = await through.signIn(credentials, now)
       const { player, grant, key, expiresAt } = known
       const session: Session = {
-        provider: String(provider),
+        provider,
         platform: through.platforms.find((each) => each === platform) ?? through.platforms[0],
         grant,
         player,
@@ -133,7 +132,11 @@ export function createApp(settings: Settings, options: Options) {
     /** Keep a copy of their game, and check their new photos for the leaderboard. */
     'POST /api/backup': async (request) => {
       const session = await sessionOf(request)
-      const { name, game, base, build, ...body } = await bodyOf(request, LONGEST_BACKUP)
+      const { name, game, base, build, ...body } = await bodyOf(
+        request,
+        ASKED.backup,
+        LONGEST_BACKUP,
+      )
       const done = await cloud.backUp(whoIs(session, game, name), body as unknown as Backup)
       const latest = await bases.latest(FORMAT)
       // The page offers to load again if it's behind
@@ -142,14 +145,13 @@ export function createApp(settings: Settings, options: Options) {
 
     'POST /api/restore': async (request) => {
       const session = await sessionOf(request)
-      const { before, game } = await bodyOf(request)
-      return cloud.restore(whoIs(session, game), typeof before === 'number' ? before : undefined)
+      const { before, game } = await bodyOf(request, ASKED.restore)
+      return cloud.restore(whoIs(session, game), before)
     },
 
     'POST /api/delete': async (request) => {
       const { player } = await sessionOf(request)
-      const { sure, game } = await bodyOf(request)
-      if (sure !== true) throw new Refusal(400, 'bad_request')
+      const { game } = await bodyOf(request, ASKED.delete)
       await cloud.remove(gameOf(player, game))
       return {}
     },
@@ -166,7 +168,7 @@ export function createApp(settings: Settings, options: Options) {
      */
     'POST /api/board': async (request): Promise<Board> => {
       const session = await sessionOf(request)
-      const { name, game } = await bodyOf(request)
+      const { name, game } = await bodyOf(request, ASKED.board)
       const who = whoIs(session, game, name)
       const { name: chosen, score, checked } = await cloud.standingOf(who)
       const { top, you } = await cloud.ranking(who, SHOWN)
@@ -244,13 +246,15 @@ const keepFor = (shared: number, how: string, browser = shared) => ({
   'netlify-vary': 'query=format',
 })
 
-async function bodyOf(request: Request, longest = LONGEST_BODY): Promise<Record<string, unknown>> {
+async function bodyOf<T extends z.ZodType>(request: Request, schema: T, longest = LONGEST_BODY) {
   const text = await textOf(request, longest)
+  let sent: unknown
   try {
-    const body = JSON.parse(text)
-    if (body && typeof body === 'object') return body
-  } catch {}
-  throw new Refusal(400, 'bad_request')
+    sent = JSON.parse(text)
+  } catch {
+    throw new Refusal(400, 'bad_request')
+  }
+  return fitting(schema, sent)
 }
 
 /** What was sent, unpacked if it was packed. It stops reading once it's too long. */

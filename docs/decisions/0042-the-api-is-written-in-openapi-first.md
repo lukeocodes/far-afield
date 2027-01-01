@@ -32,6 +32,7 @@ Chosen option: "An OpenAPI file written by hand" (Luke, 2027-01-01), because Lif
 - [Redocly](https://redocly.com/docs/cli) checks that the file is good OpenAPI, as part of `pnpm check`.
 - **The spec is only added to.** Nothing is taken away, and nothing new is asked for that older pages don't send.
 - **What's inside a save, a photo or a proof stays out of the spec for now** (Luke, 2027-01-01). It belongs to the game's own code in `packages/game`, and a second copy could drift. [`types.ts`](../../packages/api-spec/src/types.ts) puts the two together.
+- **The server refuses anything that doesn't fit**, in [`asked.ts`](../../apps/web/src/server/asked.ts). It's more forgiving than the spec wherever one bad part shouldn't cost someone the rest: a bad photo or proof is left out, and the rest of the backup is kept.
 - The pages behind shared links (`/caught/`) aren't part of it, because people open them and the game doesn't ask for them.
 
 ### Consequences
@@ -39,7 +40,7 @@ Chosen option: "An OpenAPI file written by hand" (Luke, 2027-01-01), because Lif
 - Good, because changing what's sent is one edit, and the compiler shows everywhere that it breaks.
 - Good, because the mobile apps can use the same file in any language.
 - Bad, because OpenAPI takes a lot of lines to say a little.
-- Bad, because **a Zod check drops whatever the spec doesn't mention**, which is nearly all of a save. Use it to check a save, and keep what was sent rather than what it gives back.
+- Bad, because **a Zod check drops whatever the spec doesn't mention**, which is nearly all of a save. The server only uses it to check a save, and keeps what was sent rather than what it gives back.
 
 ### Confirmation
 
@@ -61,7 +62,6 @@ Chosen option: "An OpenAPI file written by hand" (Luke, 2027-01-01), because Lif
 
 ## Still open
 
-- **The server doesn't use the checks yet.** It has a few of its own, and they're more forgiving: one bad photo is left out and the rest of the backup is kept. That has to stay.
 - **The page's calls are still written by hand** in [`api.ts`](../../apps/web/src/client/api.ts).
 - **Nothing stops a change that would break an older page**, apart from people reading it. Proposed: compare the spec with the last release's on each pull request.
 - **There's no page of documentation** made from it.

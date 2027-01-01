@@ -239,6 +239,9 @@ importers:
       '@resvg/resvg-wasm':
         specifier: ^2.6.2
         version: 2.6.2
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
     devDependencies:
       '@electric-sql/pglite':
         specifier: ^0.6.4
@@ -258,9 +261,6 @@ importers:
       vite:
         specifier: 8.4.4
         version: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
 
   packages/api-spec:
     dependencies:
