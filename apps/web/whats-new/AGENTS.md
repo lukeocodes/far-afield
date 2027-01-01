@@ -1,6 +1,6 @@
 # What's new
 
-Players read these files in the game. Each one is a single piece of news, for someone who has never seen the code.
+Players read these files in the game, on the What's new page in the menu. Each one is a single piece of news, for someone who has never seen the code.
 
 Add one in the same PR as the thing it's about. Name it with the date and a word or two, such as `2027-02-14-otters.md`:
 

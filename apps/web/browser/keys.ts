@@ -234,7 +234,14 @@ try {
       await tap('Escape')
       await sheet.waitFor({ state: 'hidden' })
     }
-    for (const name of ['Jobs', 'How to play', 'Backup and restore', 'Credits', 'Settings']) {
+    for (const name of [
+      'Jobs',
+      'How to play',
+      'Backup and restore',
+      'What’s new',
+      'Credits',
+      'Settings',
+    ]) {
       await tap('Escape')
       await titled('Menu')
       await byLabel(new RegExp(`^${name}`))
