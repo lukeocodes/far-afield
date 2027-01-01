@@ -48,7 +48,7 @@ Chosen option: "CSV and JSON files in the repository", which is what Luke asked 
 
 ### Confirmation
 
-[`src/play/seeds.test.ts`](../../apps/web/src/play/seeds.test.ts) checks that ids are used once, that they only name things that exist, and that nothing open is missing a piece.
+[`packages/game/src/seeds.test.ts`](../../packages/game/src/seeds.test.ts) checks that ids are used once, that they only name things that exist, and that nothing open is missing a piece.
 
 ## Still open
 

@@ -1,11 +1,11 @@
-import { dataOf, openBase } from '../base.ts'
+import { dataOf, openBase } from '@far-afield/game/base'
+import { NUMBERS, ownerOf, saveIdOf } from '@far-afield/game/games'
+import { createNature, type Nature } from '@far-afield/game/nature'
+import type { Platform } from '@far-afield/game/platform'
+import type { Proof } from '@far-afield/game/proof'
+import { Refusal } from '@far-afield/game/refusal'
+import type { Photo, Save } from '@far-afield/game/save'
 import type { Backed } from '../device/saves.ts'
-import { NUMBERS, ownerOf, saveIdOf } from '../play/games.ts'
-import { createNature, type Nature } from '../play/nature.ts'
-import type { Platform } from '../play/platform.ts'
-import type { Proof } from '../play/proof.ts'
-import { Refusal } from '../play/refusal.ts'
-import type { Photo, Save } from '../play/save.ts'
 import type { Bases } from './bases.ts'
 import { type Checked, check, nothingChecked, scoreOf } from './check.ts'
 import { pack } from './pack.ts'
@@ -48,7 +48,7 @@ const PAGE = 1000
 /** Releases of the base data to remember, because one takes a moment to read */
 const REMEMBERED = 3
 
-/** `id` is the game's own. See `src/play/games.ts` */
+/** `id` is the game's own. See `packages/game/src/games.ts` */
 export type Who = { id: string; platform: Platform; name: string }
 
 export function createCloud(store: Store, bases: Bases, clock: () => number) {

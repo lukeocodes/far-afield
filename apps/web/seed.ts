@@ -3,8 +3,8 @@
  * writes to `.saves`, which never leaves your machine. Restart the game afterwards.
  */
 import { mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { createPlay } from '@far-afield/game/play'
 import { gameData, readSeeds } from '@far-afield/world-data/read'
-import { createPlay } from './src/play/play.ts'
 import { createMemoryStore } from './src/server/store.ts'
 
 const SAM = '3f0c8f3e-5a0b-4c57-9d55-0e6b1f1f6a01'

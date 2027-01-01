@@ -1,5 +1,5 @@
+import type { Photo, Save } from '@far-afield/game/save'
 import { getStore } from '@netlify/blobs'
-import type { Photo, Save } from '../play/save.ts'
 import { type Listed, listed, rank, type Standing, type Store } from './store.ts'
 
 /**

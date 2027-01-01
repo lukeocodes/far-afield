@@ -38,11 +38,11 @@ Finding an animal is most of the game. If animals are in plain sight it's a shoo
 
 Chosen options: "One small badge" ([#55](https://github.com/lukeocodes/life-games/pull/55)), "By the animal's size" ([#49](https://github.com/lukeocodes/life-games/pull/49)), and "The view stays as it is", all Luke's. He disliked the view zooming in (Luke, 2026-12-30).
 
-- Something is at each spot about two times in three, and it changes every six hours of the game ([`src/play/meet.ts`](../../apps/web/src/play/meet.ts)). Nothing's shown until someone is near.
+- Something is at each spot about two times in three, and it changes every six hours of the game ([`packages/game/src/meet.ts`](../../packages/game/src/meet.ts)). Nothing's shown until someone is near.
 - The badge has a paw, a bird, a fish or a whale's tail ([`src/client/signs.ts`](../../apps/web/src/client/signs.ts)). **Without the kit for it, it's grey and at half strength**, and says what's needed. The arrow at the edge of the screen only points to what someone has the kit for.
 - A mouse shows itself from about 115 units away and a giraffe from about 315.
 - **Small birds need binoculars** to be found, and then a camera (Luke, 2026-12-31). Singing ones are heard first.
-- How soon an animal runs depends on its size, how shy it is, the wind, the weather, clothes, and whether someone's still, walking or cycling ([`src/play/fear.ts`](../../apps/web/src/play/fear.ts)). Wind carries scent, and a compass shows which way.
+- How soon an animal runs depends on its size, how shy it is, the wind, the weather, clothes, and whether someone's still, walking or cycling ([`packages/game/src/fear.ts`](../../packages/game/src/fear.ts)). Wind carries scent, and a compass shows which way.
 
 ### Consequences
 
@@ -52,7 +52,7 @@ Chosen options: "One small badge" ([#55](https://github.com/lukeocodes/life-game
 
 ### Confirmation
 
-[`src/play/play.test.ts`](../../apps/web/src/play/play.test.ts) checks that there's something a short walk from where people arrive and that every open animal can be found somewhere. [`src/play/fear.test.ts`](../../apps/web/src/play/fear.test.ts) and [`src/client/signs.test.ts`](../../apps/web/src/client/signs.test.ts) cover the rest.
+[`packages/game/src/play.test.ts`](../../packages/game/src/play.test.ts) checks that there's something a short walk from where people arrive and that every open animal can be found somewhere. [`packages/game/src/fear.test.ts`](../../packages/game/src/fear.test.ts) and [`src/client/signs.test.ts`](../../apps/web/src/client/signs.test.ts) cover the rest.
 
 ## Pros and Cons of the Options
 

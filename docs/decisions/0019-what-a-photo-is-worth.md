@@ -33,10 +33,10 @@ No other option was written down for either.
 
 Chosen options: "A viewfinder that someone aims" (Luke, 2026-12-30) and "Nothing for exactly the same ones, a little for new ones" (Luke, 2026-12-31).
 
-- [`src/play/score.ts`](../../apps/web/src/play/score.ts) goes by how much of the frame the animal fills, how much of it shows and how near the middle it is. How much counts as full depends on its real size. Several species together earn more, and so does film.
+- [`packages/game/src/score.ts`](../../packages/game/src/score.ts) goes by how much of the frame the animal fills, how much of it shows and how near the middle it is. How much counts as full depends on its real size. Several species together earn more, and so does film.
 - The first photo of a species pays a bonus. After that the species earns 30% of its points, and less again after five in a day.
 - **Points aren't shown until the picture desk**, to make going back to town more fun (Luke, 2027-01-01).
-- Each country's desk wants three species and one group, and pays three times and one and a half times as much for them. The list changes every game day by the real clock and is the same for everyone ([`src/play/desk.ts`](../../apps/web/src/play/desk.ts)).
+- Each country's desk wants three species and one group, and pays three times and one and a half times as much for them. The list changes every game day by the real clock and is the same for everyone ([`packages/game/src/desk.ts`](../../packages/game/src/desk.ts)).
 - **Farm animals and pets count as species and earn points**, like anything wild (Luke, 2027-01-01).
 - Whatever a player is standing under or behind doesn't get in their way.
 
@@ -49,7 +49,7 @@ Chosen options: "A viewfinder that someone aims" (Luke, 2026-12-30) and "Nothing
 
 ### Confirmation
 
-The judging and repeats parts of [`src/play/play.test.ts`](../../apps/web/src/play/play.test.ts). One checks that someone who gets close can always take a good photo.
+The judging and repeats parts of [`packages/game/src/play.test.ts`](../../packages/game/src/play.test.ts). One checks that someone who gets close can always take a good photo.
 
 ## Still open
 

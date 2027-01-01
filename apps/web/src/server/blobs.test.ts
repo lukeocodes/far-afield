@@ -2,10 +2,10 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { newSave, type Photo } from '@far-afield/game/save'
 import { setEnvironmentContext } from '@netlify/blobs'
 import { BlobsServer } from '@netlify/blobs/server'
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import { newSave, type Photo } from '../play/save.ts'
 import { createBlobStore } from './blobs.ts'
 
 const server = new BlobsServer({

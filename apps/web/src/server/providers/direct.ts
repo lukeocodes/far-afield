@@ -1,5 +1,5 @@
+import { idOf, makeKey, readKey } from '@far-afield/game/key'
 import type { Sealer } from '@far-afield/life/seal'
-import { idOf, makeKey, readKey } from '../../play/key.ts'
 import type { Provider } from './provider.ts'
 
 const HOUR = 3_600_000

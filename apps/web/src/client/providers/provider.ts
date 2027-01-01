@@ -1,4 +1,4 @@
-import type { Platform } from '../../play/platform.ts'
+import type { Platform } from '@far-afield/game/platform'
 
 /**
  * Wherever someone is playing, and how the game finds out who they are. The server has its own half

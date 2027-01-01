@@ -25,6 +25,9 @@
     },
     "packages/ui": {
       "component": "ui"
+    },
+    "packages/game": {
+      "component": "game"
     }
   },
   "plugins": ["node-workspace"]

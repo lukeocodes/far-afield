@@ -49,7 +49,7 @@ Which languages come first and who checks them are for that plan. What counts as
 
 What stands in the way today:
 
-- Words are written straight into the code, and some sentences are put together from pieces, as in [`src/play/words.ts`](../../apps/web/src/play/words.ts) and [`src/play/quests.ts`](../../apps/web/src/play/quests.ts). Other languages order those differently.
+- Words are written straight into the code, and some sentences are put together from pieces, as in [`packages/game/src/words.ts`](../../packages/game/src/words.ts) and [`packages/game/src/quests.ts`](../../packages/game/src/quests.ts). Other languages order those differently.
 - Names of animals, places and kit are in the seeds in English only. Unicode CLDR has countries' names in other languages.
 - Numbers and dates are always written the British way (`en-GB`).
 - The guidebook only asks the English Wikipedia, and the page's security policy only allows that one.

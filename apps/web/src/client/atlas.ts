@@ -1,3 +1,6 @@
+import type { Me } from '@far-afield/game/play'
+import { drawnFrom } from '@far-afield/game/trips'
+import { sortsOf } from '@far-afield/game/words'
 import { button, count, el, tile } from '@far-afield/ui/dom'
 import type {
   MapSeed,
@@ -7,9 +10,6 @@ import type {
   WorldFile,
 } from '@far-afield/world-data/types'
 import { SOURCES } from '../credits/sources.ts'
-import type { Me } from '../play/play.ts'
-import { drawnFrom } from '../play/trips.ts'
-import { sortsOf } from '../play/words.ts'
 import { type Surface, WAYS, wayColour } from './canvas.ts'
 import { linkTo } from './context.ts'
 import { CountryView } from './country.ts'

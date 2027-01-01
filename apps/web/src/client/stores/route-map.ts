@@ -1,6 +1,6 @@
+import type { Mode } from '@far-afield/game/trips'
 import { el } from '@far-afield/ui/dom'
 import type { LonLat, Topology } from '@far-afield/world-data/types'
-import type { Mode } from '../../play/trips.ts'
 import { type Colours, wayColour } from '../canvas.ts'
 import type { Context } from '../context.ts'
 import { between, Globe, type Point } from '../projection.ts'

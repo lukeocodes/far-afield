@@ -33,7 +33,7 @@ On a phone, pushing the joystick further went faster than anyone could go on a c
 Chosen options: "One walking speed, and a bicycle" ([#39](https://github.com/lukeocodes/life-games/pull/39)) and "Slow people down" ([#54](https://github.com/lukeocodes/life-games/pull/54)).
 
 - Walking is 160 units a second, cycling 320 and boats 216 (`WALK`, `CYCLE` and `SAIL` in [`src/client/game.ts`](../../apps/web/src/client/game.ts)).
-- A shrub takes it to 50%, wading to 35%, or 60% in waders. Being soaked takes it to 60% on land ([`src/play/wet.ts`](../../apps/web/src/play/wet.ts)).
+- A shrub takes it to 50%, wading to 35%, or 60% in waders. Being soaked takes it to 60% on land ([`packages/game/src/wet.ts`](../../packages/game/src/wet.ts)).
 - Wading and rain make people wet, and they dry on land. A rain jacket and waders prevent it while they're worn.
 - Trees, rocks, deep water and the thick growth round the edge still stop everyone. Deep water is drawn darker.
 - Nobody cycles in town, or through shrubs or water. Out in the wild they get off and back on by themselves.
@@ -47,7 +47,7 @@ Chosen options: "One walking speed, and a bicycle" ([#39](https://github.com/luk
 
 ### Confirmation
 
-[`src/play/wet.test.ts`](../../apps/web/src/play/wet.test.ts), [`src/client/stick.test.ts`](../../apps/web/src/client/stick.test.ts), and [`packages/world/src/land.test.ts`](../../packages/world/src/land.test.ts) for where people can push through.
+[`packages/game/src/wet.test.ts`](../../packages/game/src/wet.test.ts), [`src/client/stick.test.ts`](../../apps/web/src/client/stick.test.ts), and [`packages/world/src/land.test.ts`](../../packages/world/src/land.test.ts) for where people can push through.
 
 ## Pros and Cons of the Options
 

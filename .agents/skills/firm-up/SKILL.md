@@ -59,7 +59,7 @@ Files are in `packages/world-data/base` unless they have a path. Columns are exp
 - `areas.py` needs all four keys in the JSON, even empty ones. `parts` uses Natural Earth's `SUBUNIT` names. Check small islands and estuaries, which it gets wrong, and ways in from the next country, which keep the id they had.
 - After areas change, move the map ids in `towns`, `views`, `wild`, `plants` and `articles`.
 - An open town keeps its old streets for old photos.
-- Raise `FORMAT` in `src/base.ts` if older code couldn't read the new data.
+- Raise `FORMAT` in `packages/game/src/base.ts` if older code couldn't read the new data.
 - `seeds.test.ts` and two achievements count maps and towns.
 
 A person from the place checks its music, flag and town drawings. Ask Luke to find one.

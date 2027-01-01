@@ -5,10 +5,10 @@
  * its own the first time, so this is also how to go back to data from before.
  */
 import { readFileSync } from 'node:fs'
+import { releaseOf } from '@far-afield/game/base'
 import { baseFiles } from '@far-afield/world-data/plugin'
 import { readSeeds } from '@far-afield/world-data/read'
 import { neon } from '@neondatabase/serverless'
-import { releaseOf } from './src/base.ts'
 import { addRelease } from './src/server/bases.ts'
 import { makingTables } from './src/server/postgres.ts'
 

@@ -12,7 +12,7 @@ export function filesFrom(seeds: Seeds): Map<string, string> {
   )
 }
 
-/** The base data, which goes in the database. See `src/base.ts` in the game. */
+/** The base data, which goes in the database. See `packages/game/src/base.ts` in the game. */
 export function baseFiles(seeds: Seeds): Files {
   const open = seeds.places.flatMap(({ id = '' }) => {
     const file = placeFile(seeds, id)

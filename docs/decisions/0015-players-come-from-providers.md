@@ -36,7 +36,7 @@ Chosen option: "Providers". There are two, Life and Direct, in [`src/client/prov
 
 Chosen option: "A save key that the browser makes", because it proves a game is someone's without us holding anything about them.
 
-- A key is 20 characters, or 100 bits, without letters that look like numbers. [`src/play/key.ts`](../../apps/web/src/play/key.ts) hashes it to get the player's id. **The server never stores a key.**
+- A key is 20 characters, or 100 bits, without letters that look like numbers. [`packages/game/src/key.ts`](../../packages/game/src/key.ts) hashes it to get the player's id. **The server never stores a key.**
 - **A key should be replaceable** (Luke, 2027-01-01), with a button that makes a new one for the same game and stops the old one working. It isn't built yet.
 - Direct players give a name, which stays in the browser except for the leaderboard.
 - Life players sign in with OAuth and PKCE through `@far-afield/life`, and skip the name.
@@ -53,7 +53,7 @@ Chosen option: "A save key that the browser makes", because it proves a game is 
 
 ### Confirmation
 
-[`src/play/key.test.ts`](../../apps/web/src/play/key.test.ts), [`src/client/providers/direct.test.ts`](../../apps/web/src/client/providers/direct.test.ts), and the signing in part of [`src/server/app.test.ts`](../../apps/web/src/server/app.test.ts).
+[`packages/game/src/key.test.ts`](../../packages/game/src/key.test.ts), [`src/client/providers/direct.test.ts`](../../apps/web/src/client/providers/direct.test.ts), and the signing in part of [`src/server/app.test.ts`](../../apps/web/src/server/app.test.ts).
 
 ## Pros and Cons of the Options
 

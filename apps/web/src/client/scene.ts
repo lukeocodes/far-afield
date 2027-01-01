@@ -15,6 +15,10 @@ import {
   RIDER_REACH,
 } from '@far-afield/drawing/person'
 import { REACH, thing } from '@far-afield/drawing/scenery'
+import { poseOf } from '@far-afield/game/catch'
+import { isOver, LEANING } from '@far-afield/game/cover'
+import type { Where } from '@far-afield/game/data'
+import type { Member } from '@far-afield/game/meet'
 import { type Light, lightAt, type Moment } from '@far-afield/world/clock'
 import {
   DEEP,
@@ -36,10 +40,6 @@ import {
   type Weather,
   weatherAt,
 } from '@far-afield/world/weather'
-import { poseOf } from '../play/catch.ts'
-import { isOver, LEANING } from '../play/cover.ts'
-import type { Where } from '../play/data.ts'
-import type { Member } from '../play/meet.ts'
 import { FULL, type Quality } from './quality.ts'
 import { drawWeather } from './sky.ts'
 
@@ -943,7 +943,7 @@ export function pictureOf(look: string, colours: string[], drawings: Drawings) {
   return picture
 }
 
-/** An animal, standing with its middle over its spot, as `boxAt` in `src/play/meet.ts` says. */
+/** An animal, standing with its middle over its spot, as `boxAt` in `packages/game/src/meet.ts` says. */
 export function animalItem(member: Member, colours: string[], drawings: Drawings): Item {
   const picture = pictureOf(member.look, colours, drawings)
   const [left, top, right, bottom] = picture.box as Box

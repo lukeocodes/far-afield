@@ -27,7 +27,7 @@ create table if not exists photos (
 create table if not exists scores (
   player text primary key,
   name text not null,
-  -- Where they played last, as src/play/platform.ts has it
+  -- Where they played last, as packages/game/src/platform.ts has it
   platform text not null,
   -- Set this to true on any of their rows to take someone off the leaderboard, such as for a name nobody should see
   hidden boolean not null default false,

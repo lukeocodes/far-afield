@@ -4,17 +4,17 @@ What we call things. Some code still uses older words, and changes when it's spl
 
 ## The project
 
-| Word           | Means                                                      | Instead of  |
-| -------------- | ---------------------------------------------------------- | ----------- |
-| Seeds          | The text files people edit                                 |             |
-| World data     | What the game makes from the seeds and sends to players    | "base data" |
-| Release        | A numbered version of the game                             |             |
-| Data release   | A set of world data with its own number. Always both words |             |
-| Drawing        | Anything the game draws from code                          | "art"       |
-| Graphics maker | The app that lets anyone make their own pictures           |             |
-| Rules          | How the game plays                                         | "engine"    |
-| Provider       | A way into the game that says who's playing, such as Life  |             |
-| Life           | The social network that also carries the game              |             |
+| Word           | Means                                                      | Instead of        |
+| -------------- | ---------------------------------------------------------- | ----------------- |
+| Seeds          | The text files people edit                                 |                   |
+| World data     | What the game makes from the seeds and sends to players    | "base data"       |
+| Release        | A numbered version of the game                             |                   |
+| Data release   | A set of world data with its own number. Always both words |                   |
+| Drawing        | Anything the game draws from code                          | "art"             |
+| Graphics maker | The app that lets anyone make their own pictures           |                   |
+| Game logic     | How the game plays, which is `packages/game`               | "rules", "engine" |
+| Provider       | A way into the game that says who's playing, such as Life  |                   |
+| Life           | The social network that also carries the game              |                   |
 
 ## The world
 

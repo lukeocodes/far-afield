@@ -1,5 +1,5 @@
+import { isSong, isWater, type SpotKind } from '@far-afield/game/spots'
 import { expect, it } from 'vitest'
-import { isSong, isWater, type SpotKind } from '../play/spots'
 import { Field } from './field'
 import { closeTo, NEAR, NEEDS, rustle } from './signs'
 

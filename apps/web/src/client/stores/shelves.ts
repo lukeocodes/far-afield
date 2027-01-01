@@ -1,6 +1,6 @@
+import { hasAll, piecesIn, piecesOf } from '@far-afield/game/clothes'
 import { button, el } from '@far-afield/ui/dom'
 import type { KitSeed } from '@far-afield/world-data/types'
-import { hasAll, piecesIn, piecesOf } from '../../play/clothes.ts'
 import { play } from '../sound.ts'
 import { coins, dealing, heading, keep, price, type Shop, soft, text, yours } from './pieces.ts'
 import { goods, tried, ware } from './views.ts'

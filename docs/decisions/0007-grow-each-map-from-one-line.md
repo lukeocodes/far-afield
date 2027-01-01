@@ -48,7 +48,7 @@ Chosen option: "Grow each map from its line in `maps.csv`", because a line of te
 ### Confirmation
 
 - [`packages/world/src/land.test.ts`](../../packages/world/src/land.test.ts) grows every open map, checks that it's the same each time, that everyone can walk to every way out, and that the sea is only where it should be.
-- [`src/play/plans.test.ts`](../../apps/web/src/play/plans.test.ts) keeps every town as it was for older photos.
+- [`packages/game/src/plans.test.ts`](../../packages/game/src/plans.test.ts) keeps every town as it was for older photos.
 
 ## Pros and Cons of the Options
 

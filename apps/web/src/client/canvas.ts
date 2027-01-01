@@ -1,4 +1,4 @@
-import type { Mode } from '../play/trips.ts'
+import type { Mode } from '@far-afield/game/trips'
 
 /** What each way of travelling is called on a map, by its colour */
 export const WAYS = { 'by-air': 'Plane', 'by-sea': 'Boat', 'by-land': 'Land' }

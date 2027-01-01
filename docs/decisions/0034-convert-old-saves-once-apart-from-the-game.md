@@ -54,7 +54,7 @@ Nothing yet, as no conversion has been needed since saves moved to the device.
 
 There's no conversion screen, and today's code does some of what this record rules out:
 
-- `migrate` in [`src/play/save.ts`](../../apps/web/src/play/save.ts) fills in what older saves lack each time one loads, without saying so. Every save still says it's version 1.
-- There are small checks for older data in [`src/play/nature.ts`](../../apps/web/src/play/nature.ts), [`src/client/settings.ts`](../../apps/web/src/client/settings.ts) and [`src/client/providers/direct.ts`](../../apps/web/src/client/providers/direct.ts).
+- `migrate` in [`packages/game/src/save.ts`](../../packages/game/src/save.ts) fills in what older saves lack each time one loads, without saying so. Every save still says it's version 1.
+- There are small checks for older data in [`packages/game/src/nature.ts`](../../packages/game/src/nature.ts), [`src/client/settings.ts`](../../apps/web/src/client/settings.ts) and [`src/client/providers/direct.ts`](../../apps/web/src/client/providers/direct.ts).
 
 The world data has its own way of doing this, with `FORMAT` ([0014](0014-world-data-comes-in-data-releases.md)). Old photos have theirs, with editions of maps ([0007](0007-grow-each-map-from-one-line.md)).

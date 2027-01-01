@@ -1,0 +1,16 @@
+{
+  "name": "@far-afield/game",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@far-afield/drawing": "workspace:*",
+    "@far-afield/world": "workspace:*",
+    "@far-afield/world-data": "workspace:*"
+  }
+}

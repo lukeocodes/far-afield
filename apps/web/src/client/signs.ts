@@ -1,4 +1,4 @@
-import type { SpotKind } from '../play/spots.ts'
+import type { SpotKind } from '@far-afield/game/spots'
 
 /**
  * How things to find are marked on a map. What's in the scene moves, whoever's there: grass and trees

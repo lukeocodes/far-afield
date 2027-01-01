@@ -35,7 +35,7 @@ Chosen option: "Where, when, how wide, and which animals", because maps, weather
 
 Chosen option: "128 to a row, packed", because it takes a photo from about 570 bytes to about 35, or 50 with what Postgres adds ([#16](https://github.com/lukeocodes/life-games/pull/16)).
 
-- `Photo` in [`src/play/save.ts`](../../apps/web/src/play/save.ts) is everything that's kept. [`src/server/pack.ts`](../../apps/web/src/server/pack.ts) packs them.
+- `Photo` in [`packages/game/src/save.ts`](../../packages/game/src/save.ts) is everything that's kept. [`src/server/pack.ts`](../../apps/web/src/server/pack.ts) packs them.
 - Each pack is read back and compared before the separate rows go. A photo that wouldn't come back the same keeps its own row.
 - A photo names the edition of the map it was taken in.
 - Photos are always drawn at the same quality, whatever the player has set ([0026](0026-five-levels-of-graphics-quality.md)).

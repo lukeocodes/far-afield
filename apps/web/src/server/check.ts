@@ -1,9 +1,9 @@
-import type { Guide } from '../play/data.ts'
-import type { Found, Nature } from '../play/nature.ts'
-import { aimFrom, FASTEST } from '../play/play.ts'
-import type { Proof } from '../play/proof.ts'
-import { Refusal } from '../play/refusal.ts'
-import { compose } from '../play/shoot.ts'
+import type { Guide } from '@far-afield/game/data'
+import type { Found, Nature } from '@far-afield/game/nature'
+import { aimFrom, FASTEST } from '@far-afield/game/play'
+import type { Proof } from '@far-afield/game/proof'
+import { Refusal } from '@far-afield/game/refusal'
+import { compose } from '@far-afield/game/shoot'
 
 /**
  * Keeps leaderboards honest. A device says what each photo was made from, and this makes the photo

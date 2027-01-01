@@ -1,5 +1,5 @@
+import { FORMAT, hashOf, type Release } from '@far-afield/game/base'
 import type { Files } from '@far-afield/world-data/files'
-import { FORMAT, hashOf, type Release } from '../base.ts'
 import type { Disk } from './disk.ts'
 
 /**

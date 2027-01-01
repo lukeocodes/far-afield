@@ -1,4 +1,4 @@
-import { Refusal } from '../play/refusal.ts'
+import { Refusal } from '@far-afield/game/refusal'
 import type { SignedIn } from '../server/app.ts'
 import type { Provider } from './providers/provider.ts'
 

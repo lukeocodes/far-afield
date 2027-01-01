@@ -29,7 +29,7 @@ Chosen option: "Random waits, and fish that move about and run out" (Luke, 2027-
 
 - Only about a third of the places to fish have any at once. They move when the animals do.
 - Whether a cast catches anything, what, and how long it takes are settled together, mostly from how rare the fish is. Common fish take 5 to 18 seconds and the rarest up to 52. The page gives nothing away first.
-- It lands by itself. Then the player holds it up, and takes a photo of themselves with it ([`src/play/catch.ts`](../../apps/web/src/play/catch.ts)). Bigger fish pay more.
+- It lands by itself. Then the player holds it up, and takes a photo of themselves with it ([`packages/game/src/catch.ts`](../../packages/game/src/catch.ts)). Bigger fish pay more.
 - After two to four fish, a spot is empty for two of the game's days of real time, so waiting from the menu doesn't refill it.
 - **Every fish goes back** (Luke, 2027-01-01). See [0035](0035-nobody-and-nothing-gets-hurt.md).
 - **Nothing longer than 1.5 m is caught** (Luke, 2027-01-01). Those are seen from a boat. This isn't built yet, and [0035](0035-nobody-and-nothing-gets-hurt.md) has the list.
@@ -44,7 +44,7 @@ Chosen option: "Random waits, and fish that move about and run out" (Luke, 2027-
 
 ### Confirmation
 
-[`src/play/nature.test.ts`](../../apps/web/src/play/nature.test.ts) and the fishing part of [`src/device/saves.test.ts`](../../apps/web/src/device/saves.test.ts).
+[`packages/game/src/nature.test.ts`](../../packages/game/src/nature.test.ts) and the fishing part of [`src/device/saves.test.ts`](../../apps/web/src/device/saves.test.ts).
 
 ## Pros and Cons of the Options
 
