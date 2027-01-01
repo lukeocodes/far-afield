@@ -80,6 +80,13 @@ await device.addInitScript(() => {
     return digest(kind, text)
   }
 })
+// Starts with the graphics turned down, as the game does itself when it can't keep up. GitHub's
+// machines have nothing to draw with, and a slow picture slows the game
+await device.addInitScript(() => {
+  try {
+    localStorage.setItem('far-afield-quality', `2@${Date.now()}`)
+  } catch {}
+})
 // Notes each animal's call that's played. Nothing else is made at this rate
 await device.addInitScript(() => {
   const start = AudioBufferSourceNode.prototype.start
