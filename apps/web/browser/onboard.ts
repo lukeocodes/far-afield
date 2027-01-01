@@ -100,6 +100,15 @@ async function onboard(name: string, engine: BrowserType, device: string) {
     await fits()
     await page.keyboard.press('Escape', { delay: 60 })
     await page.locator('.sheet .menu').waitFor()
+    // Opening it again before the browser says it closed mustn't leave it blank
+    await page.evaluate(() => {
+      document.querySelector<HTMLElement>('.sheet .close')?.click()
+      const key = { key: 'Escape', code: 'Escape', bubbles: true }
+      for (const type of ['keydown', 'keyup'])
+        document.body.dispatchEvent(new KeyboardEvent(type, key))
+    })
+    await page.waitForTimeout(200)
+    assert(await page.locator('.sheet .menu').isVisible(), 'The menu has something in it')
     await press(button('Close'))
     await page.locator('.sheet').waitFor({ state: 'hidden' })
     await fits()

@@ -61,6 +61,8 @@ function listOf(tabs: Tab[]) {
 export class Sheet {
   private readonly dialog = el('dialog', { className: 'sheet', tabIndex: -1 })
   private closed: (() => void) | undefined
+  /** It's closed, and the browser hasn't said so yet */
+  private ending = false
   private first: Options['onAction']
   private past: Options['past']
   /** What a key does while a panel's open. Says whether it did anything */
@@ -69,12 +71,7 @@ export class Sheet {
   constructor() {
     document.querySelector('#game')?.append(this.dialog)
     this.dialog.addEventListener('close', () => {
-      label(undefined)
-      this.dialog.replaceChildren()
-      indoors(false)
-      const { closed } = this
-      this.closed = undefined
-      closed?.()
+      if (!this.isOpen) this.end()
     })
     this.dialog.addEventListener('keydown', (event) => {
       event.stopPropagation()
@@ -96,6 +93,16 @@ export class Sheet {
     })
   }
 
+  private end() {
+    this.ending = false
+    label(undefined)
+    this.dialog.replaceChildren()
+    indoors(false)
+    const { closed } = this
+    this.closed = undefined
+    closed?.()
+  }
+
   get isOpen() {
     return this.dialog.open
   }
@@ -105,6 +112,8 @@ export class Sheet {
 
   /** Show a panel, replacing any that's open. */
   open(title: string, children: Child[], options: Options = {}) {
+    // Another can open before the browser says the last one closed
+    if (this.ending) this.end()
     const same = this.title === title
     const { store } = options
     const main = store ? 'floor' : 'inside'
@@ -183,6 +192,8 @@ export class Sheet {
   }
 
   close() {
-    if (this.dialog.open) this.dialog.close()
+    if (!this.isOpen) return
+    this.ending = true
+    this.dialog.close()
   }
 }
