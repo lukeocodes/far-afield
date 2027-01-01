@@ -1,0 +1,44 @@
+name: pull request
+
+# This runs main's copy of everything, and never anything from the pull request
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pull-request-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: |
+          mkdir "$FOUND"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files?per_page=100" \
+            --jq '.[] | .filename, (.previous_filename // empty)' > "$FOUND/files"
+          cp "$SAVES" "$FOUND/saves-before"
+          gh api "repos/$GITHUB_REPOSITORY/contents/$SAVES?ref=$HEAD" \
+            -H 'accept: application/vnd.github.raw+json' > "$FOUND/saves-after"
+          node .github/scripts/pull-request.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SAVES: apps/web/src/play/save.ts
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          TITLE: ${{ github.event.pull_request.title }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          CHANGED: ${{ github.event.pull_request.changed_files }}
+          FOUND: ${{ runner.temp }}/found
