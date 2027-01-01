@@ -1,0 +1,46 @@
+name: clear previews
+
+# Deletes a preview and its games when its pull request closes. Once a day it looks for any that were
+# missed, because GitHub doesn't start this when a workflow closes one
+on:
+  pull_request_target:
+    types: [closed]
+  schedule:
+    - cron: "47 6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: clear-previews
+
+jobs:
+  clear:
+    # Nothing to clear in a copy of this repository, or before previews are set up
+    if: vars.NETLIFY_SITE != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: preview
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          OPEN=$(gh pr list --state open --limit 1000 --json number --jq 'if length == 0 then "none" else map(.number | tostring) | join(" ") end')
+          export OPEN
+          node scripts/deploy/clear-previews.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          SITE: ${{ vars.NETLIFY_SITE }}
