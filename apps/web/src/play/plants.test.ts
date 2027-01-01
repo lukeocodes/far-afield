@@ -1,7 +1,7 @@
+import { drawLiving } from '@far-afield/drawing/living'
+import { SHAPES } from '@far-afield/drawing/shapes'
 import { gameData, readSeeds } from '@far-afield/world-data/read'
 import { describe, expect, it } from 'vitest'
-import { drawLiving } from '../art/living'
-import { SHAPES } from '../art/shapes'
 import { guideTo, landAt, whereIs } from './data'
 
 const data = gameData(readSeeds())

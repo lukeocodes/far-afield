@@ -1,4 +1,4 @@
-import { paint } from '../../web/src/art/pen.ts'
+import { paint } from '@far-afield/drawing/pen'
 import type { Drawn } from './recipe.ts'
 import { frameOf } from './svg.ts'
 

@@ -1,0 +1,14 @@
+{
+  "name": "@far-afield/drawing",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@far-afield/world": "workspace:*"
+  }
+}

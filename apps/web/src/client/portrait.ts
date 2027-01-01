@@ -1,6 +1,6 @@
-import { paint } from '../art/pen.ts'
-import type { Looks } from '../art/person.ts'
-import { type Facing, person } from '../art/person.ts'
+import { paint } from '@far-afield/drawing/pen'
+import type { Looks } from '@far-afield/drawing/person'
+import { type Facing, person } from '@far-afield/drawing/person'
 import { el } from './dom.ts'
 
 /** Someone's portrait, to show how they look */

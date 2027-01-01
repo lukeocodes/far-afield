@@ -5,7 +5,7 @@
 ## Clothes
 
 1. Add a row to `kit.csv` with `wear` as its kind.
-2. In the last column, say what it looks like, such as `hat=cap hatColour=red`. Something with several pieces is an outfit, and each piece can be worn with anything else. The choices are in `CHOICES` in [`person.ts`](../../apps/web/src/art/person.ts).
+2. In the last column, say what it looks like, such as `hat=cap hatColour=red`. Something with several pieces is an outfit, and each piece can be worn with anything else. The choices are in `CHOICES` in [`person.ts`](../../packages/drawing/src/person.ts).
 3. Pick its shop:
 
    | `shop`    | Where it is                                                 |
@@ -18,7 +18,7 @@
 If it's a new shape, and not only a new colour:
 
 1. Add it to `CHOICES`, and draw it there. Each part says how near it is from every side, and the nearest is drawn last. Give yours a depth too.
-2. Draw how it looks in a shop, in `WEAR` in [`things.ts`](../../apps/web/src/art/things.ts).
+2. Draw how it looks in a shop, in `WEAR` in [`things.ts`](../../packages/drawing/src/things.ts).
 3. Look at it from all eight sides, and on someone in a wheelchair.
 
 ## A badge

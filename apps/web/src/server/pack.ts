@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util'
 import { brotliCompressSync, brotliDecompressSync } from 'node:zlib'
-import type { Looks } from '../art/person.ts'
+import type { Looks } from '@far-afield/drawing/person'
 import type { Photo, Snapped } from '../play/save.ts'
 
 /**

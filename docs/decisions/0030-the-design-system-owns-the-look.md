@@ -36,7 +36,7 @@ Chosen option: "A design system kept outside the code" ([#36](https://github.com
 Chosen option: "MIT for the code, CC0 for what the graphics maker makes, and all rights reserved for the brand". It's how Life's own logo and mascot are already treated in life-games.
 
 - All rights reserved covers the drawn name, the icon and the link preview. [`public/LICENSE`](../../apps/web/public/LICENSE) and [`src/invite/LICENSE`](../../apps/web/src/invite/LICENSE) say so. Running the game on your own machine with them is fine.
-- Badges, and everything in `src/art`, are MIT like the code. So is our own data in the seeds. Other people's data and the font keep their own licences.
+- Badges, and everything in `packages/drawing`, are MIT like the code. So is our own data in the seeds. Other people's data and the font keep their own licences.
 - Anyone using the graphics maker's pictures is asked for a link back, and doesn't have to give one (Luke, 2027-01-01).
 - **One list of sources makes both `CREDITS.md` and the game's Credits page** (Luke, 2027-01-01), so that they can't differ.
 - Copies live in [`public`](../../apps/web/public) and [`src/client/badges`](../../apps/web/src/client/badges). A new achievement needs a badge named after its id, and gets a plain one until then.

@@ -35,13 +35,13 @@ There are 676 animals in the open places alone, and hundreds of trees, flowers a
 Chosen option: "A base for each real kind of animal, with any coat on any body". Luke: horse, zebra, mustang and unicorn are one base, and "I never intended '4 leg base' to be a base" (2027-01-01).
 
 - An animal is a line in [`wild.csv`](../../packages/world-data/base/wild.csv) with a body, some features and colours. `lioness pattern=rosettes` is a leopard.
-- [`src/art/patterns.ts`](../../apps/web/src/art/patterns.ts) has the coats, and [`src/art/shapes.ts`](../../apps/web/src/art/shapes.ts) lists every base and every choice it has.
+- [`packages/drawing/src/patterns.ts`](../../packages/drawing/src/patterns.ts) has the coats, and [`packages/drawing/src/shapes.ts`](../../packages/drawing/src/shapes.ts) lists every base and every choice it has.
 - Any species can have males and females drawn. See [0036](0036-official-animals-and-both-sexes.md).
 - Marks and sizes vary a little for each one, by chance that always comes out the same.
 
-Chosen option for plants: "Base trunks, leaves, bark, blossom and fruit" (Luke, 2026-12-31). Each is a line in [`plants.csv`](../../packages/world-data/base/plants.csv), and grasses and flowers have blades, stems and heads. [`src/art/living.ts`](../../apps/web/src/art/living.ts) draws anything alive from its line, and the season changes it.
+Chosen option for plants: "Base trunks, leaves, bark, blossom and fruit" (Luke, 2026-12-31). Each is a line in [`plants.csv`](../../packages/world-data/base/plants.csv), and grasses and flowers have blades, stems and heads. [`packages/drawing/src/living.ts`](../../packages/drawing/src/living.ts) draws anything alive from its line, and the season changes it.
 
-**The graphics maker uses the same drawings**, so that anyone can make their own (Luke, 2026-12-31). It's its own app and command, in `apps/graphics-maker`, and uses `src/art` as it is ([#9](https://github.com/lukeocodes/life-games/pull/9)). What it makes is CC0. The code stays MIT.
+**The graphics maker uses the same drawings**, so that anyone can make their own (Luke, 2026-12-31). It's its own app and command, in `apps/graphics-maker`, and uses `packages/drawing` as it is ([#9](https://github.com/lukeocodes/life-games/pull/9)). What it makes is CC0. The code stays MIT.
 
 ### Consequences
 

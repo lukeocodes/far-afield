@@ -1,5 +1,5 @@
-import type { Box } from '../../web/src/art/box.ts'
-import { escaped, paintOf, writeMarks } from '../../web/src/art/svg.ts'
+import type { Box } from '@far-afield/drawing/box'
+import { escaped, paintOf, writeMarks } from '@far-afield/drawing/svg'
 import type { Drawn } from './recipe.ts'
 
 export type SvgOptions = {

@@ -1,4 +1,4 @@
-import type { Looks } from '../art/person.ts'
+import type { Looks } from '@far-afield/drawing/person'
 
 /** What someone has on that keeps the rain off, and the water out while they wade */
 export type Dry = { rain: boolean; water: boolean }

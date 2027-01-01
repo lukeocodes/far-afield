@@ -1,5 +1,5 @@
+import type { Drawings } from '@far-afield/drawing/beasts'
 import type { Topology } from '@far-afield/world-data/types'
-import type { Drawings } from '../art/beasts.ts'
 import type { Guide } from '../play/data.ts'
 import type { Me } from '../play/play.ts'
 import type { Api } from './api.ts'

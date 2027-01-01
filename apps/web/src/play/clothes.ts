@@ -1,7 +1,7 @@
+import type { Looks } from '@far-afield/drawing/person'
+import { CHOICES, isMany } from '@far-afield/drawing/person'
+import { DYES } from '@far-afield/drawing/things'
 import type { KitSeed } from '@far-afield/world-data/types'
-import type { Looks } from '../art/person.ts'
-import { CHOICES, isMany } from '../art/person.ts'
-import { DYES } from '../art/things.ts'
 import type { Save } from './save.ts'
 
 /**

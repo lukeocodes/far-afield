@@ -1,6 +1,6 @@
+import type { Drawings } from '@far-afield/drawing/beasts'
+import { paint } from '@far-afield/drawing/pen'
 import type { AnimalSeed } from '@far-afield/world-data/types'
-import type { Drawings } from '../art/beasts.ts'
-import { paint } from '../art/pen.ts'
 import { pictureOf } from './scene.ts'
 
 /** Draw an animal as big as the canvas allows, or just its outline in one colour. */

@@ -1,4 +1,4 @@
-import type { Facing } from '../art/person.ts'
+import type { Facing } from '@far-afield/drawing/person'
 
 /** Where someone was standing when they pressed Reload */
 export type Standing = { place: string; x: number; y: number; facing: Facing; wet?: number }

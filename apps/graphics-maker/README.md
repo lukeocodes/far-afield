@@ -142,7 +142,7 @@ pnpm draw --all --out everything        # All of it
 
 ## Change the maker
 
-The art is the game's, in [`apps/web/src/art`](../web/src/art). Coat patterns are in `patterns.ts`, and go on any animal. To add a base, or a new word for one, draw it there and list it in `shapes.ts`. The page and the command line both read that list.
+The game draws with the same code, in [`packages/drawing`](../../packages/drawing/src). Coat patterns are in `patterns.ts`, and go on any animal. To add a base, or a new word for one, draw it there and list it in `shapes.ts`. The page and the command line both read that list.
 
 `src/kept.ts` lists the pictures above. After changing it, or a drawing, run `pnpm draw --kept` to draw them and this page's tables again. A test fails if you forget.
 

@@ -113,7 +113,7 @@ export type PlantSeed = {
   id: string
   name: string
   scientific: string
-  /** Read by `src/art/living.ts`, with colours for bark, leaves, blossom, fruit and autumn */
+  /** Read by `packages/drawing/src/living.ts`, with colours for bark, leaves, blossom, fruit and autumn */
   look: string
   colours: string[]
   biomes: string[]

@@ -13,6 +13,7 @@
     "test:onboarding": "node browser/onboard.ts"
   },
   "dependencies": {
+    "@far-afield/drawing": "workspace:*",
     "@far-afield/life": "workspace:*",
     "@far-afield/world": "workspace:*",
     "@far-afield/world-data": "workspace:*",

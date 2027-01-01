@@ -35,7 +35,7 @@ Chosen option: "Parts that each know how near they are". Depending on the order 
 
 Chosen option: "Things to buy or earn" ([#57](https://github.com/lukeocodes/life-games/pull/57)).
 
-- [`src/art/person.ts`](../../apps/web/src/art/person.ts) has every choice in `CHOICES`, and [`src/art/bike.ts`](../../apps/web/src/art/bike.ts) has the bicycle.
+- [`packages/drawing/src/person.ts`](../../packages/drawing/src/person.ts) has every choice in `CHOICES`, and [`packages/drawing/src/bike.ts`](../../packages/drawing/src/bike.ts) has the bicycle.
 - **The editor never asks for a gender** (Luke's decision). It has builds, heights, faces and hair, and any of them go together. Using a wheelchair or a stick is a choice like the others, and a wheelchair gets a wheel turned by hand where others get a bicycle.
 - Choices are shown as pictures of the player with each one on, not as names ([#29](https://github.com/lukeocodes/life-games/pull/29)).
 - **Body, hair and face are chosen once**, when a game begins, to make creating a character meaningful (Luke, 2027-01-01). After that only clothes change.
@@ -52,7 +52,7 @@ Chosen option: "Things to buy or earn" ([#57](https://github.com/lukeocodes/life
 
 ### Confirmation
 
-[`src/art/person.test.ts`](../../apps/web/src/art/person.test.ts) checks that left and right match and that nothing covers a hand or a face. [`src/play/clothes.test.ts`](../../apps/web/src/play/clothes.test.ts) checks that everything for sale can be drawn, and that people only wear what they own.
+[`packages/drawing/src/person.test.ts`](../../packages/drawing/src/person.test.ts) checks that left and right match and that nothing covers a hand or a face. [`src/play/clothes.test.ts`](../../apps/web/src/play/clothes.test.ts) checks that everything for sale can be drawn, and that people only wear what they own.
 
 ## Pros and Cons of the Options
 
