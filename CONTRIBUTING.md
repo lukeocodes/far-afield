@@ -54,6 +54,8 @@ pnpm test
 
 Keep each PR to one small job, and add a test if you changed any code. Give it a title such as `fix: move the otters to the coast`.
 
+A PR that's quiet for two weeks gets a warning, and closes a week later. Say so if you need longer.
+
 Only Luke changes anything in `.github` or `scripts/deploy`.
 
 ## Using AI

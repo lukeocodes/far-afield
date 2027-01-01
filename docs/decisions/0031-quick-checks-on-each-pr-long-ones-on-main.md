@@ -36,8 +36,9 @@ On every push to a pull request, all of these have to pass:
 - The title is a Conventional Commit, such as `feat: add otters`.
 - Nobody but Luke has changed `.github` or `scripts/deploy`. This check runs from `main`'s copy of the workflow, so a pull request can't edit it out.
 
-After every merge to `main`, `test:browser` plays all of the game and `test:keys` plays with only a keyboard. A failure opens one issue, and the next run that passes closes it. They run again on each release's pull request, which can't be merged if they fail.
+After every merge to `main`, [`play-through.yml`](../../.github/workflows/play-through.yml) runs the long ones: `test:browser` plays all of the game and `test:keys` plays with only a keyboard. A failure opens one issue, and the next run that passes closes it. They run again on each release's pull request, which can't be merged if they fail.
 
+- A pull request that's been quiet for 14 days gets a warning, and closes at 21 ([`quiet-prs.yml`](../../.github/workflows/quiet-prs.yml)).
 - Every change goes through a pull request, Luke's included. They're squashed into one commit, and commits are signed.
 - Workflows on a pull request from outside wait for approval, and never get secrets.
 - Rules are written so that they can be tested without a browser, which is why `src/play` and `src/world` know nothing about the page.
