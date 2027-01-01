@@ -1,5 +1,5 @@
 /** Sent with every page and file. `frame-ancestors` is what keeps the game on Life. */
-export const headersFor = (lifeOrigin: string) => ({
+export const headersFor = (lifeOrigin: string, live: boolean) => ({
   'content-security-policy': [
     "default-src 'none'",
     "script-src 'self'",
@@ -15,4 +15,6 @@ export const headersFor = (lifeOrigin: string) => ({
   ].join('; '),
   'referrer-policy': 'no-referrer',
   'x-content-type-options': 'nosniff',
+  // Staging and previews aren't for anyone to find
+  ...(live ? {} : { 'x-robots-tag': 'noindex' }),
 })

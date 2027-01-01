@@ -22,23 +22,25 @@ You don't have to credit us, but we'd love it if you did. Please link to https:/
    | `LIFE_CLIENT_ID`     | Any word                                                                     |
    | `LIFE_CLIENT_SECRET` | Any word                                                                     |
    | `SESSION_SECRET`     | At least 32 random characters, such as what `openssl rand -hex 32` gives you |
+   | `SAVES`              | `blobs`                                                                      |
 
-   The first four are for playing inside [Life](https://lifespace.social). Your copy won't be, but the server won't start without them.
+   The ones that start with `LIFE` are for playing inside [Life](https://lifespace.social). Your copy won't be, but the server won't start without them.
 
 3. Deploy it, and open `/api/health` on your site. It says `{"ok":true}` when saves are working.
 
-Saves go in Netlify's own storage, which needs no setting up. With that, people only see their own score.
+`SAVES` puts them in Netlify's own storage, which needs no setting up. With that, people only see their own score.
 
 ## Add a leaderboard
 
 The leaderboard for everyone needs Postgres. Ours is on [Neon](https://neon.com).
 
 1. Make an empty database. The server makes its own tables.
-2. Add its connection string to Netlify as a secret called `DATABASE_URL`, and deploy again.
+2. Add its connection string to Netlify as a secret called `DATABASE_URL`.
+3. Take `SAVES` away, and deploy again.
 
-Games already in Netlify's storage move over when their players come back.
+Games already in Netlify's storage stay there, so do this before people start playing.
 
-If you turn on previews for PRs, give them their own `DATABASE_URL` and `SESSION_SECRET`, so that they never touch real games.
+If you turn on previews for PRs, set `SAVES` to `blobs:preview` for them and give them their own `SESSION_SECRET`, so that they never touch real games.
 
 ## Somewhere other than Netlify
 
