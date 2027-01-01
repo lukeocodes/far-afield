@@ -1,0 +1,12 @@
+{
+  "name": "@far-afield/deploy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15",
+    "rolldown": "1.5.1"
+  }
+}

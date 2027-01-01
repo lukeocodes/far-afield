@@ -60,8 +60,9 @@ Chosen option: "`main` goes to staging, and merging a release pull request puts 
 - **release-please keeps one pull request open** with the parts that changed and their next numbers. It has to pass every check, including the long ones and every build. Merging it makes the GitHub releases, and the same run puts out only those parts: the website, the apps, the world data or the graphics maker ([0038](0038-number-the-releases.md)).
 - **The graphics maker has a Netlify project of its own**, and goes live from `production` in the same way (Luke, 2027-01-01). It has no staging.
 - **To undo a release**, put the previous deploy back in Netlify, fix `main` and release again. If the world data was bad, revert it and release that ([0014](0014-world-data-comes-in-data-releases.md)). `production` never moves backwards, and a tag is never used twice.
-- **A label builds the commit that was there when it was added.** To build again, remove it and add it again. It works for anyone's pull request, forks included, once a maintainer has read the code. A fork's code is built in a job with no secrets, and another job deploys it.
-- A preview's saves are deleted when its pull request is merged or closed. A daily job catches any that were missed.
+- **A label builds the commit that was there when it was added.** To build again, remove it and add it again. It works for anyone's pull request, forks included, once a maintainer has read the code. The code is built in a job with no secrets, and another job deploys it without running it ([`preview.yml`](../../.github/workflows/preview.yml)).
+- **A preview never gets our real values.** It has a session secret of its own, made for each pull request, and Life doesn't know it. In Netlify, the real values are only for live and for the branch `main`.
+- A preview's saves are deleted when its pull request is merged or closed. So is the preview. A daily job catches any that were missed ([`clear-previews.yml`](../../.github/workflows/clear-previews.yml)).
 - Staging's address isn't shared, and a `noindex` header keeps crawlers away.
 - Staging and live refuse to start without a database ([0013](0013-back-games-up-to-postgres.md)).
 - The server and the page are deployed together. People update apps slowly, so **the server has to keep working with older ones**.
@@ -110,5 +111,5 @@ Staging, before each release. [`src/server/app.test.ts`](../../apps/web/src/serv
 
 ## Still open
 
-- **Build it.** Staging, the release workflow and previews by label don't exist yet.
+- **Add `preview-mobile`** when there are apps for it to build.
 - **What happens when a free plan runs out?** Nothing is planned. It will be dealt with over time (Luke, 2027-01-01). Running games on the device and fetching only what changed has already cut requests a lot.
