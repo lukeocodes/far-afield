@@ -3,7 +3,7 @@
 # In Netlify, set the package directory to apps/web. Paths here start at the
 # top of the repository, because that's where pnpm has to install from.
 [build]
-  command = "pnpm --filter @life-apps/web build"
+  command = "pnpm --filter @far-afield/web build"
   publish = "apps/web/dist/page"
   # Each release costs credits, so skip one when nothing the game is made of has changed. It still
   # builds the first time, and when someone asks for the same commit again
