@@ -206,6 +206,18 @@ async function walkTo(id: string, to: { x: number; y: number }, close = 40) {
   throw new Error(`Couldn't walk to ${JSON.stringify(to)} on ${id}`)
 }
 
+/** Shuffle sideways until they're in line with something. A slow machine overshoots when it walks. */
+async function lineUp(id: string, x: number, close = 10) {
+  const { land } = mapOf(id)
+  for (let tries = 0; tries < 60; tries++) {
+    const me = await standing(land.size)
+    if (Math.abs(me.x - x) < close) return
+    await tap(me.x < x ? 'ArrowRight' : 'ArrowLeft')
+    await page.waitForTimeout(150)
+  }
+  throw new Error(`Couldn't line up with ${x} on ${id}`)
+}
+
 async function open() {
   await page.goto(`${LIFE}/games/far-afield`)
   await press('Play')
@@ -403,6 +415,7 @@ try {
     const box = await view.boundingBox()
     assert(box)
     await walkTo('GB-ENG-T1', { x: door.x, y: door.y + 40 }, 30)
+    await lineUp('GB-ENG-T1', door.x)
     assert(!(await sheet.isVisible()))
     await page.keyboard.down('w')
     await sheet.getByText('Camera shop').waitFor()
