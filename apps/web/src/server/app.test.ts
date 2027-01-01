@@ -393,6 +393,69 @@ describe('copies in the cloud', () => {
   })
 })
 
+describe('what arrives', () => {
+  /** A real save, as the page sent it */
+  async function sending() {
+    const { home, key } = await begun()
+    await home.backUp()
+    const session = (await post('session', { provider: 'direct', key })).session
+    const { save, rev } = await post('restore', {}, session)
+    const good = { rev, device: 'a device', save, photos: [], proofs: [] }
+    return { session, good }
+  }
+
+  it('is kept whole, even where the spec doesn’t mention it', async () => {
+    const { session, good } = await sending()
+    const save = { ...good.save, coins: 4321, later: { on: true } }
+    expect((await post('backup', { ...good, save }, session)).status).toBe(200)
+    expect((await post('restore', {}, session)).save).toEqual(save)
+  })
+
+  it('is refused if it isn’t what the spec says, and nothing’s lost', async () => {
+    const { session, good } = await sending()
+    const bad: [string, unknown][] = [
+      ['rev', 1],
+      ['device', ''],
+      ['device', 'x'.repeat(65)],
+      ['device', undefined],
+      ['save', null],
+      ['save', { ...good.save, v: 2 }],
+      ['save', { v: 1 }],
+      ['photos', 'none'],
+      ['photos', Array(501).fill({ n: 1 })],
+      ['proofs', Array(501).fill({})],
+      ['game', 7],
+      ['game', '1'],
+    ]
+    for (const [name, value] of bad)
+      expect(await post('backup', { ...good, [name]: value }, session), name).toEqual({
+        status: 400,
+        error: 'bad_request',
+      })
+    for (const body of [[], null, 1, { game: 0 }])
+      expect((await post('board', body, session)).status).toBe(400)
+    expect((await post('delete', { sure: 'yes' }, session)).status).toBe(400)
+    expect((await post('restore', {}, session)).save).toEqual(good.save)
+  })
+
+  it('only loses the parts that are no good', async () => {
+    const { session, good } = await sending()
+    const body = {
+      ...good,
+      name: 7,
+      base: null,
+      build: 3,
+      photos: [null, 'photo', { n: 'one' }, { n: 1, made: 'up' }],
+      proofs: [null, 4, { at: 'noon' }, { at: Date.now(), points: 2 }],
+      save: { ...good.save, coins: 99 },
+    }
+    expect((await post('backup', body, session)).status).toBe(200)
+    expect((await post('restore', {}, session)).save.coins).toBe(99)
+    const unknown = { provider: 'direct', key: null, platform: 'a fridge' }
+    expect((await post('session', unknown)).status).toBe(200)
+  })
+})
+
 describe('the leaderboard', () => {
   /** Everything a device would send, for someone to change first */
   async function sending() {

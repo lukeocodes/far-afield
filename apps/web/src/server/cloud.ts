@@ -19,8 +19,6 @@ import type { Standing, Store } from './store.ts'
 
 const LONGEST_SAVE = 300_000
 const LONGEST_PHOTO = 3000
-/** With some to spare over what `src/device/saves.ts` sends */
-const MOST = 500
 /** Photos to bring back at a time */
 const PAGE = 1000
 /** Releases of the base data to remember, because one takes a moment to read */
@@ -90,18 +88,7 @@ export function createCloud(store: Store, bases: Bases, clock: () => number) {
     },
 
     async backUp(who: Who, { rev, device, save, photos, proofs }: Backup) {
-      if (
-        typeof rev !== 'string' ||
-        typeof device !== 'string' ||
-        !device ||
-        device.length > 64 ||
-        !isSave(save) ||
-        !Array.isArray(photos) ||
-        !Array.isArray(proofs) ||
-        photos.length > MOST ||
-        proofs.length > MOST
-      )
-        throw new Refusal(400, 'bad_request')
+      if (!isSave(save)) throw new Refusal(400, 'bad_request')
       const now = clock()
       const before = await standingOf(who)
       const there = await store.glance(who.id)
@@ -157,11 +144,10 @@ export function createCloud(store: Store, bases: Bases, clock: () => number) {
   }
 }
 
-const isSave = (save: unknown): save is Save => {
-  const some = save as Partial<Save> | null
+/** `asked.ts` has checked the rest. This is what the server itself reads out of a save. */
+const isSave = (save: Save) => {
+  const some: Partial<Save> = save
   return (
-    typeof some === 'object' &&
-    some?.v === 1 &&
     Number.isInteger(some.counts?.photos) &&
     Array.isArray(some.film?.shots) &&
     typeof some.best === 'object' &&
