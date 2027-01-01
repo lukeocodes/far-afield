@@ -94,6 +94,6 @@ Two things fall short of "entirely", from reading the code:
 
 Also:
 
-- **Write the page that says what's kept.** There isn't one.
+- **Write the page that says what's kept.** There isn't one. [#17](https://github.com/lukeocodes/far-afield/issues/17)
 - **Set up the check.** The health address is there, but nothing calls it yet.
 - Nobody has looked at how long the database's own history keeps deleted rows.

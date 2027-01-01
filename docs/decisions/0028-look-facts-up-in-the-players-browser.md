@@ -81,5 +81,5 @@ Chosen options: "The player's own browser asks" and "A book with scenes of each 
 
 ## Still open
 
-- **Leave those sections out.** `WORTH_READING` in [`src/client/library.ts`](../../apps/web/src/client/library.ts) still lets in an animal's breeding, reproduction and hunting, and `WORTH_READING_OF_PLACES` lets in a place's history and culture.
+- **Leave those sections out.** `WORTH_READING` in [`src/client/library.ts`](../../apps/web/src/client/library.ts) still lets in an animal's breeding, reproduction and hunting, and `WORTH_READING_OF_PLACES` lets in a place's history and culture. [#50](https://github.com/lukeocodes/far-afield/issues/50)
 - Which headings count as political hasn't been decided. Choosing by heading also can't catch a sentence in an article's opening, which is always shown.

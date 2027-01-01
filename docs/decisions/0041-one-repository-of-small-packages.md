@@ -60,7 +60,7 @@ Chosen options: "Apps, services and packages, as in Life" and "Move the code fir
 - Good, because a mobile app can carry the page without the server.
 - Good, because the graphics maker no longer depends on the game.
 - Bad, because there are more folders to learn.
-- Bad, because `packages/life` and `packages/dev` are copies, and can drift from the ones in life-games.
+- Bad, because `packages/life` and `packages/dev` are copies of the ones in life-games. Each repository changes its own, and nothing keeps them in step.
 
 ### Confirmation
 
@@ -80,4 +80,3 @@ Chosen options: "Apps, services and packages, as in Life" and "Move the code fir
 ## Still open
 
 - **Split it.** The links in these records change with each step.
-- How the two copies of `packages/life` stay in step.

@@ -53,4 +53,4 @@ Chosen options: "Written for each player" and "Real flights, trains and boats".
 
 ## Still open
 
-- No route is marked as checked, and some have no source.
+- No route is marked as checked, and some have no source. [#39](https://github.com/lukeocodes/far-afield/issues/39)
