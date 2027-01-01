@@ -1,12 +1,4 @@
-import type {
-  BackedUp,
-  Backup,
-  Checked,
-  CloudGame,
-  Copy,
-  Restored,
-  Standing,
-} from '@far-afield/api-spec/answers'
+import type { BackedUp, Backup, CloudGame, Restored } from '@far-afield/api-spec/types'
 import { dataOf, openBase } from '@far-afield/game/base'
 import { NUMBERS, ownerOf, saveIdOf } from '@far-afield/game/games'
 import { createNature, type Nature } from '@far-afield/game/nature'
@@ -15,9 +7,9 @@ import type { Proof } from '@far-afield/game/proof'
 import { Refusal } from '@far-afield/game/refusal'
 import type { Photo, Save } from '@far-afield/game/save'
 import type { Bases } from './bases.ts'
-import { check, nothingChecked, scoreOf } from './check.ts'
+import { type Checked, check, nothingChecked, scoreOf } from './check.ts'
 import { pack } from './pack.ts'
-import type { Store } from './store.ts'
+import type { Standing, Store } from './store.ts'
 
 /**
  * Copies of games in the cloud, so that people can get theirs back. The device has the real one and

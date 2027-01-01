@@ -1,5 +1,5 @@
-import type { Board, Line } from '@far-afield/api-spec/answers'
 import { RELEASE } from '@far-afield/api-spec/build'
+import type { Board, Line } from '@far-afield/api-spec/types'
 import { habitatOf, whereIs } from '@far-afield/game/data'
 import { PLATFORMS } from '@far-afield/game/platform'
 import { jobsOn, type Photo, progressOf, progressOfJob } from '@far-afield/game/save'

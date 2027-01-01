@@ -1,5 +1,5 @@
-import type { BackedUp, CloudGame, Restored, SignedIn } from '@far-afield/api-spec/answers'
 import { BUILD } from '@far-afield/api-spec/build'
+import type { BackedUp, CloudGame, Restored, SignedIn } from '@far-afield/api-spec/types'
 import { dataOf, openBase } from '@far-afield/game/base'
 import { NUMBERS, saveIdOf } from '@far-afield/game/games'
 import { createPlay, type Me, type Playing } from '@far-afield/game/play'
@@ -249,7 +249,7 @@ export async function createHome({ provider, api, disk, base, onNewer, onClash }
       sentAt = Date.now()
       const { save, photos, proofs, backed } = bundle
       try {
-        const done = await api.call<BackedUp & { newer: boolean }>('backup', {
+        const done = await api.call<BackedUp>('backup', {
           game,
           rev: backed?.rev ?? '',
           device,

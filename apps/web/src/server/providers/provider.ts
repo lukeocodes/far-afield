@@ -1,4 +1,4 @@
-import type { Person } from '@far-afield/api-spec/answers'
+import type { Person } from '@far-afield/api-spec/types'
 import type { Platform } from '@far-afield/game/platform'
 
 /** What a provider knows about someone once they've signed in */

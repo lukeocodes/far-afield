@@ -2,6 +2,7 @@
 
 import { readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
+import * as spec from '@far-afield/api-spec/generated/zod.gen'
 import { pretendLife } from '@far-afield/dev/pretend-life'
 import { dataOf, openBase } from '@far-afield/game/base'
 import { idOf, makeKey } from '@far-afield/game/key'
@@ -15,6 +16,7 @@ import type { Files } from '@far-afield/world-data/files'
 import { baseFiles } from '@far-afield/world-data/plugin'
 import { readSeeds } from '@far-afield/world-data/read'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import * as z from 'zod'
 import { createApi } from '../client/api.ts'
 import { type Arrival, createHome, type Which } from '../client/home.ts'
 import { latestBase } from '../device/base.ts'
@@ -63,8 +65,45 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 const later = (ms: number) => vi.setSystemTime(Date.now() + ms)
 
-const send: typeof fetch = async (url, init) =>
-  app(new Request(`https://far-afield.test${url}`, { ...init, duplex: 'half' } as RequestInit))
+const send: typeof fetch = async (url, init) => {
+  const request = new Request(`https://far-afield.test${url}`, {
+    ...init,
+    duplex: 'half',
+  } as RequestInit)
+  const response = await app(request)
+  await fitsSpec(new URL(request.url).pathname, response.clone())
+  return response
+}
+
+/** What `openapi.yaml` says each can be asked, and what it answers */
+const SPEC: Record<string, { body?: z.ZodType; answer: z.ZodType }> = {
+  '/api/session': { body: spec.zSignInBody, answer: spec.zSignInResponse },
+  '/api/backup': { body: spec.zBackUpBody, answer: spec.zBackUpResponse },
+  '/api/restore': { body: spec.zRestoreBody, answer: spec.zRestoreResponse },
+  '/api/delete': { body: spec.zDeleteGameBody, answer: spec.zDeleteGameResponse },
+  '/api/board': { body: spec.zGetBoardBody, answer: spec.zGetBoardResponse },
+  '/api/base': { answer: spec.zGetLatestDataResponse },
+  '/api/health': { answer: spec.zGetHealthResponse },
+}
+
+/** Every answer in these tests has to be what the spec says, with nothing that it doesn't mention */
+async function fitsSpec(path: string, response: Response) {
+  const says = SPEC[path]?.answer
+  if (!says) return
+  const answer = await response.json()
+  if (!response.ok) spec.zProblem.parse(answer)
+  else (says instanceof z.ZodObject ? z.strictObject(says.shape) : says).parse(answer)
+}
+
+/** And so does everything that the real page sends */
+async function asksAsSpec(path: string, sent: unknown) {
+  const says = SPEC[path]?.body
+  if (!says) return
+  const unpacked =
+    sent instanceof Blob ? sent.stream().pipeThrough(new DecompressionStream('gzip')) : sent
+  const body = await new Response(unpacked as BodyInit).json()
+  ;(says instanceof z.ZodObject ? z.strictObject(says.shape) : says).parse(body)
+}
 
 // biome-ignore lint/suspicious/noExplicitAny: tests look at whatever comes back
 type Answer = { status: number; error?: string; [name: string]: any }
@@ -100,8 +139,11 @@ async function playingOn(
   id = 'direct',
   which?: Which,
 ) {
-  const ask: typeof fetch = (url, init) =>
-    online.is ? send(url, init) : Promise.reject(new TypeError('Offline'))
+  const ask: typeof fetch = async (url, init) => {
+    if (!online.is) throw new TypeError('Offline')
+    await asksAsSpec(String(url), init?.body)
+    return send(url, init)
+  }
   const provider = {
     id,
     platform: id === 'life' ? ('life' as const) : ('browser' as const),
