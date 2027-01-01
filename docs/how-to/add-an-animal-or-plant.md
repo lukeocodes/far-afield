@@ -1,0 +1,41 @@
+# Add an animal or a plant
+
+[Open an issue](https://github.com/lukeocodes/far-afield/issues/new/choose) first. Then [run the game](run-the-game.md), so that you can see what you're adding.
+
+Files are in [`apps/web/seeds/base`](../../apps/web/seeds/base), and [`types.ts`](../../apps/web/src/seeds/types.ts) explains every column. Copy the row of something similar and change it.
+
+## An animal
+
+1. **Say what it is** with a row in `animals.csv`. Most are there already, with the countries they live in, so look first.
+2. **Put it in a country** with a row in `wild.csv`. This says which landscapes it's in, what kind of spot it uses, when it's about, how long it is and how shy. If it lives in two open countries, it needs a row for each.
+3. **Say how it looks** in the same row. `look` is a base and some features, and `colours` are in the base's own order. These show what you can choose:
+
+   ```sh
+   pnpm draw --shapes        # Every base
+   pnpm draw --shapes pony   # What one base can have
+   ```
+
+   Try it until it looks right. This saves a picture you can open:
+
+   ```sh
+   pnpm draw "pony pattern=stripes" --png
+   ```
+
+4. **Give it a call**, if it makes one people would notice. Follow [the guide to sounds](../../apps/web/tools/sounds/README.md). An animal with no row in `sounds.csv` is silent.
+5. **Check its article.** The game looks it up on Wikipedia by its scientific name. If that goes to the wrong page, put the right title in `articles.csv`.
+
+## A plant
+
+Add one row to `plants.csv`. It says how the plant looks, which landscapes and countries it grows in, whether it grows in the wild or in towns, and how common it is. `pnpm draw` works for plants too, and shows every season:
+
+```sh
+pnpm draw english-oak --png
+```
+
+## If nothing fits
+
+Every base stands for one real kind of animal, so a horse and a zebra share one. If yours isn't there, draw a new base in [`src/art`](../../apps/web/src/art) and list it in [`shapes.ts`](../../apps/web/src/art/shapes.ts). Coats are in [`patterns.ts`](../../apps/web/src/art/patterns.ts), and each of them goes on any animal.
+
+## Before you send it
+
+Run `pnpm test`, then find it in the game. Put your sources in the PR.

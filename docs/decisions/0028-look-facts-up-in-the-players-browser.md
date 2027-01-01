@@ -44,6 +44,7 @@ Chosen options: "The player's own browser asks" and "A book with scenes of each 
 - Real photos come from the article, with who took them and the licence ([`src/client/album.ts`](../../apps/web/src/client/album.ts)). Maps, flags and drawings are left out.
 - **An animal is only a shape until the player has photographed it.** Their photo then goes on top of the real one ([#42](https://github.com/lukeocodes/life-games/pull/42)).
 - There's a book for each country. Each area has a view with up to 16 animals it's known for, then pages for each kind, then two about the real place ([#44](https://github.com/lukeocodes/life-games/pull/44), [#46](https://github.com/lukeocodes/life-games/pull/46)).
+- [`src/play/area.ts`](../../apps/web/src/play/area.ts) picks those 16: what lives in few other areas first, then what's rare or big, and not too many of one kind.
 - Pressing any photo opens the page it belongs on ([#35](https://github.com/lukeocodes/life-games/pull/35)).
 
 ### Consequences

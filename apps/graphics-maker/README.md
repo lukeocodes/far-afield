@@ -148,4 +148,4 @@ The art is the game's, in [`apps/web/src/art`](../web/src/art). Coat patterns ar
 
 ## Put it on Netlify
 
-Make a project from the repository and set its **package directory** to `graphics-maker`. Leave the base directory empty. [`netlify.toml`](netlify.toml) has the rest. It's only files, so there's nothing to set up.
+Make a project from the repository and set its **package directory** to `apps/graphics-maker`. Leave the base directory empty. [`netlify.toml`](netlify.toml) has the rest. It's only files, so there's nothing to set up.

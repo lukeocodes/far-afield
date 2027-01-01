@@ -33,6 +33,7 @@ Chosen option: "Five levels" ([#23](https://github.com/lukeocodes/life-games/pul
 - If pictures keep coming late while someone walks, it goes down a level for a day. An iPhone in Low Power Mode halves its frames, which isn't the game being slow, so that doesn't count ([#38](https://github.com/lukeocodes/life-games/pull/38)).
 - It never picks Highest by itself, and never changes what someone chose.
 - At every level, things are drawn once and kept, whatever's out of view is left out, and nothing is drawn behind an open panel ([#18](https://github.com/lukeocodes/life-games/pull/18)).
+- **Every dot drawn makes a phone warmer.** Nothing is blurred on every frame, the shadows of what stands still are drawn about ten times a second, and the canvas is called as few times as possible.
 
 ### Consequences
 

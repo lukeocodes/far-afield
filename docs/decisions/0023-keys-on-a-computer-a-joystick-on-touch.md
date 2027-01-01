@@ -36,6 +36,8 @@ Chosen options: "Keys on a computer, and a joystick on a touch screen" ([#19](ht
 - The joystick appears wherever a thumb is held down and dragged. **A mouse never starts it, and pressing the map never walks anyone.**
 - `ACTIONS` in [`src/client/settings.ts`](../../apps/web/src/client/settings.ts) lists what keys do. People can change any of them, arrows, Enter and Escape included. So code asks `actionFor` and `keyFor`, and never looks for a key by name. Tab stays with the browser.
 - In a panel, [`src/client/reach.ts`](../../apps/web/src/client/reach.ts) finds real buttons, links and fields by itself, moves between them and can show a key on each.
+- A button with its own key is an action wrapped in `keyed`. What can be pressed is always a real button, link or field, or `reach.ts` can't find it.
+- On a phone, whatever lies over the map lets a thumb through, unless it's a button. So the joystick works there too.
 - M opens the map of where someone is. The world map is in the menu (Luke, 2026-12-31).
 - Tools like Vimium see keys before the page does, so [`src/client/grip.ts`](../../apps/web/src/client/grip.ts) gives the focus to an empty object while people walk.
 - Two fingers zoom the camera, the globe and a country's map ([`src/client/gestures.ts`](../../apps/web/src/client/gestures.ts)). **There's always a button or a slider that does the same.**

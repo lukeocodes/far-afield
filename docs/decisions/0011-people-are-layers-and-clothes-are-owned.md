@@ -41,6 +41,7 @@ Chosen option: "Things to buy or earn" ([#57](https://github.com/lukeocodes/life
 - **Body, hair and face are chosen once**, when a game begins, to make creating a character meaningful (Luke, 2027-01-01). After that only clothes change.
 - A piece of clothing is a line of kind `wear` in [`kit.csv`](../../apps/web/seeds/base/kit.csv). Some can't be bought, and come with an achievement.
 - Clothes that do something, such as a rain jacket, only do it while they're worn.
+- A new part needs a depth of its own, whatever the order of the code. In a wheelchair, legs are kept apart, because the rest of someone sits lower.
 
 ### Consequences
 
