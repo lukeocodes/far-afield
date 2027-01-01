@@ -69,7 +69,7 @@ jobs:
       issues: write
     steps:
       - run: |
-          issue=$(gh issue list --state open --author 'app/github-actions' --json number,title \
+          issue=$(gh issue list --state open --author 'github-actions[bot]' --json number,title \
             --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")
           commit="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA"
           run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
