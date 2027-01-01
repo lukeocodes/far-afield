@@ -1,5 +1,5 @@
+import type { SignedIn } from '@far-afield/api-spec/answers'
 import { idOf, makeKey, readKey } from '@far-afield/game/key'
-import type { SignedIn } from '../../server/app.ts'
 import { type Api, ApiError } from '../api.ts'
 import { canAdd, isAdded } from '../full-screen.ts'
 import { profile } from '../profile.ts'

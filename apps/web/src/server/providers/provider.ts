@@ -1,8 +1,5 @@
+import type { Person } from '@far-afield/api-spec/answers'
 import type { Platform } from '@far-afield/game/platform'
-import type { Player } from '@far-afield/life/server'
-
-/** Who's playing. A name is empty if the page should ask for one. */
-export type Person = Pick<Player, 'id' | 'displayName'>
 
 /** What a provider knows about someone once they've signed in */
 export type Known = {

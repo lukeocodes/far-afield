@@ -1,16 +1,25 @@
+import type {
+  Backup,
+  Board,
+  CloudGame,
+  Line,
+  Person,
+  Ranked,
+  SignedIn,
+} from '@far-afield/api-spec/answers'
+import { BUILD } from '@far-afield/api-spec/build'
 import { FORMAT, type Release } from '@far-afield/game/base'
 import { NUMBERS, ownerOf, saveIdOf } from '@far-afield/game/games'
 import { nameFrom } from '@far-afield/game/name'
 import type { Platform } from '@far-afield/game/platform'
 import { Refusal } from '@far-afield/game/refusal'
 import { createSealer } from '@far-afield/life/seal'
-import { BUILD } from '../build.ts'
 import type { Bases } from './bases.ts'
-import { type Backup, type CloudGame, createCloud, type Who } from './cloud.ts'
+import { createCloud, type Who } from './cloud.ts'
 import { createDirect } from './providers/direct.ts'
 import { createLifeProvider } from './providers/life.ts'
-import type { Person, Provider } from './providers/provider.ts'
-import type { Ranked, Store } from './store.ts'
+import type { Provider } from './providers/provider.ts'
+import type { Store } from './store.ts'
 
 /**
  * The game's server: a function from a web Request to a web Response, so it runs on any host. The
@@ -34,32 +43,6 @@ type Session = {
   platform: Platform
   grant?: string | undefined
   player: Person
-}
-
-/**
- * `games` is what the cloud has of theirs. `copy` is the first of them, for pages from before there
- * could be more than one.
- */
-export type SignedIn = {
-  session: string
-  player: Person
-  now: number
-  build: string
-  games: CloudGame[]
-  copy?: CloudGame | undefined
-  /** To sign in with next time, if the provider gives one */
-  key?: string
-}
-/** One line of the leaderboard. Nobody's told anyone else's id. */
-export type Line = Omit<Ranked, 'player'> & { isYou: boolean }
-/** `scoreId` is for sharing a score wherever else it went, such as Life */
-export type Board = {
-  /** What they've chosen to be called on it, or nothing if they haven't yet */
-  name: string
-  score: number
-  top: Line[]
-  you?: Line
-  scoreId?: string
 }
 
 const LONGEST_BODY = 8_000

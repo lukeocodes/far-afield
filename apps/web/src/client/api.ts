@@ -1,5 +1,5 @@
+import type { SignedIn } from '@far-afield/api-spec/answers'
 import { Refusal } from '@far-afield/game/refusal'
-import type { SignedIn } from '../server/app.ts'
 import type { Provider } from './providers/provider.ts'
 
 /** Something our server wouldn't do, or that never reached it */

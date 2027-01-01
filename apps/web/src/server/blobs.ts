@@ -1,6 +1,7 @@
+import type { Standing } from '@far-afield/api-spec/answers'
 import type { Photo, Save } from '@far-afield/game/save'
 import { getStore } from '@netlify/blobs'
-import { type Listed, listed, rank, type Standing, type Store } from './store.ts'
+import { type Listed, listed, rank, type Store } from './store.ts'
 
 /**
  * Saves in Netlify Blobs, which come with every plan. Each player has one save, and it's only

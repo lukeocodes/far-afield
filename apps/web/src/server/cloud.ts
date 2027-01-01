@@ -1,3 +1,12 @@
+import type {
+  BackedUp,
+  Backup,
+  Checked,
+  CloudGame,
+  Copy,
+  Restored,
+  Standing,
+} from '@far-afield/api-spec/answers'
 import { dataOf, openBase } from '@far-afield/game/base'
 import { NUMBERS, ownerOf, saveIdOf } from '@far-afield/game/games'
 import { createNature, type Nature } from '@far-afield/game/nature'
@@ -5,39 +14,16 @@ import type { Platform } from '@far-afield/game/platform'
 import type { Proof } from '@far-afield/game/proof'
 import { Refusal } from '@far-afield/game/refusal'
 import type { Photo, Save } from '@far-afield/game/save'
-import type { Backed } from '../device/saves.ts'
 import type { Bases } from './bases.ts'
-import { type Checked, check, nothingChecked, scoreOf } from './check.ts'
+import { check, nothingChecked, scoreOf } from './check.ts'
 import { pack } from './pack.ts'
-import type { Standing, Store } from './store.ts'
+import type { Store } from './store.ts'
 
 /**
  * Copies of games in the cloud, so that people can get theirs back. The device has the real one and
  * every rule runs there, so a copy is kept as it comes. It belongs to one player and nobody else
  * ever sees it. Scores are another matter: see `check.ts`.
  */
-
-/** What a device sends. `rev` is the copy that it last knew about */
-export type Backup = {
-  rev: string
-  device: string
-  save: Save
-  photos: Photo[]
-  proofs: Proof[]
-}
-export type BackedUp = Omit<Backed, 'version'>
-/** What's in the cloud for someone, before they decide whether to bring it back */
-export type Copy = { rev: string; device: string }
-/** One of someone's games, with enough about it to pick it from a list */
-export type CloudGame = Copy & { game: number; at: number; coins: number; animals: number }
-/** `most` is how many numbers each page of photos covers */
-export type Restored = {
-  save: Save
-  name: string
-  photos: Photo[]
-  more: boolean
-  most: number
-} & BackedUp
 
 const LONGEST_SAVE = 300_000
 const LONGEST_PHOTO = 3000

@@ -32,7 +32,7 @@ Some people open the game inside Life, which knows who they are. Others open it 
 
 ## Decision Outcome
 
-Chosen option: "Providers". There are two, Life and Direct, in [`src/client/providers`](../../apps/web/src/client/providers) and [`src/server/providers`](../../apps/web/src/server/providers). To add another, write its two files, then add it to `here.ts`, to `createApp` and, if it puts the game in a frame, to `frame-ancestors` in `src/server/headers.ts`. Each puts its own name in front of its players' ids, apart from Life, so that two can never be the same.
+Chosen option: "Providers". There are two, Life and Direct, in [`src/client/providers`](../../apps/web/src/client/providers) and [`src/server/providers`](../../apps/web/src/server/providers). To add another, write its two files, then add it to `here.ts`, to `createApp` and, if it puts the game in a frame, to `frame-ancestors` in `packages/api-spec/src/headers.ts`. Each puts its own name in front of its players' ids, apart from Life, so that two can never be the same.
 
 Chosen option: "A save key that the browser makes", because it proves a game is someone's without us holding anything about them.
 
@@ -41,7 +41,7 @@ Chosen option: "A save key that the browser makes", because it proves a game is 
 - Direct players give a name, which stays in the browser except for the leaderboard.
 - Life players sign in with OAuth and PKCE through `@far-afield/life`, and skip the name.
 - **The session is a sealed note that the page carries**, because browsers block cookies in another site's frame.
-- Only Life may put the game in a frame (`frame-ancestors` in [`src/server/headers.ts`](../../apps/web/src/server/headers.ts)). The same file lets the page reach only us, Wikipedia and GBIF.
+- Only Life may put the game in a frame (`frame-ancestors` in [`packages/api-spec/src/headers.ts`](../../packages/api-spec/src/headers.ts)). The same file lets the page reach only us, Wikipedia and GBIF.
 - On an iPhone, a copy on the Home Screen starts with nothing but cookies. So there the save keys also go in one strict cookie, which the copy reads once and deletes ([#34](https://github.com/lukeocodes/life-games/pull/34)).
 
 ### Consequences

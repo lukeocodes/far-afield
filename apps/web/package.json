@@ -13,6 +13,7 @@
     "test:onboarding": "node browser/onboard.ts"
   },
   "dependencies": {
+    "@far-afield/api-spec": "workspace:*",
     "@far-afield/drawing": "workspace:*",
     "@far-afield/game": "workspace:*",
     "@far-afield/life": "workspace:*",

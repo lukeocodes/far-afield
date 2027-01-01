@@ -1,8 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import type { Ranked, Standing } from '@far-afield/api-spec/answers'
 import { ownerOf } from '@far-afield/game/games'
 import type { Platform } from '@far-afield/game/platform'
 import type { Photo, Save } from '@far-afield/game/save'
-import type { Checked } from './check.ts'
 
 /** A save, and a mark that changes whenever it does */
 export type Kept = { save: Save; version: string }
@@ -18,16 +18,6 @@ export const listed = (player: string, glance: Glance, at: number, save: Save): 
   coins: Number(save.coins) || 0,
   animals: Object.keys(save.best ?? {}).length,
 })
-
-/** What counts on the leaderboard for one player, and the checks behind it */
-export type Standing = {
-  name: string
-  /** Where they played last */
-  platform: Platform
-  score: number
-  checked: Checked
-}
-export type Ranked = Omit<Standing, 'checked'> & { player: string; rank: number }
 
 export type Store = {
   glance(player: string): Promise<Glance | undefined>
