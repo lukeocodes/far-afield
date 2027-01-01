@@ -36,6 +36,7 @@ Chosen option: "Show every place, and open them one by one", because Luke asked 
 - **Someone from there checks its music, flag and town drawings, by hand** (Luke, 2027-01-01). Nothing automatic stands in for that.
 - **Landmarks are older ones wherever recent buildings are protected** (Luke, 2027-01-01). Some countries, such as France, [limit commercial pictures of them](https://en.wikipedia.org/wiki/Freedom_of_panorama), and our drawings are free for anyone to sell.
 - **Achievements for seeing everywhere are for one country each** (Luke, 2027-01-01), so a new country never undoes one that someone has finished.
+- **The UK is the standard for the rest, Kenya included** (Luke, 2027-01-01). The skill [`firm-up`](../../.agents/skills/firm-up/SKILL.md) makes or corrects anything in the world from sources: a country, an area, a town, an animal. It holds what we learnt from the UK, so nobody has to work it out again.
 - Opening a place also means music for it ([0027](0027-make-every-sound-in-the-browser.md)), what lives and grows there, articles and views. The steps are in [`seeds/README.md`](../../apps/web/seeds/README.md).
 
 ### Consequences
@@ -51,6 +52,7 @@ Chosen option: "Show every place, and open them one by one", because Luke asked 
 ## Still open
 
 - Which place opens next hasn't been decided.
+- **Kenya isn't up to the UK's standard yet.** The script chose its 19 areas, and they have two landscapes between them. The UK has 53 areas, chosen by hand, in eleven.
 - **Animals' seasons have to be fixed before a place south of the equator opens**, other than those near it ([0040](0040-seasons-come-from-where-a-place-is.md)).
 - 95 of the 249 places have no official animal in `animals.csv`.
 - Nobody from the UK's nations or Kenya is recorded as having checked their music, flags or towns. Nobody has looked into whether the Kenyatta International Convention Centre, the one recent building among the landmarks that's open today, can be drawn freely.

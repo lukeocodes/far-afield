@@ -15,7 +15,7 @@ The game knows 249 places, over 2,800 maps, 1,705 animals, and plants, towns, pr
 
 - It's open source, so people should be able to read a fact and fix it.
 - Development needs made-up players, which must never reach the live game.
-- Many facts came from a script or from general knowledge, so it has to be plain which ones nobody has checked.
+- Many facts came from a script or from general knowledge, so they have to be easy to correct.
 
 ## Considered Options
 
@@ -30,10 +30,11 @@ Chosen option: "CSV and JSON files in the repository", which is what Luke asked 
 - [`seeds/base`](../../apps/web/seeds/base) is the world, and [`seeds/README.md`](../../apps/web/seeds/README.md) says what's in each file. [`seeds/test`](../../apps/web/seeds/test) is made up, and never used in production.
 - One line is one thing: an animal, a plant, a map, a coat or a price. Adding one seldom needs any code. Some columns hold lists today, and each list becomes a file of its own ([0014](0014-world-data-comes-in-data-releases.md)).
 - **What people read about an animal or a place isn't in the seeds.** It's loaded from Wikipedia when they open the page (Luke, 2027-01-01). See [0028](0028-look-facts-up-in-the-players-browser.md). The seeds hold what the game needs to run: where an animal lives, when it's about, how big and how shy it is.
-- A row marked `draft` was named by a script. In `decisions.csv` and `routes.csv`, `checked` says whether someone has compared it with its source.
+- A row marked `draft` was named by a script.
 - **The animal list was put together with AI** (Luke, 2027-01-01). Luke asked for free and open data. The sources we can name are the AI's general knowledge, GBIF (to check names, draft countries and add some animals) and Wikipedia's lists of national animals. No other list was written down. The seeds hold facts, and no article text.
 - Sources have to allow it. Outlines are Natural Earth's (public domain), landscapes are from Ecoregions2017 (CC BY 4.0), names are Unicode CLDR's, and only GBIF records under CC0 or CC BY are used. The list is in the seeds' README.
 - **Someone checks a country's animals against a source before it opens**, and goes back over the UK and Kenya (Luke, 2027-01-01). This is about the numbers and habits in `wild.csv`.
+- **We keep one list of the sources we use, and no record of which facts are right or wrong** (Luke, 2027-01-01). The skill [`firm-up`](../../.agents/skills/firm-up/SKILL.md) has the list, and says how to make the data more accurate from it. A wrong fact is simply corrected.
 - **Nothing is ever removed. It's only updated or fixed** (Luke, 2027-01-01). When a fact is corrected, people keep the photos and points they have.
 - **Data that's only free for non-commercial use stays out of the repository** (Luke, 2027-01-01). Anyone may sell what's in here, so the game can link to such data or load it live, and never copy it in.
 - Players' devices get world data, made from the seeds, in data releases, which needn't wait for a build ([0014](0014-world-data-comes-in-data-releases.md)).
@@ -52,6 +53,6 @@ Chosen option: "CSV and JSON files in the repository", which is what Luke asked 
 ## Still open
 
 - **Nobody has checked the habits in `wild.csv`**, and Wikipedia doesn't correct them. The lengths, habits and homes are from general knowledge, they decide where and when an animal is found, and the guidebook shows the length. They have to be checked before a place opens, and the UK's and Kenya's still have to be. The maps, flowering times and how common each plant is in `plants.csv` are from general knowledge too.
-- **Nobody kept a list of the GBIF datasets used**, or a download link, so we can't credit each one or show that they were all CC0 or CC BY. Checking a country before it opens should use a GBIF download, which comes with a link to cite.
+- **Nobody kept a list of the GBIF datasets used**, or a download link, so we can't credit each one or show that they were all CC0 or CC BY. The list of sources names them from now on.
 - No test checks that an id which has been in a data release is never taken out.
-- Nothing in `decisions.csv` or `routes.csv` is marked as checked yet.
+- Take the `checked` column out of `decisions.csv` and `routes.csv`. We don't keep track of that.
