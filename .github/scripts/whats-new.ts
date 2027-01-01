@@ -15,7 +15,7 @@ const UNSEEN = [
 ]
 /** Shared code and data that the game is made of. `life` and `dev` only talk to Life */
 const SHARED =
-  /^packages\/(world-data\/(base|src)|(world|drawing|rules|ui)\/src)\/.*(?<!\.test\.ts)$/
+  /^packages\/(world-data\/(base|src)|(world|drawing|game|ui)\/src)\/.*(?<!\.test\.ts)$/
 
 const isNews = (file: string) => file.startsWith(NEWS) && !file.endsWith('AGENTS.md')
 

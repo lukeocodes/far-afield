@@ -7,6 +7,7 @@ test.each([
   'apps/web/src/client/main.ts',
   'packages/world-data/base/animals.csv',
   'packages/drawing/src/birds.ts',
+  'packages/game/src/score.ts',
   'apps/web/index.html',
 ])('wants news when %s changes', (file) => {
   expect(lacksNews({ changed: [file], added: [] })).toBe(true)
