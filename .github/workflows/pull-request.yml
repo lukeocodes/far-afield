@@ -26,13 +26,19 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: |
+          mkdir "$FOUND"
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files?per_page=100" \
-            --jq '.[] | .filename, (.previous_filename // empty)' > "$FILES"
+            --jq '.[] | .filename, (.previous_filename // empty)' > "$FOUND/files"
+          cp "$SAVES" "$FOUND/saves-before"
+          gh api "repos/$GITHUB_REPOSITORY/contents/$SAVES?ref=$HEAD" \
+            -H 'accept: application/vnd.github.raw+json' > "$FOUND/saves-after"
           node .github/scripts/pull-request.ts
         env:
           GH_TOKEN: ${{ github.token }}
+          SAVES: apps/web/src/play/save.ts
           NUMBER: ${{ github.event.pull_request.number }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
           TITLE: ${{ github.event.pull_request.title }}
           AUTHOR: ${{ github.event.pull_request.user.login }}
           CHANGED: ${{ github.event.pull_request.changed_files }}
-          FILES: ${{ runner.temp }}/files.txt
+          FOUND: ${{ runner.temp }}/found

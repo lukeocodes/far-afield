@@ -1,7 +1,15 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { problemsWith } from './pull-request.ts'
 
-const sent = { title: 'feat: add otters', author: 'someone', changed: 1, files: ['README.md'] }
+const savesAt = (version: number) => `export type Save = {\n  v: ${version}\n}`
+const sent: Parameters<typeof problemsWith>[0] = {
+  title: 'feat: add otters',
+  author: 'someone',
+  changed: 1,
+  files: ['README.md'],
+  saves: [savesAt(1), savesAt(1)],
+}
 
 test.each([
   'feat: add otters',
@@ -38,4 +46,18 @@ test('turns away more files than it can see', () => {
   expect(problemsWith({ ...sent, changed: 3001 })).toHaveLength(1)
   expect(problemsWith({ ...sent, changed: 2 })).toHaveLength(1)
   expect(problemsWith({ ...sent, author: 'lukeocodes', changed: 3001 })).toEqual([])
+})
+
+test('wants a ! in the title when saves change version', () => {
+  const saves: [string, string] = [savesAt(1), savesAt(2)]
+  expect(problemsWith({ ...sent, saves })).toHaveLength(1)
+  expect(problemsWith({ ...sent, author: 'lukeocodes', saves })).toHaveLength(1)
+  expect(problemsWith({ ...sent, title: 'feat(web)!: add seasons', saves })).toEqual([])
+  expect(problemsWith({ ...sent, title: 'feat: say hello!: twice', saves })).toHaveLength(1)
+})
+
+test('finds the version in the game’s own code, and says so when it can’t', () => {
+  const code = readFileSync(`${import.meta.dirname}/../../apps/web/src/play/save.ts`, 'utf8')
+  expect(problemsWith({ ...sent, saves: [code, code] })).toEqual([])
+  expect(problemsWith({ ...sent, saves: [code, ''] })).toHaveLength(1)
 })

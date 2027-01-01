@@ -33,7 +33,7 @@ On every push to a pull request, all of these have to pass:
 - The linter, types, unit tests and builds, which `pnpm check` also runs.
 - **`test:onboarding`.** It gets from the title into a new game in Safari's engine and Chrome, as a phone, a tablet and a computer. Luke asked for it (2027-01-01).
 - No packages import each other in a circle ([0041](0041-one-repository-of-small-packages.md)).
-- The title is a Conventional Commit, such as `feat: add otters`.
+- The title is a Conventional Commit, such as `feat: add otters`. It has a `!` if the version of saves changes ([0038](0038-number-the-releases.md)).
 - Nobody but Luke has changed `.github` or `scripts/deploy`. This check runs from `main`'s copy of the workflow, so a pull request can't edit it out.
 
 After every merge to `main`, `test:browser` plays all of the game and `test:keys` plays with only a keyboard. A failure opens one issue, and the next run that passes closes it. They run again on each release's pull request, which can't be merged if they fail.
