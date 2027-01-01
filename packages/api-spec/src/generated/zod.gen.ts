@@ -80,14 +80,14 @@ export const zSignedIn = z.object({
  */
 export const zSave = z.object({
     v: z.literal(1)
-});
+}).loose();
 
 /**
  * The numbers that let the game draw a photo again. The rest is up to the game's own code.
  */
 export const zPhoto = z.object({
     n: z.int().gte(1)
-});
+}).loose();
 
 /**
  * What a photo was made from, so that the server can take it again. The rest is up to the
@@ -228,6 +228,11 @@ export const zGetLatestDataResponse = zDataRelease;
 export const zGetDataFilePath = z.object({
     hash: z.string().regex(/^\w+$/)
 });
+
+/**
+ * The file.
+ */
+export const zGetDataFileResponse = z.record(z.string(), z.unknown());
 
 /**
  * They can.

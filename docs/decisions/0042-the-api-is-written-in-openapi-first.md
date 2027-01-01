@@ -28,12 +28,14 @@ The page asks the server for eight things, and the mobile apps will ask for the 
 Chosen option: "An OpenAPI file written by hand" (Luke, 2027-01-01), because Life does the same with the same tools, and one file can make types, checks and documentation.
 
 - [`openapi.yaml`](../../packages/api-spec/openapi/openapi.yaml) is the source of truth. Change it, then run `pnpm spec:generate`.
-- [Hey API](https://heyapi.dev) makes the TypeScript types, the Zod checks and the calls in `packages/api-spec/src/generated`. They're committed, and never changed by hand. Its version is fixed, as it's still changing.
+- [Hey API](https://heyapi.dev) makes the TypeScript types, the Zod checks, the page's calls and the server's contract in `packages/api-spec/src/generated`. They're committed, and never changed by hand. Its version is fixed, as it's still changing.
 - [Redocly](https://redocly.com/docs/cli) checks that the file is good OpenAPI, as part of `pnpm check`.
 - **The spec is only added to.** Nothing is taken away, and nothing new is asked for that older pages don't send.
 - **What's inside a save, a photo or a proof stays out of the spec for now** (Luke, 2027-01-01). It belongs to the game's own code in `packages/game`, and a second copy could drift. [`types.ts`](../../packages/api-spec/src/types.ts) puts the two together.
 - **The page's calls are generated too**, as functions that send each request. [`api.ts`](../../apps/web/src/client/api.ts) goes around them to sign in again, pack a backup, and send a last one as the page closes. They add 4 kB to the download.
-- **The server refuses anything that doesn't fit**, in [`asked.ts`](../../apps/web/src/server/asked.ts). It's more forgiving than the spec wherever one bad part shouldn't cost someone the rest: a bad photo or proof is left out, and the rest of the backup is kept.
+- **The server runs on [oRPC](https://orpc.dev), from a contract that Hey API generates** (Luke, 2027-01-01). If the spec has something that the server doesn't answer, or answers wrongly, it won't compile.
+- **The server refuses anything that doesn't fit the spec**, but [`asked.ts`](../../apps/web/src/server/asked.ts) makes it more forgiving wherever one bad part shouldn't cost someone the rest: a bad photo or proof is left out, and the rest of the backup is kept.
+- **Files of world data don't go through oRPC.** The page checks that it has each one exactly as it was made, so the server sends the text as it is.
 - The pages behind shared links (`/caught/`) aren't part of it, because people open them and the game doesn't ask for them.
 
 ### Consequences
@@ -41,7 +43,7 @@ Chosen option: "An OpenAPI file written by hand" (Luke, 2027-01-01), because Lif
 - Good, because changing what's sent is one edit, and the compiler shows everywhere that it breaks.
 - Good, because the mobile apps can use the same file in any language.
 - Bad, because OpenAPI takes a lot of lines to say a little.
-- Bad, because **a Zod check drops whatever the spec doesn't mention**, which is nearly all of a save. The server only uses it to check a save, and keeps what was sent rather than what it gives back.
+- Bad, because a Zod check drops whatever the spec doesn't mention, which is nearly all of a save. So where the spec says `additionalProperties: true`, [our settings](../../packages/api-spec/openapi-ts.config.ts) make one that keeps it.
 
 ### Confirmation
 
@@ -60,6 +62,15 @@ Chosen option: "An OpenAPI file written by hand" (Luke, 2027-01-01), because Lif
 
 - Good, because it's shorter than OpenAPI.
 - Bad, because it's one more language to learn, for eight endpoints.
+
+### Which server
+
+Hey API can generate for three.
+
+- **oRPC** takes a web `Request` and gives a web `Response`, which is how the server already ran on any host. It's generated with its addresses and checks.
+- **Fastify** has a server of its own that Netlify's functions would need a go-between for, and only its types are generated.
+- **NestJS** is the same, and much bigger than eight endpoints need.
+- Life uses Hono, which Hey API can't generate for, so its addresses would still be written by hand.
 
 ## Still open
 

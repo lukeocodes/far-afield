@@ -546,8 +546,12 @@ export type GetDataFileResponses = {
     /**
      * The file.
      */
-    200: unknown;
+    200: {
+        [key: string]: unknown;
+    };
 };
+
+export type GetDataFileResponse = GetDataFileResponses[keyof GetDataFileResponses];
 
 export type GetHealthData = {
     body?: never;

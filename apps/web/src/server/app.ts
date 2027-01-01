@@ -1,13 +1,14 @@
 import { BUILD } from '@far-afield/api-spec/build'
-import type { Backup, Board, CloudGame, Line, Person, SignedIn } from '@far-afield/api-spec/types'
-import { FORMAT, type Release } from '@far-afield/game/base'
+import type { Backup, Line, Person } from '@far-afield/api-spec/types'
+import { FORMAT } from '@far-afield/game/base'
 import { ownerOf, saveIdOf } from '@far-afield/game/games'
 import { nameFrom } from '@far-afield/game/name'
 import type { Platform } from '@far-afield/game/platform'
 import { Refusal } from '@far-afield/game/refusal'
 import { createSealer } from '@far-afield/life/seal'
-import type * as z from 'zod'
-import { ASKED, fitting } from './asked.ts'
+import { OpenAPIHandler } from '@orpc/openapi/fetch'
+import { implement, ORPCError } from '@orpc/server'
+import { asked } from './asked.ts'
 import type { Bases } from './bases.ts'
 import { createCloud, type Who } from './cloud.ts'
 import { createDirect } from './providers/direct.ts'
@@ -33,10 +34,17 @@ export type Settings = {
 
 /** Who signed them in, and what it gave us to act for them, if anything */
 type Session = {
-  provider: string
+  provider: 'direct' | 'life'
   platform: Platform
   grant?: string | undefined
   player: Person
+}
+
+/** What's known about a request, apart from what the spec says */
+type Asking = {
+  authorization: string
+  /** How others can keep the answer, if they can */
+  keep?: Record<string, string>
 }
 
 const LONGEST_BODY = 8_000
@@ -66,7 +74,7 @@ export function createApp(settings: Settings, options: Options) {
   const sealer = createSealer(settings.SESSION_SECRET)
   const cloud = createCloud(store, bases, clock)
   /** Every way in. The page says which one it's using. */
-  const providers: Record<string, Provider> = {
+  const providers = {
     direct: createDirect(sealer),
     life: createLifeProvider(
       {
@@ -78,12 +86,10 @@ export function createApp(settings: Settings, options: Options) {
       },
       clock,
     ),
-  }
-  const providerOf = (name: unknown) =>
-    typeof name === 'string' && Object.hasOwn(providers, name) ? providers[name] : undefined
+  } satisfies Record<string, Provider>
 
-  async function sessionOf(request: Request): Promise<Session> {
-    const sealed = request.headers.get('authorization')?.replace(/^Bearer /, '') ?? ''
+  async function sessionOf(authorization: string): Promise<Session> {
+    const sealed = authorization.replace(/^Bearer /, '')
     const session = await sealer.open<Session>('session', sealed, clock())
     if (!session?.platform) throw new Refusal(401, 'signed_out')
     return session
@@ -102,12 +108,18 @@ export function createApp(settings: Settings, options: Options) {
   /** Which of their games this is about. Pages from before there were several don't say. */
   const gameOf = (player: Person, game = 1) => saveIdOf(player.id, game)
 
-  const routes: Record<string, (request: Request) => Promise<unknown>> = {
-    'POST /api/session': async (request): Promise<SignedIn> => {
-      const { provider, platform, ...credentials } = await bodyOf(request, ASKED.session)
+  // Our own types say what each one answers, so there's no need to check it again as it's sent
+  const api = implement(asked, { initialOutputValidationIndex: Number.NaN }).$context<Asking>()
+  const signedIn = api.use(async ({ context, next }) =>
+    next({ context: { session: await sessionOf(context.authorization) } }),
+  )
+
+  /** Everything in the spec has to be here, and answer what it says there, or this won't compile. */
+  const router = api.router({
+    signIn: api.signIn.handler(async ({ input: { body } }) => {
+      const { provider, platform, ...credentials } = body
       const now = clock()
-      const through = providerOf(provider)
-      if (!through) throw new Refusal(400, 'bad_request')
+      const through = providers[provider]
       const known = await through.signIn(credentials, now)
       const { player, grant, key, expiresAt } = known
       const session: Session = {
@@ -127,49 +139,38 @@ export function createApp(settings: Settings, options: Options) {
         now,
         build: BUILD,
       }
-    },
+    }),
 
     /** Keep a copy of their game, and check their new photos for the leaderboard. */
-    'POST /api/backup': async (request) => {
-      const session = await sessionOf(request)
-      const { name, game, base, build, ...body } = await bodyOf(
-        request,
-        ASKED.backup,
-        LONGEST_BACKUP,
-      )
-      const done = await cloud.backUp(whoIs(session, game, name), body as unknown as Backup)
+    backUp: signedIn.backUp.handler(async ({ input, context: { session } }) => {
+      const { name, game, base, build, ...sent } = input.body
+      const done = await cloud.backUp(whoIs(session, game, name), sent as unknown as Backup)
       const latest = await bases.latest(FORMAT)
       // The page offers to load again if it's behind
       return { ...done, newer: build !== BUILD || base !== latest?.name }
-    },
+    }),
 
-    'POST /api/restore': async (request) => {
-      const session = await sessionOf(request)
-      const { before, game } = await bodyOf(request, ASKED.restore)
-      return cloud.restore(whoIs(session, game), before)
-    },
+    restore: signedIn.restore.handler(({ input: { body }, context: { session } }) =>
+      cloud.restore(whoIs(session, body.game), body.before),
+    ),
 
-    'POST /api/delete': async (request) => {
-      const { player } = await sessionOf(request)
-      const { game } = await bodyOf(request, ASKED.delete)
-      await cloud.remove(gameOf(player, game))
+    deleteGame: signedIn.deleteGame.handler(async ({ input: { body }, context: { session } }) => {
+      await cloud.remove(gameOf(session.player, body.game))
       return {}
-    },
+    }),
 
     /** Whether saves can be read. It says nothing about anyone's. */
-    'GET /api/health': async () => {
+    getHealth: api.getHealth.handler(async () => {
       await store.glance('nobody')
       return { ok: true }
-    },
+    }),
 
     /**
      * Everyone's scores, wherever they play, with one line for each person: their best game. A provider with a leaderboard of its own gets theirs
      * too, and only ever the one that we've checked. Ours has it first, whatever happens there.
      */
-    'POST /api/board': async (request): Promise<Board> => {
-      const session = await sessionOf(request)
-      const { name, game } = await bodyOf(request, ASKED.board)
-      const who = whoIs(session, game, name)
+    getBoard: signedIn.getBoard.handler(async ({ input: { body }, context: { session } }) => {
+      const who = whoIs(session, body.game, body.name)
       const { name: chosen, score, checked } = await cloud.standingOf(who)
       const { top, you } = await cloud.ranking(who, SHOWN)
       const line = ({ player, ...rest }: Ranked): Line => ({
@@ -185,12 +186,24 @@ export function createApp(settings: Settings, options: Options) {
         ...(you ? { you: line(you) } : {}),
         ...(scoreId ? { scoreId } : {}),
       }
-    },
-  }
+    }),
+
+    /** It's the same for everyone, so Netlify keeps it and seldom has to ask us. */
+    getLatestData: api.getLatestData.handler(async ({ input: { query }, context }) => {
+      const release = await bases.latest(query.format)
+      if (!release) throw new Refusal(404, 'not_found')
+      context.keep = keepFor(5 * 60, `stale-while-revalidate=${HOUR / 1000}`, 0)
+      return release
+    }),
+  })
+
+  const handler = new OpenAPIHandler(router, {
+    interceptors: [({ next }) => next().catch(problem)],
+  })
 
   /** Send a score to their provider's own leaderboard, if it has one. */
   async function shared({ provider, grant }: Session, score: number, last: number) {
-    const scores = providerOf(provider)?.scores
+    const { scores }: Provider = providers[provider]
     if (!scores || !grant) return
     try {
       return (await scores.submit(grant, score, `far-afield-${last}-${score}`)).id
@@ -201,43 +214,51 @@ export function createApp(settings: Settings, options: Options) {
     }
   }
 
-  /** The base data. It's the same for everyone, so Netlify keeps it and seldom has to ask us. */
-  async function baseData(url: URL): Promise<Response | undefined> {
-    const [, hash] = /^\/api\/base\/(\w+)$/.exec(url.pathname) ?? []
-    if (hash) {
-      const file = await bases.file(hash)
-      if (file === undefined) throw new Refusal(404, 'not_found')
-      return new Response(file, { headers: { ...JSON_TYPE, ...keepFor(FOR_EVER, 'immutable') } })
-    }
-    if (url.pathname !== '/api/base') return
-    const release = await bases.latest(Number(url.searchParams.get('format')))
-    if (!release) throw new Refusal(404, 'not_found')
-    return new Response(JSON.stringify(release satisfies Release), {
-      headers: { ...JSON_TYPE, ...keepFor(5 * 60, `stale-while-revalidate=${HOUR / 1000}`, 0) },
-    })
+  /** A file of world data goes just as it is, because the page checks that it's all there. */
+  async function dataFile(hash: string): Promise<Response> {
+    const file = await bases.file(hash)
+    if (file === undefined) return answer(404, { error: 'not_found' })
+    const headers = { 'content-type': 'application/json', ...keepFor(FOR_EVER, 'immutable') }
+    return new Response(file, { headers })
   }
 
   return async function handle(request: Request): Promise<Response> {
-    const url = new URL(request.url)
-    const route = routes[`${request.method} ${url.pathname}`]
+    const { pathname } = new URL(request.url)
     try {
-      if (!route) {
-        const file = request.method === 'GET' ? await baseData(url) : undefined
-        return file ?? answer(404, { error: 'not_found' })
-      }
-      return answer(200, await route(request))
+      const [, hash] = /^\/api\/base\/(\w+)$/.exec(pathname) ?? []
+      if (hash && request.method === 'GET') return await dataFile(hash)
+      const context: Asking = { authorization: request.headers.get('authorization') ?? '' }
+      const { response } = await handler.handle(await unpacked(request), {
+        prefix: '/api',
+        context,
+      })
+      if (!response) return answer(404, { error: 'not_found' })
+      const how = Object.entries((response.ok && context.keep) || NOT_KEPT)
+      for (const [name, value] of how) response.headers.set(name, value)
+      return response
     } catch (error) {
-      if (error instanceof Refusal) return answer(error.status, { error: error.code })
-      console.error(error)
-      return answer(500, { error: 'server_error' })
+      const { status, body } = problem(error).response
+      return answer(status, body)
     }
   }
 }
 
+/** What went wrong, as the spec says it. Only a `Refusal` is anything that the page should know. */
+function problem(error: unknown) {
+  const refused = (status: number, code: string) => ({
+    matched: true as const,
+    response: { status, headers: {}, body: { error: code } },
+  })
+  if (error instanceof Refusal) return refused(error.status, error.code)
+  if (error instanceof ORPCError && error.status === 400) return refused(400, 'bad_request')
+  console.error(error)
+  return refused(500, 'server_error')
+}
+
+const NOT_KEPT = { 'cache-control': 'no-store' }
 const answer = (status: number, body: unknown) =>
   Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
 
-const JSON_TYPE = { 'content-type': 'application/json' }
 const FOR_EVER = 365 * 24 * 3600
 /** How long a host's own cache can keep an answer, and how long a browser can, in seconds */
 const keepFor = (shared: number, how: string, browser = shared) => ({
@@ -246,15 +267,13 @@ const keepFor = (shared: number, how: string, browser = shared) => ({
   'netlify-vary': 'query=format',
 })
 
-async function bodyOf<T extends z.ZodType>(request: Request, schema: T, longest = LONGEST_BODY) {
-  const text = await textOf(request, longest)
-  let sent: unknown
-  try {
-    sent = JSON.parse(text)
-  } catch {
-    throw new Refusal(400, 'bad_request')
-  }
-  return fitting(schema, sent)
+/** The same request, with its body read only so far, and as the JSON that it is once unpacked */
+async function unpacked(request: Request): Promise<Request> {
+  const { url, method } = request
+  if (method === 'GET' || method === 'HEAD') return request
+  const longest = new URL(url).pathname === '/api/backup' ? LONGEST_BACKUP : LONGEST_BODY
+  const body = await textOf(request, longest)
+  return new Request(url, { method, headers: { 'content-type': 'application/json' }, body })
 }
 
 /** What was sent, unpacked if it was packed. It stops reading once it's too long. */
