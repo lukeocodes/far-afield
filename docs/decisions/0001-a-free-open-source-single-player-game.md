@@ -37,6 +37,7 @@ Far Afield began as one of several ideas for a game to go on Life. It's a wildli
 
 Chosen options: "Free and open source", "Single player" and "Its own name and look".
 
+- **It turns ones and zeros into a world you can walk around**, close to what it's really like to be in that region, without inventing a world of our own (Luke, 2027-01-01). It's an approximation, drawn from data about the real place.
 - It isn't commercial. It's free and open source (Luke, 2026-12-31). Coins are only ever earned in the game.
 - **It will always be free**, with nothing to buy, no adverts and no tracking (Luke, 2027-01-01). That's a promise about our game. The licence lets other people sell what they make from the code.
 - There are no chat rooms (Luke, 2026-12-30), and no live feed. The only things one player sees of another are a name and a score ([0017](0017-one-leaderboard-for-everyone.md)) and an invite they choose to send ([0029](0029-share-a-catch-as-an-invite.md)).

@@ -82,4 +82,4 @@ Chosen options: "The 249 entries of ISO 3166-1", "Natural Earth, changed by our 
 ## Still open
 
 - **How to include the eleven areas.** Luke wants to, once there's a good way.
-- No row is marked `checked`, and the UN's position on the Kurils and the Lawa headwaters hasn't been found.
+- The UN's position on the Kurils and the Lawa headwaters hasn't been found.
