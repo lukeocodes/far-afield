@@ -1,4 +1,4 @@
-import type { LonLat } from '../seeds/types.ts'
+import type { LonLat } from '@far-afield/world-data/types'
 
 /** The first day of the first year in the game */
 const BEGAN = Date.UTC(2026, 0, 1)

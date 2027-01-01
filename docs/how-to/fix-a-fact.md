@@ -3,7 +3,7 @@
 You can do this on GitHub, without installing anything.
 
 1. **Find a source.** A page that someone else can open and check is enough for one fact.
-2. **Find the file.** They're all in [`apps/web/seeds/base`](../../apps/web/seeds/base):
+2. **Find the file.** They're all in [`packages/world-data/base`](../../packages/world-data/base):
 
    | What's wrong                                                       | File                                                                                |
    | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
@@ -17,7 +17,7 @@ You can do this on GitHub, without installing anything.
    | The page opens the wrong Wikipedia article                         | `articles.csv`                                                                      |
    | A border, or what a country is called                              | [Open an issue](https://github.com/lukeocodes/far-afield/issues/new/choose) instead |
 
-3. **Change the row.** The first line of the file names each column, and [`types.ts`](../../apps/web/src/seeds/types.ts) explains them. Leave the `id` as it is, even if it's spelt wrong, because people's photos point at it.
+3. **Change the row.** The first line of the file names each column, and [`types.ts`](../../packages/world-data/src/types.ts) explains them. Leave the `id` as it is, even if it's spelt wrong, because people's photos point at it.
 4. **Send a PR** with a title such as `fix: say that hedgehogs sleep through winter`. Put your source in it.
 
 The checks tell you if the game can't read your change, or if somewhere has been left with no animals.

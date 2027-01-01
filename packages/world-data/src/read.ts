@@ -20,7 +20,7 @@ import type {
 /** The seeds as written, one list of rows for each file. */
 export type Seeds = ReturnType<typeof readSeeds>
 
-const BASE = `${import.meta.dirname}/../../seeds/base`
+const BASE = `${import.meta.dirname}/../base`
 
 /** Plain CSV: quotes around anything with a comma, a quote or a line break in it. */
 export function parseCsv(text: string): Record<string, string>[] {
@@ -69,6 +69,9 @@ export function readSeeds(folder = BASE) {
     ),
   }
 }
+
+/** The animals drawn by hand, as they are in the file */
+export const drawingsFile = () => readFileSync(`${BASE}/drawings.json`, 'utf8')
 
 const released = (seeds: Seeds) =>
   new Set(seeds.places.filter((place) => place.released === 'yes').map((place) => place.id))

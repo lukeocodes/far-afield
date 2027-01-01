@@ -1,5 +1,5 @@
+import type { AnimalSeed, MapSeed, Rarity } from '@far-afield/world-data/types'
 import { boxFor, reachOf, scaleOf } from '../art/beasts.ts'
-import type { AnimalSeed, MapSeed, Rarity } from '../seeds/types.ts'
 import { lightAt, type Moment } from '../world/clock.ts'
 import { type Land, TILE } from '../world/land.ts'
 import { roll } from '../world/random.ts'

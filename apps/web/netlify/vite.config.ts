@@ -1,7 +1,7 @@
+import { seedData } from '@far-afield/world-data/plugin'
 import { defineConfig, loadEnv } from 'vite'
+import { buildName } from '../src/build-name.ts'
 import { inviteParts } from '../src/invite/plugin.ts'
-import { buildName } from '../src/seeds/build.ts'
-import { seedData } from '../src/seeds/plugin.ts'
 import { blobsFor, isLive } from '../src/server/where.ts'
 
 const root = `${import.meta.dirname}/..`

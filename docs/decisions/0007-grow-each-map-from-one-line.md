@@ -35,7 +35,7 @@ Chosen option: "Grow each map from its line in `maps.csv`", because a line of te
 - Chance comes from [`src/world/random.ts`](../../apps/web/src/world/random.ts), which uses whole numbers only, because decimals can differ between a browser and a server.
 - The sea is on the sides where it really is.
 - **Towns are the exception.** Chosen option: "A plan for each". Each open town has one in [`src/world/plans.ts`](../../apps/web/src/world/plans.ts) for its streets, buildings and landmark ([#59](https://github.com/lukeocodes/life-games/pull/59)).
-- **Maps have editions.** When a map's line changes, the old one goes in [`maps-before.csv`](../../apps/web/seeds/base/maps-before.csv). A photo says which edition it was taken in and is drawn with that. Towns have `firstPlan` for the same reason.
+- **Maps have editions.** When a map's line changes, the old one goes in [`maps-before.csv`](../../packages/world-data/base/maps-before.csv). A photo says which edition it was taken in and is drawn with that. Towns have `firstPlan` for the same reason.
 - `VERSION` in `land.ts` has to go up if a change there would move a tree or a river. It's still 1.
 
 ### Consequences

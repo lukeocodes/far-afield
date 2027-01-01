@@ -1,5 +1,5 @@
+import type { LonLat, PlaceSeed, WorldFile } from '@far-afield/world-data/types'
 import type { Drawn } from '../play/trips.ts'
-import type { LonLat, PlaceSeed, WorldFile } from '../seeds/types.ts'
 import type { Surface } from './canvas.ts'
 import { between, Globe, type Point, wrap } from './projection.ts'
 import { towards, type Way } from './reach.ts'

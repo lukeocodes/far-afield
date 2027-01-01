@@ -1,5 +1,5 @@
+import type { AchievementSeed, AnimalSeed, JobSeed, KitSeed } from '@far-afield/world-data/types'
 import type { Looks } from '../art/person.ts'
-import type { AchievementSeed, AnimalSeed, JobSeed, KitSeed } from '../seeds/types.ts'
 import { at, hashOf } from '../world/random.ts'
 import { clothesBefore, countClothes } from './clothes.ts'
 import type { When } from './meet.ts'

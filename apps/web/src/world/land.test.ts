@@ -1,6 +1,6 @@
+import { placeFile, readSeeds } from '@far-afield/world-data/read'
+import type { MapSeed } from '@far-afield/world-data/types'
 import { describe, expect, it } from 'vitest'
-import { placeFile, readSeeds } from '../seeds/read'
-import type { MapSeed } from '../seeds/types'
 import { GROWTH } from './biomes'
 import {
   blocked,

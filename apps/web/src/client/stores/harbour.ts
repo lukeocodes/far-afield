@@ -1,4 +1,4 @@
-import type { KitSeed, SeaSeed } from '../../seeds/types.ts'
+import type { KitSeed, SeaSeed } from '@far-afield/world-data/types'
 import { button, el } from '../dom.ts'
 import {
   coins,

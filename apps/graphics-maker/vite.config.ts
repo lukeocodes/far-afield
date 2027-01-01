@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { drawingsFile, readSeeds } from '@far-afield/world-data/read'
 import { defineConfig, type Plugin } from 'vite'
-import { readSeeds } from '../web/src/seeds/read.ts'
 import { everythingAlive } from './src/alive.ts'
 
 const GAME = `${import.meta.dirname}/../web`
@@ -25,7 +24,7 @@ export default defineConfig({
 /** What the page asks for, made from the game's seeds, and the headers for Netlify */
 function files(): Plugin {
   const make = () => ({
-    'drawings.json': readFileSync(`${GAME}/seeds/base/drawings.json`, 'utf8'),
+    'drawings.json': drawingsFile(),
     'alive.json': JSON.stringify(everythingAlive(readSeeds())),
   })
   return {

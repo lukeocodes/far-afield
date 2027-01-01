@@ -1,5 +1,5 @@
+import type { PlaceFile, PlaceSeed, WorldFile } from '@far-afield/world-data/types'
 import { describe, expect, it, vi } from 'vitest'
-import type { PlaceFile, PlaceSeed, WorldFile } from '../seeds/types.ts'
 import type { Surface } from './canvas.ts'
 import { CountryView } from './country.ts'
 import { GlobeView } from './globe.ts'

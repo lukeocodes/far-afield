@@ -9,6 +9,9 @@
     "typecheck": "tsc -p .",
     "test:browser": "node browser.ts"
   },
+  "dependencies": {
+    "@far-afield/world-data": "workspace:*"
+  },
   "devDependencies": {
     "@fontsource-variable/national-park": "^6.0.1",
     "@resvg/resvg-js": "2.6.2",

@@ -1,5 +1,5 @@
+import { gameData, readSeeds } from '@far-afield/world-data/read'
 import { expect, it } from 'vitest'
-import { gameData, readSeeds } from '../seeds/read'
 import { createNature, type Hooked } from './nature'
 
 const nature = createNature(gameData(readSeeds()))

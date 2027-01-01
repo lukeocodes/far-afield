@@ -1,4 +1,4 @@
-import type { AnimalSeed } from '../seeds/types.ts'
+import type { AnimalSeed } from '@far-afield/world-data/types'
 import { type Guide, habitatOf, whereIs } from './data.ts'
 import { livesOn } from './meet.ts'
 import type { Photo, Save } from './save.ts'

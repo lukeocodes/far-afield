@@ -1,6 +1,6 @@
+import type { AnimalSeed, MapSeed } from '@far-afield/world-data/types'
 import { livesAt, type When } from '../play/meet.ts'
 import type { SpotKind } from '../play/spots.ts'
-import type { AnimalSeed, MapSeed } from '../seeds/types.ts'
 import type { Season } from '../world/season.ts'
 
 /**

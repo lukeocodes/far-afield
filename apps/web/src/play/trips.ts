@@ -1,4 +1,4 @@
-import type { WorldFile } from '../seeds/types.ts'
+import type { WorldFile } from '@far-afield/world-data/types'
 import type { Leg } from './ways.ts'
 
 /** By air, by land or by sea */

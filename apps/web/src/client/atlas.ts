@@ -1,8 +1,14 @@
+import type {
+  MapSeed,
+  OpenPlace,
+  PlaceFile,
+  PlaceSeed,
+  WorldFile,
+} from '@far-afield/world-data/types'
 import { SOURCES } from '../credits/sources.ts'
 import type { Me } from '../play/play.ts'
 import { drawnFrom } from '../play/trips.ts'
 import { sortsOf } from '../play/words.ts'
-import type { MapSeed, OpenPlace, PlaceFile, PlaceSeed, WorldFile } from '../seeds/types.ts'
 import { type Surface, WAYS, wayColour } from './canvas.ts'
 import { linkTo } from './context.ts'
 import { CountryView } from './country.ts'

@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@far-afield/life": "workspace:*",
+    "@far-afield/world-data": "workspace:*",
     "@neondatabase/serverless": "^1.2.2",
     "@netlify/blobs": "^11.1.15",
     "@resvg/resvg-wasm": "^2.6.2"

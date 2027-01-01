@@ -5,9 +5,18 @@
   "initial-version": "1.0.0",
   "always-update": true,
   "packages": {
-    "apps/web": { "component": "web" },
-    "apps/graphics-maker": { "component": "graphics-maker" },
-    "packages/life": { "component": "life" }
+    "apps/web": {
+      "component": "web"
+    },
+    "apps/graphics-maker": {
+      "component": "graphics-maker"
+    },
+    "packages/life": {
+      "component": "life"
+    },
+    "packages/world-data": {
+      "component": "world-data"
+    }
   },
   "plugins": ["node-workspace"]
 }

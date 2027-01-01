@@ -1,6 +1,6 @@
 # World data
 
-The database drives the whole game. Every device keeps a synced copy of it, and the game draws everything from that copy. A new client is only for new logic. Why: [record 0014](../../../docs/decisions/0014-world-data-comes-in-data-releases.md).
+The database drives the whole game. Every device keeps a synced copy of it, and the game draws everything from that copy. A new client is only for new logic. Why: [record 0014](../../docs/decisions/0014-world-data-comes-in-data-releases.md).
 
 ## Is it data or logic?
 
@@ -36,7 +36,7 @@ A table in code with a row for each country, town, landscape, animal, plant or p
 6. **Older clients have to cope.** Add columns and leave the old ones working. If an older client can't read the new data, raise `FORMAT`, so that it keeps the last it can.
 7. **Raw data only.** What people read comes from Wikipedia. Keep the article's title, and no descriptions.
 8. **Hypernormalise it.** Store each thing once, one value to a column. Join things with a link table: the fox is one row, each landscape is one row, and a table between them holds only the two ids, once for each landscape the fox lives in. Split up JSON and `key=value` text the same way. An outline's path is one value.
-9. **Data comes from a source**, and the [`firm-up`](../../../.agents/skills/firm-up/SKILL.md) skill says how.
+9. **Data comes from a source**, and the [`firm-up`](../../.agents/skills/firm-up/SKILL.md) skill says how.
 
 If a change seems to need data in code, stop and ask Luke.
 

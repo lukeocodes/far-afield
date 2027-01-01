@@ -1,7 +1,7 @@
+import type { KitSeed } from '@far-afield/world-data/types'
 import type { Looks } from '../art/person.ts'
 import { CHOICES, isMany } from '../art/person.ts'
 import { DYES } from '../art/things.ts'
-import type { KitSeed } from '../seeds/types.ts'
 import type { Save } from './save.ts'
 
 /**

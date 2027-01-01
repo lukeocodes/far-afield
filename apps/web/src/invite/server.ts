@@ -1,5 +1,6 @@
+import type { Files } from '@far-afield/world-data/files'
 import { initWasm, Resvg } from '@resvg/resvg-wasm'
-import { type Files, guideOf, openBase } from '../base.ts'
+import { guideOf, openBase } from '../base.ts'
 import type { Letterings } from './lettering.ts'
 import { drawInvite } from './picture.ts'
 import { caughtWords, type Invite, inviteAt, pathOf } from './words.ts'

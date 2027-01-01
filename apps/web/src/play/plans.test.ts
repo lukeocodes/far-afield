@@ -1,5 +1,5 @@
+import { articlesFile, gameData, readSeeds } from '@far-afield/world-data/read'
 import { expect, it } from 'vitest'
-import { articlesFile, gameData, readSeeds } from '../seeds/read'
 import { TILE } from '../world/land'
 import { PLANS } from '../world/plans'
 import { hashOf } from '../world/random'

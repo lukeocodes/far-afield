@@ -1,4 +1,4 @@
-import type { AnimalSeed, SoundSeed } from '../../seeds/types.ts'
+import type { AnimalSeed, SoundSeed } from '@far-afield/world-data/types'
 import {
   type Instrument,
   longOf,

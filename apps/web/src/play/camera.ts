@@ -1,4 +1,4 @@
-import type { KitSeed } from '../seeds/types.ts'
+import type { KitSeed } from '@far-afield/world-data/types'
 
 /** How far an animal at their feet still is from the camera. Small, so that creeping up counts. */
 const ARM = 24

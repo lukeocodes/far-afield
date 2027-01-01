@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs'
 import type { Plugin } from 'vite'
-import { type Files, placeFileName } from '../base.ts'
-import { articlesFile, placeFile, readSeeds, type Seeds, worldFile } from './read.ts'
+import { type Files, placeFileName } from './files.ts'
+import { articlesFile, drawingsFile, placeFile, readSeeds, type Seeds, worldFile } from './read.ts'
 
 /** Files that sit beside the page: the outlines of places that aren't open, for the globe. */
 export function filesFrom(seeds: Seeds): Map<string, string> {
@@ -13,7 +12,7 @@ export function filesFrom(seeds: Seeds): Map<string, string> {
   )
 }
 
-/** The base data, which goes in the database. See `src/base.ts`. */
+/** The base data, which goes in the database. See `src/base.ts` in the game. */
 export function baseFiles(seeds: Seeds): Files {
   const open = seeds.places.flatMap(({ id = '' }) => {
     const file = placeFile(seeds, id)
@@ -21,7 +20,7 @@ export function baseFiles(seeds: Seeds): Files {
   })
   return {
     world: JSON.stringify(worldFile(seeds)),
-    drawings: readFileSync(`${import.meta.dirname}/../../seeds/base/drawings.json`, 'utf8'),
+    drawings: drawingsFile(),
     articles: JSON.stringify(articlesFile(seeds)),
     ...Object.fromEntries(open),
   }

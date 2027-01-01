@@ -1,9 +1,9 @@
 import { gameApi, pretendLifePlugin } from '@far-afield/dev/vite'
+import { baseFiles, seedData, seedFiles } from '@far-afield/world-data/plugin'
+import { readSeeds } from '@far-afield/world-data/read'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { buildName, numberOf } from './src/build-name.ts'
 import { keptFiles } from './src/offline/kept.ts'
-import { buildName, numberOf } from './src/seeds/build.ts'
-import { baseFiles, seedData, seedFiles } from './src/seeds/plugin.ts'
-import { readSeeds } from './src/seeds/read.ts'
 import { headersFor } from './src/server/headers.ts'
 import { isLive, siteOf } from './src/server/where.ts'
 

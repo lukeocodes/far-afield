@@ -8,7 +8,7 @@
       "!**/.vercel",
       "!**/.netlify",
       "!**/test-results",
-      "!**/seeds/base",
+      "!packages/world-data/base",
       "!**/CHANGELOG.md",
       "!.release-please-manifest.json"
     ]

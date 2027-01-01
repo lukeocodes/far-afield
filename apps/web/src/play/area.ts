@@ -1,4 +1,4 @@
-import type { AnimalSeed, Rarity } from '../seeds/types.ts'
+import type { AnimalSeed, Rarity } from '@far-afield/world-data/types'
 import { hashOf } from '../world/random.ts'
 import type { Photo } from './save.ts'
 

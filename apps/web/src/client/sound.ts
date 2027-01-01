@@ -1,4 +1,4 @@
-import type { AnimalSeed } from '../seeds/types.ts'
+import type { AnimalSeed } from '@far-afield/world-data/types'
 import { type Caller, nextCaller } from './calls.ts'
 import { Band, room } from './music/band.ts'
 import { onSettings, settings } from './settings.ts'

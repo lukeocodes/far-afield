@@ -1,4 +1,4 @@
-import type { Article } from '../seeds/types.ts'
+import type { Article } from '@far-afield/world-data/types'
 import { ApiError } from './api.ts'
 import type { Keep } from './keep.ts'
 

@@ -180,6 +180,10 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12))
 
   apps/graphics-maker:
+    dependencies:
+      '@far-afield/world-data':
+        specifier: workspace:*
+        version: link:../../packages/world-data
     devDependencies:
       '@fontsource-variable/national-park':
         specifier: ^6.0.1
@@ -199,6 +203,9 @@ importers:
       '@far-afield/life':
         specifier: workspace:*
         version: link:../../packages/life
+      '@far-afield/world-data':
+        specifier: workspace:*
+        version: link:../../packages/world-data
       '@neondatabase/serverless':
         specifier: ^1.2.2
         version: 1.2.2
@@ -235,6 +242,12 @@ importers:
         version: 8.4.4(@types/node@26.6.12)
 
   packages/life: {}
+
+  packages/world-data:
+    devDependencies:
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4(@types/node@26.6.12)
 
   scripts/deploy:
     dependencies:

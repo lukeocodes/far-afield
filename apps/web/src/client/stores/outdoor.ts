@@ -1,4 +1,4 @@
-import type { KitSeed } from '../../seeds/types.ts'
+import type { KitSeed } from '@far-afield/world-data/types'
 import { forSale, openStore, type Shop } from './pieces.ts'
 import { shelf, till } from './shelves.ts'
 

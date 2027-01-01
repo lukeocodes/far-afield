@@ -1,4 +1,4 @@
-import type { AnimalSeed } from '../seeds/types.ts'
+import type { AnimalSeed } from '@far-afield/world-data/types'
 import type { Moment } from '../world/clock.ts'
 import type { Land } from '../world/land.ts'
 import { seasonOf } from '../world/season.ts'

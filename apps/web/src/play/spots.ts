@@ -1,4 +1,4 @@
-import type { MapSeed } from '../seeds/types.ts'
+import type { MapSeed } from '@far-afield/world-data/types'
 import { blocked, type Land, seaTiles, type Thing, TILE } from '../world/land.ts'
 import { hashOf, roll } from '../world/random.ts'
 import { hides, perchOf } from './cover.ts'

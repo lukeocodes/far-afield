@@ -53,5 +53,6 @@ Chosen option: "A number for each release, and an older page that refuses a newe
 ## Still open
 
 - **Refuse a newer save.** The server already turns away any save that isn't version 1. The page doesn't look.
-- **Give the server and the world data their own numbers.** They're still inside `apps/web`, so they share the website's. When world data is its own package, a change to it mustn't release the website too, as release-please would do by itself.
+- **Give the server its own number.** It's still inside `apps/web`, so it shares the website's.
+- **Release world data without the website.** It has its own number, and a change to it still releases the website too, as the website's build has the data inside. That stops when the data goes out by itself ([0014](0014-world-data-comes-in-data-releases.md)).
 - **The graphics maker draws with code from `apps/web`**, so a change there reaches its page without a new number, until the drawing code is a package of its own ([0041](0041-one-repository-of-small-packages.md)).

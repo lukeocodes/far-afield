@@ -1,4 +1,4 @@
-import type { LonLat } from '../seeds/types.ts'
+import type { LonLat } from '@far-afield/world-data/types'
 import { type Bounds, boundsOf } from './shapes.ts'
 
 const RAD = Math.PI / 180

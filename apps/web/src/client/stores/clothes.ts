@@ -1,5 +1,5 @@
+import type { KitSeed } from '@far-afield/world-data/types'
 import { piecesIn } from '../../play/clothes.ts'
-import type { KitSeed } from '../../seeds/types.ts'
 import { forSale, openStore, pills, type Shop, soft } from './pieces.ts'
 import { shelf, till } from './shelves.ts'
 

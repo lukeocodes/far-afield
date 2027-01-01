@@ -1,4 +1,4 @@
-import type { PlantSeed, TownSeed } from '../seeds/types.ts'
+import type { PlantSeed, TownSeed } from '@far-afield/world-data/types'
 import { type Land, SHRUB, type Thing, TILE } from './land.ts'
 import { firstPlan, PLANS, type Plan } from './plans.ts'
 import { growingOn, lowOn } from './plants.ts'

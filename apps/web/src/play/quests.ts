@@ -1,4 +1,4 @@
-import type { AnimalSeed } from '../seeds/types.ts'
+import type { AnimalSeed } from '@far-afield/world-data/types'
 import { at as chance, hashOf } from '../world/random.ts'
 import { type Guide, whereIs } from './data.ts'
 import { livesOn } from './meet.ts'

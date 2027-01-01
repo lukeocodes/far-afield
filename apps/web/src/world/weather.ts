@@ -1,4 +1,4 @@
-import type { LonLat } from '../seeds/types.ts'
+import type { LonLat } from '@far-afield/world-data/types'
 import type { Moment } from './clock.ts'
 import { at as chance } from './random.ts'
 import { seasonOf } from './season.ts'

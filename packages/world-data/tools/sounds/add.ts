@@ -1,11 +1,11 @@
 /**
- * Puts descriptions of animals' calls into `seeds/base/sounds.csv`, with their pitch corrected from
+ * Puts descriptions of animals' calls into `base/sounds.csv`, with their pitch corrected from
  * recordings where there are clear ones. See README.md, which is beside this.
  *
  *     node add.ts described.json [measured.json]
  */
 import { readFileSync, writeFileSync } from 'node:fs'
-import { parseCsv } from '../../src/seeds/read.ts'
+import { parseCsv } from '../../src/read.ts'
 
 /** What someone, or an AI, writes for an animal */
 type Described = {
@@ -35,7 +35,7 @@ type Measured = { hz: number; clear: number; n: number }
 const [described = '', measured] = process.argv.slice(2)
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
 const real: Record<string, Measured> = measured ? read(measured) : {}
-const FILE = `${import.meta.dirname}/../../seeds/base/sounds.csv`
+const FILE = `${import.meta.dirname}/../../base/sounds.csv`
 const COLUMNS = 'id,call,notes,base,times,rest,pure,rough,varies,far,pitch'.split(',')
 const rows = new Map(parseCsv(readFileSync(FILE, 'utf8')).map((row) => [row.id ?? '', row]))
 

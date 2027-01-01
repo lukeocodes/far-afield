@@ -29,7 +29,7 @@ Chosen option: the only one recorded. The earlier game in life-games, Dot and th
 - The page ships no library. The four packages in `dependencies` are for the server or are our own: `@far-afield/life`, `@neondatabase/serverless`, `@netlify/blobs` and `@resvg/resvg-wasm`.
 - Vite builds it, Biome checks its style, and Vitest runs the tests.
 - [`src/play`](../../apps/web/src/play), [`src/world`](../../apps/web/src/world) and [`src/art`](../../apps/web/src/art) don't know whether they're on a page or a server.
-- Python is only used in [`tools`](../../apps/web/tools), to work out seeds. Nobody needs it to run the game.
+- Python is only used in [`tools`](../../packages/world-data/tools), to work out seeds. Nobody needs it to run the game.
 
 ### Consequences
 

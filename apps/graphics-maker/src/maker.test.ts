@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs'
+import { drawingsFile, readSeeds } from '@far-afield/world-data/read'
 import { describe, expect, it } from 'vitest'
 import { type Drawings, drawAnimal } from '../../web/src/art/beasts'
 import { bird, duck, fowl, owl, pelican, raptor, wader } from '../../web/src/art/birds'
@@ -25,7 +26,6 @@ import { EXTRAS, SHAPES } from '../../web/src/art/shapes'
 import * as small from '../../web/src/art/small'
 import * as treebirds from '../../web/src/art/treebirds'
 import * as waterbirds from '../../web/src/art/waterbirds'
-import { readSeeds } from '../../web/src/seeds/read'
 import { everythingAlive } from './alive'
 import { BASES } from './bases'
 import { fileFor } from './files'
@@ -35,9 +35,7 @@ import { surprise } from './surprise'
 import { toSvg } from './svg'
 
 const base = `${import.meta.dirname}/..`
-const drawings: Drawings = JSON.parse(
-  readFileSync(`${base}/../web/seeds/base/drawings.json`, 'utf8'),
-)
+const drawings: Drawings = JSON.parse(drawingsFile())
 const alive = everythingAlive(readSeeds())
 const svgOf = (text: string) => toSvg(draw(readRecipe(text).recipe, drawings))
 

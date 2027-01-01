@@ -1,4 +1,4 @@
-import type { AnimalSeed, TownSeed } from '../seeds/types.ts'
+import type { AnimalSeed, TownSeed } from '@far-afield/world-data/types'
 
 /** Where to look for each kind of animal */
 export const HOMES: Record<string, string> = {

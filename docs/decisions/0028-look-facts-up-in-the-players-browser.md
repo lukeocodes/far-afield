@@ -37,7 +37,7 @@ Luke wanted animals and habitats to teach something. That's text and real photos
 
 Chosen options: "The player's own browser asks" and "A book with scenes of each habitat", both Luke's (2026-12-31).
 
-- [`src/client/library.ts`](../../apps/web/src/client/library.ts) asks Wikipedia by an animal's scientific name, and GBIF for its conservation status. [`articles.csv`](../../apps/web/seeds/base/articles.csv) has the article for each area and habitat. It keeps plain text, drops links and footnotes, and remembers it for 30 days.
+- [`src/client/library.ts`](../../apps/web/src/client/library.ts) asks Wikipedia by an animal's scientific name, and GBIF for its conservation status. [`articles.csv`](../../packages/world-data/base/articles.csv) has the article for each area and habitat. It keeps plain text, drops links and footnotes, and remembers it for 30 days.
 - **These are the facts people read**, and they're always Wikipedia's, loaded when the page opens (Luke, 2027-01-01).
 - **Sections on breeding and hunting are left out**, because people of any age play. **So are politics and controversy about places**, for the reason in [0005](0005-names-and-borders-follow-iso-and-the-un.md) (Luke, 2027-01-01).
 - Each entry credits Wikipedia with one link, as its licence asks.

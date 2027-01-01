@@ -1,6 +1,6 @@
+import { gameData, readSeeds } from '@far-afield/world-data/read'
+import type { MapSeed } from '@far-afield/world-data/types'
 import { expect, test } from 'vitest'
-import { gameData, readSeeds } from '../seeds/read.ts'
-import type { MapSeed } from '../seeds/types.ts'
 import { type Caller, callers, HABITS, nextCaller } from './calls.ts'
 import { middleOf, scoreOf } from './voices/voice.ts'
 

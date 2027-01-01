@@ -39,7 +39,7 @@ Chosen option: "Things to buy or earn" ([#57](https://github.com/lukeocodes/life
 - **The editor never asks for a gender** (Luke's decision). It has builds, heights, faces and hair, and any of them go together. Using a wheelchair or a stick is a choice like the others, and a wheelchair gets a wheel turned by hand where others get a bicycle.
 - Choices are shown as pictures of the player with each one on, not as names ([#29](https://github.com/lukeocodes/life-games/pull/29)).
 - **Body, hair and face are chosen once**, when a game begins, to make creating a character meaningful (Luke, 2027-01-01). After that only clothes change.
-- A piece of clothing is a line of kind `wear` in [`kit.csv`](../../apps/web/seeds/base/kit.csv). Some can't be bought, and come with an achievement.
+- A piece of clothing is a line of kind `wear` in [`kit.csv`](../../packages/world-data/base/kit.csv). Some can't be bought, and come with an achievement.
 - Clothes that do something, such as a rain jacket, only do it while they're worn.
 - A new part needs a depth of its own, whatever the order of the code. In a wheelchair, legs are kept apart, because the rest of someone sits lower.
 

@@ -1,4 +1,4 @@
-import type { MapSeed, PlantSeed, Side } from '../seeds/types.ts'
+import type { MapSeed, PlantSeed, Side } from '@far-afield/world-data/types'
 import { GROWTH } from './biomes.ts'
 import { growingOn, type Low, lowOn } from './plants.ts'
 import { hashOf, noise, roll } from './random.ts'

@@ -1,6 +1,6 @@
+import type { AnimalSeed } from '@far-afield/world-data/types'
 import { caughtWords, howMany, pathOf } from '../invite/words.ts'
 import type { Photo } from '../play/save.ts'
-import type { AnimalSeed } from '../seeds/types.ts'
 import { el } from './dom.ts'
 import { icon } from './icons.ts'
 

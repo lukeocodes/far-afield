@@ -1,4 +1,4 @@
-# Seeds
+# World data
 
 Everything Far Afield knows about the world, as plain text you can read and correct.
 
@@ -15,7 +15,7 @@ Everything Far Afield knows about the world, as plain text you can read and corr
 | `base/routes.csv`       | Flights and trains between open towns                                                                                                                          |
 | `base/animals.csv`      | Every animal, how rare it is and where it lives                                                                                                                |
 | `base/wild.csv`         | Each animal in an open place: when and where to find it, how shy it is, how long it is and how to draw it                                                      |
-| `base/sounds.csv`       | What each animal sounds like, for the game to play. [How to add one](../tools/sounds/README.md)                                                                |
+| `base/sounds.csv`       | What each animal sounds like, for the game to play. [How to add one](tools/sounds/README.md)                                                                   |
 | `base/plants.csv`       | Trees, bushes, grasses, reeds, ferns and flowers: how to draw each, the landscapes and maps it grows on, whether it likes water or towns, and how common it is |
 | `base/drawings.json`    | Animals drawn by hand. The rest are drawn from `wild.csv`                                                                                                      |
 | `base/kit.csv`          | Cameras, lenses, outdoor kit and boats                                                                                                                         |
@@ -27,7 +27,6 @@ Everything Far Afield knows about the world, as plain text you can read and corr
 | `base/settings.json`    | Numbers the whole game shares, such as the length of a day                                                                                                     |
 | `base/world.json`       | The outline of every place, for the globe                                                                                                                      |
 | `base/outlines/*.json`  | The outline of every map in one place                                                                                                                          |
-| `test`                  | Made-up data for development. Never used in production                                                                                                         |
 
 ## Drafts
 
@@ -39,7 +38,7 @@ The lengths, habits and homes in `wild.csv` are written from general knowledge, 
 
 ## Making them again
 
-The maps, towns and outlines come from [`tools/world`](../tools/world):
+The maps, towns and outlines come from [`tools/world`](tools/world):
 
 ```sh
 pip install -r requirements.txt
@@ -58,14 +57,14 @@ Unzip [Ecoregions2017](https://storage.googleapis.com/teow2016/Ecoregions2017.zi
 1. List them in `tools/world/areas/GB.csv`, with a landscape, a size and a few points inside each. Everywhere goes to the nearest point. `areas/GB.json` has the country's parts and the few things a program can't see, such as ferries.
 2. Run `python areas.py .cache GB`. If the country's already open, add `--released`, so that old maps go into `maps-before.csv` and old photos still look as they did.
 3. Keep an area's id if it's the same place, even if its name or its edges change. New ones get new ids.
-4. If there's a new landscape, give it a row in `biomes.csv`, a way to grow in `src/world/biomes.ts` and colours in `src/art/palette.ts`. Landscapes belong to no country, so the next one can use them too.
+4. If there's a new landscape, give it a row in `biomes.csv`, a way to grow in `apps/web/src/world/biomes.ts` and colours in `apps/web/src/art/palette.ts`. Landscapes belong to no country, so the next one can use them too.
 5. Say what lives there in `wild.csv` and what grows there in `plants.csv`, and give each new area and landscape a line in `articles.csv`.
 
 The tests say if anything's missing, such as a kind of spot with no animals.
 
 ## Where it comes from
 
-[`CREDITS.md`](../../../CREDITS.md) lists every source, with its licence and what we use it for. From GBIF's records, only use ones under CC0 or CC BY.
+[`CREDITS.md`](../../CREDITS.md) lists every source, with its licence and what we use it for. From GBIF's records, only use ones under CC0 or CC BY.
 
 Outlines and disputed areas start from Natural Earth, and `decisions.csv` changes them. Where the United Nations has a position, it wins. We read the UN's maps but never copy them, because their terms don't allow it.
 
