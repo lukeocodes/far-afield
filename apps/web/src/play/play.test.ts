@@ -1,6 +1,6 @@
+import { ACROSS, blocked, TILE } from '@far-afield/world/land'
 import { gameData, readSeeds } from '@far-afield/world-data/read'
 import { describe, expect, it } from 'vitest'
-import { ACROSS, blocked, TILE } from '../world/land'
 import { frameFor } from './camera'
 import { judgeCatch, middleOf, poseOf } from './catch'
 import { guideTo, landAt, whereIs } from './data'

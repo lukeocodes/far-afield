@@ -37,8 +37,8 @@ Chosen option: "24 minutes", because Luke chose it, kept as one central number t
 Chosen option: "Work it out from the day, the hour and the place", because there's nothing to save or fetch, and an old photo gets its own weather back.
 
 - Everyone in the same place shares the time. Waiting from the menu adds hours for that player only.
-- [`src/world/clock.ts`](../../apps/web/src/world/clock.ts) has the sun's real height for the place and day, so shadows, dawn and seasons differ between London and Nairobi.
-- [`src/world/weather.ts`](../../apps/web/src/world/weather.ts) gives wind, cloud, rain, snow, fog and storms, and how much snow is lying. Wind comes first: it runs from light to a strong gale, and the rest follows it (Luke, 2026-12-31).
+- [`packages/world/src/clock.ts`](../../packages/world/src/clock.ts) has the sun's real height for the place and day, so shadows, dawn and seasons differ between London and Nairobi.
+- [`packages/world/src/weather.ts`](../../packages/world/src/weather.ts) gives wind, cloud, rain, snow, fog and storms, and how much snow is lying. Wind comes first: it runs from light to a strong gale, and the rest follows it (Luke, 2026-12-31).
 - Which animals are about should go by the place's own seasons too, and doesn't yet ([0040](0040-seasons-come-from-where-a-place-is.md)).
 - Weather matters to play. Wind carries scent and hides footsteps, rain wets people, and rain, snow and fog hide them ([0018](0018-animals-stay-hidden-until-someone-is-near.md), [0022](0022-one-walking-speed.md)).
 - What the picture desk wants and when fish come back go by real time, so waiting can't hurry them.
@@ -51,4 +51,4 @@ Chosen option: "Work it out from the day, the hour and the place", because there
 
 ### Confirmation
 
-[`src/world/clock.test.ts`](../../apps/web/src/world/clock.test.ts) and [`src/world/weather.test.ts`](../../apps/web/src/world/weather.test.ts). They check, among others, that it never snows in Kenya and that gales are the rarest wind.
+[`packages/world/src/clock.test.ts`](../../packages/world/src/clock.test.ts) and [`packages/world/src/weather.test.ts`](../../packages/world/src/weather.test.ts). They check, among others, that it never snows in Kenya and that gales are the rarest wind.

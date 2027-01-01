@@ -1,5 +1,5 @@
+import { type Land, TILE } from '@far-afield/world/land'
 import type { Guide } from '../play/data.ts'
-import { type Land, TILE } from '../world/land.ts'
 import { el } from './dom.ts'
 import { sceneOf } from './photo.ts'
 

@@ -1,3 +1,6 @@
+import { grow, type Land } from '@far-afield/world/land'
+import { growSea } from '@far-afield/world/sea'
+import { growTown } from '@far-afield/world/town'
 import type {
   AnimalSeed,
   GameData,
@@ -7,9 +10,6 @@ import type {
   SeaSeed,
   WorldFile,
 } from '@far-afield/world-data/types'
-import { grow, type Land } from '../world/land.ts'
-import { growSea } from '../world/sea.ts'
-import { growTown } from '../world/town.ts'
 
 export type Guide = ReturnType<typeof guideTo>
 

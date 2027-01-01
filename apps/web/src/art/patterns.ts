@@ -1,4 +1,4 @@
-import { at } from '../world/random.ts'
+import { at } from '@far-afield/world/random'
 import { type Box, boxOf } from './box.ts'
 import type { Look } from './look.ts'
 import {

@@ -51,7 +51,7 @@ Chosen options: "Apps, services and packages, as in Life" and "Move the code fir
 
 - Names start with `@far-afield/`. Every package is private, so nothing goes to npm.
 - **It's `rules`, not "engine"**, because nothing in it is meant for other games.
-- Built so far are `apps/web`, with the server, rules, drawing and world code still inside, `apps/graphics-maker`, `packages/world-data`, `packages/life` and `packages/dev`.
+- Built so far are `apps/web`, with the server, rules and drawing code still inside, `apps/graphics-maker`, `packages/world-data`, `packages/world`, `packages/life` and `packages/dev`.
 - One `pnpm dev` at the top starts everything.
 - **The repository uses SHA-256**, as life-games does (Luke, 2027-01-01). GitHub can't change that later. A clone picks it up by itself, and some older tools can't read it.
 

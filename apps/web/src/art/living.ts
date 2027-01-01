@@ -1,4 +1,4 @@
-import type { Season } from '../world/season.ts'
+import type { Season } from '@far-afield/world/season'
 import { type Drawings, drawAnimal, type Picture } from './beasts.ts'
 import { type Box, boxOf } from './box.ts'
 import { drawHerb } from './herbs.ts'

@@ -16,6 +16,9 @@
     },
     "packages/world-data": {
       "component": "world-data"
+    },
+    "packages/world": {
+      "component": "world"
     }
   },
   "plugins": ["node-workspace"]

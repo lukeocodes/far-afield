@@ -1,3 +1,4 @@
+import type { Season } from '@far-afield/world/season'
 import type { Drawings } from '../../web/src/art/beasts.ts'
 import { type Box, boxOf } from '../../web/src/art/box.ts'
 import { drawLiving } from '../../web/src/art/living.ts'
@@ -5,7 +6,6 @@ import type { Mark, Palette } from '../../web/src/art/pen.ts'
 import { type Facing, type Pose, person } from '../../web/src/art/person.ts'
 import { type Part, SHAPES, type Shape } from '../../web/src/art/shapes.ts'
 import { recoloured } from '../../web/src/art/svg.ts'
-import type { Season } from '../../web/src/world/season.ts'
 
 /**
  * One drawing, as a line of text: a shape, what's different about it, its colours in order, then

@@ -1,4 +1,4 @@
-import { at } from '../world/random.ts'
+import { at } from '@far-afield/world/random'
 
 /** A drawing is a list of strokes and fills in named colours, so a palette can recolour it. */
 export type Mark =

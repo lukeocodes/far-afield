@@ -31,10 +31,10 @@ There are more than 2,800 maps, and a large one is 256 tiles across. They have t
 
 Chosen option: "Grow each map from its line in `maps.csv`", because a line of text, never as long as 250 characters, is enough for a whole place, and it comes out the same every time.
 
-- A line has a landscape, a size, where it is, which sides are sea and where it joins the next map. [`src/world/land.ts`](../../apps/web/src/world/land.ts) and [`src/world/biomes.ts`](../../apps/web/src/world/biomes.ts) do the rest. There are 23 landscapes, and they belong to no country.
-- Chance comes from [`src/world/random.ts`](../../apps/web/src/world/random.ts), which uses whole numbers only, because decimals can differ between a browser and a server.
+- A line has a landscape, a size, where it is, which sides are sea and where it joins the next map. [`packages/world/src/land.ts`](../../packages/world/src/land.ts) and [`packages/world/src/biomes.ts`](../../packages/world/src/biomes.ts) do the rest. There are 23 landscapes, and they belong to no country.
+- Chance comes from [`packages/world/src/random.ts`](../../packages/world/src/random.ts), which uses whole numbers only, because decimals can differ between a browser and a server.
 - The sea is on the sides where it really is.
-- **Towns are the exception.** Chosen option: "A plan for each". Each open town has one in [`src/world/plans.ts`](../../apps/web/src/world/plans.ts) for its streets, buildings and landmark ([#59](https://github.com/lukeocodes/life-games/pull/59)).
+- **Towns are the exception.** Chosen option: "A plan for each". Each open town has one in [`packages/world/src/plans.ts`](../../packages/world/src/plans.ts) for its streets, buildings and landmark ([#59](https://github.com/lukeocodes/life-games/pull/59)).
 - **Maps have editions.** When a map's line changes, the old one goes in [`maps-before.csv`](../../packages/world-data/base/maps-before.csv). A photo says which edition it was taken in and is drawn with that. Towns have `firstPlan` for the same reason.
 - `VERSION` in `land.ts` has to go up if a change there would move a tree or a river. It's still 1.
 
@@ -47,7 +47,7 @@ Chosen option: "Grow each map from its line in `maps.csv`", because a line of te
 
 ### Confirmation
 
-- [`src/world/land.test.ts`](../../apps/web/src/world/land.test.ts) grows every open map, checks that it's the same each time, that everyone can walk to every way out, and that the sea is only where it should be.
+- [`packages/world/src/land.test.ts`](../../packages/world/src/land.test.ts) grows every open map, checks that it's the same each time, that everyone can walk to every way out, and that the sea is only where it should be.
 - [`src/play/plans.test.ts`](../../apps/web/src/play/plans.test.ts) keeps every town as it was for older photos.
 
 ## Pros and Cons of the Options

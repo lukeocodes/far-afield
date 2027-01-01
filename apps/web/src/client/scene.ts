@@ -1,3 +1,24 @@
+import { type Light, lightAt, type Moment } from '@far-afield/world/clock'
+import {
+  DEEP,
+  depthAt,
+  type Land,
+  type Thing,
+  TILE,
+  underfoot,
+  wetPast,
+} from '@far-afield/world/land'
+import { hashOf } from '@far-afield/world/random'
+import { type Season, seasonOf } from '@far-afield/world/season'
+import { BUILDINGS, landmarkSize } from '@far-afield/world/town'
+import {
+  flashAt,
+  gustAt,
+  type Lying,
+  lyingAt,
+  type Weather,
+  weatherAt,
+} from '@far-afield/world/weather'
 import { type Drawings, drawAnimal } from '../art/beasts.ts'
 import type { Box } from '../art/box.ts'
 import { TOWN_REACH, townThing } from '../art/buildings.ts'
@@ -12,12 +33,6 @@ import { poseOf } from '../play/catch.ts'
 import { isOver, LEANING } from '../play/cover.ts'
 import type { Where } from '../play/data.ts'
 import type { Member } from '../play/meet.ts'
-import { type Light, lightAt, type Moment } from '../world/clock.ts'
-import { DEEP, depthAt, type Land, type Thing, TILE, underfoot, wetPast } from '../world/land.ts'
-import { hashOf } from '../world/random.ts'
-import { type Season, seasonOf } from '../world/season.ts'
-import { BUILDINGS, landmarkSize } from '../world/town.ts'
-import { flashAt, gustAt, type Lying, lyingAt, type Weather, weatherAt } from '../world/weather.ts'
 import { FULL, type Quality } from './quality.ts'
 import { drawWeather } from './sky.ts'
 

@@ -1,6 +1,6 @@
+import type { Thing } from '@far-afield/world/land'
+import { BUILDINGS } from '@far-afield/world/town'
 import { coverOf } from '../art/living.ts'
-import type { Thing } from '../world/land.ts'
-import { BUILDINGS } from '../world/town.ts'
 
 /** The part of a thing that can hide an animal: half its width and height, and how high up it is */
 const roundOf = ({ kind, plant }: Pick<Thing, 'kind' | 'plant'>) =>

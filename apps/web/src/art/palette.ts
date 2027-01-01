@@ -1,4 +1,4 @@
-import type { Season } from '../world/season.ts'
+import type { Season } from '@far-afield/world/season'
 import type { Palette } from './pen.ts'
 import { mix } from './plants.ts'
 

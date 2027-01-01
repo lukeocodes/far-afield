@@ -1,4 +1,4 @@
-import { GATE_LOOK, GOING_AWAY } from '../world/town.ts'
+import { GATE_LOOK, GOING_AWAY } from '@far-afield/world/town'
 import { box, building, CREAM, door, GLASS, INK, type Local, oval, put, small } from './built.ts'
 import { dice, fill, line, type Mark, shade } from './pen.ts'
 
