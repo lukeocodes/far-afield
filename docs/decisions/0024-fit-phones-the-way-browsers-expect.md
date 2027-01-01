@@ -30,6 +30,7 @@ Chosen option: "As tall as what's showing" ([#34](https://github.com/lukeocodes/
 - `viewport-fit=cover` lets the map run under a notch where the browser allows it. Whatever's read or pressed is inset by `--clear-top` and its siblings in [`src/client/styles.css`](../../apps/web/src/client/styles.css).
 - **Only the installed app has the whole screen.** [`src/client/full-screen.ts`](../../apps/web/src/client/full-screen.ts) offers to install it, and on an iPhone says how. `display` in the manifest stays `standalone`.
 - iOS 26 makes an installed app's window too short unless the page is as tall as the screen, so that page is ([#41](https://github.com/lukeocodes/life-games/pull/41)).
+- iOS reads the tags in `index.html` only when someone adds the game to the Home Screen. After changing one, remove the icon and add it again to see it.
 - Inside Life, the browser's own measure of the notch can be wrong, so Life sends it.
 - [`src/client/touch.ts`](../../apps/web/src/client/touch.ts) stops any swipe that isn't on something meant to scroll.
 - **Nobody's lost behind a panel.** Near the edge of a map the view goes past it, with the ground mirrored, and a panel fades if someone still comes close ([#53](https://github.com/lukeocodes/life-games/pull/53)).

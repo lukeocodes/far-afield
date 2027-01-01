@@ -1,0 +1,35 @@
+# Add clothes or a badge
+
+[Open an issue](https://github.com/lukeocodes/far-afield/issues/new/choose) first. Files are in [`apps/web/seeds/base`](../../apps/web/seeds/base).
+
+## Clothes
+
+1. Add a row to `kit.csv` with `wear` as its kind.
+2. In the last column, say what it looks like, such as `hat=cap hatColour=red`. Something with several pieces is an outfit, and each piece can be worn with anything else. The choices are in `CHOICES` in [`person.ts`](../../apps/web/src/art/person.ts).
+3. Pick its shop:
+
+   | `shop`    | Where it is                                                 |
+   | --------- | ----------------------------------------------------------- |
+   | `clothes` | The clothes shop                                            |
+   | `outdoor` | The outdoor shop, for clothes that do something             |
+   | `start`   | The outfits people choose from when they begin              |
+   | Empty     | Nowhere. It comes with an achievement, which has to name it |
+
+If it's a new shape, and not only a new colour:
+
+1. Add it to `CHOICES`, and draw it there. Each part says how near it is from every side, and the nearest is drawn last. Give yours a depth too.
+2. Draw how it looks in a shop, in `WEAR` in [`things.ts`](../../apps/web/src/art/things.ts).
+3. Look at it from all eight sides, and on someone in a wheelchair.
+
+## A badge
+
+A badge is the picture for an achievement.
+
+1. Add a row to `achievements.csv`. Copy the `rule` of one that works in a similar way. If it comes with clothes, put their id in `gift`.
+2. Add its picture to [`src/client/badges`](../../apps/web/src/client/badges), named after the achievement's id, such as `first-fish.webp`. Luke makes these in the design system, so ask for one in your issue. The tests fail until it's there.
+
+An achievement for seeing everywhere is for one country, so that opening another never undoes it.
+
+## Before you send it
+
+Run `pnpm test`, then wear it or earn it in the game.

@@ -1,0 +1,25 @@
+# Fix a fact
+
+You can do this on GitHub, without installing anything.
+
+1. **Find a source.** A page that someone else can open and check is enough for one fact.
+2. **Find the file.** They're all in [`apps/web/seeds/base`](../../apps/web/seeds/base):
+
+   | What's wrong                                                       | File                                                                                |
+   | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+   | An animal's name, where in the world it lives, or how rare it is   | `animals.csv`                                                                       |
+   | Where an animal is in the game, when it's about, its size or looks | `wild.csv`                                                                          |
+   | A plant                                                            | `plants.csv`                                                                        |
+   | What an animal sounds like                                         | `sounds.csv`                                                                        |
+   | The name of an area                                                | `maps.csv`                                                                          |
+   | A town                                                             | `towns.csv`                                                                         |
+   | A flight or a train                                                | `routes.csv`                                                                        |
+   | The page opens the wrong Wikipedia article                         | `articles.csv`                                                                      |
+   | A border, or what a country is called                              | [Open an issue](https://github.com/lukeocodes/far-afield/issues/new/choose) instead |
+
+3. **Change the row.** The first line of the file names each column, and [`types.ts`](../../apps/web/src/seeds/types.ts) explains them. Leave the `id` as it is, even if it's spelt wrong, because people's photos point at it.
+4. **Send a PR** with a title such as `fix: say that hedgehogs sleep through winter`. Put your source in it.
+
+The checks tell you if the game can't read your change, or if somewhere has been left with no animals.
+
+If what you read in the guidebook is wrong, that text is Wikipedia's. Fix it there, and the game will have it within 30 days.
