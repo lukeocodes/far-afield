@@ -5,6 +5,7 @@ import { buildName } from './src/seeds/build.ts'
 import { baseFiles, seedData, seedFiles } from './src/seeds/plugin.ts'
 import { readSeeds } from './src/seeds/read.ts'
 import { headersFor } from './src/server/headers.ts'
+import { isLive, siteOf } from './src/server/where.ts'
 
 const PRETEND_PORT = 4402
 
@@ -78,9 +79,9 @@ export default defineConfig(({ command, mode }) => {
   }
 })
 
-/** Link previews need the page's whole address. Netlify says what it is when it builds. */
+/** Link previews need the page's whole address. */
 function siteAddress(): Plugin {
-  const site = process.env.URL ?? 'http://localhost:5182'
+  const site = siteOf(process.env)
   return {
     name: 'site-address',
     transformIndexHtml: (html) => html.replaceAll('%SITE%', site),
@@ -93,7 +94,7 @@ function netlifyHeaders(lifeOrigin: string): Plugin {
     name: 'netlify-headers',
     apply: 'build',
     generateBundle() {
-      const lines = Object.entries(headersFor(lifeOrigin)).map(
+      const lines = Object.entries(headersFor(lifeOrigin, isLive(process.env))).map(
         ([name, value]) => `  ${name}: ${value}`,
       )
       // Everything in there is named after what's in it, so it never has to be asked for again

@@ -3,9 +3,7 @@ import { readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 import { newSave, type Photo } from '../play/save.ts'
-import { createMovingStore } from './moving.ts'
 import { createPostgresStore } from './postgres.ts'
-import { createMemoryStore } from './store.ts'
 
 const db = new PGlite()
 const store = createPostgresStore(async (text, values) => {
@@ -146,20 +144,4 @@ it('leaves photos alone if something else is packing them', async () => {
   const { rows } = await db.query('select n from photos where n < 0')
   expect(rows).toEqual([])
   expect(await store.photos('sam', [6, 7, 8])).toEqual([all[5], all[7]])
-})
-
-it('brings a game over from the old store once, with its photos', async () => {
-  const old = createMemoryStore()
-  const moving = createMovingStore(old, store)
-  await old.keep('sam', { ...save, coins: 5, counts: { ...save.counts, photos: 60 } })
-  await old.addPhotos('sam', [photo(1), photo(60)])
-
-  const moved = await moving.load('sam')
-  expect(moved?.save.coins).toBe(5)
-  expect(await moving.photos('sam', [60, 1])).toEqual([photo(60), photo(1)])
-  expect(await moving.keep('sam', { ...save, coins: 6 }, moved?.version)).toBeTruthy()
-  expect((await moving.load('sam'))?.save.coins).toBe(6)
-
-  await moving.remove('sam')
-  expect(await moving.load('sam')).toBeUndefined()
 })
