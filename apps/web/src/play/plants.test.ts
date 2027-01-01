@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { drawLiving } from '../art/living'
 import { SHAPES } from '../art/shapes'
-import { guideTo, landAt, whereIs } from '../play/data'
 import { gameData, readSeeds } from '../seeds/read'
+import { guideTo, landAt, whereIs } from './data'
 
 const data = gameData(readSeeds())
 const guide = guideTo(data)

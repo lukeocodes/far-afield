@@ -1,6 +1,6 @@
 import { paint } from '../art/pen.ts'
+import type { Looks } from '../art/person.ts'
 import { type Facing, person } from '../art/person.ts'
-import type { Looks } from '../play/save.ts'
 import { el } from './dom.ts'
 
 /** Someone's portrait, to show how they look */

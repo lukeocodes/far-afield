@@ -1,7 +1,7 @@
-import { seasonOf } from '../art/palette.ts'
 import type { LonLat } from '../seeds/types.ts'
 import type { Moment } from './clock.ts'
 import { at as chance } from './random.ts'
+import { seasonOf } from './season.ts'
 
 /**
  * The weather is worked out from the time and the place, so everyone somewhere shares it, nothing's

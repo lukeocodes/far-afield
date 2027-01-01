@@ -1,7 +1,7 @@
-import { seasonOf } from '../art/palette.ts'
 import type { AnimalSeed } from '../seeds/types.ts'
 import type { Moment } from '../world/clock.ts'
 import type { Land } from '../world/land.ts'
+import { seasonOf } from '../world/season.ts'
 import { frameFor, isCloseUp, widthAt, zoomOf } from './camera.ts'
 import { awayFrom, judgeCatch, poseOf } from './catch.ts'
 import { type Guide, type Where, whereIs } from './data.ts'

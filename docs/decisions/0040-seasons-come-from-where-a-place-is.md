@@ -29,7 +29,7 @@ Chosen option: "Work it out from the place's position", because seasons are base
 What already does this, all from the latitude in a map's `at`:
 
 - **Shadows, and when it's light.** `lightAt` in [`src/world/clock.ts`](../../apps/web/src/world/clock.ts) takes the sun's height and direction from the day, the hour and the latitude, so Kenya's shadows differ from the UK's.
-- **Trees, ground and weather.** `seasonOf` in [`src/art/palette.ts`](../../apps/web/src/art/palette.ts) turns the year round south of the equator, and has rains and dry seasons within 15 degrees of it.
+- **Trees, ground and weather.** `seasonOf` in [`src/world/season.ts`](../../apps/web/src/world/season.ts) turns the year round south of the equator, and has rains and dry seasons within 15 degrees of it.
 
 Only `livesAt` in [`src/play/meet.ts`](../../apps/web/src/play/meet.ts) goes by fixed months. It's given the map, latitude included, so it needs no new data about places.
 

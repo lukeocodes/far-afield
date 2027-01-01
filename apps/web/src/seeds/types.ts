@@ -204,3 +204,12 @@ export type OpenPlace = {
   plants: PlantSeed[]
 }
 export type PlaceFile = OpenPlace | { open: false; outline: Topology }
+
+/** The seeds that both the page and the server play by. */
+export type GameData = {
+  world: Omit<WorldFile, 'outline'>
+  places: Record<
+    string,
+    { maps: MapSeed[]; before?: MapSeed[]; animals: AnimalSeed[]; plants: PlantSeed[] }
+  >
+}

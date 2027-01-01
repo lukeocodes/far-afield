@@ -1,5 +1,6 @@
+import type { Looks } from '../art/person.ts'
+import type { GameData } from '../seeds/types.ts'
 import { dressed, looksFrom, piecesOf, startersIn } from './clothes.ts'
-import type { GameData } from './data.ts'
 import { timesFor, wantsAt } from './desk.ts'
 import { sightOf } from './meet.ts'
 import {
@@ -29,7 +30,6 @@ import {
   dayOf,
   fitsSlot,
   giveGift,
-  type Looks,
   migrate,
   type News,
   newSave,

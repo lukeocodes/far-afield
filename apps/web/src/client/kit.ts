@@ -1,6 +1,7 @@
+import type { Looks } from '../art/person.ts'
 import { CHOICES } from '../art/person.ts'
 import { isOn, type Piece, piecesIn, piecesOf, WORN } from '../play/clothes.ts'
-import { fitsSlot, type Looks, SLOTS, SWITCHED } from '../play/save.ts'
+import { fitsSlot, SLOTS, SWITCHED } from '../play/save.ts'
 import type { Context } from './context.ts'
 import { button, count, el } from './dom.ts'
 import { thingIcon, wearIcon } from './icons.ts'

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { Looks } from '../play/save.ts'
 import { TURNS } from './bike.ts'
 import type { Mark } from './pen.ts'
+import type { Looks } from './person.ts'
 import { CHOICES, FACINGS, type Facing, type Pose, person } from './person.ts'
 
 type Flat = { colour: string; d: string }

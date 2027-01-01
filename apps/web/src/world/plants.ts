@@ -1,6 +1,6 @@
-import type { Season } from '../art/palette.ts'
 import type { MapSeed, PlantSeed } from '../seeds/types.ts'
 import { hashOf, roll } from './random.ts'
+import type { Season } from './season.ts'
 
 /** What can grow somewhere, as trees and bushes, by the water and away from it */
 export type Growing = (bush: boolean, wet: boolean, x: number, y: number) => PlantSeed | undefined

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { Looks } from '../art/person.ts'
 import { CHOICES } from '../art/person.ts'
 import { DYES, wearPicture } from '../art/things.ts'
 import { memoryDisk } from '../device/disk.ts'
@@ -7,7 +8,7 @@ import { gameData, readSeeds } from '../seeds/read.ts'
 import { countClothes, isOn, piecesIn, piecesOf, startersIn, UNDYED } from './clothes.ts'
 import { guideTo } from './data.ts'
 import { createPlay } from './play.ts'
-import type { Looks, Save } from './save.ts'
+import type { Save } from './save.ts'
 
 const data = gameData(readSeeds())
 const { kit, world } = guideTo(data)
