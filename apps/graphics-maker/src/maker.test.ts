@@ -1,39 +1,31 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { type Drawings, drawAnimal } from '../../games/far-afield/src/art/beasts'
-import { bird, duck, fowl, owl, pelican, raptor, wader } from '../../games/far-afield/src/art/birds'
-import { CLIMBERS } from '../../games/far-afield/src/art/climbers'
-import * as fishes from '../../games/far-afield/src/art/fishes'
-import * as furry from '../../games/far-afield/src/art/furry'
-import * as giants from '../../games/far-afield/src/art/giants'
-import * as hoofed from '../../games/far-afield/src/art/hoofed'
-import { INSECTS } from '../../games/far-afield/src/art/insects'
+import { type Drawings, drawAnimal } from '../../web/src/art/beasts'
+import { bird, duck, fowl, owl, pelican, raptor, wader } from '../../web/src/art/birds'
+import { CLIMBERS } from '../../web/src/art/climbers'
+import * as fishes from '../../web/src/art/fishes'
+import * as furry from '../../web/src/art/furry'
+import * as giants from '../../web/src/art/giants'
+import * as hoofed from '../../web/src/art/hoofed'
+import { INSECTS } from '../../web/src/art/insects'
 import {
   falcon,
   groundHornbill,
   guineafowl,
   sandgrouse,
   vulture,
-} from '../../games/far-afield/src/art/landbirds'
-import type { Look } from '../../games/far-afield/src/art/look'
-import {
-  aardvark,
-  bat,
-  hippo,
-  monkey,
-  rabbit,
-  rhino,
-  seal,
-} from '../../games/far-afield/src/art/mammals'
-import { PATTERNS } from '../../games/far-afield/src/art/patterns'
-import type { Mark } from '../../games/far-afield/src/art/pen'
-import { REPTILES } from '../../games/far-afield/src/art/reptiles'
-import * as seabirds from '../../games/far-afield/src/art/seabirds'
-import { EXTRAS, SHAPES } from '../../games/far-afield/src/art/shapes'
-import * as small from '../../games/far-afield/src/art/small'
-import * as treebirds from '../../games/far-afield/src/art/treebirds'
-import * as waterbirds from '../../games/far-afield/src/art/waterbirds'
-import { readSeeds } from '../../games/far-afield/src/seeds/read'
+} from '../../web/src/art/landbirds'
+import type { Look } from '../../web/src/art/look'
+import { aardvark, bat, hippo, monkey, rabbit, rhino, seal } from '../../web/src/art/mammals'
+import { PATTERNS } from '../../web/src/art/patterns'
+import type { Mark } from '../../web/src/art/pen'
+import { REPTILES } from '../../web/src/art/reptiles'
+import * as seabirds from '../../web/src/art/seabirds'
+import { EXTRAS, SHAPES } from '../../web/src/art/shapes'
+import * as small from '../../web/src/art/small'
+import * as treebirds from '../../web/src/art/treebirds'
+import * as waterbirds from '../../web/src/art/waterbirds'
+import { readSeeds } from '../../web/src/seeds/read'
 import { everythingAlive } from './alive'
 import { BASES } from './bases'
 import { fileFor } from './files'
@@ -44,7 +36,7 @@ import { toSvg } from './svg'
 
 const base = `${import.meta.dirname}/..`
 const drawings: Drawings = JSON.parse(
-  readFileSync(`${base}/../games/far-afield/seeds/base/drawings.json`, 'utf8'),
+  readFileSync(`${base}/../web/seeds/base/drawings.json`, 'utf8'),
 )
 const alive = everythingAlive(readSeeds())
 const svgOf = (text: string) => toSvg(draw(readRecipe(text).recipe, drawings))

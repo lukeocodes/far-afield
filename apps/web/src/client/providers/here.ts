@@ -1,4 +1,4 @@
-import { connectToLife, isFramed } from '@life-games/life/frame'
+import { connectToLife, isFramed } from '@far-afield/life/frame'
 import { createDirect } from './direct.ts'
 import { createLifeProvider } from './life.ts'
 import type { Provider } from './provider.ts'

@@ -1,4 +1,4 @@
-import type { LifeFrame, SafeArea } from '@life-games/life/frame'
+import type { LifeFrame, SafeArea } from '@far-afield/life/frame'
 import type { Provider } from './provider.ts'
 
 /** Keep everything that's read or pressed clear of the notch, where Life says it is */

@@ -1,4 +1,4 @@
-import type { Player } from '@life-games/life/server'
+import type { Player } from '@far-afield/life/server'
 import type { Platform } from '../../play/platform.ts'
 
 /** Who's playing. A name is empty if the page should ask for one. */

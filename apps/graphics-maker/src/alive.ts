@@ -1,4 +1,4 @@
-import type { Seeds } from '../../games/far-afield/src/seeds/read.ts'
+import type { Seeds } from '../../web/src/seeds/read.ts'
 
 /** Something alive in the game, and the recipe that draws it */
 export type Alive = {

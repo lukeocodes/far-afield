@@ -1,4 +1,4 @@
-import { createLife, LifeError, type LifeSettings } from '@life-games/life/server'
+import { createLife, LifeError, type LifeSettings } from '@far-afield/life/server'
 import { Refusal } from '../../play/refusal.ts'
 import type { Provider } from './provider.ts'
 

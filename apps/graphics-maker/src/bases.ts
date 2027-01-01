@@ -1,4 +1,4 @@
-import { SHAPES } from '../../games/far-afield/src/art/shapes.ts'
+import { SHAPES } from '../../web/src/art/shapes.ts'
 import type { Alive } from './alive.ts'
 
 /** Another base with a coat on, so it isn't one of its own. `lioness pattern=rosettes` is a leopard. */

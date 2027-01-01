@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict'
 import { execSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
-import { pretendLife } from '@life-games/dev/pretend-life'
+import { pretendLife } from '@far-afield/dev/pretend-life'
 import { chromium, type Locator, type Page } from 'playwright'
 import { dataOf, hashOf, openBase } from '../src/base.ts'
 import { livingAt } from '../src/play/chapters.ts'

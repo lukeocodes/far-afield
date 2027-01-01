@@ -19,4 +19,4 @@ rmSync(file, { force: true })
 const save = createPlay(gameData(readSeeds())).begin({ town: 'GB-ENG-T1' }, SAM, Date.now())
 const kit = [...new Set([...save.kit, ...(players[name].kit ?? [])])]
 await createMemoryStore(file).keep(SAM, { ...save, ...players[name], kit })
-console.log(`Sam is now ${name}. Start the game with "pnpm --filter @life-games/far-afield dev"`)
+console.log(`Sam is now ${name}. Start the game with "pnpm --filter @far-afield/web dev"`)

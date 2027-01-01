@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
-import { readSeeds } from '../games/far-afield/src/seeds/read.ts'
+import { readSeeds } from '../web/src/seeds/read.ts'
 import { everythingAlive } from './src/alive.ts'
 
-const GAME = `${import.meta.dirname}/../games/far-afield`
+const GAME = `${import.meta.dirname}/../web`
 // The page only needs its own files, and nobody else's page needs to show it in a frame
 const HEADERS = {
   'content-security-policy':

@@ -1,7 +1,5 @@
 packages:
-  - games/*
+  - apps/*
   - packages/*
-  - art
-  - graphics-maker
 allowBuilds:
   esbuild: true

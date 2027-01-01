@@ -179,28 +179,14 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12))
 
-  art:
-    dependencies:
-      react:
-        specifier: 19.3.1
-        version: 19.3.1
+  apps/graphics-maker:
     devDependencies:
-      '@types/react':
-        specifier: 19.3.4
-        version: 19.3.4
-
-  games/endless-scroll:
-    dependencies:
-      '@life-games/art':
-        specifier: workspace:*
-        version: link:../../art
-      '@life-games/life':
-        specifier: workspace:*
-        version: link:../../packages/life
-    devDependencies:
-      '@life-games/dev':
-        specifier: workspace:*
-        version: link:../../packages/dev
+      '@fontsource-variable/national-park':
+        specifier: ^6.0.1
+        version: 6.0.1
+      '@resvg/resvg-js':
+        specifier: 2.6.2
+        version: 2.6.2
       playwright:
         specifier: 1.63.0
         version: 1.63.0
@@ -208,9 +194,9 @@ importers:
         specifier: 8.4.4
         version: 8.4.4(@types/node@26.6.12)
 
-  games/far-afield:
+  apps/web:
     dependencies:
-      '@life-games/life':
+      '@far-afield/life':
         specifier: workspace:*
         version: link:../../packages/life
       '@neondatabase/serverless':
@@ -226,70 +212,15 @@ importers:
       '@electric-sql/pglite':
         specifier: ^0.6.4
         version: 0.6.4
+      '@far-afield/dev':
+        specifier: workspace:*
+        version: link:../../packages/dev
       '@fontsource-variable/national-park':
         specifier: ^6.0.1
         version: 6.0.1
-      '@life-games/dev':
-        specifier: workspace:*
-        version: link:../../packages/dev
       fontkit:
         specifier: ^3.1.1
         version: 3.1.1
-      playwright:
-        specifier: 1.63.0
-        version: 1.63.0
-      vite:
-        specifier: 8.4.4
-        version: 8.4.4(@types/node@26.6.12)
-
-  games/solitaire:
-    dependencies:
-      '@fontsource-variable/jetbrains-mono':
-        specifier: 5.3.1
-        version: 5.3.1
-      '@fontsource-variable/karla':
-        specifier: 5.3.1
-        version: 5.3.1
-      '@life-games/art':
-        specifier: workspace:*
-        version: link:../../art
-      '@life-games/life':
-        specifier: workspace:*
-        version: link:../../packages/life
-      react:
-        specifier: 19.3.1
-        version: 19.3.1
-      react-dom:
-        specifier: 19.3.1
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@life-games/dev':
-        specifier: workspace:*
-        version: link:../../packages/dev
-      '@types/react':
-        specifier: 19.3.4
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 19.3.0
-        version: 19.3.0(@types/react@19.3.4)
-      '@vitejs/plugin-react':
-        specifier: 6.4.0
-        version: 6.4.0(vite@8.4.4(@types/node@26.6.12))
-      playwright:
-        specifier: 1.63.0
-        version: 1.63.0
-      vite:
-        specifier: 8.4.4
-        version: 8.4.4(@types/node@26.6.12)
-
-  graphics-maker:
-    devDependencies:
-      '@fontsource-variable/national-park':
-        specifier: ^6.0.1
-        version: 6.0.1
-      '@resvg/resvg-js':
-        specifier: 2.6.2
-        version: 2.6.2
       playwright:
         specifier: 1.63.0
         version: 1.63.0
@@ -385,12 +316,6 @@ packages:
 
   '@fastify/busboy@3.2.7':
     resolution: {integrity: sha512-IVR+ecpSAJX1VOn0VsDccT8dIqgekrpzxgDrZxdZoz+DCYh3OyYyaBS52zsz+qu6ruPeMrFo2fjZoMvp8SLYnQ==}
-
-  '@fontsource-variable/jetbrains-mono@5.3.1':
-    resolution: {integrity: sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg==}
-
-  '@fontsource-variable/karla@5.3.1':
-    resolution: {integrity: sha512-reS3z+36H38CD5XPT/n/KYe/M0Zp059q/3BQss81GTGsG0jT3ipM4+9DwjOiQyP9vCn4XklbPfHgco1DqHHk7w==}
 
   '@fontsource-variable/national-park@6.0.1':
     resolution: {integrity: sha512-xgb74cRLfYsXqbEw8B2ssUZIBBImCHm8RHw5sj94gdO8/hEew0Tq1bKCVHVbPtlSGIB42OLWLTlZ3sq/jyAz8w==}
@@ -765,14 +690,6 @@ packages:
   '@types/node@26.6.12':
     resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
 
-  '@types/react-dom@19.3.0':
-    resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
-    peerDependencies:
-      '@types/react': ^19.3.0
-
-  '@types/react@19.3.4':
-    resolution: {integrity: sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA==}
-
   '@typescript/typescript-aix-ppc64@7.1.2':
     resolution: {integrity: sha512-YsNgZa+GznqU44qLeZgixR7cwSCJO9WHuI0bf7CtPV8Z1knfzy5kIU/I+P5b4BLtNNLyz6OAbDHLzCFN+jJLpg==}
     engines: {node: '>=16.20.0'}
@@ -899,22 +816,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@vitejs/plugin-react@6.4.0':
-    resolution: {integrity: sha512-U2On1kEbvl6L9okr8m5FMTwYmw/FWRStnoiDDJ0LrQFX7MlwliwaauD8xlBwCRGc+GcqqNdymcKd0fdDpAnbfw==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    peerDependencies:
-      '@rolldown/plugin-babel': ^0.1.7 || ^0.2.0 || ^0.3.0
-      babel-plugin-react-compiler: ^1.0.0
-      oxc-transform-react: '>=0.152.0 <0.165.0'
-      vite: ^8.0.0
-    peerDependenciesMeta:
-      '@rolldown/plugin-babel':
-        optional: true
-      babel-plugin-react-compiler:
-        optional: true
-      oxc-transform-react:
-        optional: true
-
   '@vitest/mocker@5.1.2':
     resolution: {integrity: sha512-UGc97wUIy0Ji2+9GxzHEJiOhiwkaukgE7VYcUNnjpX3sWnwQ8XogmNXX4WyOukxYgKb8Nh2XFa7KId0ZjpmVhQ==}
     peerDependencies:
@@ -976,9 +877,6 @@ packages:
 
   cjs-module-lexer@2.3.0:
     resolution: {integrity: sha512-lmNyBzi6iYiqyrExTctfmjd8tInx+dHu9PBomTfH5RXS53c27JMFJgzNv5TyAnm3PgGf+MLy0+Ws41/HlVxdKQ==}
-
-  csstype@3.2.4:
-    resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
 
   debug@4.4.3:
     resolution: {integrity: sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==}
@@ -1174,15 +1072,6 @@ packages:
     resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
     engines: {node: ^10 || ^12 || >=14}
 
-  react-dom@19.3.1:
-    resolution: {integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==}
-    peerDependencies:
-      react: ^19.3.1
-
-  react@19.3.1:
-    resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
-    engines: {node: '>=0.10.0'}
-
   readdirp@5.1.1:
     resolution: {integrity: sha512-Kko+Y5XQ6fM+Ce3dq3m9YGxnacYZYl9cA1wZjaF3Vbry2L3i1qVg8+CAgNPsXRArPMUMCaOR7oa9Nqntc43JKA==}
     engines: {node: '>= 20.19.0'}
@@ -1198,9 +1087,6 @@ packages:
     resolution: {integrity: sha512-KWyt0TfYKmhdnGQk1+fXT2KWrH6bwdBL3hbUk4or2hA5NO3pVaKSY4905CwzntZi1pXIp9tcKNazviqlm0JAwQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
-
-  scheduler@0.28.0:
-    resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
 
   semver@7.8.6:
     resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
@@ -1402,10 +1288,6 @@ snapshots:
       tslib: 2.9.1
 
   '@fastify/busboy@3.2.7': {}
-
-  '@fontsource-variable/jetbrains-mono@5.3.1': {}
-
-  '@fontsource-variable/karla@5.3.1': {}
 
   '@fontsource-variable/national-park@6.0.1': {}
 
@@ -1680,14 +1562,6 @@ snapshots:
     dependencies:
       undici-types: 8.9.0
 
-  '@types/react-dom@19.3.0(@types/react@19.3.4)':
-    dependencies:
-      '@types/react': 19.3.4
-
-  '@types/react@19.3.4':
-    dependencies:
-      csstype: 3.2.4
-
   '@typescript/typescript-aix-ppc64@7.1.2':
     optional: true
 
@@ -1751,11 +1625,6 @@ snapshots:
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
 
-  '@vitejs/plugin-react@6.4.0(vite@8.4.4(@types/node@26.6.12))':
-    dependencies:
-      '@rolldown/pluginutils': 1.1.2
-      vite: 8.4.4(@types/node@26.6.12)
-
   '@vitest/mocker@5.1.2(vite@8.4.4(@types/node@26.6.12))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
@@ -1816,8 +1685,6 @@ snapshots:
       readdirp: 5.1.1
 
   cjs-module-lexer@2.3.0: {}
-
-  csstype@3.2.4: {}
 
   debug@4.4.3:
     dependencies:
@@ -1957,13 +1824,6 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.3.0
 
-  react-dom@19.3.1(react@19.3.1):
-    dependencies:
-      react: 19.3.1
-      scheduler: 0.28.0
-
-  react@19.3.1: {}
-
   readdirp@5.1.1: {}
 
   require-in-the-middle@8.0.1:
@@ -1996,8 +1856,6 @@ snapshots:
       '@rolldown/binding-wasm32-wasi': 1.5.1
       '@rolldown/binding-win32-arm64-msvc': 1.5.1
       '@rolldown/binding-win32-x64-msvc': 1.5.1
-
-  scheduler@0.28.0: {}
 
   semver@7.8.6: {}
 

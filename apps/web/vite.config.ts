@@ -1,4 +1,4 @@
-import { gameApi, pretendLifePlugin } from '@life-games/dev/vite'
+import { gameApi, pretendLifePlugin } from '@far-afield/dev/vite'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { keptFiles } from './src/offline/kept.ts'
 import { buildName } from './src/seeds/build.ts'
