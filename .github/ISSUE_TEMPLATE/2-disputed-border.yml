@@ -4,7 +4,7 @@ title: "Border or name: "
 body:
   - type: markdown
     attributes:
-      value: We follow the United Nations where it has a position, and we aren't taking sides. [Our reasons](https://github.com/lukeocodes/far-afield/blob/main/apps/web/seeds/base/decisions.csv) are listed, one by one.
+      value: We follow the United Nations where it has a position, and we aren't taking sides. [Our reasons](https://github.com/lukeocodes/far-afield/blob/main/packages/world-data/base/decisions.csv) are listed, one by one.
   - type: input
     id: where
     attributes:
