@@ -5,7 +5,9 @@ const news = 'apps/web/whats-new/2027-02-14-otters.md'
 
 test.each([
   'apps/web/src/client/main.ts',
-  'apps/web/seeds/base/animals.csv',
+  'packages/world-data/base/animals.csv',
+  'packages/drawing/src/birds.ts',
+  'packages/game/src/score.ts',
   'apps/web/index.html',
 ])('wants news when %s changes', (file) => {
   expect(lacksNews({ changed: [file], added: [] })).toBe(true)
@@ -19,6 +21,9 @@ test.each([
   'apps/web/CHANGELOG.md',
   'apps/graphics-maker/src/main.ts',
   'packages/life/src/server.ts',
+  'packages/world-data/tools/world/world.py',
+  'packages/world-data/README.md',
+  'packages/drawing/src/person.test.ts',
 ])('wants none when only %s changes', (file) => {
   expect(lacksNews({ changed: [file], added: [] })).toBe(false)
 })

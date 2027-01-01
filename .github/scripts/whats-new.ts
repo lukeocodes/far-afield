@@ -13,13 +13,18 @@ const UNSEEN = [
   /\.md$/,
   /^[^/]+\.(json|toml|ts)$/,
 ]
+/** Shared code and data that the game is made of. `life` and `dev` only talk to Life */
+const SHARED =
+  /^packages\/(world-data\/(base|src)|(world|drawing|game|ui)\/src)\/.*(?<!\.test\.ts)$/
 
 const isNews = (file: string) => file.startsWith(NEWS) && !file.endsWith('AGENTS.md')
 
 /** Whether these changes since the last release need a piece of news that isn't there */
 export function lacksNews({ changed, added }: { changed: string[]; added: string[] }): boolean {
   const seen = changed.filter(
-    (file) => file.startsWith(WEB) && !UNSEEN.some((each) => each.test(file.slice(WEB.length))),
+    (file) =>
+      SHARED.test(file) ||
+      (file.startsWith(WEB) && !UNSEEN.some((each) => each.test(file.slice(WEB.length)))),
   )
   return seen.length > 0 && !added.some(isNews)
 }

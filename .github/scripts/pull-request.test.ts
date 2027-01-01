@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { problemsWith } from './pull-request.ts'
 
@@ -57,7 +57,10 @@ test('wants a ! in the title when saves change version', () => {
 })
 
 test('finds the version in the game’s own code, and says so when it can’t', () => {
-  const code = readFileSync(`${import.meta.dirname}/../../apps/web/src/play/save.ts`, 'utf8')
+  const found = ['packages/game/src/save.ts', 'apps/web/src/play/save.ts']
+    .map((file) => `${import.meta.dirname}/../../${file}`)
+    .find((file) => existsSync(file))
+  const code = readFileSync(found ?? '', 'utf8')
   expect(problemsWith({ ...sent, saves: [code, code] })).toEqual([])
   expect(problemsWith({ ...sent, saves: [code, ''] })).toHaveLength(1)
 })
