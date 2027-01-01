@@ -5,7 +5,7 @@ The code is free to use and change, and so is the world data we made ourselves. 
 ## Make it yours
 
 1. [Fork the repository](https://github.com/lukeocodes/far-afield/fork).
-2. **Replace the name and the pictures of it.** The drawn name, the icon and the link preview aren't free to publish. They're listed in [`public/LICENSE`](../../apps/web/public/LICENSE) and [`src/invite/LICENSE`](../../apps/web/src/invite/LICENSE).
+2. **Replace the name and the pictures of it.** The drawn name, the icon and the link preview aren't free to publish. They're listed in [`public/LICENSE`](../../apps/web/public/LICENSE) and [`services/api/src/invite/LICENSE`](../../services/api/src/invite/LICENSE).
 3. Keep the Credits page, because some of the data's licences ask for it. Change its source code link to your fork.
 
 You don't have to credit us, but we'd love it if you did. Please link to https://github.com/lukeocodes/far-afield.
@@ -44,4 +44,4 @@ If you turn on previews for PRs, set `SAVES` to `blobs:preview` for them and giv
 
 ## Somewhere other than Netlify
 
-The server is one function that takes a web `Request` and gives back a `Response`, in [`app.ts`](../../apps/web/src/server/app.ts). To keep saves somewhere else, write another `Store` like those in [`src/server`](../../apps/web/src/server).
+The server is one function that takes a web `Request` and gives back a `Response`, in [`app.ts`](../../services/api/src/app.ts). To keep saves somewhere else, write another `Store` like those in [`services/api/src`](../../services/api/src).

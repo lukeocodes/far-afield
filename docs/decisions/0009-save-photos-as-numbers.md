@@ -35,7 +35,7 @@ Chosen option: "Where, when, how wide, and which animals", because maps, weather
 
 Chosen option: "128 to a row, packed", because it takes a photo from about 570 bytes to about 35, or 50 with what Postgres adds ([#16](https://github.com/lukeocodes/life-games/pull/16)).
 
-- `Photo` in [`packages/game/src/save.ts`](../../packages/game/src/save.ts) is everything that's kept. [`src/server/pack.ts`](../../apps/web/src/server/pack.ts) packs them.
+- `Photo` in [`packages/game/src/save.ts`](../../packages/game/src/save.ts) is everything that's kept. [`services/api/src/pack.ts`](../../services/api/src/pack.ts) packs them.
 - Each pack is read back and compared before the separate rows go. A photo that wouldn't come back the same keeps its own row.
 - A photo names the edition of the map it was taken in.
 - Photos are always drawn at the same quality, whatever the player has set ([0026](0026-five-levels-of-graphics-quality.md)).
@@ -50,7 +50,7 @@ Chosen option: "128 to a row, packed", because it takes a photo from about 570 b
 
 ### Confirmation
 
-[`src/server/pack.test.ts`](../../apps/web/src/server/pack.test.ts) checks that every kind of photo comes back as it was, and [`src/server/postgres.test.ts`](../../apps/web/src/server/postgres.test.ts) that each is still found in its pack.
+[`services/api/src/pack.test.ts`](../../services/api/src/pack.test.ts) checks that every kind of photo comes back as it was, and [`services/api/src/postgres.test.ts`](../../services/api/src/postgres.test.ts) that each is still found in its pack.
 
 ## Pros and Cons of the Options
 

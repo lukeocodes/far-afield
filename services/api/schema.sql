@@ -13,7 +13,7 @@ create table if not exists saves (
 alter table saves add column if not exists device text not null default '';
 
 -- The rows of each player's album. They go when the save does. A row whose number is below 0 is a
--- pack of 128 photos, which src/server/pack.ts reads and writes.
+-- pack of 128 photos, which src/pack.ts reads and writes.
 create table if not exists photos (
   player text not null references saves (player) on delete cascade,
   n integer not null,
@@ -22,7 +22,7 @@ create table if not exists photos (
 );
 
 -- What our server has checked for each player, and their name for the leaderboard. Only
--- src/server/check.ts decides what goes in here, never the player's device. Each game has a row, and
+-- src/check.ts decides what goes in here, never the player's device. Each game has a row, and
 -- the leaderboard shows the player's best.
 create table if not exists scores (
   player text primary key,

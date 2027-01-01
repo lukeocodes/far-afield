@@ -1,6 +1,8 @@
 packages:
   - apps/*
   - packages/*
+  - services/*
+  - e2e
   - scripts/*
 # Packages never use each other in a circle (docs/decisions/0041-one-repository-of-small-packages.md)
 disallowWorkspaceCycles: true

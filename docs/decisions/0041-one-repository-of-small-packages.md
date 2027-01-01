@@ -51,7 +51,8 @@ Chosen options: "Apps, services and packages, as in Life" and "Move the code fir
 
 - Names start with `@far-afield/`. Every package is private, so nothing goes to npm.
 - **It's `game`, not "rules" or "engine"** (Luke, 2027-01-01). It has all the game logic, and nothing in it is meant for other games.
-- Built so far are `apps/web`, with the server still inside, `apps/graphics-maker`, `packages/world-data`, `packages/world`, `packages/drawing`, `packages/game`, `packages/api-spec`, `packages/ui`, `packages/life` and `packages/dev`.
+- Everything's in its place but `apps/mobile`, which hasn't been started, and the browser checks, which are still in `apps/web/browser`.
+- **Nothing in the page uses the server.** `apps/web` only names `services/api` to run it beside the page in development, and to build the two together for Netlify.
 - One `pnpm dev` at the top starts everything.
 - **The repository uses SHA-256**, as life-games does (Luke, 2027-01-01). GitHub can't change that later. A clone picks it up by itself, and some older tools can't read it.
 
@@ -64,7 +65,7 @@ Chosen options: "Apps, services and packages, as in Life" and "Move the code fir
 
 ### Confirmation
 
-`pnpm install` fails if packages use each other in a circle, which `disallowWorkspaceCycles` in [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml) turns on. A script that reads the imports found none in this layout. Nothing has been built with it yet.
+`pnpm install` fails if packages use each other in a circle, which `disallowWorkspaceCycles` in [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml) turns on. A script that reads the imports found none in this layout.
 
 ## Pros and Cons of the Options
 
@@ -79,4 +80,4 @@ Chosen options: "Apps, services and packages, as in Life" and "Move the code fir
 
 ## Still open
 
-- **Split it.** The links in these records change with each step.
+- **Move the browser checks to `e2e`.** What runs them is in `.github`, so Luke has to agree to it first.

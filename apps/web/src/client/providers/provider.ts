@@ -2,7 +2,7 @@ import type { Platform } from '@far-afield/game/platform'
 
 /**
  * Wherever someone is playing, and how the game finds out who they are. The server has its own half
- * of each in `src/server/providers`, under the same id.
+ * of each in `services/api/src/providers`, under the same id.
  */
 export type Provider = {
   id: string

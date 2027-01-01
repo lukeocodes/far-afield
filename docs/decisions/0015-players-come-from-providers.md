@@ -32,7 +32,7 @@ Some people open the game inside Life, which knows who they are. Others open it 
 
 ## Decision Outcome
 
-Chosen option: "Providers". There are two, Life and Direct, in [`src/client/providers`](../../apps/web/src/client/providers) and [`src/server/providers`](../../apps/web/src/server/providers). To add another, write its two files, then add it to `here.ts`, to `createApp` and, if it puts the game in a frame, to `frame-ancestors` in `packages/api-spec/src/headers.ts`. Each puts its own name in front of its players' ids, apart from Life, so that two can never be the same.
+Chosen option: "Providers". There are two, Life and Direct, in [`src/client/providers`](../../apps/web/src/client/providers) and [`services/api/src/providers`](../../services/api/src/providers). To add another, write its two files, then add it to `here.ts`, to `createApp` and, if it puts the game in a frame, to `frame-ancestors` in `packages/api-spec/src/headers.ts`. Each puts its own name in front of its players' ids, apart from Life, so that two can never be the same.
 
 Chosen option: "A save key that the browser makes", because it proves a game is someone's without us holding anything about them.
 
@@ -53,7 +53,7 @@ Chosen option: "A save key that the browser makes", because it proves a game is 
 
 ### Confirmation
 
-[`packages/game/src/key.test.ts`](../../packages/game/src/key.test.ts), [`src/client/providers/direct.test.ts`](../../apps/web/src/client/providers/direct.test.ts), and the signing in part of [`src/server/app.test.ts`](../../apps/web/src/server/app.test.ts).
+[`packages/game/src/key.test.ts`](../../packages/game/src/key.test.ts), [`src/client/providers/direct.test.ts`](../../apps/web/src/client/providers/direct.test.ts), and the signing in part of [`e2e/src/app.test.ts`](../../e2e/src/app.test.ts).
 
 ## Pros and Cons of the Options
 

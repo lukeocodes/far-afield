@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { extname } from 'node:path'
+import type { Store } from '@far-afield/api/store'
 import { type Handler, onNode } from '@far-afield/dev/node'
-import type { Store } from '../src/server/store.ts'
 
 const output = `${import.meta.dirname}/../dist/page`
 

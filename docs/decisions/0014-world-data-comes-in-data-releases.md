@@ -33,7 +33,7 @@ Chosen option: "Numbered data releases in Postgres", because Luke asked for the 
 - **The numbers that balance the game are data too, and so are the words of quests** (Luke, 2027-01-01). That's the odds of meeting a rare animal, or how many coins someone starts with. The sums that use them, and how a quest works, stay in code. A photo keeps the numbers it was scored with.
 - [`packages/game/src/base.ts`](../../packages/game/src/base.ts) names each file by a hash of its contents, and a data release is a list of names. The device keeps the files and asks for what it lacks.
 - Each build adds its own data release the first time anyone asks for it.
-- **World data is released by itself** (Luke, 2027-01-01). It has its own number, and its release publishes it to the live database without deploying the website or updating the apps ([0038](0038-number-the-releases.md)). To go back, revert the change and release that. `pnpm --filter @far-afield/web publish-data` is what the release runs.
+- **World data is released by itself** (Luke, 2027-01-01). It has its own number, and its release publishes it to the live database without deploying the website or updating the apps ([0038](0038-number-the-releases.md)). To go back, revert the change and release that. `pnpm --filter @far-afield/api publish-data` is what the release runs.
 - **`FORMAT` goes up when a file changes shape.** It's 4 today. A page only takes data releases in a format it can read, so one that was open before keeps working.
 - Old data releases stay, because a photo's proof names the one it was taken with ([0016](0016-the-server-takes-the-best-photos-again.md)).
 - Without a database, the server hands out the data release that came with its build.
@@ -47,7 +47,7 @@ Chosen option: "Numbered data releases in Postgres", because Luke asked for the 
 
 ### Confirmation
 
-[`src/server/app.test.ts`](../../apps/web/src/server/app.test.ts) hands out data releases from a real Postgres in memory. [`src/client/loading.test.ts`](../../apps/web/src/client/loading.test.ts) checks the bar.
+[`e2e/src/app.test.ts`](../../e2e/src/app.test.ts) hands out data releases from a real Postgres in memory. [`src/client/loading.test.ts`](../../apps/web/src/client/loading.test.ts) checks the bar.
 
 ## Pros and Cons of the Options
 

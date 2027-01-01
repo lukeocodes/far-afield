@@ -7,6 +7,7 @@ export function buildName(): string {
   const hash = createHash('sha256')
   for (const folder of [
     'apps/web/src',
+    'services/api/src',
     'packages/world-data/src',
     'packages/world-data/base',
     'packages/world/src',

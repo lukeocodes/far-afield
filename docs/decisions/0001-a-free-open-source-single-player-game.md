@@ -52,7 +52,7 @@ Chosen options: "Free and open source", "Single player" and "Its own name and lo
 
 ### Confirmation
 
-Nothing takes payment, and no table in [`schema.sql`](../../apps/web/schema.sql) holds a message.
+Nothing takes payment, and no table in [`schema.sql`](../../services/api/schema.sql) holds a message.
 
 ## Pros and Cons of the Options
 

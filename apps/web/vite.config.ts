@@ -53,14 +53,14 @@ export default defineConfig(({ command, mode }) => {
       keptFiles(),
       gameApi(async (load) => {
         const { createApp } = (await load(
-          '/src/server/app.ts',
-        )) as typeof import('./src/server/app.ts')
+          '@far-afield/api/app',
+        )) as typeof import('@far-afield/api/app')
         const { createMemoryStore } = (await load(
-          '/src/server/store.ts',
-        )) as typeof import('./src/server/store.ts')
+          '@far-afield/api/store',
+        )) as typeof import('@far-afield/api/store')
         const { bundledBases } = (await load(
-          '/src/server/bases.ts',
-        )) as typeof import('./src/server/bases.ts')
+          '@far-afield/api/bases',
+        )) as typeof import('@far-afield/api/bases')
         // Kept in a file, so that saves last from one day to the next
         const store = createMemoryStore(`${import.meta.dirname}/.saves/players.json`)
         return createApp(settings as Parameters<typeof createApp>[0], {

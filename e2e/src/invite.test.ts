@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { readLetterings } from '@far-afield/api/invite/lettering'
+import { createInvites } from '@far-afield/api/invite/server'
 import { caughtWords, howMany, inviteAt, pathOf } from '@far-afield/game/invites'
 import { baseFiles } from '@far-afield/world-data/plugin'
 import { readSeeds } from '@far-afield/world-data/read'
 import { expect, test } from 'vitest'
-import { readLetterings } from './lettering.ts'
-import { createInvites } from './server.ts'
 
-const root = `${import.meta.dirname}/../..`
+const root = `${import.meta.dirname}/../../apps/web`
 const files = baseFiles(readSeeds())
 const letterings = readLetterings()
 const invites = createInvites({

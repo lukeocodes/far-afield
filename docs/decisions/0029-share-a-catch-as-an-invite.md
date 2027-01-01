@@ -28,7 +28,7 @@ No other option was written down.
 Chosen option: "A link that names only the animal and how many there were" ([#40](https://github.com/lukeocodes/life-games/pull/40)).
 
 - Links are `/caught/lion`, `/caught/lion/pair` or `/caught/lion/group`. They open the game itself.
-- [`src/invite`](../../apps/web/src/invite) answers with the right tags, and draws the picture from the game's own drawings in the design system's style. A function of its own turns it into a PNG.
+- [`services/api/src/invite`](../../services/api/src/invite) answers with the right tags, and draws the picture from the game's own drawings in the design system's style. A function of its own turns it into a PNG.
 - The host keeps each picture until the next release, so it's drawn once.
 - [`words.ts`](../../packages/game/src/invites.ts) knows a pride from a flock.
 - The Share button opens the device's own share list, or copies the link where there isn't one.
@@ -43,4 +43,4 @@ Chosen option: "A link that names only the animal and how many there were" ([#40
 
 ### Confirmation
 
-[`src/invite/invite.test.ts`](../../apps/web/src/invite/invite.test.ts) checks that a link says only that, that every animal's name can be drawn, and the size of the picture.
+[`e2e/src/invite.test.ts`](../../e2e/src/invite.test.ts) checks that a link says only that, that every animal's name can be drawn, and the size of the picture.
