@@ -1,14 +1,21 @@
 import type { Looks } from '@far-afield/drawing/person'
 import { CHOICES } from '@far-afield/drawing/person'
 import { DYES, wearPicture } from '@far-afield/drawing/things'
+import {
+  countClothes,
+  isOn,
+  piecesIn,
+  piecesOf,
+  startersIn,
+  UNDYED,
+} from '@far-afield/game/clothes'
+import { guideTo } from '@far-afield/game/data'
+import { createPlay } from '@far-afield/game/play'
+import type { Save } from '@far-afield/game/save'
 import { gameData, readSeeds } from '@far-afield/world-data/read'
 import { describe, expect, it } from 'vitest'
-import { memoryDisk } from '../device/disk.ts'
-import { createSaves } from '../device/saves.ts'
-import { countClothes, isOn, piecesIn, piecesOf, startersIn, UNDYED } from './clothes.ts'
-import { guideTo } from './data.ts'
-import { createPlay } from './play.ts'
-import type { Save } from './save.ts'
+import { memoryDisk } from './disk.ts'
+import { createSaves } from './saves.ts'
 
 const data = gameData(readSeeds())
 const { kit, world } = guideTo(data)

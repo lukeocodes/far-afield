@@ -1,5 +1,5 @@
-import type { Hooked } from '../play/nature.ts'
-import type { Spot } from '../play/spots.ts'
+import type { Hooked } from '@far-afield/game/nature'
+import type { Spot } from '@far-afield/game/spots'
 import type { Context } from './context.ts'
 import type { Answer } from './home.ts'
 import { play } from './sound.ts'

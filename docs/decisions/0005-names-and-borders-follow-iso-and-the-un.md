@@ -56,7 +56,7 @@ Chosen options: "The 249 entries of ISO 3166-1", "Natural Earth, changed by our 
 
 ### Confirmation
 
-[`src/play/seeds.test.ts`](../../apps/web/src/play/seeds.test.ts) checks that every ISO place is there once and that no town is in Jerusalem. [`src/client/projection.test.ts`](../../apps/web/src/client/projection.test.ts) checks that an unsettled area belongs to nobody.
+[`packages/game/src/seeds.test.ts`](../../packages/game/src/seeds.test.ts) checks that every ISO place is there once and that no town is in Jerusalem. [`src/client/projection.test.ts`](../../apps/web/src/client/projection.test.ts) checks that an unsettled area belongs to nobody.
 
 ## Pros and Cons of the Options
 

@@ -1,7 +1,7 @@
-import type { Me, Playing, Turn } from '../play/play.ts'
-import type { Proof } from '../play/proof.ts'
-import { Refusal } from '../play/refusal.ts'
-import type { News, Photo, Save } from '../play/save.ts'
+import type { Me, Playing, Turn } from '@far-afield/game/play'
+import type { Proof } from '@far-afield/game/proof'
+import { Refusal } from '@far-afield/game/refusal'
+import type { News, Photo, Save } from '@far-afield/game/save'
 import type { Disk } from './disk.ts'
 
 /**

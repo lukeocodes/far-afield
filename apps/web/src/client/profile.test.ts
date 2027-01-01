@@ -1,5 +1,5 @@
+import { nameFrom } from '@far-afield/game/name'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { nameFrom } from '../play/name.ts'
 import { profile, whoIs } from './profile.ts'
 
 beforeEach(() => {

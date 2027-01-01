@@ -1,6 +1,6 @@
+import { isSong } from '@far-afield/game/spots'
 import { gameData, readSeeds } from '@far-afield/world-data/read'
 import { expect, test } from 'vitest'
-import { isSong } from '../../play/spots.ts'
 import { longOf, pitchesOf } from './perform.ts'
 import { THROAT_RATE, voice } from './throat.ts'
 import { TUNED } from './tuned.ts'

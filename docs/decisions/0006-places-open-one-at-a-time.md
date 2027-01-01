@@ -47,7 +47,7 @@ Chosen option: "Show every place, and open them one by one", because Luke asked 
 
 ### Confirmation
 
-[`src/play/seeds.test.ts`](../../apps/web/src/play/seeds.test.ts) checks that only the UK and Kenya are open, that a locked place sends nothing but its outline, and that everything open has all its parts.
+[`packages/game/src/seeds.test.ts`](../../packages/game/src/seeds.test.ts) checks that only the UK and Kenya are open, that a locked place sends nothing but its outline, and that everything open has all its parts.
 
 ## Still open
 

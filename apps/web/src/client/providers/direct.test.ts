@@ -1,6 +1,7 @@
 // @vitest-environment node
+
+import { idOf, makeKey } from '@far-afield/game/key'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { idOf, makeKey } from '../../play/key.ts'
 import type { Api } from '../api.ts'
 import { profile } from '../profile.ts'
 import { createDirect, moveTo } from './direct.ts'

@@ -33,7 +33,7 @@ No other option was written down for either.
 
 Chosen options: "Written for each player" and "Real flights, trains and boats".
 
-- [`src/play/quests.ts`](../../apps/web/src/play/quests.ts) makes them. They're never a delivery and never ten of anything. When one ends, people choose from three more.
+- [`packages/game/src/quests.ts`](../../packages/game/src/quests.ts) makes them. They're never a delivery and never ten of anything. When one ends, people choose from three more.
 - **Any fare a quest needs is paid, and the animal it's about will be there.**
 - **Each mythical official animal gets a quest of its own** (Luke, 2027-01-01), because ordinary quests leave out anything that rare ([0036](0036-official-animals-and-both-sexes.md)). It isn't built yet.
 - Walking goes from one map to the next where they really meet. Flights and trains are in [`routes.csv`](../../packages/world-data/base/routes.csv), with a source where we have one, and each trip costs what [`prices.csv`](../../packages/world-data/base/prices.csv) says.
@@ -49,7 +49,7 @@ Chosen options: "Written for each player" and "Real flights, trains and boats".
 
 ### Confirmation
 
-[`src/play/quests.test.ts`](../../apps/web/src/play/quests.test.ts) follows quests round every open country and home, and checks that they never cost anything. [`src/play/seeds.test.ts`](../../apps/web/src/play/seeds.test.ts) checks that every open town can be reached from any other. [`src/play/trips.test.ts`](../../apps/web/src/play/trips.test.ts) covers the lines.
+[`packages/game/src/quests.test.ts`](../../packages/game/src/quests.test.ts) follows quests round every open country and home, and checks that they never cost anything. [`packages/game/src/seeds.test.ts`](../../packages/game/src/seeds.test.ts) checks that every open town can be reached from any other. [`packages/game/src/trips.test.ts`](../../packages/game/src/trips.test.ts) covers the lines.
 
 ## Still open
 

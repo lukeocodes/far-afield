@@ -1,7 +1,7 @@
 import { type Mark, paint } from '@far-afield/drawing/pen'
 import { kitPicture, wearPicture } from '@far-afield/drawing/things'
+import type { Piece } from '@far-afield/game/clothes'
 import { el } from '@far-afield/ui/dom'
-import type { Piece } from '../play/clothes.ts'
 
 /** Line drawings for buttons, in the colour of the words beside them. Each is 24 across. */
 const LINES = {

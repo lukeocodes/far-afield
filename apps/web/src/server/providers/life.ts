@@ -1,5 +1,5 @@
+import { Refusal } from '@far-afield/game/refusal'
 import { createLife, LifeError, type LifeSettings } from '@far-afield/life/server'
-import { Refusal } from '../../play/refusal.ts'
 import type { Provider } from './provider.ts'
 
 /** Playing in Life's frame, as whoever they are on Life */

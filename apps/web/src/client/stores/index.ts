@@ -1,4 +1,4 @@
-import type { Photo } from '../../play/save.ts'
+import type { Photo } from '@far-afield/game/save'
 import { openCamera } from './camera.ts'
 import { openClothes } from './clothes.ts'
 import { openDesk } from './desk.ts'

@@ -1,11 +1,11 @@
 import { type Drawings, scaleOf } from '@far-afield/drawing/beasts'
+import { frameFor, PHOTO_SHAPE } from '@far-afield/game/camera'
+import { middleOf, poseOf } from '@far-afield/game/catch'
+import { type Guide, landAt, type Where, whereIs } from '@far-afield/game/data'
+import { membersOf } from '@far-afield/game/meet'
+import type { Photo } from '@far-afield/game/save'
+import type { SpotKind } from '@far-afield/game/spots'
 import type { Land } from '@far-afield/world/land'
-import { frameFor, PHOTO_SHAPE } from '../play/camera.ts'
-import { middleOf, poseOf } from '../play/catch.ts'
-import { type Guide, landAt, type Where, whereIs } from '../play/data.ts'
-import { membersOf } from '../play/meet.ts'
-import type { Photo } from '../play/save.ts'
-import type { SpotKind } from '../play/spots.ts'
 import { animalItem, catchItems, clumpItems, type Item, personItem, Scene } from './scene.ts'
 
 /** How faintly a photo shows whatever the person taking it was under or behind */

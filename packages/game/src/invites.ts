@@ -1,5 +1,5 @@
 import type { AnimalSeed } from '@far-afield/world-data/types'
-import { aNamed, many, plain } from '../play/words.ts'
+import { aNamed, many, plain } from './words.ts'
 
 /**
  * A link that says what someone caught a photo of, and invites whoever opens it to play. All there

@@ -1,7 +1,7 @@
+import { livesAt, type When } from '@far-afield/game/meet'
+import type { SpotKind } from '@far-afield/game/spots'
 import type { Season } from '@far-afield/world/season'
 import type { AnimalSeed, MapSeed } from '@far-afield/world-data/types'
-import { livesAt, type When } from '../play/meet.ts'
-import type { SpotKind } from '../play/spots.ts'
 
 /**
  * Animals calling a long way off, for company. Nobody can walk to one of these, so they mustn't be

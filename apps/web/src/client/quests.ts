@@ -1,7 +1,7 @@
+import { whereIs } from '@far-afield/game/data'
+import type { Quest } from '@far-afield/game/quests'
+import { waysFrom, wayWords } from '@far-afield/game/ways'
 import { button, count, el } from '@far-afield/ui/dom'
-import { whereIs } from '../play/data.ts'
-import type { Quest } from '../play/quests.ts'
-import { waysFrom, wayWords } from '../play/ways.ts'
 import type { Context } from './context.ts'
 import type { Sheet } from './sheet.ts'
 

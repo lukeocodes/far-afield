@@ -1,6 +1,6 @@
+import { guideTo, habitatOf } from '@far-afield/game/data'
 import { articlesFile, gameData, readSeeds } from '@far-afield/world-data/read'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { guideTo, habitatOf } from '../play/data'
 import { createLibrary, type Kept, readArticle, tidy } from './library'
 
 const seeds = readSeeds()

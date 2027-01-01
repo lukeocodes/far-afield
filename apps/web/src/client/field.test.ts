@@ -1,5 +1,5 @@
+import { FURTHEST, sightOf } from '@far-afield/game/meet'
 import { expect, it } from 'vitest'
-import { FURTHEST, sightOf } from '../play/meet'
 import { Field } from './field'
 
 it('blows seeds the way their lines point, however long someone plays', () => {

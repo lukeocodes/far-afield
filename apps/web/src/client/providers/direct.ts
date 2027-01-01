@@ -1,4 +1,4 @@
-import { idOf, makeKey, readKey } from '../../play/key.ts'
+import { idOf, makeKey, readKey } from '@far-afield/game/key'
 import type { SignedIn } from '../../server/app.ts'
 import { type Api, ApiError } from '../api.ts'
 import { canAdd, isAdded } from '../full-screen.ts'

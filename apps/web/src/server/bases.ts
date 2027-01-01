@@ -1,5 +1,5 @@
+import { FORMAT, type Release, releaseOf } from '@far-afield/game/base'
 import type { Files } from '@far-afield/world-data/files'
-import { FORMAT, type Release, releaseOf } from '../base.ts'
 import type { Query } from './postgres.ts'
 
 /** Every release of the base data that there's been, and the files they're made of */

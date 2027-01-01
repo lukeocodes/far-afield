@@ -1,7 +1,7 @@
+import { SPECIES_TIMES } from '@far-afield/game/desk'
 import { button, el } from '@far-afield/ui/dom'
 import { MADE_WITH_AI, PROMISE, SOURCES, type Source } from '../credits/sources.ts'
 import { dayOf, readNews } from '../news/read.ts'
-import { SPECIES_TIMES } from '../play/desk.ts'
 import { problemOf } from './api.ts'
 import { type Context, linkTo } from './context.ts'
 import { profile, profileForm } from './profile.ts'

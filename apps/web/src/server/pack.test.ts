@@ -1,6 +1,7 @@
 // @vitest-environment node
+
+import type { Photo } from '@far-afield/game/save'
 import { expect, it } from 'vitest'
-import type { Photo } from '../play/save.ts'
 import { pack, unpack } from './pack.ts'
 
 const lion: Photo = {

@@ -1,5 +1,5 @@
+import { MOST_GAMES } from '@far-afield/game/games'
 import { button, count, el } from '@far-afield/ui/dom'
-import { MOST_GAMES } from '../play/games.ts'
 import type { Listed, Which } from './home.ts'
 import { coins } from './panels.ts'
 

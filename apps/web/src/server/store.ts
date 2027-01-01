@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { ownerOf } from '../play/games.ts'
-import type { Platform } from '../play/platform.ts'
-import type { Photo, Save } from '../play/save.ts'
+import { ownerOf } from '@far-afield/game/games'
+import type { Platform } from '@far-afield/game/platform'
+import type { Photo, Save } from '@far-afield/game/save'
 import type { Checked } from './check.ts'
 
 /** A save, and a mark that changes whenever it does */

@@ -27,7 +27,7 @@ Something has to decide which animal is behind a bush, what a photo earns and wh
 
 Chosen option: "The device runs the game, and the server keeps a copy", because Luke asked for progress to be kept on the device with small, infrequent backups (Luke, 2027-01-01). It was worked out to take each player from about 200 requests an hour to about 8 ([#27](https://github.com/lukeocodes/life-games/pull/27)).
 
-- [`src/play`](../../apps/web/src/play) is every rule. [`src/device/saves.ts`](../../apps/web/src/device/saves.ts) runs them and keeps the result in the browser's own database.
+- [`packages/game`](../../packages/game/src) is every rule. [`src/device/saves.ts`](../../apps/web/src/device/saves.ts) runs them and keeps the result in the browser's own database.
 - Everything goes through the small `Disk` in [`src/device/disk.ts`](../../apps/web/src/device/disk.ts). A phone app could give it SQLite instead of IndexedDB, and nothing else would change.
 - **Several games.** The title lists them and starts new ones, and a new one never touches another ([#32](https://github.com/lukeocodes/life-games/pull/32)). Someone signed in with Life has up to six, and someone playing directly has a save key for each.
 - **Apps for the App Store and Google Play come later** (Luke, 2027-01-01). Until then, people can install the page ([0024](0024-fit-phones-the-way-browsers-expect.md)).

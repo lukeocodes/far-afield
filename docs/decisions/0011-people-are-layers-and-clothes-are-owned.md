@@ -52,7 +52,7 @@ Chosen option: "Things to buy or earn" ([#57](https://github.com/lukeocodes/life
 
 ### Confirmation
 
-[`packages/drawing/src/person.test.ts`](../../packages/drawing/src/person.test.ts) checks that left and right match and that nothing covers a hand or a face. [`src/play/clothes.test.ts`](../../apps/web/src/play/clothes.test.ts) checks that everything for sale can be drawn, and that people only wear what they own.
+[`packages/drawing/src/person.test.ts`](../../packages/drawing/src/person.test.ts) checks that left and right match and that nothing covers a hand or a face. [`packages/game/src/clothes.test.ts`](../../apps/web/src/device/clothes.test.ts) checks that everything for sale can be drawn, and that people only wear what they own.
 
 ## Pros and Cons of the Options
 

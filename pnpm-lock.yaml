@@ -212,6 +212,9 @@ importers:
       '@far-afield/drawing':
         specifier: workspace:*
         version: link:../../packages/drawing
+      '@far-afield/game':
+        specifier: workspace:*
+        version: link:../../packages/game
       '@far-afield/life':
         specifier: workspace:*
         version: link:../../packages/life
@@ -264,6 +267,18 @@ importers:
       '@far-afield/world':
         specifier: workspace:*
         version: link:../world
+
+  packages/game:
+    dependencies:
+      '@far-afield/drawing':
+        specifier: workspace:*
+        version: link:../drawing
+      '@far-afield/world':
+        specifier: workspace:*
+        version: link:../world
+      '@far-afield/world-data':
+        specifier: workspace:*
+        version: link:../world-data
 
   packages/life: {}
 

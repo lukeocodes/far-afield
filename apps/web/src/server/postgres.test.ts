@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
+import { newSave, type Photo } from '@far-afield/game/save'
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
-import { newSave, type Photo } from '../play/save.ts'
 import { createPostgresStore } from './postgres.ts'
 
 const db = new PGlite()

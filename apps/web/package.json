@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@far-afield/drawing": "workspace:*",
+    "@far-afield/game": "workspace:*",
     "@far-afield/life": "workspace:*",
     "@far-afield/ui": "workspace:*",
     "@far-afield/world": "workspace:*",

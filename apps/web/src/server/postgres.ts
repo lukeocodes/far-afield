@@ -1,4 +1,4 @@
-import type { Photo, Save } from '../play/save.ts'
+import type { Photo, Save } from '@far-afield/game/save'
 import type { Checked } from './check.ts'
 import { pack, unpack } from './pack.ts'
 import type { Listed, Ranked, Standing, Store } from './store.ts'

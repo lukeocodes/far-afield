@@ -1,12 +1,12 @@
 import type { Drawings } from '@far-afield/drawing/beasts'
 import { drawLiving } from '@far-afield/drawing/living'
 import { recoloured, writeMarks } from '@far-afield/drawing/svg'
+import { caughtWords, type Invite } from '@far-afield/game/invites'
+import { partnerOf } from '@far-afield/game/meet'
 import { roll } from '@far-afield/world/random'
 import type { AnimalSeed, PlantSeed } from '@far-afield/world-data/types'
-import { partnerOf } from '../play/meet.ts'
 import type { Letterings, Weight } from './lettering.ts'
 import name from './name.svg?raw'
-import { caughtWords, type Invite } from './words.ts'
 
 /**
  * The picture that goes with an invite, drawn from nothing but the animal and how many there were.

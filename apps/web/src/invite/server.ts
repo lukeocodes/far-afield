@@ -1,9 +1,9 @@
+import { guideOf, openBase } from '@far-afield/game/base'
+import { caughtWords, type Invite, inviteAt, pathOf } from '@far-afield/game/invites'
 import type { Files } from '@far-afield/world-data/files'
 import { initWasm, Resvg } from '@resvg/resvg-wasm'
-import { guideOf, openBase } from '../base.ts'
 import type { Letterings } from './lettering.ts'
 import { drawInvite } from './picture.ts'
-import { caughtWords, type Invite, inviteAt, pathOf } from './words.ts'
 
 /**
  * Answers an invite's address. It's the game's own page, with what was caught in the tags that a

@@ -12,6 +12,7 @@ export function buildName(): string {
     `${packages}/world-data/base`,
     `${packages}/world/src`,
     `${packages}/drawing/src`,
+    `${packages}/game/src`,
     `${packages}/ui/src`,
   ])
     for (const name of readdirSync(`${root}/${folder}`, {

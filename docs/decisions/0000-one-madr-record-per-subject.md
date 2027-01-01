@@ -45,7 +45,7 @@ Rules:
 - A change that makes a decision worth recording brings its record, or its change to one, with it.
 - Unfinished work and unanswered questions go under `## Still open`. Work that someone could pick up gets an issue too, and the record links to it. To see all of them, run `grep -A 20 "^## Still open" docs/decisions/*.md`.
 - A decision that Luke made himself has his name and the date beside it.
-- A path such as `src/play` is inside `apps/web`, until the code there is split up ([0041](0041-one-repository-of-small-packages.md)).
+- A path such as `packages/game` is inside `apps/web`, until the code there is split up ([0041](0041-one-repository-of-small-packages.md)).
 - Words mean what `CONTEXT.md` says they do.
 - **If nobody wrote a reason down, the record says so.** Don't make one up.
 

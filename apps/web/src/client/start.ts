@@ -1,7 +1,7 @@
 import type { Looks } from '@far-afield/drawing/person'
+import { startersIn } from '@far-afield/game/clothes'
 import { button, el } from '@far-afield/ui/dom'
 import type { Acted } from '../device/saves.ts'
-import { startersIn } from '../play/clothes.ts'
 import { problemOf } from './api.ts'
 import type { Context } from './context.ts'
 import { maker, startIn } from './maker.ts'
