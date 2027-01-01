@@ -1,4 +1,4 @@
-import { el } from './dom.ts'
+import { el } from '@far-afield/ui/dom'
 
 type Point = [x: number, y: number]
 

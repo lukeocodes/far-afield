@@ -1,6 +1,6 @@
+import { button, count, el } from '@far-afield/ui/dom'
 import { problemOf } from './api.ts'
 import type { Context } from './context.ts'
-import { button, count, el } from './dom.ts'
 import { moveTo } from './providers/direct.ts'
 import type { Sheet } from './sheet.ts'
 

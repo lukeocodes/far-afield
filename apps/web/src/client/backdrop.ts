@@ -1,6 +1,6 @@
+import { el } from '@far-afield/ui/dom'
 import { type Land, TILE } from '@far-afield/world/land'
 import type { Guide } from '../play/data.ts'
-import { el } from './dom.ts'
 import { sceneOf } from './photo.ts'
 
 /** The New Forest, on a fine day when the trees are out */

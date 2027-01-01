@@ -1,7 +1,7 @@
+import { button, count, el } from '@far-afield/ui/dom'
 import type { AnimalSeed } from '@far-afield/world-data/types'
 import { GROUP_TIMES, SPECIES_TIMES, timesFor, wantsAt } from '../../play/desk.ts'
 import { jobsOn, type Photo, progressOfJob, worthOf } from '../../play/save.ts'
-import { button, count, el } from '../dom.ts'
 import { play } from '../sound.ts'
 import { coins, heading, keep, openStore, pills, price, type Shop, soft, text } from './pieces.ts'
 import { animal, photo as printOf } from './views.ts'

@@ -1,5 +1,6 @@
 import type { Drawings } from '@far-afield/drawing/beasts'
 import { dice } from '@far-afield/drawing/pen'
+import { el } from '@far-afield/ui/dom'
 import { type Land, TILE } from '@far-afield/world/land'
 import { hashOf } from '@far-afield/world/random'
 import { BUILDINGS, landmarkSize } from '@far-afield/world/town'
@@ -7,7 +8,6 @@ import type { AnimalSeed } from '@far-afield/world-data/types'
 import { type Guide, type Where, whereIs } from '../play/data.ts'
 import { type Spot, spotsOn } from '../play/spots.ts'
 import { cutOut } from './cut-out.ts'
-import { el } from './dom.ts'
 import { sceneOf } from './photo.ts'
 
 /** Noon on a day when the trees are out, wherever it is */

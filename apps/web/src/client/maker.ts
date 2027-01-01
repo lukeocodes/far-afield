@@ -1,11 +1,11 @@
 import { paint } from '@far-afield/drawing/pen'
 import type { Looks } from '@far-afield/drawing/person'
 import { CHOICES, FACINGS, type Facing, HEIGHTS, isMany, person } from '@far-afield/drawing/person'
+import { button, el } from '@far-afield/ui/dom'
 import type { KitSeed } from '@far-afield/world-data/types'
 import { startersIn } from '../play/clothes.ts'
 import { backdrop } from './backdrop.ts'
 import type { Context } from './context.ts'
-import { button, el } from './dom.ts'
 import { type IconName, icon } from './icons.ts'
 import { isCalm } from './settings.ts'
 

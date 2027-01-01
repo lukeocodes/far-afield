@@ -1,5 +1,5 @@
+import { button, el } from '@far-afield/ui/dom'
 import type { KitSeed, SeaSeed } from '@far-afield/world-data/types'
-import { button, el } from '../dom.ts'
 import {
   coins,
   dealing,

@@ -1,4 +1,4 @@
-import { count, el } from '../dom.ts'
+import { count, el } from '@far-afield/ui/dom'
 import {
   coins,
   dealing,

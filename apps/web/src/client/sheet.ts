@@ -1,4 +1,4 @@
-import { button, el } from './dom.ts'
+import { button, el } from '@far-afield/ui/dom'
 import { type IconName, icon } from './icons.ts'
 import { findSame, keyed, label, labelsButton, meant, pickFirst, reach, sameAs } from './reach.ts'
 import { keyFor } from './settings.ts'

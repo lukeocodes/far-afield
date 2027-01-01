@@ -34,6 +34,11 @@ try {
   await page.getByRole('heading', { name: 'Horse', exact: true }).waitFor()
   await page.screenshot({ path: `${pictures}/make-start.png`, fullPage: true })
 
+  // It's taller than the window, so it has to scroll
+  await page.mouse.move(600, 300)
+  await page.mouse.wheel(0, 600)
+  await page.waitForFunction(() => scrollY > 300)
+
   // A horse with stripes is a zebra, and so is any other base with them
   const stage = () => page.locator('.stage').innerHTML()
   const horse = await stage()

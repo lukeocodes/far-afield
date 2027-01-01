@@ -1,41 +1,4 @@
-/*
- * A field kit: dark waxed canvas and brass for whatever's over the map, and cream paper for
- * whatever's opened.
- */
 :root {
-  color-scheme: light dark;
-  --paper: #f5efdf;
-  --card: #fffaf0;
-  --ink: #22332b;
-  --soft: #59665c;
-  --edge: #d9cfb6;
-  --sea: #cfe0e2;
-  --rim: #a9c0c3;
-  --open: #4f9a62;
-  --locked: #dcd9d0;
-  --locked-line: #b3afa3;
-  --chosen: #c3beb1;
-  --line: #fffdf7;
-  --halo: #fffdf7;
-  --accent: #a94b17;
-  --main: #a94b17;
-  --by-air: #b8410a;
-  --by-sea: #1450c8;
-  --by-land: #1c1c1c;
-  --main-low: #7a3209;
-  --main-words: #fff;
-  --well: #e9e0c9;
-
-  /* The kit itself looks the same by day and by night */
-  --canvas: #22352c;
-  --canvas-high: #30483c;
-  --canvas-low: #15221c;
-  --thread: #f6eed8;
-  --thread-soft: #b9c6b6;
-  --brass: #e9b44f;
-  --tile: #6f8a72;
-  --display: "National Park Variable", system-ui, sans-serif;
-
   /*
    * What a phone covers: its notch and its corners. Wherever the browser lets the map run under
    * them it does, and whatever's read or pressed keeps clear.
@@ -54,45 +17,12 @@
   --clear-down: calc(2 * max(var(--safe-top), var(--safe-bottom)));
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #18211d;
-    --card: #222d27;
-    --ink: #f0eee2;
-    --soft: #a9b5a9;
-    --edge: #3a483f;
-    --sea: #20333a;
-    --rim: #3a525a;
-    --locked: #3d443f;
-    --locked-line: #5d665f;
-    --chosen: #59625b;
-    --line: #161d1a;
-    --halo: #161d1a;
-    --accent: #f0a35e;
-    --main: #e9a04f;
-    --by-air: #ffb066;
-    --by-sea: #74c4ff;
-    --by-land: #fff;
-    --main-low: #a9672a;
-    --main-words: #1d1206;
-    --well: #131b17;
-  }
-}
-
 html[data-text="large"] {
   font-size: 115%;
 }
 
 html[data-text="largest"] {
   font-size: 130%;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-[hidden] {
-  display: none !important;
 }
 
 /* Nothing outside the game scrolls, bounces or zooms, so every swipe is for the game */
@@ -109,6 +39,11 @@ body {
   position: fixed;
   inset: 0 0 auto;
   overflow: hidden;
+}
+
+/* Browsers colour their bars, and the space round a notch, to match this and the theme colour */
+body {
+  background: var(--canvas);
 }
 
 /* As tall as what's showing in a browser, and the whole screen once it's installed */
@@ -140,162 +75,8 @@ body,
   }
 }
 
-/* Browsers colour their bars, and the space round a notch, to match this and the theme colour */
-body {
-  background: var(--canvas);
-  color: var(--ink);
-  font:
-    1rem / 1.45 system-ui,
-    sans-serif;
-}
-
-h1,
-h2,
-h3,
-h4 {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 750;
-  line-height: 1.15;
-}
-
-h2 {
-  font-size: 1.4rem;
-}
-
-h3 {
-  margin-top: 0.4rem;
-  font-size: 1.15rem;
-}
-
-h4 {
-  font-size: 1rem;
-}
-
-p {
-  margin: 0;
-}
-
-a {
-  color: inherit;
-}
-
-button,
-input,
-select {
-  color: inherit;
-  font: inherit;
-}
-
-button {
-  min-height: 2.6rem;
-  padding: 0.35rem 0.95rem;
-  border: 1px solid var(--edge);
-  border-bottom-width: 3px;
-  border-radius: 0.6rem;
-  background: var(--card);
-  font-family: var(--display);
-  font-weight: 650;
-  cursor: pointer;
-}
-
-button:hover {
-  border-color: var(--soft);
-}
-
-button:active {
-  border-bottom-width: 1px;
-  translate: 0 2px;
-}
-
-button.main {
-  border-color: var(--main-low);
-  background: var(--main);
-  color: var(--main-words);
-}
-
-button.danger {
-  border-color: #7c1812;
-  background: #b3261e;
-  color: #fff;
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-[aria-pressed="true"] {
-  border-color: var(--accent);
-}
-
-:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
 #view:focus-visible {
   outline: none;
-}
-
-input,
-select {
-  min-height: 2.6rem;
-  padding: 0 0.7rem;
-  border: 1px solid var(--soft);
-  border-radius: 0.5rem;
-  background: var(--card);
-}
-
-input[type="checkbox"] {
-  width: 1.2rem;
-  min-height: 0;
-  height: 1.2rem;
-  margin: 0;
-  accent-color: var(--main);
-  vertical-align: -0.2rem;
-}
-
-input[type="range"] {
-  padding: 0;
-  accent-color: var(--main);
-}
-
-details {
-  color: var(--soft);
-  font-size: 0.92rem;
-}
-
-details p {
-  margin-top: 0.6rem;
-}
-
-summary {
-  padding: 0.5rem 0;
-  cursor: pointer;
-}
-
-.icon {
-  flex: none;
-  width: 1.5rem;
-  height: 1.5rem;
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.7;
-}
-
-kbd {
-  font-family: var(--display);
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.soft {
-  color: var(--soft);
-  font-size: 0.92rem;
 }
 
 .problem {
@@ -329,22 +110,6 @@ form.profile {
 
 .profile .problem:empty {
   display: none;
-}
-
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-/* Read out, not shown */
-.unseen {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 
 /* The page */
@@ -2942,22 +2707,6 @@ aside header .show-keys {
 canvas.portrait {
   width: 12rem;
   height: 12rem;
-}
-
-fieldset {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-legend {
-  margin-bottom: 0.25rem;
-  padding: 0;
-  font-weight: 650;
 }
 
 /* Making a character: them on one side, and what to choose on the other */

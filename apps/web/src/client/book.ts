@@ -1,4 +1,4 @@
-import { button, el } from './dom.ts'
+import { button, el } from '@far-afield/ui/dom'
 import { icon } from './icons.ts'
 import { keyed } from './reach.ts'
 
