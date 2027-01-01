@@ -52,7 +52,7 @@ After every merge to `main`, `test:browser` plays all of the game and `test:keys
 
 ### Confirmation
 
-The rules on `main` say which checks have to pass. The browser checks are in [`browser`](../../apps/web/browser).
+The rules on `main` say which checks have to pass. [`pull-request.yml`](../../.github/workflows/pull-request.yml) checks the title and the protected folders. The browser checks are in [`browser`](../../apps/web/browser).
 
 ## Pros and Cons of the Options
 
@@ -65,7 +65,3 @@ The rules on `main` say which checks have to pass. The browser checks are in [`b
 
 - Good, because nothing could be merged without it.
 - Bad, because every push would wait many minutes.
-
-## Still open
-
-- **Build it.** The workflows, the rules on `main` and the protected folders check don't exist here yet.

@@ -64,7 +64,7 @@ Chosen options: "Apps, services and packages, as in Life" and "Move the code fir
 
 ### Confirmation
 
-A check fails if packages import each other in a circle ([0031](0031-quick-checks-on-each-pr-long-ones-on-main.md)). A script that reads the imports found none in this layout. Nothing has been built with it yet.
+`pnpm install` fails if packages use each other in a circle, which `disallowWorkspaceCycles` in [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml) turns on. A script that reads the imports found none in this layout. Nothing has been built with it yet.
 
 ## Pros and Cons of the Options
 
