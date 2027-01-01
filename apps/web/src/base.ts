@@ -1,6 +1,6 @@
 import type { Drawings } from './art/beasts.ts'
-import { type GameData, type Guide, guideTo } from './play/data.ts'
-import type { Article, PlaceFile, WorldFile } from './seeds/types.ts'
+import { type Guide, guideTo } from './play/data.ts'
+import type { Article, GameData, PlaceFile, WorldFile } from './seeds/types.ts'
 
 /**
  * The base data: everything about the world that's the same for every player. The cloud database

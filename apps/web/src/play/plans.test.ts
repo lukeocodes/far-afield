@@ -1,12 +1,12 @@
 import { expect, it } from 'vitest'
-import { guideTo, landAt, whereIs } from '../play/data'
-import { livesAt, membersOf } from '../play/meet'
-import { spotsOn } from '../play/spots'
 import { articlesFile, gameData, readSeeds } from '../seeds/read'
-import { TILE } from './land'
-import { PLANS } from './plans'
-import { hashOf } from './random'
-import { BUILDINGS } from './town'
+import { TILE } from '../world/land'
+import { PLANS } from '../world/plans'
+import { hashOf } from '../world/random'
+import { BUILDINGS } from '../world/town'
+import { guideTo, landAt, whereIs } from './data'
+import { livesAt, membersOf } from './meet'
+import { spotsOn } from './spots'
 
 const seeds = readSeeds()
 const guide = guideTo(gameData(seeds))

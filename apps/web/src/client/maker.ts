@@ -1,7 +1,7 @@
 import { paint } from '../art/pen.ts'
+import type { Looks } from '../art/person.ts'
 import { CHOICES, FACINGS, type Facing, HEIGHTS, isMany, person } from '../art/person.ts'
 import { startersIn } from '../play/clothes.ts'
-import type { Looks } from '../play/save.ts'
 import type { KitSeed } from '../seeds/types.ts'
 import { backdrop } from './backdrop.ts'
 import type { Context } from './context.ts'

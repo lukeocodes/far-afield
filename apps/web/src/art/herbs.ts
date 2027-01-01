@@ -1,5 +1,5 @@
+import type { Season } from '../world/season.ts'
 import type { Look } from './look.ts'
-import type { Season } from './palette.ts'
 import {
   body,
   dice,

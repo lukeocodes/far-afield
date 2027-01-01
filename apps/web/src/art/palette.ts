@@ -1,7 +1,6 @@
+import type { Season } from '../world/season.ts'
 import type { Palette } from './pen.ts'
 import { mix } from './plants.ts'
-
-export type Season = 'dry' | 'rains' | 'spring' | 'summer' | 'autumn' | 'winter' | 'snow'
 
 /** What doesn't change with the season */
 const ALWAYS: Palette = {
@@ -300,14 +299,6 @@ export function paletteFor(biome: string, season: Season): Palette {
   const colours = { ...ALWAYS, ...(seasons[season] ?? Object.values(seasons)[0]) }
   // Darker where it's too deep to wade
   return { ...colours, deep: colours.deep ?? mix(colours.water ?? '#5f9fb8', '#1d4a63', 0.3) }
-}
-
-/** The season from the day of the year and how far north the place is. */
-export function seasonOf(day: number, latitude: number): Season {
-  if (Math.abs(latitude) < 15) return (day > 74 && day < 152) || day > 287 ? 'rains' : 'dry'
-  const turned = (day + (latitude < 0 ? 182 : 0)) % 365
-  if (turned >= 335 || turned < 60) return Math.abs(latitude) > 56.5 ? 'snow' : 'winter'
-  return turned < 152 ? 'spring' : turned < 244 ? 'summer' : 'autumn'
 }
 
 /** The ground with some snow on it, from 0 to 1. Water doesn't freeze. */

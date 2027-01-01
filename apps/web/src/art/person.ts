@@ -1,4 +1,3 @@
-import type { Looks } from '../play/save.ts'
 import { bars, bicycle, grip, handcycle, LIFT, pedalling } from './bike.ts'
 import {
   body,
@@ -13,6 +12,12 @@ import {
   type Spot,
   shade,
 } from './pen.ts'
+
+/**
+ * How someone looks, and what they're wearing. Each is a choice from `CHOICES`, or several
+ * with spaces between them.
+ */
+export type Looks = Record<string, string>
 
 type Option = {
   id: string

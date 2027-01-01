@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { guideTo, type Where, whereIs } from '../play/data'
-import { livesOn } from '../play/meet'
-import type { SpotKind } from '../play/spots'
-import { filesFrom } from './plugin'
-import { gameData, nextTo, parseCsv, placeFile, readSeeds, worldFile } from './read'
+import { filesFrom } from '../seeds/plugin'
+import { gameData, nextTo, parseCsv, placeFile, readSeeds, worldFile } from '../seeds/read'
+import { guideTo, type Where, whereIs } from './data'
+import { livesOn } from './meet'
+import type { SpotKind } from './spots'
 
 const seeds = readSeeds()
 const KINDS = 'open grass flowers tree water song town inshore offshore'.split(' ') as SpotKind[]

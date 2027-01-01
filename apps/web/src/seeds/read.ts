@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import type { GameData } from '../play/data.ts'
 import type {
   AnimalSeed,
   Article,
+  GameData,
   MapSeed,
   PlaceFile,
   PlantSeed,

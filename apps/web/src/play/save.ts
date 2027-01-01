@@ -1,3 +1,4 @@
+import type { Looks } from '../art/person.ts'
 import type { AchievementSeed, AnimalSeed, JobSeed, KitSeed } from '../seeds/types.ts'
 import { at, hashOf } from '../world/random.ts'
 import { clothesBefore, countClothes } from './clothes.ts'
@@ -5,12 +6,6 @@ import type { When } from './meet.ts'
 import type { Quest } from './quests.ts'
 import type { Seen } from './score.ts'
 import { newTrips, type Trips } from './trips.ts'
-
-/**
- * How someone looks, and what they're wearing. Each is a choice from `CHOICES` in
- * `src/art/person.ts`, or several with spaces between them.
- */
-export type Looks = Record<string, string>
 
 /** An animal in a saved photo, with enough to draw it again */
 export type Snapped = Omit<Seen, 'who'> & { seed: number; spot: [string, number, number] }

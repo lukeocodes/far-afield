@@ -1,6 +1,6 @@
+import type { Looks } from '../art/person.ts'
 import type { Acted } from '../device/saves.ts'
 import { startersIn } from '../play/clothes.ts'
-import type { Looks } from '../play/save.ts'
 import { problemOf } from './api.ts'
 import type { Context } from './context.ts'
 import { button, el } from './dom.ts'

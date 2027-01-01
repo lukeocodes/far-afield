@@ -1,8 +1,8 @@
 import { type Land, seaTiles, TILE, wetPast } from '../world/land.ts'
 import type { LowPlace } from '../world/plants.ts'
 import { roll } from '../world/random.ts'
+import type { Season } from '../world/season.ts'
 import { drawLiving } from './living.ts'
-import type { Season } from './palette.ts'
 import { type Mark, type Palette, paint } from './pen.ts'
 import { mix } from './plants.ts'
 

@@ -1,7 +1,8 @@
+import type { Looks } from '../art/person.ts'
 import { CHOICES, isMany } from '../art/person.ts'
 import { DYES } from '../art/things.ts'
 import type { KitSeed } from '../seeds/types.ts'
-import type { Looks, Save } from './save.ts'
+import type { Save } from './save.ts'
 
 /**
  * Clothes are things to own. People choose their body when they start, and never again, but they

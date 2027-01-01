@@ -1,8 +1,8 @@
+import type { Season } from '../world/season.ts'
 import { type Drawings, drawAnimal, type Picture } from './beasts.ts'
 import { type Box, boxOf } from './box.ts'
 import { drawHerb } from './herbs.ts'
 import { readLook } from './look.ts'
-import type { Season } from './palette.ts'
 import { crownOf, drawPlant } from './plants.ts'
 
 export type Living = {

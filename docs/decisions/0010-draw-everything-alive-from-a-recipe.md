@@ -52,7 +52,7 @@ Chosen option for plants: "Base trunks, leaves, bark, blossom and fruit" (Luke, 
 
 ### Confirmation
 
-- [`src/seeds/seeds.test.ts`](../../apps/web/src/seeds/seeds.test.ts) checks the drawings of each body, and [`src/world/plants.test.ts`](../../apps/web/src/world/plants.test.ts) that every plant only uses words the drawings know.
+- [`src/play/seeds.test.ts`](../../apps/web/src/play/seeds.test.ts) checks the drawings of each body, and [`src/play/plants.test.ts`](../../apps/web/src/play/plants.test.ts) that every plant only uses words the drawings know.
 - The graphics maker has a test that compares the list of choices with what the code looks for.
 
 ## Pros and Cons of the Options

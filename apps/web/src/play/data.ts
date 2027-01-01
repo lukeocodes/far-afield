@@ -1,5 +1,6 @@
 import type {
   AnimalSeed,
+  GameData,
   MapSeed,
   PlantSeed,
   RouteSeed,
@@ -9,15 +10,6 @@ import type {
 import { grow, type Land } from '../world/land.ts'
 import { growSea } from '../world/sea.ts'
 import { growTown } from '../world/town.ts'
-
-/** The seeds that both the page and the server play by. */
-export type GameData = {
-  world: Omit<WorldFile, 'outline'>
-  places: Record<
-    string,
-    { maps: MapSeed[]; before?: MapSeed[]; animals: AnimalSeed[]; plants: PlantSeed[] }
-  >
-}
 
 export type Guide = ReturnType<typeof guideTo>
 

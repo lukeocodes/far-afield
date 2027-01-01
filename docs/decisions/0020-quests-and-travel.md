@@ -49,7 +49,7 @@ Chosen options: "Written for each player" and "Real flights, trains and boats".
 
 ### Confirmation
 
-[`src/play/quests.test.ts`](../../apps/web/src/play/quests.test.ts) follows quests round every open country and home, and checks that they never cost anything. [`src/seeds/seeds.test.ts`](../../apps/web/src/seeds/seeds.test.ts) checks that every open town can be reached from any other. [`src/play/trips.test.ts`](../../apps/web/src/play/trips.test.ts) covers the lines.
+[`src/play/quests.test.ts`](../../apps/web/src/play/quests.test.ts) follows quests round every open country and home, and checks that they never cost anything. [`src/play/seeds.test.ts`](../../apps/web/src/play/seeds.test.ts) checks that every open town can be reached from any other. [`src/play/trips.test.ts`](../../apps/web/src/play/trips.test.ts) covers the lines.
 
 ## Still open
 

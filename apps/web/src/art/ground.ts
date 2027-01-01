@@ -1,7 +1,7 @@
 import { CLIFF, DEEP, foldedCorner, foldedTile, type Land, TILE, wetPast } from '../world/land.ts'
 import { at, roll } from '../world/random.ts'
+import type { Season } from '../world/season.ts'
 import { drawLow, drawWaterside } from './low.ts'
-import type { Season } from './palette.ts'
 import type { Palette } from './pen.ts'
 
 /** Tiles across each piece of ground that's drawn in one go */

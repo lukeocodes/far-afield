@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { seasonOf } from '../art/palette'
 import { hoursUntil, lightAt, momentAt } from './clock'
+import { seasonOf } from './season'
 
 const NAIROBI = -1.3
 const LONDON = 51.5

@@ -1,5 +1,5 @@
-import type { Looks } from '../play/save.ts'
 import { body, curve, dot, fill, line, type Mark, shade } from './pen.ts'
+import type { Looks } from './person.ts'
 import { CHOICES } from './person.ts'
 
 /** Pictures of everything someone can carry or wear. Each fits a square 64 across. */
