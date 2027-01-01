@@ -1,3 +1,4 @@
+import { SOURCES } from '../credits/sources.ts'
 import type { Me } from '../play/play.ts'
 import { drawnFrom } from '../play/trips.ts'
 import { sortsOf } from '../play/words.ts'
@@ -18,11 +19,9 @@ import { isCalm, keyFor, onSettings } from './settings.ts'
 import { shapesOf } from './shapes.ts'
 
 const SIDES: Record<string, string> = { N: 'north', E: 'east', S: 'south', W: 'west' }
-const SOURCES = [
-  ['Natural Earth', 'https://www.naturalearthdata.com'],
-  ['Ecoregions2017 by RESOLVE', 'https://ecoregions.appspot.com'],
-  ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
-] as const
+
+/** Who the map itself comes from */
+const MAP_SOURCES = SOURCES.slice(0, 2)
 
 type Atlas = {
   provider: Provider
@@ -217,11 +216,15 @@ export function createAtlas({ provider, world, places, surface, say, been, close
         textContent:
           "A dotted edge marks an area whose status isn't settled. We follow the United Nations where it has a position, and we aren't taking sides.",
       }),
-      el('p', {
-        textContent:
-          'Outlines come from Natural Earth. Landscapes come from Ecoregions2017 under CC BY 4.0, and we changed them to make our maps.',
-      }),
-      el('p', { className: 'links' }, ...SOURCES.map(([name, url]) => linkTo(provider, name, url))),
+      ...MAP_SOURCES.flatMap(({ name, url, licence, licenceUrl, use }) => [
+        el('p', { textContent: `${name}: ${use} Licence: ${licence}.` }),
+        el(
+          'p',
+          { className: 'links' },
+          linkTo(provider, name, url),
+          licenceUrl ? linkTo(provider, `${name} licence`, licenceUrl) : '',
+        ),
+      ]),
     )
 
   // One place

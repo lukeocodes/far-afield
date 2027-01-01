@@ -2,7 +2,7 @@
 
 Draw animals, trees and people from [Far Afield](../web)'s own art, and save them as SVG or PNG. Here are 60 to start with, and you can make as many more as you like.
 
-**Use them for anything, with no conditions.** They're [CC0](LICENSE), and so is anything you make here. If you'd like to credit us, please link to `https://github.com/lukeocodes/life-games`. We'd love that, but you don't have to.
+**Use them for anything, with no conditions.** They're [CC0](LICENSE), and so is anything you make here. You don't have to credit us, but we'd love it if you did. Please link to https://github.com/lukeocodes/far-afield.
 
 ## Take one
 

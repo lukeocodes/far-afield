@@ -46,7 +46,7 @@ Chosen options: "The 249 entries of ISO 3166-1", "Natural Earth, changed by our 
 - **Those eleven can't be visited for now** (Luke, 2027-01-01). It isn't to avoid scrutiny. We don't have sources that would let us do it sensitively, and the guidebook would load political text from Wikipedia into the page. It stays like this until there's a better way.
 - There's no town in Jerusalem. Israel's is Tel Aviv.
 - England, Scotland, Wales and Northern Ireland are each sized like a country.
-- If someone thinks one is wrong, there'll be an issue form for it ([0039](0039-welcome-fixes-with-a-source.md)).
+- If someone thinks one is wrong, there's an issue form for it ([0039](0039-welcome-fixes-with-a-source.md)).
 
 ### Consequences
 

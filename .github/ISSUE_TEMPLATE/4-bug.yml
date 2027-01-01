@@ -1,0 +1,31 @@
+name: A bug
+description: Something in the game doesn't work
+title: "Bug: "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect instead? A picture helps.
+    validations:
+      required: true
+  - type: textarea
+    id: again
+    attributes:
+      label: How can we make it happen?
+      placeholder: |
+        1. Go to the Masai Mara
+        2. Raise the camera
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Your device and browser
+      placeholder: iPhone 15, Safari
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Please don't post your save key. Anyone who has it can open your game.

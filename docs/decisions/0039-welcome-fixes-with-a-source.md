@@ -1,6 +1,6 @@
 ---
 
-status: accepted, not built yet
+status: accepted
 date: 2027-01-01
 decision-makers: Luke Oliff
 ---
@@ -59,7 +59,7 @@ Chosen option: "A co-author footer for Luke's own software factory" (Luke, 2027-
 
 ### Confirmation
 
-Nothing yet. It isn't built.
+[`credits.test.ts`](../../apps/web/src/credits/credits.test.ts) checks that [`CREDITS.md`](../../CREDITS.md) and the game's Credits page say the same. [`CODEOWNERS`](../../.github/CODEOWNERS) asks Luke to review every change.
 
 ## Pros and Cons of the Options
 
@@ -71,8 +71,3 @@ Nothing yet. It isn't built.
 ### Claude's own footer, and no footer
 
 - Luke considered Claude's footer first, then chose one for the factory. No other reason was written down.
-
-## Still open
-
-- **Write the files**: the contributing guide, code of conduct, security policy, issue forms and the rest.
-- **Add AI to the credits**, in [`src/client/options.ts`](../../apps/web/src/client/options.ts). The graphics maker's licence already says its pictures were made with Claude, and the sounds' guide says an AI described the calls.
