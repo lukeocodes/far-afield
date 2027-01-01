@@ -1,4 +1,4 @@
-import type { Looks } from '../art/person.ts'
+import type { Looks } from '@far-afield/drawing/person'
 import type { Acted } from '../device/saves.ts'
 import { startersIn } from '../play/clothes.ts'
 import { problemOf } from './api.ts'

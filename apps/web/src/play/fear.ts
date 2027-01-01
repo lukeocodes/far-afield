@@ -1,4 +1,4 @@
-import { reachOf } from '../art/beasts.ts'
+import { reachOf } from '@far-afield/drawing/beasts'
 
 /** How close, in the open and with no wind, someone can walk to an animal as big as them before it minds */
 const NERVE = 62

@@ -8,6 +8,5 @@
   # Each release costs credits, so skip one when nothing the page is made of has changed
   ignore = """[ -n "$CACHED_COMMIT_REF" ] && [ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && \
     git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- apps/graphics-maker packages apps/web/public \
-    apps/web/src/art \
-    apps/web/src/play/save.ts apps/web/src/client/dom.ts apps/web/src/client/styles.css \
+    apps/web/src/client/dom.ts apps/web/src/client/styles.css \
     package.json pnpm-lock.yaml pnpm-workspace.yaml .nvmrc || exit 1"""

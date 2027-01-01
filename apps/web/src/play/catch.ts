@@ -1,5 +1,5 @@
+import { boxFor } from '@far-afield/drawing/beasts'
 import type { AnimalSeed } from '@far-afield/world-data/types'
-import { boxFor } from '../art/beasts.ts'
 import { type Frame, fishPoints, fullShare, type Seen } from './score.ts'
 
 type Box = readonly [left: number, top: number, right: number, bottom: number]

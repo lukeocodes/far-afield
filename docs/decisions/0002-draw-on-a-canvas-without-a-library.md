@@ -28,7 +28,7 @@ Chosen option: the only one recorded. The earlier game in life-games, Dot and th
 - [`src/client`](../../apps/web/src/client) draws the world on a canvas. Panels are real buttons, links and fields, which is what lets the keyboard and screen readers reach them ([0023](0023-keys-on-a-computer-a-joystick-on-touch.md)).
 - The page ships no library. The four packages in `dependencies` are for the server or are our own: `@far-afield/life`, `@neondatabase/serverless`, `@netlify/blobs` and `@resvg/resvg-wasm`.
 - Vite builds it, Biome checks its style, and Vitest runs the tests.
-- [`src/play`](../../apps/web/src/play), [`packages/world`](../../packages/world/src) and [`src/art`](../../apps/web/src/art) don't know whether they're on a page or a server.
+- [`src/play`](../../apps/web/src/play), [`packages/world`](../../packages/world/src) and [`packages/drawing`](../../packages/drawing/src) don't know whether they're on a page or a server.
 - Python is only used in [`tools`](../../packages/world-data/tools), to work out seeds. Nobody needs it to run the game.
 
 ### Consequences

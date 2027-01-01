@@ -19,6 +19,9 @@
     },
     "packages/world": {
       "component": "world"
+    },
+    "packages/drawing": {
+      "component": "drawing"
     }
   },
   "plugins": ["node-workspace"]

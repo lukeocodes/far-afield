@@ -1,5 +1,5 @@
+import type { Looks } from '@far-afield/drawing/person'
 import type { GameData } from '@far-afield/world-data/types'
-import type { Looks } from '../art/person.ts'
 import { dressed, looksFrom, piecesOf, startersIn } from './clothes.ts'
 import { timesFor, wantsAt } from './desk.ts'
 import { sightOf } from './meet.ts'

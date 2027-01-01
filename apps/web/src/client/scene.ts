@@ -1,3 +1,20 @@
+import { type Drawings, drawAnimal } from '@far-afield/drawing/beasts'
+import type { Box } from '@far-afield/drawing/box'
+import { TOWN_REACH, townThing } from '@far-afield/drawing/buildings'
+import { drawGround, overhead, PIECE } from '@far-afield/drawing/ground'
+import { bendOf, drawLiving, plantReach } from '@far-afield/drawing/living'
+import { paletteFor, snowyFor } from '@far-afield/drawing/palette'
+import { type Mark, type Palette, paint } from '@far-afield/drawing/pen'
+import type { Looks } from '@far-afield/drawing/person'
+import {
+  boat,
+  type Facing,
+  PERSON_REACH,
+  type Pose,
+  person,
+  RIDER_REACH,
+} from '@far-afield/drawing/person'
+import { REACH, thing } from '@far-afield/drawing/scenery'
 import { type Light, lightAt, type Moment } from '@far-afield/world/clock'
 import {
   DEEP,
@@ -19,16 +36,6 @@ import {
   type Weather,
   weatherAt,
 } from '@far-afield/world/weather'
-import { type Drawings, drawAnimal } from '../art/beasts.ts'
-import type { Box } from '../art/box.ts'
-import { TOWN_REACH, townThing } from '../art/buildings.ts'
-import { drawGround, overhead, PIECE } from '../art/ground.ts'
-import { bendOf, drawLiving, plantReach } from '../art/living.ts'
-import { paletteFor, snowyFor } from '../art/palette.ts'
-import { type Mark, type Palette, paint } from '../art/pen.ts'
-import type { Looks } from '../art/person.ts'
-import { boat, type Facing, PERSON_REACH, type Pose, person, RIDER_REACH } from '../art/person.ts'
-import { REACH, thing } from '../art/scenery.ts'
 import { poseOf } from '../play/catch.ts'
 import { isOver, LEANING } from '../play/cover.ts'
 import type { Where } from '../play/data.ts'

@@ -1,6 +1,6 @@
+import type { Drawings } from '@far-afield/drawing/beasts'
 import { type Files, PLACE } from '@far-afield/world-data/files'
 import type { Article, GameData, PlaceFile, WorldFile } from '@far-afield/world-data/types'
-import type { Drawings } from './art/beasts.ts'
 import { type Guide, guideTo } from './play/data.ts'
 
 /**

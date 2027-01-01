@@ -34,7 +34,7 @@ pnpm draw english-oak --png
 
 ## If nothing fits
 
-Every base stands for one real kind of animal, so a horse and a zebra share one. If yours isn't there, draw a new base in [`src/art`](../../apps/web/src/art) and list it in [`shapes.ts`](../../apps/web/src/art/shapes.ts). Coats are in [`patterns.ts`](../../apps/web/src/art/patterns.ts), and each of them goes on any animal.
+Every base stands for one real kind of animal, so a horse and a zebra share one. If yours isn't there, draw a new base in [`packages/drawing`](../../packages/drawing/src) and list it in [`shapes.ts`](../../packages/drawing/src/shapes.ts). Coats are in [`patterns.ts`](../../packages/drawing/src/patterns.ts), and each of them goes on any animal.
 
 ## Before you send it
 

@@ -181,6 +181,9 @@ importers:
 
   apps/graphics-maker:
     dependencies:
+      '@far-afield/drawing':
+        specifier: workspace:*
+        version: link:../../packages/drawing
       '@far-afield/world':
         specifier: workspace:*
         version: link:../../packages/world
@@ -203,6 +206,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@far-afield/drawing':
+        specifier: workspace:*
+        version: link:../../packages/drawing
       '@far-afield/life':
         specifier: workspace:*
         version: link:../../packages/life
@@ -246,6 +252,12 @@ importers:
       vite:
         specifier: 8.4.4
         version: 8.4.4(@types/node@26.6.12)
+
+  packages/drawing:
+    dependencies:
+      '@far-afield/world':
+        specifier: workspace:*
+        version: link:../world
 
   packages/life: {}
 

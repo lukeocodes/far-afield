@@ -1,5 +1,5 @@
+import { type Drawings, scaleOf } from '@far-afield/drawing/beasts'
 import type { Land } from '@far-afield/world/land'
-import { type Drawings, scaleOf } from '../art/beasts.ts'
 import { frameFor, PHOTO_SHAPE } from '../play/camera.ts'
 import { middleOf, poseOf } from '../play/catch.ts'
 import { type Guide, landAt, type Where, whereIs } from '../play/data.ts'

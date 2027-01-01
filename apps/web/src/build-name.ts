@@ -11,6 +11,7 @@ export function buildName(): string {
     `${packages}/world-data/src`,
     `${packages}/world-data/base`,
     `${packages}/world/src`,
+    `${packages}/drawing/src`,
   ])
     for (const name of readdirSync(`${root}/${folder}`, {
       recursive: true,

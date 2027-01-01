@@ -1,8 +1,8 @@
+import { boxFor, reachOf, scaleOf } from '@far-afield/drawing/beasts'
 import { lightAt, type Moment } from '@far-afield/world/clock'
 import { type Land, TILE } from '@far-afield/world/land'
 import { roll } from '@far-afield/world/random'
 import type { AnimalSeed, MapSeed, Rarity } from '@far-afield/world-data/types'
-import { boxFor, reachOf, scaleOf } from '../art/beasts.ts'
 import { hides, perchOf } from './cover.ts'
 import { isSong, type SpotKind, STANDS } from './spots.ts'
 

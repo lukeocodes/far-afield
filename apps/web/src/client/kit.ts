@@ -1,5 +1,5 @@
-import type { Looks } from '../art/person.ts'
-import { CHOICES } from '../art/person.ts'
+import type { Looks } from '@far-afield/drawing/person'
+import { CHOICES } from '@far-afield/drawing/person'
 import { isOn, type Piece, piecesIn, piecesOf, WORN } from '../play/clothes.ts'
 import { fitsSlot, SLOTS, SWITCHED } from '../play/save.ts'
 import type { Context } from './context.ts'

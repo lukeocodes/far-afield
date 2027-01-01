@@ -1,5 +1,5 @@
-import { type Mark, paint } from '../art/pen.ts'
-import { kitPicture, wearPicture } from '../art/things.ts'
+import { type Mark, paint } from '@far-afield/drawing/pen'
+import { kitPicture, wearPicture } from '@far-afield/drawing/things'
 import type { Piece } from '../play/clothes.ts'
 import { el } from './dom.ts'
 
