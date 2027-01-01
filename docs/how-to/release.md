@@ -18,3 +18,5 @@ Never move `production` backwards, and never use a number twice.
 ## Set it up
 
 The workflow needs a secret called `RELEASE_TOKEN` in the repo's settings. It's a fine-grained token from Luke's account for this repo only, and it can write contents, issues and pull requests. When it runs out, releases stop until there's a new one.
+
+release-please can't sign its commits, and `main` only takes signed ones. So the workflow has GitHub make each one again, signed ([`sign-release.ts`](../../scripts/deploy/sign-release.ts)).
