@@ -1,0 +1,91 @@
+name: play-through
+
+# Plays the whole game after each merge, and before each release
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-through-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  play:
+    # Of the pull requests, only a release's. The rest skip this, which counts as a pass
+    if: &when >-
+      github.event_name != 'pull_request' ||
+      (startsWith(github.head_ref, 'release-please--') &&
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @far-afield/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @far-afield/web test:browser
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: play-pictures
+          path: apps/web/test-results
+
+  keys:
+    if: *when
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @far-afield/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @far-afield/web test:keys
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: keys-pictures
+          path: apps/web/test-results
+
+  # One issue for as long as main is broken
+  report:
+    needs: [play, keys]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - run: |
+          issue=$(gh issue list --state open --author 'app/github-actions' --json number,title \
+            --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")
+          commit="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA"
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ "$PLAY $KEYS" = 'success success' ]; then
+            if [ -n "$issue" ]; then
+              gh issue close "$issue" --comment "It passes again, at $commit."
+            fi
+          elif [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "It still fails, at $commit. [The run]($run) has pictures."
+          else
+            gh issue create --title "$TITLE" --label bug \
+              --body "It failed at $commit. [The run]($run) says which step, and has pictures. This closes by itself when it passes again."
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: The play-through fails on main
+          PLAY: ${{ needs.play.result }}
+          KEYS: ${{ needs.keys.result }}
