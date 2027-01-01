@@ -1,5 +1,5 @@
 import { BUILD } from '@far-afield/api-spec/build'
-import type { BackedUp, CloudGame, Restored, SignedIn } from '@far-afield/api-spec/types'
+import type { CloudGame, Restored, SignedIn } from '@far-afield/api-spec/types'
 import { dataOf, openBase } from '@far-afield/game/base'
 import { NUMBERS, saveIdOf } from '@far-afield/game/games'
 import { createPlay, type Me, type Playing } from '@far-afield/game/play'
@@ -98,13 +98,13 @@ export async function createHome({ provider, api, disk, base, onNewer, onClash }
 
   /** Get their game from the cloud, and put it here. */
   async function bring(first?: Restored): Promise<Me> {
-    let page = first ?? (await api.call<Restored>('restore', { game }))
+    let page = first ?? (await api.call('restore', { game }))
     const { save, rev, at, checked, name } = page
     const photos = [...page.photos]
     let before = save.counts.photos + 1
     while (page.more) {
       before -= page.most
-      page = await api.call<Restored>('restore', { game, before })
+      page = await api.call('restore', { game, before })
       if (page.rev !== rev) return bring()
       photos.push(...page.photos)
     }
@@ -214,7 +214,7 @@ export async function createHome({ provider, api, disk, base, onNewer, onClash }
     if (copy.device === device || copy.rev === here.backed?.rev) return { player, me: here.me }
     if (!here.isNew) return { player, me: await bring() }
 
-    const there = await api.call<Restored>('restore', { game })
+    const there = await api.call('restore', { game })
     play.ready(there.save, mine, now())
     return {
       player,
@@ -249,7 +249,7 @@ export async function createHome({ provider, api, disk, base, onNewer, onClash }
       sentAt = Date.now()
       const { save, photos, proofs, backed } = bundle
       try {
-        const done = await api.call<BackedUp>('backup', {
+        const done = await api.call('backup', {
           game,
           rev: backed?.rev ?? '',
           device,

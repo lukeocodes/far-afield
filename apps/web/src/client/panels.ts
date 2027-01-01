@@ -410,7 +410,7 @@ export function createPanels(context: Context, sheet: Sheet, doing: Doing) {
     try {
       // So that their newest photos count
       await context.home.backUp()
-      const { name, top, you, score, scoreId } = await api.call<Board>('board', {
+      const { name, top, you, score, scoreId } = await api.call('board', {
         game: context.home.game(),
         name: picked ?? (context.who.own ? context.who.name : ''),
       })

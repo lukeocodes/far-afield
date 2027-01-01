@@ -1,4 +1,6 @@
-import type { SignedIn } from '@far-afield/api-spec/types'
+import { createClient } from '@far-afield/api-spec/generated/client/index'
+import * as calls from '@far-afield/api-spec/generated/sdk.gen'
+import type { Asked, SignedIn } from '@far-afield/api-spec/types'
 import { Refusal } from '@far-afield/game/refusal'
 import type { Provider } from './providers/provider.ts'
 
@@ -12,7 +14,13 @@ export class ApiError extends Refusal {
 export type Api = ReturnType<typeof createApi>
 
 /** Everything that it can be asked. The game itself never asks it for anything else */
-export type Asked = 'session' | 'backup' | 'restore' | 'delete' | 'board'
+const CALLS = {
+  session: calls.signIn,
+  backup: calls.backUp,
+  restore: calls.restore,
+  delete: calls.deleteGame,
+  board: calls.getBoard,
+} satisfies Record<keyof Asked, unknown>
 
 /** The most that a browser will still send once its page has closed */
 const LAST_WORDS = 60_000
@@ -28,29 +36,38 @@ export function createApi(
   send: typeof fetch = (...args) => fetch(...args),
 ) {
   let session = ''
+  const client = createClient({
+    baseUrl: '/api',
+    fetch: send,
+    auth: () => session,
+    // A network's own sign-in page can answer in our place, and it mustn't pass for an answer
+    parseAs: 'json',
+  })
 
-  async function once<T>(name: Asked, text: string, packed?: Blob): Promise<T> {
-    let response: Response
-    const body = packed ?? text
-    try {
-      response = await send(`/api/${name}`, {
-        method: 'POST',
-        signal: name === 'session' ? AbortSignal.timeout(PATIENCE) : null,
-        // So that a last backup still arrives if the page is closing
-        keepalive: name === 'backup' && (packed?.size ?? text.length) < LAST_WORDS,
-        headers: {
-          authorization: `Bearer ${session}`,
-          'content-type': packed ? 'application/octet-stream' : 'application/json',
-          ...(packed ? { 'x-packed': 'gzip' } : {}),
-        },
-        body,
-      })
-    } catch {
-      throw new ApiError('offline')
-    }
-    const answer = await response.json().catch(() => ({}))
-    if (!response.ok) throw new ApiError(String(answer.error ?? 'server_error'))
-    return answer as T
+  async function once<Name extends keyof Asked>(
+    name: Name,
+    body: Asked[Name]['body'],
+    packed?: Blob,
+  ): Promise<Asked[Name]['answer']> {
+    // Each one takes its own body, which the types here have already checked
+    const call = CALLS[name] as (options: object) => ReturnType<typeof calls.signIn<false>>
+    const { data, error, response } = await call({
+      client,
+      body: packed ?? body,
+      ...(name === 'session' ? { signal: AbortSignal.timeout(PATIENCE) } : {}),
+      ...(packed
+        ? {
+            bodySerializer: null,
+            headers: { 'Content-Type': 'application/octet-stream', 'X-Packed': 'gzip' },
+          }
+        : {}),
+      // So that a last backup still arrives if the page is closing
+      keepalive: name === 'backup' && (packed?.size ?? JSON.stringify(body).length) < LAST_WORDS,
+    })
+    // Nothing came back, or it wasn't from our server
+    if (!response || (response.ok && !data)) throw new ApiError('offline')
+    if (!response.ok) throw new ApiError(String(error?.error ?? 'server_error'))
+    return data as Asked[Name]['answer']
   }
 
   async function signIn(): Promise<SignedIn> {
@@ -59,23 +76,22 @@ export function createApi(
       provider: provider.id,
       platform: provider.platform,
     }
-    const signedIn = await once<SignedIn>('session', JSON.stringify(credentials))
+    const signedIn = await once('session', credentials as Asked['session']['body'])
     if (signedIn.key) provider.keep?.(signedIn.key, signedIn.player.id)
     session = signedIn.session
     return signedIn
   }
 
   /** Ask for something. A session ends after a few hours, so sign in again and carry on. */
-  async function call<T>(name: Asked, body: unknown = {}): Promise<T> {
-    const text = JSON.stringify(body)
-    const packed = name === 'backup' ? await squeezed(text) : undefined
+  async function call<Name extends keyof Asked>(name: Name, body: Asked[Name]['body']) {
+    const packed = name === 'backup' ? await squeezed(JSON.stringify(body)) : undefined
     if (!session) await signIn()
     try {
-      return await once<T>(name, text, packed)
+      return await once(name, body, packed)
     } catch (error) {
       if (!(error instanceof ApiError) || error.code !== 'signed_out') throw error
       await signIn()
-      return once<T>(name, text, packed)
+      return once(name, body, packed)
     }
   }
 

@@ -15,7 +15,10 @@ test('has the code that openapi.yaml makes', () => {
     })
     const read = (folder: string) =>
       Object.fromEntries(
-        readdirSync(folder).map((name) => [name, readFileSync(join(folder, name), 'utf8')]),
+        readdirSync(folder, { recursive: true, encoding: 'utf8' })
+          .filter((name) => name.endsWith('.ts'))
+          .sort()
+          .map((name) => [name, readFileSync(join(folder, name), 'utf8')]),
       )
     expect(read(`${here}/src/generated`), 'Run "pnpm spec:generate"').toEqual(read(fresh))
   } finally {
