@@ -1,3 +1,4 @@
+import { MADE_WITH_AI, PROMISE, SOURCES, type Source } from '../credits/sources.ts'
 import { SPECIES_TIMES } from '../play/desk.ts'
 import { problemOf } from './api.ts'
 import { type Context, linkTo } from './context.ts'
@@ -319,24 +320,32 @@ export function createOptions(context: Context, sheet: Sheet) {
   }
 
   function openCredits(back?: () => void) {
-    const link = (name: string, url: string) => linkTo(provider, name, url)
+    const source = ({ name, url, licence, licenceUrl, use }: Source) => [
+      heading(name),
+      text(`${use} Licence: ${licence}.`),
+      el(
+        'div',
+        { className: 'links' },
+        linkTo(provider, name, url),
+        licenceUrl ? linkTo(provider, `${name} licence`, licenceUrl) : '',
+      ),
+    ]
     sheet.open(
       'Credits',
       [
+        text(PROMISE),
+        text(MADE_WITH_AI),
         text(
-          'Far Afield is free and open source. Outlines come from Natural Earth. Landscapes come from Ecoregions2017 under CC BY 4.0, and we changed them to make our maps. We checked every species against GBIF. Facts to read come from Wikipedia under CC BY-SA 4.0, shortened, and conservation statuses come from the IUCN Red List through GBIF. Real photos come from Wikimedia Commons, cropped, and each one says who took it and its licence. Your browser asks for these when you open an animal’s page or press Learn more, so they see your IP address. Headings are in National Park, under the SIL Open Font License.',
+          'It’s open source, so anyone can read how it works, put a fact right or make a game of their own from it.',
         ),
         el(
           'div',
           { className: 'links' },
-          link('Source code', 'https://github.com/lukeocodes/life-games'),
-          link('Natural Earth', 'https://www.naturalearthdata.com'),
-          link('Ecoregions2017', 'https://ecoregions.appspot.com'),
-          link('CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'),
-          link('GBIF', 'https://www.gbif.org'),
-          link('Wikipedia', 'https://en.wikipedia.org'),
-          link('CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'),
-          link('National Park', 'https://nationalparktypeface.com'),
+          linkTo(provider, 'Source code', 'https://github.com/lukeocodes/far-afield'),
+        ),
+        ...SOURCES.flatMap(source),
+        text(
+          'Your browser asks Wikipedia, Wikimedia Commons and GBIF for facts and photos when you open an animal’s page or press Learn more, so they see your IP address.',
         ),
       ],
       { back, icon: 'credits' },

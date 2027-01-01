@@ -362,7 +362,7 @@ async function start() {
           {},
           el('summary', { textContent: 'Make it from the command line' }),
           el('p', {
-            textContent: 'In a copy of the life-games repository, this draws the same thing:',
+            textContent: 'In a copy of the far-afield repository, this draws the same thing:',
           }),
           command,
           copy('command', () => command.textContent ?? ''),

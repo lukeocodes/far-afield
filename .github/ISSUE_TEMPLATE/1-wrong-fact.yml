@@ -1,0 +1,23 @@
+name: A wrong fact
+description: An animal in the wrong place, a wrong name, or anything else that isn't true
+title: "Wrong fact: "
+body:
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What's wrong?
+      description: Say which animal, plant or place it's about.
+      placeholder: The game has hedgehogs on Alderney in winter, but they hibernate then.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What should it say?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Where can we check?
+      description: A link to a good source. If you live there or work with them, tell us that too.

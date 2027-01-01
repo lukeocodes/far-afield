@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: If you use Far Afield in your work, please cite it like this.
+title: Far Afield
+abstract: A wildlife photography game set in the real world. Free, open source, and drawn from plain text.
+type: software
+authors:
+  - family-names: Oliff
+    given-names: Luke
+    website: https://lukeocodes.dev
+repository-code: https://github.com/lukeocodes/far-afield
+url: https://life-far-afield.netlify.app
+license: MIT

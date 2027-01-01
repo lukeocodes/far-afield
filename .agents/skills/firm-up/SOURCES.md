@@ -42,7 +42,7 @@ Wikipedia is a good way to find a source. Open what it cites, and cite that.
 
 ## What's allowed
 
-- **Copying data in**, such as shapes, lists or tables: public domain, CC0, CC BY, or another licence that lets people sell it. Add the source to the list that makes `CREDITS.md`.
+- **Copying data in**, such as shapes, lists or tables: public domain, CC0, CC BY, or another licence that lets people sell it. Add the source to [the list that makes `CREDITS.md`](../../../apps/web/src/credits/sources.ts), and run `pnpm credits`.
 - **Reading a page and writing one fact your own way**: any page you can open.
 - **Never copied in**: non-commercial data, share-alike data such as OpenStreetMap's, and anybody's sentences.
 

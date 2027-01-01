@@ -1,0 +1,10 @@
+name: An idea or a question
+description: Something you'd like in the game, or want to know
+title: ""
+body:
+  - type: textarea
+    id: words
+    attributes:
+      label: What's your idea or question?
+    validations:
+      required: true

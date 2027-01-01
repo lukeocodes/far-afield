@@ -1,0 +1,17 @@
+name: A name to take off the leaderboard
+description: A name that's offensive, or that's somebody's real name
+title: "Leaderboard name"
+body:
+  - type: markdown
+    attributes:
+      value: Anyone can read this. If the name is private, or you'd sooner not write it here, email luke@lukeoliff.com.
+  - type: input
+    id: name
+    attributes:
+      label: The name, as it's written on the leaderboard
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why should it go?

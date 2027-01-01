@@ -22,6 +22,14 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-This license covers everything in this repository except the art folder. That
-holds Life's logo, mascot and other brand art, which is all rights reserved
-under its own notice, art/LICENSE.
+This license covers the code, and the world data we made ourselves. It doesn't
+cover:
+
+- Data from other people, such as landscapes from Ecoregions2017 and names from
+  Unicode CLDR. Each keeps its own license, listed in CREDITS.md.
+- The National Park font, which is under the SIL Open Font License 1.1, in
+  apps/web/public/national-park-license.txt.
+- Pictures from the graphics maker, which are free for anything under CC0, in
+  apps/graphics-maker/LICENSE.
+- The drawn name, the icon and the link preview, which are all rights reserved,
+  in apps/web/public/LICENSE and apps/web/src/invite/LICENSE.

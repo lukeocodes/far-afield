@@ -66,13 +66,7 @@ The tests say if anything's missing, such as a kind of spot with no animals.
 
 ## Where it comes from
 
-| Source                                                        | Used for                                      | Licence        |
-| ------------------------------------------------------------- | --------------------------------------------- | -------------- |
-| [Natural Earth](https://www.naturalearthdata.com)             | Outlines, disputed areas, cities and airports | Public domain  |
-| [Ecoregions2017](https://ecoregions.appspot.com) by RESOLVE   | Which landscape is where, and draft map names | CC BY 4.0      |
-| [Unicode CLDR](https://cldr.unicode.org)                      | English names of places and regions           | Unicode-3.0    |
-| ISO 3166                                                      | Which places count, and their codes           | Codes only     |
-| [GBIF](https://www.gbif.org), only records under CC0 or CC BY | Checking which countries an animal lives in   | CC0, CC BY 4.0 |
+[`CREDITS.md`](../../../CREDITS.md) lists every source, with its licence and what we use it for. From GBIF's records, only use ones under CC0 or CC BY.
 
 Outlines and disputed areas start from Natural Earth, and `decisions.csv` changes them. Where the United Nations has a position, it wins. We read the UN's maps but never copy them, because their terms don't allow it.
 
