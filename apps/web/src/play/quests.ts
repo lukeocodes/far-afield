@@ -1,5 +1,5 @@
+import { at as chance, hashOf } from '@far-afield/world/random'
 import type { AnimalSeed } from '@far-afield/world-data/types'
-import { at as chance, hashOf } from '../world/random.ts'
 import { type Guide, whereIs } from './data.ts'
 import { livesOn } from './meet.ts'
 import { isQuarry } from './nature.ts'

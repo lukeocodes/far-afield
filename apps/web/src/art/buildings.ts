@@ -1,4 +1,4 @@
-import { BUILDINGS } from '../world/town.ts'
+import { BUILDINGS } from '@far-afield/world/town'
 import {
   awning,
   box,

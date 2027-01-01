@@ -57,7 +57,7 @@ Unzip [Ecoregions2017](https://storage.googleapis.com/teow2016/Ecoregions2017.zi
 1. List them in `tools/world/areas/GB.csv`, with a landscape, a size and a few points inside each. Everywhere goes to the nearest point. `areas/GB.json` has the country's parts and the few things a program can't see, such as ferries.
 2. Run `python areas.py .cache GB`. If the country's already open, add `--released`, so that old maps go into `maps-before.csv` and old photos still look as they did.
 3. Keep an area's id if it's the same place, even if its name or its edges change. New ones get new ids.
-4. If there's a new landscape, give it a row in `biomes.csv`, a way to grow in `apps/web/src/world/biomes.ts` and colours in `apps/web/src/art/palette.ts`. Landscapes belong to no country, so the next one can use them too.
+4. If there's a new landscape, give it a row in `biomes.csv`, a way to grow in `packages/world/src/biomes.ts` and colours in `apps/web/src/art/palette.ts`. Landscapes belong to no country, so the next one can use them too.
 5. Say what lives there in `wild.csv` and what grows there in `plants.csv`, and give each new area and landscape a line in `articles.csv`.
 
 The tests say if anything's missing, such as a kind of spot with no animals.

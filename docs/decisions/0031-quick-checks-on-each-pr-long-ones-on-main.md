@@ -41,7 +41,7 @@ After every merge to `main`, [`play-through.yml`](../../.github/workflows/play-t
 - A pull request that's been quiet for 14 days gets a warning, and closes at 21 ([`quiet-prs.yml`](../../.github/workflows/quiet-prs.yml)).
 - Every change goes through a pull request, Luke's included. They're squashed into one commit, and commits are signed.
 - Workflows on a pull request from outside wait for approval, and never get secrets.
-- Rules are written so that they can be tested without a browser, which is why `src/play` and `src/world` know nothing about the page.
+- Rules are written so that they can be tested without a browser, which is why `src/play` and `packages/world` know nothing about the page.
 - The server's tests run against a real Postgres in memory (pglite).
 
 ### Consequences

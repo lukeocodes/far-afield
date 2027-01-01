@@ -1,6 +1,6 @@
+import { blocked, type Land, seaTiles, type Thing, TILE } from '@far-afield/world/land'
+import { hashOf, roll } from '@far-afield/world/random'
 import type { MapSeed } from '@far-afield/world-data/types'
-import { blocked, type Land, seaTiles, type Thing, TILE } from '../world/land.ts'
-import { hashOf, roll } from '../world/random.ts'
 import { hides, perchOf } from './cover.ts'
 
 /** Somewhere on a map that something might be */

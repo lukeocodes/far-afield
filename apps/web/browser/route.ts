@@ -1,4 +1,4 @@
-import { blocked, type Land, TILE } from '../src/world/land.ts'
+import { blocked, type Land, TILE } from '@far-afield/world/land'
 
 export type Place = { x: number; y: number }
 

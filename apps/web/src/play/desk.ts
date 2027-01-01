@@ -1,5 +1,5 @@
+import { at, hashOf } from '@far-afield/world/random'
 import type { AnimalSeed } from '@far-afield/world-data/types'
-import { at, hashOf } from '../world/random.ts'
 
 /** What a picture desk pays extra for at the moment. Everything else earns its ordinary value. */
 export type Wants = {

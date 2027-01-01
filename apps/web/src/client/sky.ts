@@ -1,5 +1,5 @@
-import { at as chance } from '../world/random.ts'
-import type { Weather } from '../world/weather.ts'
+import { at as chance } from '@far-afield/world/random'
+import type { Weather } from '@far-afield/world/weather'
 import type { View } from './scene.ts'
 
 /** Drops are kept in squares this big, so the same ones fall wherever someone looks from */

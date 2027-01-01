@@ -1,6 +1,6 @@
+import { momentAt } from '@far-afield/world/clock'
+import type { Land } from '@far-afield/world/land'
 import type { AnimalSeed, GameData, Rarity } from '@far-afield/world-data/types'
-import { momentAt } from '../world/clock.ts'
-import type { Land } from '../world/land.ts'
 import { guideTo, landAt, type Where, whereIs } from './data.ts'
 import { isBusy, livesAt, livesOn, pickOne, STAY, tierOf, whenAt } from './meet.ts'
 import { Refusal } from './refusal.ts'

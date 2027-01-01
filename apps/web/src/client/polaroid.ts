@@ -1,5 +1,5 @@
+import { hashOf } from '@far-afield/world/random'
 import { dice } from '../art/pen.ts'
-import { hashOf } from '../world/random.ts'
 import { el } from './dom.ts'
 
 const TEARS = 6

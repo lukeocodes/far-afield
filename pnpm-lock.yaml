@@ -181,6 +181,9 @@ importers:
 
   apps/graphics-maker:
     dependencies:
+      '@far-afield/world':
+        specifier: workspace:*
+        version: link:../../packages/world
       '@far-afield/world-data':
         specifier: workspace:*
         version: link:../../packages/world-data
@@ -203,6 +206,9 @@ importers:
       '@far-afield/life':
         specifier: workspace:*
         version: link:../../packages/life
+      '@far-afield/world':
+        specifier: workspace:*
+        version: link:../../packages/world
       '@far-afield/world-data':
         specifier: workspace:*
         version: link:../../packages/world-data
@@ -242,6 +248,12 @@ importers:
         version: 8.4.4(@types/node@26.6.12)
 
   packages/life: {}
+
+  packages/world:
+    dependencies:
+      '@far-afield/world-data':
+        specifier: workspace:*
+        version: link:../world-data
 
   packages/world-data:
     devDependencies:

@@ -1,4 +1,4 @@
-import type { Season } from '../world/season.ts'
+import type { Season } from '@far-afield/world/season'
 import type { Look } from './look.ts'
 import {
   body,

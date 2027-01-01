@@ -1,5 +1,5 @@
+import { hashOf } from '@far-afield/world/random'
 import type { AnimalSeed, Rarity } from '@far-afield/world-data/types'
-import { hashOf } from '../world/random.ts'
 import type { Photo } from './save.ts'
 
 /** How many animals are in the view of an area. Any more and it's a sheet of stickers */

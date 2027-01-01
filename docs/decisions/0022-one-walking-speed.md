@@ -47,7 +47,7 @@ Chosen options: "One walking speed, and a bicycle" ([#39](https://github.com/luk
 
 ### Confirmation
 
-[`src/play/wet.test.ts`](../../apps/web/src/play/wet.test.ts), [`src/client/stick.test.ts`](../../apps/web/src/client/stick.test.ts), and [`src/world/land.test.ts`](../../apps/web/src/world/land.test.ts) for where people can push through.
+[`src/play/wet.test.ts`](../../apps/web/src/play/wet.test.ts), [`src/client/stick.test.ts`](../../apps/web/src/client/stick.test.ts), and [`packages/world/src/land.test.ts`](../../packages/world/src/land.test.ts) for where people can push through.
 
 ## Pros and Cons of the Options
 

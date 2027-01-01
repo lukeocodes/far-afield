@@ -1,6 +1,14 @@
-import { CLIFF, DEEP, foldedCorner, foldedTile, type Land, TILE, wetPast } from '../world/land.ts'
-import { at, roll } from '../world/random.ts'
-import type { Season } from '../world/season.ts'
+import {
+  CLIFF,
+  DEEP,
+  foldedCorner,
+  foldedTile,
+  type Land,
+  TILE,
+  wetPast,
+} from '@far-afield/world/land'
+import { at, roll } from '@far-afield/world/random'
+import type { Season } from '@far-afield/world/season'
 import { drawLow, drawWaterside } from './low.ts'
 import type { Palette } from './pen.ts'
 

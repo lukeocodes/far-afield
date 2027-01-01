@@ -14,12 +14,12 @@ Before a place opens it needs:
 
 Send each step as its own PR. An agent can use the [`firm-up`](../../.agents/skills/firm-up/SKILL.md) skill, which has the sources and what to look for.
 
-1. **Landscapes.** If the country has one the game doesn't, add it to `biomes.csv`, say how it grows in [`biomes.ts`](../../apps/web/src/world/biomes.ts) and give it colours in [`palette.ts`](../../apps/web/src/art/palette.ts).
+1. **Landscapes.** If the country has one the game doesn't, add it to `biomes.csv`, say how it grows in [`biomes.ts`](../../packages/world/src/biomes.ts) and give it colours in [`palette.ts`](../../apps/web/src/art/palette.ts).
 2. **Areas.** Choose real ones that people there would name, and make their maps with [the steps in the seeds' README](../../packages/world-data/README.md#more-areas-in-a-country).
 3. **Wildlife.** [Add its animals and plants](add-an-animal-or-plant.md), so that every area has something in every kind of spot all year. Towns need farm animals and pets.
 4. **Towns.** Each one needs:
    - A row in `towns.csv`, which names its plan and its landmark
-   - Streets in [`plans.ts`](../../apps/web/src/world/plans.ts)
+   - Streets in [`plans.ts`](../../packages/world/src/plans.ts)
    - Houses, roofs, fences and a flag in [`local.ts`](../../apps/web/src/art/local.ts)
    - A landmark in [`landmarks.ts`](../../apps/web/src/art/landmarks.ts). Choose an older one if the country protects pictures of recent buildings
    - A view in `views.csv`, which is the picture people see of it when they choose where to go
