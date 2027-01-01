@@ -8,7 +8,9 @@
       "!**/.vercel",
       "!**/.netlify",
       "!**/test-results",
-      "!**/seeds/base"
+      "!**/seeds/base",
+      "!**/CHANGELOG.md",
+      "!.release-please-manifest.json"
     ]
   },
   "formatter": {

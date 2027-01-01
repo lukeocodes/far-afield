@@ -48,3 +48,18 @@ jobs:
         with:
           name: onboarding-pictures
           path: apps/web/test-results
+
+  # Only for a release's own pull request. The rest skip it, which counts as a pass
+  whats-new:
+    if: startsWith(github.head_ref, 'release-please--')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # All of it, to compare with the last release
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: node .github/scripts/whats-new.ts
