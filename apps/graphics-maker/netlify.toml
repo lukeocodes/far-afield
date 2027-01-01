@@ -1,13 +1,13 @@
 "$schema" = "https://json.schemastore.org/netlify.json"
 
-# In Netlify, set the package directory to graphics-maker. Paths here start at the
+# In Netlify, set the package directory to apps/graphics-maker. Paths here start at the
 # top of the repository, because that's where pnpm has to install from.
 [build]
-  command = "pnpm --filter @life-games/graphics-maker build"
-  publish = "graphics-maker/dist"
+  command = "pnpm --filter @far-afield/graphics-maker build"
+  publish = "apps/graphics-maker/dist"
   # Each release costs credits, so skip one when nothing the page is made of has changed
   ignore = """[ -n "$CACHED_COMMIT_REF" ] && [ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && \
-    git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- graphics-maker packages games/far-afield/public \
-    games/far-afield/seeds games/far-afield/src/art games/far-afield/src/seeds games/far-afield/src/world \
-    games/far-afield/src/play/save.ts games/far-afield/src/client/dom.ts games/far-afield/src/client/styles.css \
+    git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- apps/graphics-maker packages apps/web/public \
+    apps/web/seeds apps/web/src/art apps/web/src/seeds apps/web/src/world \
+    apps/web/src/play/save.ts apps/web/src/client/dom.ts apps/web/src/client/styles.css \
     package.json pnpm-lock.yaml pnpm-workspace.yaml .nvmrc || exit 1"""

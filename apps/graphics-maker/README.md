@@ -1,6 +1,6 @@
 # Graphics maker
 
-Draw animals, trees and people from [Far Afield](../games/far-afield)'s own art, and save them as SVG or PNG. Here are 60 to start with, and you can make as many more as you like.
+Draw animals, trees and people from [Far Afield](../web)'s own art, and save them as SVG or PNG. Here are 60 to start with, and you can make as many more as you like.
 
 **Use them for anything, with no conditions.** They're [CC0](LICENSE), and so is anything you make here. If you'd like to credit us, please link to `https://github.com/lukeocodes/life-games`. We'd love that, but you don't have to.
 
@@ -118,7 +118,7 @@ To run it on your machine, use this at the top of the repository, then open <htt
 
 ```sh
 pnpm install
-pnpm --filter @life-games/graphics-maker dev
+pnpm --filter @far-afield/graphics-maker dev
 ```
 
 ### From the command line
@@ -142,7 +142,7 @@ pnpm draw --all --out everything        # All of it
 
 ## Change the maker
 
-The art is the game's, in [`games/far-afield/src/art`](../games/far-afield/src/art). Coat patterns are in `patterns.ts`, and go on any animal. To add a base, or a new word for one, draw it there and list it in `shapes.ts`. The page and the command line both read that list.
+The art is the game's, in [`apps/web/src/art`](../web/src/art). Coat patterns are in `patterns.ts`, and go on any animal. To add a base, or a new word for one, draw it there and list it in `shapes.ts`. The page and the command line both read that list.
 
 `src/kept.ts` lists the pictures above. After changing it, or a drawing, run `pnpm draw --kept` to draw them and this page's tables again. A test fails if you forget.
 

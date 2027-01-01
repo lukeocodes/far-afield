@@ -1,9 +1,9 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import type { Drawings } from '../games/far-afield/src/art/beasts.ts'
-import { SHAPES } from '../games/far-afield/src/art/shapes.ts'
-import { readSeeds } from '../games/far-afield/src/seeds/read.ts'
+import type { Drawings } from '../web/src/art/beasts.ts'
+import { SHAPES } from '../web/src/art/shapes.ts'
+import { readSeeds } from '../web/src/seeds/read.ts'
 import { type Alive, everythingAlive } from './src/alive.ts'
 import { aboutOf, fileFor } from './src/files.ts'
 import { FOLDERS, keptIn, withPictures } from './src/kept.ts'
@@ -62,7 +62,7 @@ if (values.all && !values.out) stop('--all makes hundreds of files, so say where
 
 const alive = everythingAlive(readSeeds())
 const drawings: Drawings = JSON.parse(
-  readFileSync(`${import.meta.dirname}/../games/far-afield/seeds/base/drawings.json`, 'utf8'),
+  readFileSync(`${import.meta.dirname}/../web/seeds/base/drawings.json`, 'utf8'),
 )
 
 if (values.list) list()

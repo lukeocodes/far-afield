@@ -1,4 +1,4 @@
-import { createSealer } from '@life-games/life/seal'
+import { createSealer } from '@far-afield/life/seal'
 import { FORMAT, type Release } from '../base.ts'
 import { BUILD } from '../build.ts'
 import { NUMBERS, ownerOf, saveIdOf } from '../play/games.ts'

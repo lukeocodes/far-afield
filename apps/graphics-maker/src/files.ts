@@ -1,4 +1,4 @@
-import type { Drawings } from '../../games/far-afield/src/art/beasts.ts'
+import type { Drawings } from '../../web/src/art/beasts.ts'
 import type { Alive } from './alive.ts'
 import { draw, readRecipe } from './recipe.ts'
 import { toSvg } from './svg.ts'

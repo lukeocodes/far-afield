@@ -1,5 +1,5 @@
 {
-  "name": "life-games",
+  "name": "far-afield",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -15,7 +15,7 @@
     "test:browser": "pnpm -r --if-present test:browser",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "draw": "node graphics-maker/draw.ts",
+    "draw": "node apps/graphics-maker/draw.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {

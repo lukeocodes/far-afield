@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
-import { pretendLife } from '@life-games/dev/pretend-life'
-import { challengeFor } from '@life-games/life/frame'
-import { createSealer } from '@life-games/life/seal'
+import { pretendLife } from '@far-afield/dev/pretend-life'
+import { challengeFor } from '@far-afield/life/frame'
+import { createSealer } from '@far-afield/life/seal'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { dataOf, type Files, openBase } from '../base.ts'
 import { createApi } from '../client/api.ts'

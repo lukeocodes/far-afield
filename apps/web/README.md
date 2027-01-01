@@ -10,14 +10,14 @@ From the top of the repository:
 
 ```sh
 pnpm install
-pnpm --filter @life-games/far-afield dev
+pnpm --filter @far-afield/web dev
 ```
 
 Open <http://localhost:4402/games/far-afield>. That's pretend Life, with made-up players. Your game is kept in the browser, with a copy in `.saves`. To start again, delete it from the game's settings.
 
 To play without Life, open <http://localhost:5182> instead. Opened outside Life's frame, the game stands on its own: nobody signs in and nothing links to Life. The first time, it asks for a name for the leaderboard. The menu's Backup and restore page has a save key, which gets the game back in another browser.
 
-To skip ahead, stop the game and run `pnpm --filter @life-games/far-afield seed`. It replaces the copy in `.saves` with one from [`seeds/test`](seeds/test) that has coins, kit and a passport. If you've played since your last backup, the game asks which one to keep.
+To skip ahead, stop the game and run `pnpm --filter @far-afield/web seed`. It replaces the copy in `.saves` with one from [`seeds/test`](seeds/test) that has coins, kit and a passport. If you've played since your last backup, the game asks which one to keep.
 
 ## How it's made
 
@@ -51,7 +51,7 @@ To skip ahead, stop the game and run `pnpm --filter @life-games/far-afield seed`
 
 **The cloud has a copy.** `src/client/home.ts` sends one a minute after a new game begins, then about every ten minutes while there's something new, and tries to when they leave. Only new photos go, and it's all squeezed first. Signing in on another device brings the game back. If two devices have both moved on, the player picks which to keep. All of it's on one page in the menu, Backup and restore (`src/client/backups.ts`). A browser can forget what a page has kept, and Safari soon does for a game inside another site's frame, so the copy matters.
 
-**The base data comes from the database.** It's everything about the world that's the same for everyone: places, animals, prices, drawings and words. Each time the game loads, it asks which release is the latest and gets only the files that changed, under a bar that says so. Each new build adds its own release the first time anyone asks. To change facts, prices or words without a build, edit the seeds and run `DATABASE_URL=… pnpm --filter @life-games/far-afield publish-data`. That's also how to go back to older data. If you change the shape of a file, raise `FORMAT` in `src/base.ts`, so that pages from before keep the data they can read.
+**The base data comes from the database.** It's everything about the world that's the same for everyone: places, animals, prices, drawings and words. Each time the game loads, it asks which release is the latest and gets only the files that changed, under a bar that says so. Each new build adds its own release the first time anyone asks. To change facts, prices or words without a build, edit the seeds and run `DATABASE_URL=… pnpm --filter @far-afield/web publish-data`. That's also how to go back to older data. If you change the shape of a file, raise `FORMAT` in `src/base.ts`, so that pages from before keep the data they can read.
 
 **Scores are checked.** What's at a spot is worked out from the player's id, the place and the time (`src/play/nature.ts`). So each backup says what its best photos were made from, and `src/server/check.ts` takes them again: whether that animal was there for that player, whether they could have got there in time, and what it's worth. Only that counts on the leaderboard, whatever the save says. It stops edited saves, made-up photos, other people's photos and impossible speeds. It can't tell a person from a program that plays by the rules, and coins aren't checked, so someone who edits their save can own a better camera than they've paid for.
 
@@ -101,7 +101,7 @@ To skip ahead, stop the game and run `pnpm --filter @life-games/far-afield seed`
 
 **Nobody's lost behind a panel.** By the edge of a map the view goes past it, so whoever's walking stays out of the corners, where the panels are (`src/client/follow.ts`). What's out there is the map again, as in a mirror, except that sea goes on. It's never in a photo, apart from its ground, and nobody can go there. Where there's still not enough room, such as on a phone on its side, a panel they come close to fades. Panels are only measured when one changes size, so it costs nothing while they walk.
 
-**Everything has a key, and nothing needs a mouse.** `ACTIONS` in `src/client/settings.ts` lists what keys do, and people can change any of them, arrows, Enter and Escape included. So never look for a key by name: ask `actionFor` what it does, and write it with `keyFor`. In a panel, `src/client/reach.ts` moves between whatever can be pressed, and can show a key on each. It finds them for itself as long as they're real buttons, links or fields. For a button with its own key, add an action and wrap it in `keyed`. On the world map the same keys go from one country, or one of its maps, to the next. `pnpm --filter @life-games/far-afield test:keys` plays with only a keyboard, and fails if there's anything it can't reach.
+**Everything has a key, and nothing needs a mouse.** `ACTIONS` in `src/client/settings.ts` lists what keys do, and people can change any of them, arrows, Enter and Escape included. So never look for a key by name: ask `actionFor` what it does, and write it with `keyFor`. In a panel, `src/client/reach.ts` moves between whatever can be pressed, and can show a key on each. It finds them for itself as long as they're real buttons, links or fields. For a button with its own key, add an action and wrap it in `keyed`. On the world map the same keys go from one country, or one of its maps, to the next. `pnpm --filter @far-afield/web test:keys` plays with only a keyboard, and fails if there's anything it can't reach.
 
 **Vimium and the like see keys first.** So `src/client/grip.ts` gives the focus to an empty `<object>` while people walk, because those tools leave every key alone when something embedded has it. They take the focus away for Escape and keep the key, so the game counts that as Escape. In panels the focus is on real buttons, so that their own labels work. There Vimium has most letters first, so the game doesn't offer X if Vimium is there.
 
