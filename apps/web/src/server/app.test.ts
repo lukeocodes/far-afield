@@ -65,11 +65,18 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 const later = (ms: number) => vi.setSystemTime(Date.now() + ms)
 
-const send: typeof fetch = async (url, init) => {
-  const request = new Request(`https://far-afield.test${url}`, {
-    ...init,
-    duplex: 'half',
-  } as RequestInit)
+/** In a page, a Request knows which site it's from */
+vi.stubGlobal(
+  'Request',
+  class extends Request {
+    constructor(what: RequestInfo | URL, init?: RequestInit) {
+      super(typeof what === 'string' ? new URL(what, 'https://far-afield.test') : what, init)
+    }
+  },
+)
+
+const send: typeof fetch = async (what, init) => {
+  const request = new Request(what, init)
   const response = await app(request)
   await fitsSpec(new URL(request.url).pathname, response.clone())
   return response
@@ -96,12 +103,13 @@ async function fitsSpec(path: string, response: Response) {
 }
 
 /** And so does everything that the real page sends */
-async function asksAsSpec(path: string, sent: unknown) {
-  const says = SPEC[path]?.body
+async function asksAsSpec(sent: Request) {
+  const says = SPEC[new URL(sent.url).pathname]?.body
   if (!says) return
-  const unpacked =
-    sent instanceof Blob ? sent.stream().pipeThrough(new DecompressionStream('gzip')) : sent
-  const body = await new Response(unpacked as BodyInit).json()
+  const packed = sent.headers.get('x-packed') === 'gzip'
+  const body = await new Response(
+    packed ? sent.body?.pipeThrough(new DecompressionStream('gzip')) : sent.body,
+  ).json()
   ;(says instanceof z.ZodObject ? z.strictObject(says.shape) : says).parse(body)
 }
 
@@ -139,10 +147,11 @@ async function playingOn(
   id = 'direct',
   which?: Which,
 ) {
-  const ask: typeof fetch = async (url, init) => {
+  const ask: typeof fetch = async (what, init) => {
     if (!online.is) throw new TypeError('Offline')
-    await asksAsSpec(String(url), init?.body)
-    return send(url, init)
+    const request = new Request(what, init)
+    await asksAsSpec(request.clone())
+    return send(request)
   }
   const provider = {
     id,
@@ -302,6 +311,15 @@ describe('copies in the cloud', () => {
     online.is = true
     await one.home.backUp()
     expect((await store.standing(one.id))?.score).toBe((await one.home.act('signs')).me.score)
+  })
+
+  it('aren’t taken as sent if a network’s own sign-in page answers', async () => {
+    const provider = { id: 'direct', platform: 'browser' as const, signIn: async () => ({}) }
+    const page = async () =>
+      new Response('<h1>Welcome to the hotel</h1>', { headers: { 'content-type': 'text/html' } })
+    await expect(createApi(provider, page).call('board', {})).rejects.toThrow('offline')
+    const broken = async () => new Response('<h1>Bad gateway</h1>', { status: 502 })
+    await expect(createApi(provider, broken).call('board', {})).rejects.toThrow('server_error')
   })
 
   it('don’t mind if their answer never gets back', async () => {
@@ -581,17 +599,17 @@ describe('the leaderboard', () => {
     await shoot(one, 'GB-ENG-07')
     await one.home.backUp()
     const { me } = await one.home.act('signs')
-    const board = await one.api.call<Answer>('board')
+    const board = await one.api.call('board', {})
     // Nobody chose to show their Life name here, so it isn't on ours until they pick one
     const line = { name: '', platform: 'life', rank: 1, score: me.score }
     expect(board).toMatchObject({ name: '', score: me.score, top: [{ ...line, isYou: true }] })
     expect(JSON.stringify(board)).not.toContain(one.arrival.player.displayName)
     line.name = 'Foxy'
-    expect((await one.api.call<Answer>('board', { name: ' Foxy ' })).name).toBe('Foxy')
+    expect((await one.api.call('board', { name: ' Foxy ' })).name).toBe('Foxy')
     await one.home.act('wait', { hours: 1 })
     await one.home.backUp()
     expect(board.scoreId).toBeTruthy()
-    expect((await one.api.call<Answer>('board')).scoreId).toBe(board.scoreId)
+    expect((await one.api.call('board', {})).scoreId).toBe(board.scoreId)
 
     const { session } = await post('session', { provider: 'direct' })
     const theirs = await post('board', {}, session)
@@ -601,7 +619,7 @@ describe('the leaderboard', () => {
     // If Life has a problem, the score is still on ours
     const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
     life.handle = async () => new Response('{}', { status: 500 })
-    const alone = await one.api.call<Answer>('board')
+    const alone = await one.api.call('board', {})
     quiet.mockRestore()
     expect(alone.top).toEqual([{ ...line, isYou: true }])
     expect(alone.scoreId).toBeUndefined()
@@ -697,7 +715,7 @@ describe('several games for one person', () => {
     await two.home.begin({ town: 'GB-ENG-T1', looks: {} })
     await two.home.backUp()
     const line = { name: 'Foxy', platform: 'life', rank: 1, score, isYou: true }
-    const board = await two.api.call<Answer>('board', { game: 2 })
+    const board = await two.api.call('board', { game: 2 })
     // One line for them, by one name, and Life never hears about the lower score
     expect(board).toMatchObject({ name: 'Foxy', score: 0 })
     expect(board.top).toEqual([line])
@@ -707,9 +725,9 @@ describe('several games for one person', () => {
     await shoot(two, 'GB-ENG-07')
     await two.home.backUp()
     await two.api.call('board', { game: 2, name: 'Vixen' })
-    const { top } = await one.api.call<Answer>('board', { game: 1 })
+    const { top } = await one.api.call('board', { game: 1 })
     expect(top).toEqual([{ ...line, name: 'Vixen', score: expect.any(Number) }])
-    expect(top[0].score).toBeGreaterThanOrEqual(score)
+    expect(top[0]?.score).toBeGreaterThanOrEqual(score)
   }
   it('have one line on the leaderboard between them, and one name', ranks)
   it('have one line in Postgres too, and none if any of them is hidden', async () => {
@@ -768,9 +786,9 @@ describe('in Postgres', () => {
     expect(await addRelease(query, changed)).toBe(true)
     expect(await addRelease(query, changed)).toBe(false)
     const asked: string[] = []
-    const ask: typeof fetch = (url, init) => {
-      asked.push(String(url))
-      return send(url, init)
+    const ask: typeof fetch = (what, init) => {
+      asked.push(new Request(what, init).url)
+      return send(what, init)
     }
     const start = vi.fn()
     const latest = await latestBase(one.disk, { start, came: () => {} }, ask)
@@ -790,7 +808,7 @@ describe('in Postgres', () => {
     // Without a connection, or if a file won't come, it's as it was
     for (const broken of [
       () => Promise.reject(new TypeError('Offline')),
-      async (url: string) => (/base\/\w/.test(url) ? new Response('{}') : send(url)),
+      async (what: Request) => (/base\/\w/.test(what.url) ? new Response('{}') : send(what)),
     ])
       expect(await latestBase(one.disk, { start, came: () => {} }, broken as typeof fetch)).toEqual(
         latest,

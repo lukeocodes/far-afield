@@ -1,4 +1,3 @@
-import type { SignedIn } from '@far-afield/api-spec/types'
 import { idOf, makeKey, readKey } from '@far-afield/game/key'
 import { type Api, ApiError } from '../api.ts'
 import { canAdd, isAdded } from '../full-screen.ts'
@@ -86,8 +85,14 @@ export async function moveTo(api: Api, text: string) {
   // The first keys were long notes that only the server can read
   const given = readKey(text) ?? text.trim()
   if (given.length < 20) throw new ApiError('bad_key')
-  const asked = { provider: 'direct', key: given }
-  const { copy, key = '', player } = await api.call<SignedIn>('session', asked)
+  const {
+    copy,
+    key = '',
+    player,
+  } = await api.call('session', {
+    provider: 'direct',
+    key: given,
+  })
   if (!copy) throw new ApiError('no_save')
   const name = all().find(({ id }) => id === player.id)?.name ?? ''
   const mine = { id: player.id, key, name }

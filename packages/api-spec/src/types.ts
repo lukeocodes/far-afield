@@ -21,3 +21,12 @@ export type {
 type Inside = { save: Save; photos: Photo[] }
 export type Backup = Omit<spec.Backup, keyof Inside | 'proofs'> & Inside & { proofs: Proof[] }
 export type Restored = Omit<spec.Restored, keyof Inside> & Inside
+
+/** What the page can ask for, and what it gets. Each name is the end of its address. */
+export type Asked = {
+  session: { body: spec.Credentials; answer: spec.SignedIn }
+  backup: { body: Backup; answer: spec.BackedUp }
+  restore: { body: spec.RestoreRequest; answer: Restored }
+  delete: { body: spec.DeleteRequest; answer: object }
+  board: { body: spec.BoardRequest; answer: spec.Board }
+}

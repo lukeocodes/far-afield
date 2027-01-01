@@ -28,10 +28,11 @@ The page asks the server for eight things, and the mobile apps will ask for the 
 Chosen option: "An OpenAPI file written by hand" (Luke, 2027-01-01), because Life does the same with the same tools, and one file can make types, checks and documentation.
 
 - [`openapi.yaml`](../../packages/api-spec/openapi/openapi.yaml) is the source of truth. Change it, then run `pnpm spec:generate`.
-- [Hey API](https://heyapi.dev) makes the TypeScript types and the Zod checks in `packages/api-spec/src/generated`. They're committed, and never changed by hand. Its version is fixed, as it's still changing.
+- [Hey API](https://heyapi.dev) makes the TypeScript types, the Zod checks and the calls in `packages/api-spec/src/generated`. They're committed, and never changed by hand. Its version is fixed, as it's still changing.
 - [Redocly](https://redocly.com/docs/cli) checks that the file is good OpenAPI, as part of `pnpm check`.
 - **The spec is only added to.** Nothing is taken away, and nothing new is asked for that older pages don't send.
 - **What's inside a save, a photo or a proof stays out of the spec for now** (Luke, 2027-01-01). It belongs to the game's own code in `packages/game`, and a second copy could drift. [`types.ts`](../../packages/api-spec/src/types.ts) puts the two together.
+- **The page's calls are generated too**, as functions that send each request. [`api.ts`](../../apps/web/src/client/api.ts) goes around them to sign in again, pack a backup, and send a last one as the page closes. They add 4 kB to the download.
 - **The server refuses anything that doesn't fit**, in [`asked.ts`](../../apps/web/src/server/asked.ts). It's more forgiving than the spec wherever one bad part shouldn't cost someone the rest: a bad photo or proof is left out, and the rest of the backup is kept.
 - The pages behind shared links (`/caught/`) aren't part of it, because people open them and the game doesn't ask for them.
 
@@ -62,6 +63,5 @@ Chosen option: "An OpenAPI file written by hand" (Luke, 2027-01-01), because Lif
 
 ## Still open
 
-- **The page's calls are still written by hand** in [`api.ts`](../../apps/web/src/client/api.ts).
 - **Nothing stops a change that would break an older page**, apart from people reading it. Proposed: compare the spec with the last release's on each pull request.
 - **There's no page of documentation** made from it.

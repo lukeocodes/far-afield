@@ -1,3 +1,5 @@
+import { type Client, createClient } from '@far-afield/api-spec/generated/client/index'
+import { getDataFile, getLatestData } from '@far-afield/api-spec/generated/sdk.gen'
 import { FORMAT, hashOf, type Release } from '@far-afield/game/base'
 import type { Files } from '@far-afield/world-data/files'
 import type { Disk } from './disk.ts'
@@ -24,13 +26,14 @@ export async function latestBase(
   { start, came }: Watch,
   get: typeof fetch = (...args) => fetch(...args),
 ): Promise<{ name: string; files: Files }> {
+  const client = createClient({ baseUrl: '/api', fetch: get })
   const here = await disk.get<Release>(KEPT)
   const old = here && (await readAll(disk, here))
   try {
     const signal = old ? AbortSignal.timeout(PATIENCE) : null
-    const asked = await get(`/api/base?format=${FORMAT}`, { signal })
-    if (!asked.ok) throw new Error('No base data')
-    const release = (await asked.json()) as Release
+    const query = { format: FORMAT }
+    const { data: release } = await getLatestData({ client, query, signal, parseAs: 'json' })
+    if (!release) throw new Error('No base data')
     if (old && here.name === release.name) return { name: here.name, files: old }
 
     const had = new Map(
@@ -42,7 +45,7 @@ export async function latestBase(
       !old,
     )
     await Promise.all(
-      lacking.map(async ({ hash }) => had.set(hash, await getFile(get, hash, came))),
+      lacking.map(async ({ hash }) => had.set(hash, await getFile(client, hash, came))),
     )
     const now = new Set(Object.values(release.files).map(({ hash }) => hash))
     await disk
@@ -78,10 +81,11 @@ async function readAll(disk: Disk, { files }: Release): Promise<Files | undefine
 }
 
 /** Get a file, hearing about each piece as it lands, and make sure that it's all there. */
-async function getFile(get: typeof fetch, hash: string, came: Watch['came']): Promise<string> {
-  const response = await get(`/api/base/${hash}`)
-  if (!response.ok || !response.body) throw new Error(`Couldn't get ${hash}`)
-  const reader = response.body.getReader()
+async function getFile(client: Client, hash: string, came: Watch['came']): Promise<string> {
+  const { data } = await getDataFile({ client, path: { hash }, parseAs: 'stream' })
+  const body = data as ReadableStream<Uint8Array> | undefined
+  if (!body) throw new Error(`Couldn't get ${hash}`)
+  const reader = body.getReader()
   const decoder = new TextDecoder()
   let text = ''
   for (;;) {
