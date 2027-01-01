@@ -33,7 +33,7 @@ The design files aren't in this repo yet, so Luke decides on changes to the look
 
 Say where a fact comes from in your PR. A page you've read is fine for a single fact. To copy in data, such as a list or a shape, its licence has to let people sell it: public domain, CC0 and CC BY all do. Licences for non-commercial use don't, and neither do share-alike ones such as OpenStreetMap's.
 
-Most facts are in plain text files in [`apps/web/seeds`](apps/web/seeds), and you can edit those on GitHub.
+Most facts are in plain text files in [`apps/web/seeds`](apps/web/seeds), and you can edit those on GitHub. [How to fix a fact](docs/how-to/fix-a-fact.md) has the steps.
 
 ## Try your change
 
@@ -44,7 +44,7 @@ pnpm install
 pnpm dev
 ```
 
-Open <http://localhost:5182>. Before you send a PR, run these:
+Open <http://localhost:5182>. There are [guides](docs/how-to) for running it, adding an animal or plant, and more. Before you send a PR, run these:
 
 ```sh
 pnpm format
