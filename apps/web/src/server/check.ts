@@ -1,4 +1,3 @@
-import type { Checked } from '@far-afield/api-spec/answers'
 import type { Guide } from '@far-afield/game/data'
 import type { Found, Nature } from '@far-afield/game/nature'
 import { aimFrom, FASTEST } from '@far-afield/game/play'
@@ -15,6 +14,15 @@ import { compose } from '@far-afield/game/shoot'
  * program that plays by the rules and never misses, because all of the rules run on the device.
  */
 
+/** What's been checked for one player */
+export type Checked = {
+  /** The best that's been checked for each species */
+  best: Record<string, number>
+  /** When the newest photo in there was taken, so that none can be slipped in before it */
+  last: number
+  /** When each of the last few new species was photographed */
+  lately: number[]
+}
 export const nothingChecked = (): Checked => ({ best: {}, last: 0, lately: [] })
 export const scoreOf = ({ best }: Checked) => Object.values(best).reduce((sum, n) => sum + n, 0)
 

@@ -9,6 +9,7 @@
       "!**/.netlify",
       "!**/test-results",
       "!packages/world-data/base",
+      "!packages/api-spec/src/generated",
       "!**/CHANGELOG.md",
       "!.release-please-manifest.json"
     ]

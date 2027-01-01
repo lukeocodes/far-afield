@@ -1,4 +1,3 @@
-import type { Backed } from '@far-afield/api-spec/answers'
 import type { Me, Playing, Turn } from '@far-afield/game/play'
 import type { Proof } from '@far-afield/game/proof'
 import { Refusal } from '@far-afield/game/refusal'
@@ -11,6 +10,17 @@ import type { Disk } from './disk.ts'
  * backup only takes what's new.
  */
 
+/** What the cloud had of a game when it was last backed up, or brought back */
+export type Backed = {
+  /** The cloud's name for that copy. Another device may have made a newer one since */
+  rev: string
+  /** The version here that it's a copy of */
+  version: number
+  /** When, by our server's clock */
+  at: number
+  /** The points that the server has checked for each species */
+  checked: Record<string, number>
+}
 type Kept = { version: number; save: Save; backed?: Backed | undefined }
 
 /** What every action answers with, besides its own news */

@@ -1,13 +1,5 @@
-import type {
-  Backup,
-  Board,
-  CloudGame,
-  Line,
-  Person,
-  Ranked,
-  SignedIn,
-} from '@far-afield/api-spec/answers'
 import { BUILD } from '@far-afield/api-spec/build'
+import type { Backup, Board, CloudGame, Line, Person, SignedIn } from '@far-afield/api-spec/types'
 import { FORMAT, type Release } from '@far-afield/game/base'
 import { NUMBERS, ownerOf, saveIdOf } from '@far-afield/game/games'
 import { nameFrom } from '@far-afield/game/name'
@@ -19,7 +11,7 @@ import { createCloud, type Who } from './cloud.ts'
 import { createDirect } from './providers/direct.ts'
 import { createLifeProvider } from './providers/life.ts'
 import type { Provider } from './providers/provider.ts'
-import type { Store } from './store.ts'
+import type { Ranked, Store } from './store.ts'
 
 /**
  * The game's server: a function from a web Request to a web Response, so it runs on any host. The
@@ -126,12 +118,13 @@ export function createApp(settings: Settings, options: Options) {
         player,
       }
       const games = await cloud.games(player.id)
+      const copy = games.find(({ game }) => game === 1)
       return {
         session: await sealer.seal('session', session, expiresAt),
         ...(key ? { key } : {}),
         player,
         games,
-        copy: games.find(({ game }) => game === 1),
+        ...(copy ? { copy } : {}),
         now,
         build: BUILD,
       }

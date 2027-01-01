@@ -1,4 +1,4 @@
-import type { SignedIn } from '@far-afield/api-spec/answers'
+import type { SignedIn } from '@far-afield/api-spec/types'
 import { Refusal } from '@far-afield/game/refusal'
 import type { Provider } from './providers/provider.ts'
 

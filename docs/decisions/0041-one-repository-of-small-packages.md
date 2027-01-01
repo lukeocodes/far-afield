@@ -33,21 +33,21 @@ The game began as one folder in life-games, and the graphics maker reached into 
 
 Chosen options: "Apps, services and packages, as in Life" and "Move the code first" (Luke, 2027-01-01). [The ticket](https://github.com/lukeocodes/far-afield/issues/10) lists every move.
 
-| Folder                          | What's in it                                                    | Uses                                                               |
-| ------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `apps/web`                      | The game's page, which the mobile apps will carry               | `game`, `drawing`, `world`, `world-data`, `api-spec`, `ui`, `life` |
-| `apps/graphics-maker`           | The page and command that draw animals, trees and people        | `drawing`, `world`, `world-data`, `ui`                             |
-| `apps/mobile`                   | Kept free for the iOS and Android apps                          |                                                                    |
-| `services/api`                  | The server                                                      | `game`, `drawing`, `world`, `world-data`, `api-spec`, `life`       |
-| `packages/world-data`           | The seeds, what reads them, and the Python tools that make them | nothing                                                            |
-| `packages/world`                | Maps, weather and time                                          | `world-data`                                                       |
-| `packages/drawing`              | Animals, plants, people and scenery                             | `world`                                                            |
-| `packages/game`                 | How the game plays, for the page and the server                 | `drawing`, `world`, `world-data`                                   |
-| `packages/api-spec`             | What the page and the server must agree on                      | `game`, `life`                                                     |
-| `packages/ui`                   | Shared buttons, colours and text styles                         | nothing                                                            |
-| `packages/life`, `packages/dev` | Talking to Life, and pretend Life                               |                                                                    |
-| `e2e`                           | The browser checks, and tests that need the page and the server | anything                                                           |
-| `scripts/deploy`                | Deploying and releasing, which only Luke changes                |                                                                    |
+| Folder                          | What's in it                                                                                     | Uses                                                               |
+| ------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| `apps/web`                      | The game's page, which the mobile apps will carry                                                | `game`, `drawing`, `world`, `world-data`, `api-spec`, `ui`, `life` |
+| `apps/graphics-maker`           | The page and command that draw animals, trees and people                                         | `drawing`, `world`, `world-data`, `ui`                             |
+| `apps/mobile`                   | Kept free for the iOS and Android apps                                                           |                                                                    |
+| `services/api`                  | The server                                                                                       | `game`, `drawing`, `world`, `world-data`, `api-spec`, `life`       |
+| `packages/world-data`           | The seeds, what reads them, and the Python tools that make them                                  | nothing                                                            |
+| `packages/world`                | Maps, weather and time                                                                           | `world-data`                                                       |
+| `packages/drawing`              | Animals, plants, people and scenery                                                              | `world`                                                            |
+| `packages/game`                 | How the game plays, for the page and the server                                                  | `drawing`, `world`, `world-data`                                   |
+| `packages/api-spec`             | What the page and the server must agree on ([0042](0042-the-api-is-written-in-openapi-first.md)) | `game`, `life`                                                     |
+| `packages/ui`                   | Shared buttons, colours and text styles                                                          | nothing                                                            |
+| `packages/life`, `packages/dev` | Talking to Life, and pretend Life                                                                |                                                                    |
+| `e2e`                           | The browser checks, and tests that need the page and the server                                  | anything                                                           |
+| `scripts/deploy`                | Deploying and releasing, which only Luke changes                                                 |                                                                    |
 
 - Names start with `@far-afield/`. Every package is private, so nothing goes to npm.
 - **It's `game`, not "rules" or "engine"** (Luke, 2027-01-01). It has all the game logic, and nothing in it is meant for other games.

@@ -1,0 +1,475 @@
+openapi: 3.1.0
+info:
+  title: Far Afield API
+  version: 1.0.0
+  description: |
+    What the game's page asks its server. The game itself runs on the player's device, so this signs
+    people in, hands out the world data, keeps copies of their games, and checks their scores.
+
+    This file is the source of truth. Types and checks are generated from it, so change this and run
+    `pnpm spec:generate`. People can have an older page open, or an older app. So only add to it:
+    never take anything away, and never ask for something that older pages don't send.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: /api
+    description: The same site as the game's page
+security:
+  - session: []
+tags:
+  - name: player
+    description: Signing in.
+  - name: games
+    description: Copies of people's games.
+  - name: leaderboard
+    description: Scores that the server has checked.
+  - name: world
+    description: The world data, which is the same for everyone.
+  - name: system
+    description: Whether it's working.
+paths:
+  /session:
+    post:
+      tags: [player]
+      operationId: signIn
+      summary: Sign in
+      description: Starts a session from what a provider gave the page, and lists the player's games.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Credentials" }
+      responses:
+        "200":
+          description: They're signed in.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SignedIn" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/SignedOut" }
+        "413": { $ref: "#/components/responses/TooLong" }
+        "429": { $ref: "#/components/responses/TooMany" }
+        "502": { $ref: "#/components/responses/ProviderDown" }
+  /backup:
+    post:
+      tags: [games]
+      operationId: backUp
+      summary: Send a copy of a game
+      description: |
+        Keeps a copy, and checks its new photos for the leaderboard. It's refused if another device
+        has sent a newer one. Send no more than 500 photos and 500 proofs at a time.
+      parameters:
+        - name: X-Packed
+          in: header
+          description: Set if the body is packed. It can be 2 MB at most, once it's unpacked.
+          schema: { type: string, enum: [gzip] }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Backup" }
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+              description: The same JSON, packed with gzip.
+      responses:
+        "200":
+          description: It's kept.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BackedUp" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/SignedOut" }
+        "409":
+          description: "`newer_copy`: another device has sent a newer one."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "413": { $ref: "#/components/responses/TooLong" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /restore:
+    post:
+      tags: [games]
+      operationId: restore
+      summary: Get a game back
+      description: |
+        The save, and its photos from the newest back. While `more` is true, ask again with `before`
+        lowered by `most` to get the next page.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RestoreRequest" }
+      responses:
+        "200":
+          description: The copy that the cloud has.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Restored" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/SignedOut" }
+        "409":
+          description: "`no_save`: there's no copy of that game."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "413": { $ref: "#/components/responses/TooLong" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /delete:
+    post:
+      tags: [games]
+      operationId: deleteGame
+      summary: Delete a game
+      description: Deletes the copy, its photos and its score. Nobody can get them back.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DeleteRequest" }
+      responses:
+        "200":
+          description: It's gone.
+          content:
+            application/json:
+              schema: { type: object }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/SignedOut" }
+        "413": { $ref: "#/components/responses/TooLong" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /board:
+    post:
+      tags: [leaderboard]
+      operationId: getBoard
+      summary: See the leaderboard
+      description: |
+        The best scores, wherever people play, with one line for each person. It also sends the
+        player's best score to their provider's own leaderboard, if it has one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BoardRequest" }
+      responses:
+        "200":
+          description: The leaderboard, and where they are on it.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Board" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/SignedOut" }
+        "413": { $ref: "#/components/responses/TooLong" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /base:
+    get:
+      tags: [world]
+      operationId: getLatestData
+      summary: Find the latest world data
+      security: []
+      parameters:
+        - name: format
+          in: query
+          required: true
+          description: The newest layout of the files that this page can read.
+          schema: { type: integer }
+      responses:
+        "200":
+          description: The latest data release that it can read.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataRelease" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /base/{hash}:
+    get:
+      tags: [world]
+      operationId: getDataFile
+      summary: Get one file of world data
+      description: It's named after what's in it, so it never changes.
+      security: []
+      parameters:
+        - name: hash
+          in: path
+          required: true
+          schema: { type: string, pattern: "^\\w+$" }
+      responses:
+        "200":
+          description: The file.
+          content:
+            application/json:
+              schema: {}
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /health:
+    get:
+      tags: [system]
+      operationId: getHealth
+      summary: Check that saves can be read
+      security: []
+      responses:
+        "200":
+          description: They can.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+        "429": { $ref: "#/components/responses/TooMany" }
+components:
+  securitySchemes:
+    session:
+      type: http
+      scheme: bearer
+      description: The `session` from signing in. Only the server can read what's in it.
+  responses:
+    BadRequest:
+      description: "`bad_request`: something's missing, or isn't what it should be."
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    SignedOut:
+      description: "`signed_out`: the session has ended, or the provider won't take what was sent."
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    NotFound:
+      description: "`not_found`: there isn't one."
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    TooLong:
+      description: "`too_long`: it's bigger than the server will read."
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    TooMany:
+      description: |
+        Too many at once. It says `rate_limited` if the provider said so. If it was our host, the
+        body may not be JSON.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    ProviderDown:
+      description: "`life_unavailable`: Life isn't answering."
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Problem:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          description: A code for what went wrong, which the page has words for. There may be new ones.
+          examples: [bad_request]
+    Platform:
+      type: string
+      description: Where someone plays.
+      enum: [life, browser, android, ios]
+    GameNumber:
+      type: integer
+      minimum: 1
+      maximum: 6
+      description: Which of their games it is. Pages from before there were several leave it out, and mean 1.
+    Person:
+      type: object
+      required: [id, displayName]
+      properties:
+        id: { type: string }
+        displayName:
+          type: string
+          description: Empty if the page should ask for one.
+    Credentials:
+      oneOf:
+        - $ref: "#/components/schemas/DirectCredentials"
+        - $ref: "#/components/schemas/LifeCredentials"
+      discriminator:
+        propertyName: provider
+        mapping:
+          direct: "#/components/schemas/DirectCredentials"
+          life: "#/components/schemas/LifeCredentials"
+    DirectCredentials:
+      type: object
+      description: Playing on its own, with a save key and no account.
+      required: [provider]
+      properties:
+        provider: { type: string, const: direct }
+        platform: { $ref: "#/components/schemas/Platform" }
+        key:
+          type: string
+          description: Their save key. Without one they get a new player, and a key to it.
+    LifeCredentials:
+      type: object
+      description: Playing inside Life, as whoever they are there.
+      required: [provider, code, codeVerifier]
+      properties:
+        provider: { type: string, const: life }
+        platform: { $ref: "#/components/schemas/Platform" }
+        code: { type: string }
+        codeVerifier: { type: string }
+    SignedIn:
+      type: object
+      required: [session, player, now, build, games]
+      properties:
+        session:
+          type: string
+          description: "Send this with everything else, as `Authorization: Bearer`."
+        player: { $ref: "#/components/schemas/Person" }
+        now: { type: integer, description: "The server's clock, in milliseconds." }
+        build: { type: string, description: "Which build of the game the server is from." }
+        games:
+          type: array
+          items: { $ref: "#/components/schemas/CloudGame" }
+        copy:
+          $ref: "#/components/schemas/CloudGame"
+          description: Their first game, for pages from before there could be more than one.
+        key:
+          type: string
+          description: To sign in with next time, if the provider gives one.
+    CloudGame:
+      type: object
+      description: One of someone's games, with enough about it to pick it from a list.
+      required: [game, rev, device, at, coins, animals]
+      properties:
+        game: { $ref: "#/components/schemas/GameNumber" }
+        rev: { type: string, description: "The cloud's name for this copy." }
+        device: { type: string, description: "The device it came from." }
+        at: { type: integer, description: "When it was sent, in milliseconds." }
+        coins: { type: number }
+        animals: { type: integer, description: "How many species they've photographed." }
+    Save:
+      type: object
+      description: |
+        Someone's whole game. Only its version is here. The rest is up to the game's own code, in
+        `packages/game/src/save.ts`.
+      required: [v]
+      properties:
+        v: { type: integer, const: 1 }
+      additionalProperties: true
+    Photo:
+      type: object
+      description: The numbers that let the game draw a photo again. The rest is up to the game's own code.
+      required: [n]
+      properties:
+        n: { type: integer, minimum: 1, description: "Its number in their game." }
+      additionalProperties: true
+    Proof:
+      type: object
+      description: |
+        What a photo was made from, so that the server can take it again. The rest is up to the
+        game's own code, in `packages/game/src/proof.ts`.
+      additionalProperties: true
+    Points:
+      type: object
+      description: The points that the server has checked for each species, by its id.
+      additionalProperties: { type: number }
+    Backup:
+      type: object
+      required: [rev, device, save, photos, proofs]
+      properties:
+        game: { $ref: "#/components/schemas/GameNumber" }
+        rev:
+          type: string
+          description: The copy that the device last knew about, or nothing if it knew of none.
+        device: { type: string, minLength: 1, maxLength: 64 }
+        name: { type: string, description: "What they'd like to be called on the leaderboard." }
+        base: { type: string, description: "The data release that the page has." }
+        build: { type: string, description: "Which build of the game the page is from." }
+        save: { $ref: "#/components/schemas/Save" }
+        photos:
+          type: array
+          maxItems: 500
+          items: { $ref: "#/components/schemas/Photo" }
+        proofs:
+          type: array
+          maxItems: 500
+          items: { $ref: "#/components/schemas/Proof" }
+    BackedUp:
+      type: object
+      required: [rev, at, checked, newer]
+      properties:
+        rev: { type: string, description: "The cloud's name for the new copy." }
+        at: { type: integer, description: "When it was kept, by the server's clock." }
+        checked: { $ref: "#/components/schemas/Points" }
+        newer:
+          type: boolean
+          description: There's a newer game or newer data, so the page can offer to load again.
+    RestoreRequest:
+      type: object
+      properties:
+        game: { $ref: "#/components/schemas/GameNumber" }
+        before:
+          type: integer
+          description: Only photos with a lower number than this. Leave it out to start from the newest.
+    Restored:
+      type: object
+      required: [save, name, rev, at, checked, photos, more, most]
+      properties:
+        save: { $ref: "#/components/schemas/Save" }
+        name: { type: string, description: "What they're called on the leaderboard, if anything." }
+        rev: { type: string }
+        at: { type: integer }
+        checked: { $ref: "#/components/schemas/Points" }
+        photos:
+          type: array
+          items: { $ref: "#/components/schemas/Photo" }
+        more: { type: boolean, description: "There are older photos to ask for." }
+        most: { type: integer, description: "How many numbers each page of photos covers." }
+    DeleteRequest:
+      type: object
+      required: [sure]
+      properties:
+        game: { $ref: "#/components/schemas/GameNumber" }
+        sure: { type: boolean, const: true }
+    BoardRequest:
+      type: object
+      properties:
+        game: { $ref: "#/components/schemas/GameNumber" }
+        name: { type: string, description: "What they'd like to be called on it." }
+    Line:
+      type: object
+      description: One line of the leaderboard. Nobody's told anyone else's id.
+      required: [name, platform, score, rank, isYou]
+      properties:
+        name: { type: string }
+        platform: { $ref: "#/components/schemas/Platform" }
+        score: { type: number }
+        rank: { type: integer, minimum: 1 }
+        isYou: { type: boolean }
+    Board:
+      type: object
+      required: [name, score, top]
+      properties:
+        name:
+          {
+            type: string,
+            description: "What they've chosen to be called, or nothing if they haven't yet.",
+          }
+        score: { type: number }
+        top:
+          type: array
+          items: { $ref: "#/components/schemas/Line" }
+        you: { $ref: "#/components/schemas/Line" }
+        scoreId:
+          type: string
+          description: For sharing a score wherever else it went, such as Life.
+    DataRelease:
+      type: object
+      required: [name, files]
+      properties:
+        name: { type: string }
+        files:
+          type: object
+          description: Each file by its name, and what to ask for to get it.
+          additionalProperties:
+            type: object
+            required: [hash, bytes]
+            properties:
+              hash: { type: string }
+              bytes: { type: integer }
+    Health:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
