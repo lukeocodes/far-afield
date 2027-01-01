@@ -1,4 +1,5 @@
 import { MADE_WITH_AI, PROMISE, SOURCES, type Source } from '../credits/sources.ts'
+import { dayOf, readNews } from '../news/read.ts'
 import { SPECIES_TIMES } from '../play/desk.ts'
 import { problemOf } from './api.ts'
 import { type Context, linkTo } from './context.ts'
@@ -21,6 +22,12 @@ import {
 } from './settings.ts'
 import type { Sheet } from './sheet.ts'
 import { sample } from './sound.ts'
+
+const NEWS = import.meta.glob<string>('../../whats-new/2*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
 
 const text = (words: string, className = '') => el('p', { textContent: words, className })
 const heading = (words: string) => el('h3', { textContent: words })
@@ -352,5 +359,14 @@ export function createOptions(context: Context, sheet: Sheet) {
     )
   }
 
-  return { openSettings, openHelp, openCredits }
+  function openNews(back?: () => void) {
+    const news = readNews(NEWS).flatMap(({ title, date, paragraphs }) => [
+      heading(title),
+      text(dayOf(date), 'soft'),
+      ...paragraphs.map((each) => text(each)),
+    ])
+    sheet.open('What’s new', news, { back, icon: 'news' })
+  }
+
+  return { openSettings, openHelp, openCredits, openNews }
 }
