@@ -21,7 +21,7 @@ from sklearn.cluster import KMeans
 
 warnings.filterwarnings("ignore")
 HERE = os.path.dirname(os.path.abspath(__file__))
-SEEDS = os.path.join(HERE, "../../seeds/base")
+SEEDS = os.path.join(HERE, "../../base")
 CACHE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, ".cache")
 NATURAL_EARTH = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/"
 ECOREGIONS = "https://storage.googleapis.com/teow2016/Ecoregions2017.zip"

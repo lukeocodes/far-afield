@@ -9,11 +9,11 @@
 import assert from 'node:assert/strict'
 import { execSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
+import { baseFiles } from '@far-afield/world-data/plugin'
+import { readSeeds } from '@far-afield/world-data/read'
 import { chromium } from 'playwright'
 import { dataOf, openBase } from '../src/base.ts'
 import { guideTo, landAt, type Where, whereIs } from '../src/play/data.ts'
-import { baseFiles } from '../src/seeds/plugin.ts'
-import { readSeeds } from '../src/seeds/read.ts'
 import { serveOutput } from './serve.ts'
 
 const PORT = 5194

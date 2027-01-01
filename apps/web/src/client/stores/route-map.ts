@@ -1,5 +1,5 @@
+import type { LonLat, Topology } from '@far-afield/world-data/types'
 import type { Mode } from '../../play/trips.ts'
-import type { LonLat, Topology } from '../../seeds/types.ts'
 import { type Colours, wayColour } from '../canvas.ts'
 import type { Context } from '../context.ts'
 import { el } from '../dom.ts'

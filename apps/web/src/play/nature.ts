@@ -1,4 +1,4 @@
-import type { AnimalSeed, GameData, Rarity } from '../seeds/types.ts'
+import type { AnimalSeed, GameData, Rarity } from '@far-afield/world-data/types'
 import { momentAt } from '../world/clock.ts'
 import type { Land } from '../world/land.ts'
 import { guideTo, landAt, type Where, whereIs } from './data.ts'

@@ -1,6 +1,6 @@
 # Sounds for more animals
 
-Nobody records anything. Someone, or an AI, describes an animal's call in numbers, and the game plays the description with Web Audio. All of them are in [`sounds.csv`](../../seeds/base/sounds.csv), and [`voice.ts`](../../src/client/voices/voice.ts) plays them. An animal that isn't in there is silent.
+Nobody records anything. Someone, or an AI, describes an animal's call in numbers, and the game plays the description with Web Audio. All of them are in [`sounds.csv`](../../base/sounds.csv), and [`voice.ts`](../../../../apps/web/src/client/voices/voice.ts) plays them. An animal that isn't in there is silent.
 
 ## 1. Describe them
 
@@ -44,4 +44,4 @@ It moves the pitch to where the recordings have it. If the two are more than an 
 
 To change one by hand, edit its row. `300-340-320:400+100x2*.5~25` goes through 300, 340 and 320 Hz in 400 milliseconds, rests for 100, does it twice, at half the loudness, and flutters 25 times a second. The last three are optional.
 
-A few that people know best are tuned by ear in [`tuned.ts`](../../src/client/voices/tuned.ts), and it wins over `sounds.csv`. The lion is there too. It has a [throat](../../src/client/voices/throat.ts) of its own, because no instrument roars.
+A few that people know best are tuned by ear in [`tuned.ts`](../../../../apps/web/src/client/voices/tuned.ts), and it wins over `sounds.csv`. The lion is there too. It has a [throat](../../../../apps/web/src/client/voices/throat.ts) of its own, because no instrument roars.

@@ -6,7 +6,7 @@ import type {
   RouteSeed,
   SeaSeed,
   WorldFile,
-} from '../seeds/types.ts'
+} from '@far-afield/world-data/types'
 import { grow, type Land } from '../world/land.ts'
 import { growSea } from '../world/sea.ts'
 import { growTown } from '../world/town.ts'

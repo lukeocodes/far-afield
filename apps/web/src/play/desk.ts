@@ -1,4 +1,4 @@
-import type { AnimalSeed } from '../seeds/types.ts'
+import type { AnimalSeed } from '@far-afield/world-data/types'
 import { at, hashOf } from '../world/random.ts'
 
 /** What a picture desk pays extra for at the moment. Everything else earns its ordinary value. */

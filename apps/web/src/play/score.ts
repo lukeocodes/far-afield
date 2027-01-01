@@ -1,5 +1,5 @@
+import type { AnimalSeed } from '@far-afield/world-data/types'
 import { reachOf } from '../art/beasts.ts'
-import type { AnimalSeed } from '../seeds/types.ts'
 import type { Land } from '../world/land.ts'
 import { hides, isOver, LEANING } from './cover.ts'
 import { boxAt, type Member } from './meet.ts'

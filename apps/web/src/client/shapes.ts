@@ -1,4 +1,4 @@
-import type { LonLat, Topology } from '../seeds/types.ts'
+import type { LonLat, Topology } from '@far-afield/world-data/types'
 
 /** A shape's edges as flat lists: lon, lat, lon, lat… Holes come after the edge they're in. */
 export type Shape = { id: string; rings: Float32Array[]; bounds: Bounds }

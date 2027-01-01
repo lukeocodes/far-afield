@@ -1,6 +1,6 @@
 # Add clothes or a badge
 
-[Open an issue](https://github.com/lukeocodes/far-afield/issues/new/choose) first. Files are in [`apps/web/seeds/base`](../../apps/web/seeds/base).
+[Open an issue](https://github.com/lukeocodes/far-afield/issues/new/choose) first. Files are in [`packages/world-data/base`](../../packages/world-data/base).
 
 ## Clothes
 

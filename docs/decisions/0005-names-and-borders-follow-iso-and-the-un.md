@@ -41,7 +41,7 @@ A map of the real world has to say what counts as a place, what it's called and 
 Chosen options: "The 249 entries of ISO 3166-1", "Natural Earth, changed by our own list" and "Draw them by themselves".
 
 - **Where the United Nations has a position, it wins.** The ISO entry decides what's a place of its own, and that's why Taiwan, Palestine, Israel and Western Sahara each are.
-- [`decisions.csv`](../../apps/web/seeds/base/decisions.csv) lists each judgement with what we decided, why, and the UN's position.
+- [`decisions.csv`](../../packages/world-data/base/decisions.csv) lists each judgement with what we decided, why, and the UN's position.
 - Eleven areas belong to nobody, including Kashmir, Kosovo, Abyei and the southern Kurils. They have a dotted edge, and most have a name.
 - **Those eleven can't be visited for now** (Luke, 2027-01-01). It isn't to avoid scrutiny. We don't have sources that would let us do it sensitively, and the guidebook would load political text from Wikipedia into the page. It stays like this until there's a better way.
 - There's no town in Jerusalem. Israel's is Tel Aviv.

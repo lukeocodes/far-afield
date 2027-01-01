@@ -1,5 +1,5 @@
+import { gameData, readSeeds } from '@far-afield/world-data/read'
 import { expect, test } from 'vitest'
-import { gameData, readSeeds } from '../../seeds/read.ts'
 import { pluck } from './band.ts'
 import { BRIEFS, type Brief } from './briefs.ts'
 import { compose } from './compose.ts'

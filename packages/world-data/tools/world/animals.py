@@ -49,7 +49,7 @@ def main():
                     row["Varieties that count separately"], "yes" if row["On the shore"] else "",
                     " ".join(BIOMES[b] for b in sorted(BIOMES) if b in [w.strip().lower() for w in (row["Lives in"] or "").split(":")[-1].split(",")]), row["Lives in"],
                     places(row["Countries (draft)"]), places(row["National animal of"]), places(row["Best known in"])])
-    with open(os.path.join(HERE, "../../seeds/base/animals.csv"), "w", encoding="utf-8", newline="") as file:
+    with open(os.path.join(HERE, "../../base/animals.csv"), "w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(["id", "name", "scientific_name", "group", "kind", "rarity", "points", "varieties", "shore", "biomes", "lives_in", "places", "national_of", "best_known_in"])
         writer.writerows(out)

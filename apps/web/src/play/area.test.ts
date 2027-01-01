@@ -1,6 +1,6 @@
+import { gameData, readSeeds } from '@far-afield/world-data/read'
+import type { AnimalSeed } from '@far-afield/world-data/types'
 import { describe, expect, it } from 'vitest'
-import { gameData, readSeeds } from '../seeds/read'
-import type { AnimalSeed } from '../seeds/types'
 import { IN_VIEW, kindsOf, ON_PAGE, pagesOf, specialsOf, viewOfArea } from './area'
 import { livingAt } from './chapters'
 import { guideTo } from './data'

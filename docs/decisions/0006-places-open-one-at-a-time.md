@@ -28,16 +28,16 @@ No other option was written down.
 
 Chosen option: "Show every place, and open them one by one", because Luke asked for the UK and Kenya first, with the rest drawn but greyed out so people can't zoom in on what isn't released (Luke, 2026-12-30).
 
-- `released` in [`places.csv`](../../apps/web/seeds/base/places.csv) says what's open. Today that's the UK, with 53 maps, and Kenya, with 19. There are 7 towns and 13 areas of sea.
+- `released` in [`places.csv`](../../packages/world-data/base/places.csv) says what's open. Today that's the UK, with 53 maps, and Kenya, with 19. There are 7 towns and 13 areas of sea.
 - A locked place is grey on the globe. The build leaves the names of its maps and towns out of the page's files. They're in the repository for anyone to read, because it's public.
 - All 249 already have maps, towns and animals in the seeds, mostly as drafts.
-- `world.py` finds a country's areas by itself. For more of them, and real ones, they're chosen by hand in a file such as [`tools/world/areas/GB.csv`](../../apps/web/tools/world/areas/GB.csv), as the UK's 53 were ([#52](https://github.com/lukeocodes/life-games/pull/52)). That came from Luke wanting more of the UK's landscapes while keeping maps procedural (Luke, 2027-01-01).
+- `world.py` finds a country's areas by itself. For more of them, and real ones, they're chosen by hand in a file such as [`tools/world/areas/GB.csv`](../../packages/world-data/tools/world/areas/GB.csv), as the UK's 53 were ([#52](https://github.com/lukeocodes/life-games/pull/52)). That came from Luke wanting more of the UK's landscapes while keeping maps procedural (Luke, 2027-01-01).
 - **A country needs four things before it opens** (Luke, 2027-01-01): animals that someone has checked ([0004](0004-the-world-is-plain-text-seeds.md)), at least one town with its landmark, music of its own, and its official animal ([0036](0036-official-animals-and-both-sexes.md)).
 - **Someone from there checks its music, flag and town drawings, by hand** (Luke, 2027-01-01). Nothing automatic stands in for that.
 - **Landmarks are older ones wherever recent buildings are protected** (Luke, 2027-01-01). Some countries, such as France, [limit commercial pictures of them](https://en.wikipedia.org/wiki/Freedom_of_panorama), and our drawings are free for anyone to sell.
 - **Achievements for seeing everywhere are for one country each** (Luke, 2027-01-01), so a new country never undoes one that someone has finished.
 - **The UK is the standard for the rest, Kenya included** (Luke, 2027-01-01). The skill [`firm-up`](../../.agents/skills/firm-up/SKILL.md) makes or corrects anything in the world from sources: a country, an area, a town, an animal. It holds what we learnt from the UK, so nobody has to work it out again.
-- Opening a place also means music for it ([0027](0027-make-every-sound-in-the-browser.md)), what lives and grows there, articles and views. The steps are in [`seeds/README.md`](../../apps/web/seeds/README.md).
+- Opening a place also means music for it ([0027](0027-make-every-sound-in-the-browser.md)), what lives and grows there, articles and views. The steps are in [the world data's README](../../packages/world-data/README.md).
 
 ### Consequences
 

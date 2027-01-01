@@ -2,7 +2,7 @@
 
 [Open an issue](https://github.com/lukeocodes/far-afield/issues/new/choose) first. Then [run the game](run-the-game.md), so that you can see what you're adding.
 
-Files are in [`apps/web/seeds/base`](../../apps/web/seeds/base), and [`types.ts`](../../apps/web/src/seeds/types.ts) explains every column. Copy the row of something similar and change it.
+Files are in [`packages/world-data/base`](../../packages/world-data/base), and [`types.ts`](../../packages/world-data/src/types.ts) explains every column. Copy the row of something similar and change it.
 
 ## An animal
 
@@ -21,7 +21,7 @@ Files are in [`apps/web/seeds/base`](../../apps/web/seeds/base), and [`types.ts`
    pnpm draw "pony pattern=stripes" --png
    ```
 
-4. **Give it a call**, if it makes one people would notice. Follow [the guide to sounds](../../apps/web/tools/sounds/README.md). An animal with no row in `sounds.csv` is silent.
+4. **Give it a call**, if it makes one people would notice. Follow [the guide to sounds](../../packages/world-data/tools/sounds/README.md). An animal with no row in `sounds.csv` is silent.
 5. **Check its article.** The game looks it up on Wikipedia by its scientific name. If that goes to the wrong page, put the right title in `articles.csv`.
 
 ## A plant

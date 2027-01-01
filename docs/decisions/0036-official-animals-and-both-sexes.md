@@ -38,7 +38,7 @@ It's a game about real animals, but some countries' official animals are mythica
 
 Chosen option: "Include mythical and extinct ones, and say which they are" (Luke, 2027-01-01).
 
-- There are 14 mythical animals and 4 extinct ones in [`animals.csv`](../../apps/web/seeds/base/animals.csv). Each is seen once in a lifetime, and picture desks never ask for one.
+- There are 14 mythical animals and 4 extinct ones in [`animals.csv`](../../packages/world-data/base/animals.csv). Each is seen once in a lifetime, and picture desks never ask for one.
 - Three are in the places open now: the unicorn, the Welsh dragon and the heraldic lion. None of the extinct ones are.
 - A mythical animal has no real photo beside it in the guidebook.
 

@@ -1,5 +1,5 @@
+import type { KitSeed } from '@far-afield/world-data/types'
 import { hasAll, piecesIn, piecesOf } from '../../play/clothes.ts'
-import type { KitSeed } from '../../seeds/types.ts'
 import { button, el } from '../dom.ts'
 import { play } from '../sound.ts'
 import { coins, dealing, heading, keep, price, type Shop, soft, text, yours } from './pieces.ts'

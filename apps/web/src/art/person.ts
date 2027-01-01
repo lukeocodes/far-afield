@@ -45,7 +45,7 @@ type Choice = {
 
 /**
  * Every way someone can look. They choose all but their clothes when they start, and clothes are
- * things to own, which `seeds/base/kit.csv` lists.
+ * things to own, which `kit.csv` in the world data lists.
  */
 export const CHOICES: Record<string, Choice> = {
   shape: {

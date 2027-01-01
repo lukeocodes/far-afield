@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 declare module 'virtual:base-files' {
-  const files: import('../base.ts').Files
+  const files: import('@far-afield/world-data/files').Files
   export default files
 }
 

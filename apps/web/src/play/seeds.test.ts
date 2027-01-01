@@ -1,7 +1,14 @@
-import { readFileSync } from 'node:fs'
+import { filesFrom } from '@far-afield/world-data/plugin'
+import {
+  drawingsFile,
+  gameData,
+  nextTo,
+  parseCsv,
+  placeFile,
+  readSeeds,
+  worldFile,
+} from '@far-afield/world-data/read'
 import { describe, expect, it } from 'vitest'
-import { filesFrom } from '../seeds/plugin'
-import { gameData, nextTo, parseCsv, placeFile, readSeeds, worldFile } from '../seeds/read'
 import { guideTo, type Where, whereIs } from './data'
 import { livesOn } from './meet'
 import type { SpotKind } from './spots'
@@ -145,8 +152,7 @@ describe('what the page can see', () => {
 })
 
 it('draws the parts of each body the same way round, so none cuts a hole in another', () => {
-  const file = new URL('../../seeds/base/drawings.json', import.meta.url)
-  const { parts, drawings } = JSON.parse(readFileSync(file, 'utf8'))
+  const { parts, drawings } = JSON.parse(drawingsFile())
   /** Above 0 when a shape's drawn one way round, and below 0 for the other */
   const turn = (d: string) => {
     const n = (d.match(/-?[\d.]+/g) ?? []).map(Number)

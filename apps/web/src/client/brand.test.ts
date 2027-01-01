@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { readSeeds } from '@far-afield/world-data/read'
 import { expect, test } from 'vitest'
-import { readSeeds } from '../seeds/read.ts'
 
 const game = `${import.meta.dirname}/../..`
 type Picture = { src: string; sizes: string; type: string }

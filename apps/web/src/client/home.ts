@@ -1,4 +1,5 @@
-import { dataOf, type Files, openBase } from '../base.ts'
+import type { Files } from '@far-afield/world-data/files'
+import { dataOf, openBase } from '../base.ts'
 import { BUILD } from '../build.ts'
 import type { Disk } from '../device/disk.ts'
 import { type Acted, createSaves } from '../device/saves.ts'

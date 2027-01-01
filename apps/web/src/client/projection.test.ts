@@ -1,6 +1,6 @@
+import { readSeeds, worldFile } from '@far-afield/world-data/read'
+import type { LonLat } from '@far-afield/world-data/types'
 import { expect, it } from 'vitest'
-import { readSeeds, worldFile } from '../seeds/read'
-import type { LonLat } from '../seeds/types'
 import { between, Globe, kmBetween, shortWay } from './projection'
 import { contains, shapesOf } from './shapes'
 

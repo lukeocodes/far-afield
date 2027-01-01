@@ -1,4 +1,4 @@
-import type { MapSeed, PlantSeed } from '../seeds/types.ts'
+import type { MapSeed, PlantSeed } from '@far-afield/world-data/types'
 import { hashOf, roll } from './random.ts'
 import type { Season } from './season.ts'
 

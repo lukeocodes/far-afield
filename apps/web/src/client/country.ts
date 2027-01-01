@@ -1,4 +1,4 @@
-import type { LonLat, PlaceFile, PlaceSeed, WorldFile } from '../seeds/types.ts'
+import type { LonLat, PlaceFile, PlaceSeed, WorldFile } from '@far-afield/world-data/types'
 import type { Surface } from './canvas.ts'
 import type { Travels } from './globe.ts'
 import { type Flat, flatten, type Point, shortWay } from './projection.ts'

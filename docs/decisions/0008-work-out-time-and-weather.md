@@ -32,7 +32,7 @@ No other option was written down for either.
 
 ## Decision Outcome
 
-Chosen option: "24 minutes", because Luke chose it, kept as one central number that can be changed (Luke, 2026-12-30). It's `minutesPerGameDay` in [`settings.json`](../../apps/web/seeds/base/settings.json). One real minute is an hour of the game.
+Chosen option: "24 minutes", because Luke chose it, kept as one central number that can be changed (Luke, 2026-12-30). It's `minutesPerGameDay` in [`settings.json`](../../packages/world-data/base/settings.json). One real minute is an hour of the game.
 
 Chosen option: "Work it out from the day, the hour and the place", because there's nothing to save or fetch, and an old photo gets its own weather back.
 

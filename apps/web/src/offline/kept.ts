@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { filesFrom } from '@far-afield/world-data/plugin'
+import { readSeeds } from '@far-afield/world-data/read'
 import type { Plugin } from 'vite'
-import { filesFrom } from '../seeds/plugin.ts'
-import { readSeeds } from '../seeds/read.ts'
 import type { Kept } from './worker.ts'
 
 /** Only shops, other sites and whoever installs it ask for these, so a player never needs a copy */

@@ -1,7 +1,8 @@
 // First, so that anything with styles of its own comes after them
+import type { Files } from '@far-afield/world-data/files'
 import '@fontsource-variable/national-park'
 import './styles.css'
-import { type Base, type Files, guideOf, openBase } from '../base.ts'
+import { type Base, guideOf, openBase } from '../base.ts'
 import { latestBase } from '../device/base.ts'
 import { browserDisk, type Disk, memoryDisk } from '../device/disk.ts'
 import { INVITES } from '../invite/words.ts'

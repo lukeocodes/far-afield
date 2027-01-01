@@ -1,6 +1,7 @@
+import { type Files, PLACE } from '@far-afield/world-data/files'
+import type { Article, GameData, PlaceFile, WorldFile } from '@far-afield/world-data/types'
 import type { Drawings } from './art/beasts.ts'
 import { type Guide, guideTo } from './play/data.ts'
-import type { Article, GameData, PlaceFile, WorldFile } from './seeds/types.ts'
 
 /**
  * The base data: everything about the world that's the same for every player. The cloud database
@@ -24,10 +25,6 @@ export type Release = {
   name: string
   files: Record<string, { hash: string; bytes: number }>
 }
-export type Files = Record<string, string>
-
-const PLACE = 'place-'
-export const placeFileName = (id: string) => `${PLACE}${id}`
 
 /** A name for some text, which is different if the text is */
 export async function hashOf(text: string): Promise<string> {

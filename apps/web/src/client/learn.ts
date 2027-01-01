@@ -1,4 +1,4 @@
-import type { Article } from '../seeds/types.ts'
+import type { Article } from '@far-afield/world-data/types'
 import { createAlbum, type Stuck } from './album.ts'
 import { ApiError, problemOf } from './api.ts'
 import { type Context, linkTo } from './context.ts'

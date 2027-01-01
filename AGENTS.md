@@ -12,7 +12,7 @@ A wildlife photography game set in the real world. People play it, so what's in 
 
 ## World data
 
-The database drives the whole game, and the game draws everything from it. **Read [`apps/web/seeds/AGENTS.md`](apps/web/seeds/AGENTS.md) before you change world data, or put anything about a place, an animal or a thing in code.**
+The database drives the whole game, and the game draws everything from it. **Read [`packages/world-data/AGENTS.md`](packages/world-data/AGENTS.md) before you change world data, or put anything about a place, an animal or a thing in code.**
 
 Every fact has a source, and its licence has to let people sell the data. The [`firm-up`](.agents/skills/firm-up/SKILL.md) skill finds them.
 

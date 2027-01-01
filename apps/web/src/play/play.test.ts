@@ -1,5 +1,5 @@
+import { gameData, readSeeds } from '@far-afield/world-data/read'
 import { describe, expect, it } from 'vitest'
-import { gameData, readSeeds } from '../seeds/read'
 import { ACROSS, blocked, TILE } from '../world/land'
 import { frameFor } from './camera'
 import { judgeCatch, middleOf, poseOf } from './catch'

@@ -1,5 +1,5 @@
+import { gameData, readSeeds } from '@far-afield/world-data/read'
 import { expect, test } from 'vitest'
-import { gameData, readSeeds } from '../seeds/read.ts'
 import { newSave } from './save.ts'
 import { drawnFrom, newTrips, travelled } from './trips.ts'
 

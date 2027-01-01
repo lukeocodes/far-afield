@@ -27,7 +27,7 @@ No other option was written down.
 
 Chosen option: "CSV and JSON files in the repository", which is what Luke asked for: all the world data stored as seeds, since the game is open source, with separate test data for development (Luke, 2026-12-30).
 
-- [`seeds/base`](../../apps/web/seeds/base) is the world, and [`seeds/README.md`](../../apps/web/seeds/README.md) says what's in each file. [`seeds/test`](../../apps/web/seeds/test) is made up, and never used in production.
+- [`packages/world-data/base`](../../packages/world-data/base) is the world, and [its README](../../packages/world-data/README.md) says what's in each file. [`sample-players`](../../apps/web/sample-players) is made up, and never used in production.
 - One line is one thing: an animal, a plant, a map, a coat or a price. Adding one seldom needs any code. Some columns hold lists today, and each list becomes a file of its own ([0014](0014-world-data-comes-in-data-releases.md)).
 - **What people read about an animal or a place isn't in the seeds.** It's loaded from Wikipedia when they open the page (Luke, 2027-01-01). See [0028](0028-look-facts-up-in-the-players-browser.md). The seeds hold what the game needs to run: where an animal lives, when it's about, how big and how shy it is.
 - A row marked `draft` was named by a script.
