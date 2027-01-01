@@ -3,17 +3,17 @@ import { readdirSync, readFileSync } from 'node:fs'
 
 /** A short name for everything that goes into the game, the same for the page and the server. */
 export function buildName(): string {
-  const root = `${import.meta.dirname}/..`
-  const packages = '../../packages'
+  const root = `${import.meta.dirname}/../../..`
   const hash = createHash('sha256')
   for (const folder of [
-    'src',
-    `${packages}/world-data/src`,
-    `${packages}/world-data/base`,
-    `${packages}/world/src`,
-    `${packages}/drawing/src`,
-    `${packages}/game/src`,
-    `${packages}/ui/src`,
+    'apps/web/src',
+    'packages/world-data/src',
+    'packages/world-data/base',
+    'packages/world/src',
+    'packages/drawing/src',
+    'packages/game/src',
+    'packages/ui/src',
+    'packages/api-spec/src',
   ])
     for (const name of readdirSync(`${root}/${folder}`, {
       recursive: true,

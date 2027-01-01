@@ -209,6 +209,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@far-afield/api-spec':
+        specifier: workspace:*
+        version: link:../../packages/api-spec
       '@far-afield/drawing':
         specifier: workspace:*
         version: link:../../packages/drawing
@@ -255,6 +258,15 @@ importers:
       vite:
         specifier: 8.4.4
         version: 8.4.4(@types/node@26.6.12)
+
+  packages/api-spec:
+    dependencies:
+      '@far-afield/game':
+        specifier: workspace:*
+        version: link:../game
+      '@far-afield/life':
+        specifier: workspace:*
+        version: link:../life
 
   packages/dev:
     devDependencies:

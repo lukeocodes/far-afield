@@ -28,6 +28,9 @@
     },
     "packages/game": {
       "component": "game"
+    },
+    "packages/api-spec": {
+      "component": "api-spec"
     }
   },
   "plugins": ["node-workspace"]

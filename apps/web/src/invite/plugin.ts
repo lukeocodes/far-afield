@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { headersFor } from '@far-afield/api-spec/headers'
 import type { Plugin } from 'vite'
-import { headersFor } from '../server/headers.ts'
 import { readLetterings } from './lettering.ts'
 
 /**

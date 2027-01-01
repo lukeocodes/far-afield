@@ -1,8 +1,8 @@
+import { buildName } from '@far-afield/api-spec/build-name'
+import { blobsFor, isLive } from '@far-afield/api-spec/where'
 import { seedData } from '@far-afield/world-data/plugin'
 import { defineConfig, loadEnv } from 'vite'
-import { buildName } from '../src/build-name.ts'
 import { inviteParts } from '../src/invite/plugin.ts'
-import { blobsFor, isLive } from '../src/server/where.ts'
 
 const root = `${import.meta.dirname}/..`
 

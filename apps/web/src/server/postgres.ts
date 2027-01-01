@@ -1,7 +1,7 @@
+import type { Checked, Ranked, Standing } from '@far-afield/api-spec/answers'
 import type { Photo, Save } from '@far-afield/game/save'
-import type { Checked } from './check.ts'
 import { pack, unpack } from './pack.ts'
-import type { Listed, Ranked, Standing, Store } from './store.ts'
+import type { Listed, Store } from './store.ts'
 
 /** Runs one statement and gives its rows */
 export type Query = (text: string, values: unknown[]) => Promise<Record<string, unknown>[]>

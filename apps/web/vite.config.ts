@@ -1,11 +1,11 @@
+import { buildName, numberOf } from '@far-afield/api-spec/build-name'
+import { headersFor } from '@far-afield/api-spec/headers'
+import { isLive, siteOf } from '@far-afield/api-spec/where'
 import { gameApi, pretendLifePlugin } from '@far-afield/dev/vite'
 import { baseFiles, seedData, seedFiles } from '@far-afield/world-data/plugin'
 import { readSeeds } from '@far-afield/world-data/read'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
-import { buildName, numberOf } from './src/build-name.ts'
 import { keptFiles } from './src/offline/kept.ts'
-import { headersFor } from './src/server/headers.ts'
-import { isLive, siteOf } from './src/server/where.ts'
 
 const PRETEND_PORT = 4402
 

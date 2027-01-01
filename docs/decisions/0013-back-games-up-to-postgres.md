@@ -37,7 +37,7 @@ Chosen option: "Postgres on Neon, and Netlify Blobs for anyone without it". Blob
 - Backup and restore has a page of its own in the menu ([`src/client/backups.ts`](../../apps/web/src/client/backups.ts)).
 - The server makes the tables in [`schema.sql`](../../apps/web/schema.sql) itself when it first needs them, and only ever adds to them. A release never waits for someone to change the database.
 - **Staging and live refuse to start without a database** (Luke, 2027-01-01), so Blobs are never used there by mistake. Previews use Blobs, with a store for each pull request ([0003](0003-host-on-netlify-with-one-project.md)).
-- **`SAVES` is settled when the game is built** ([`src/server/where.ts`](../../apps/web/src/server/where.ts)). A build for Blobs never looks at the database, so a preview can't reach real games, whatever its host gives it. With no setting it's Postgres.
+- **`SAVES` is settled when the game is built** ([`packages/api-spec/src/where.ts`](../../packages/api-spec/src/where.ts)). A build for Blobs never looks at the database, so a preview can't reach real games, whatever its host gives it. With no setting it's Postgres.
 - Any other storage is another `Store`, like those in [`src/server`](../../apps/web/src/server).
 - **One older copy is kept as well as the latest** (Luke, 2027-01-01), so that a bad backup can't replace the only good one. It isn't built yet.
 - People can delete a game, and every copy goes too.
