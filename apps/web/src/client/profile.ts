@@ -1,5 +1,5 @@
+import { button, el } from '@far-afield/ui/dom'
 import { LONGEST_NAME, nameFrom } from '../play/name.ts'
-import { button, el } from './dom.ts'
 import { keep } from './settings.ts'
 
 /** Who's playing, as the page knows them */

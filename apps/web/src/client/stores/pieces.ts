@@ -1,6 +1,6 @@
+import { button, count, el } from '@far-afield/ui/dom'
 import type { KitSeed } from '@far-afield/world-data/types'
 import type { Context } from '../context.ts'
-import { button, count, el } from '../dom.ts'
 import { icon } from '../icons.ts'
 import type { Sheet, Store } from '../sheet.ts'
 import { play } from '../sound.ts'

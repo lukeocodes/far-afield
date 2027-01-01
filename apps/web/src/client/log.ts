@@ -1,4 +1,4 @@
-import { button, el } from './dom.ts'
+import { button, el } from '@far-afield/ui/dom'
 
 /**
  * What kind of line it is, which gives it its colour. `state` is for what's happening to them, such as

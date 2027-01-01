@@ -1,3 +1,7 @@
+body {
+  background: var(--paper);
+}
+
 #maker {
   display: grid;
   gap: 1.5rem;

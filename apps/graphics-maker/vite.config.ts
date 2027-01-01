@@ -2,7 +2,6 @@ import { drawingsFile, readSeeds } from '@far-afield/world-data/read'
 import { defineConfig, type Plugin } from 'vite'
 import { everythingAlive } from './src/alive.ts'
 
-const GAME = `${import.meta.dirname}/../web`
 // The page only needs its own files, and nobody else's page needs to show it in a frame
 const HEADERS = {
   'content-security-policy':
@@ -12,8 +11,6 @@ const HEADERS = {
 }
 
 export default defineConfig({
-  // The game's icon, and its font's licence
-  publicDir: `${GAME}/public`,
   // The page's security policy allows files, not data in the styles, so inline nothing.
   build: { assetsInlineLimit: 0 },
   server: { port: 5183, strictPort: true },

@@ -15,6 +15,7 @@
   "dependencies": {
     "@far-afield/drawing": "workspace:*",
     "@far-afield/life": "workspace:*",
+    "@far-afield/ui": "workspace:*",
     "@far-afield/world": "workspace:*",
     "@far-afield/world-data": "workspace:*",
     "@neondatabase/serverless": "^1.2.2",

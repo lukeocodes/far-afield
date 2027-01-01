@@ -1,7 +1,7 @@
+import { el } from '@far-afield/ui/dom'
 import type { AnimalSeed } from '@far-afield/world-data/types'
 import { caughtWords, howMany, pathOf } from '../invite/words.ts'
 import type { Photo } from '../play/save.ts'
-import { el } from './dom.ts'
 import { icon } from './icons.ts'
 
 /** Phones and tablets have a list of apps to send things to. On a computer, people paste a link */

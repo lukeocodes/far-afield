@@ -1,4 +1,4 @@
-import { el } from './dom.ts'
+import { el } from '@far-afield/ui/dom'
 
 const pictures = import.meta.glob<string>('./badges/*.webp', {
   eager: true,

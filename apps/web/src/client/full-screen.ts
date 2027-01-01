@@ -1,4 +1,4 @@
-import { el } from './dom.ts'
+import { el } from '@far-afield/ui/dom'
 import type { Sheet } from './sheet.ts'
 
 /** Whether it was opened from a Home Screen, where there are no bars */

@@ -1,8 +1,8 @@
+import { button, count, el } from '@far-afield/ui/dom'
 import { whereIs } from '../play/data.ts'
 import type { Quest } from '../play/quests.ts'
 import { waysFrom, wayWords } from '../play/ways.ts'
 import type { Context } from './context.ts'
-import { button, count, el } from './dom.ts'
 import type { Sheet } from './sheet.ts'
 
 const text = (words: string, className = '') => el('p', { textContent: words, className })

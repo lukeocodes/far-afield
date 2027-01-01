@@ -1,4 +1,4 @@
-import { el } from './dom.ts'
+import { el } from '@far-afield/ui/dom'
 
 /**
  * Keep the keys while they play. Browser tools for getting about without a mouse, such as Vimium,

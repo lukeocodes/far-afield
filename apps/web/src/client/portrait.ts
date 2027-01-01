@@ -1,7 +1,7 @@
 import { paint } from '@far-afield/drawing/pen'
 import type { Looks } from '@far-afield/drawing/person'
 import { type Facing, person } from '@far-afield/drawing/person'
-import { el } from './dom.ts'
+import { el } from '@far-afield/ui/dom'
 
 /** Someone's portrait, to show how they look */
 export function portrait(

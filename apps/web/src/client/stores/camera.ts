@@ -1,5 +1,5 @@
+import { count, el } from '@far-afield/ui/dom'
 import type { KitSeed } from '@far-afield/world-data/types'
-import { count, el } from '../dom.ts'
 import {
   dealing,
   forSale,

@@ -1,6 +1,6 @@
 import { dice } from '@far-afield/drawing/pen'
+import { el } from '@far-afield/ui/dom'
 import { hashOf } from '@far-afield/world/random'
-import { el } from './dom.ts'
 
 const TEARS = 6
 
