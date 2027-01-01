@@ -43,5 +43,5 @@ Chosen option: "WCAG 2.2 AA for the menus, and the last two years of browsers" (
 
 ## Still open
 
-- **Nobody has compared the menus with WCAG 2.2 AA.** Screen readers and Firefox haven't been tried.
+- **Nobody has compared the menus with WCAG 2.2 AA.** Screen readers and Firefox haven't been tried. [#46](https://github.com/lukeocodes/far-afield/issues/46) and [#43](https://github.com/lukeocodes/far-afield/issues/43)
 - Nobody has tried a browser from two years ago, or listed what it would lack. The build sets no oldest browser of its own.

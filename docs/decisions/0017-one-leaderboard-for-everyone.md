@@ -65,5 +65,5 @@ The leaderboard and several games parts of [`src/server/app.test.ts`](../../apps
 
 ## Still open
 
-- **Add a library that checks names.** Today `nameFrom` in [`src/play/name.ts`](../../apps/web/src/play/name.ts) only tidies spaces and cuts a name to 24 characters, so any word gets through.
+- **Add a library that checks names.** Today `nameFrom` in [`src/play/name.ts`](../../apps/web/src/play/name.ts) only tidies spaces and cuts a name to 24 characters, so any word gets through. [#51](https://github.com/lukeocodes/far-afield/issues/51)
 - No Android or iOS app exists yet, so nothing uses those two labels.

@@ -55,4 +55,4 @@ Chosen option: "MIT for the code, CC0 for what the graphics maker makes, and all
 
 ## Still open
 
-- **Bring the design files into this repository** (Luke, 2027-01-01). They'll come later, from Claude Design. Where they go, and under which licence, hasn't been decided. Until then a change to the look starts as an issue ([0039](0039-welcome-fixes-with-a-source.md)).
+- **Bring the design files into this repository** (Luke, 2027-01-01). They'll come later, from Claude Design. Where they go, and under which licence, hasn't been decided. Until then a change to the look starts as an issue ([0039](0039-welcome-fixes-with-a-source.md)). [#18](https://github.com/lukeocodes/far-afield/issues/18)

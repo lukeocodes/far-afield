@@ -52,8 +52,8 @@ Chosen option: "Show every place, and open them one by one", because Luke asked 
 ## Still open
 
 - Which place opens next hasn't been decided.
-- **Kenya isn't up to the UK's standard yet.** The script chose its 19 areas, and they have two landscapes between them. The UK has 53 areas, chosen by hand, in eleven.
+- **Kenya isn't up to the UK's standard yet.** The script chose its 19 areas, and they have two landscapes between them. The UK has 53 areas, chosen by hand, in eleven. [#45](https://github.com/lukeocodes/far-afield/issues/45)
 - **Animals' seasons have to be fixed before a place south of the equator opens**, other than those near it ([0040](0040-seasons-come-from-where-a-place-is.md)).
-- 95 of the 249 places have no official animal in `animals.csv`.
-- Nobody from the UK's nations or Kenya is recorded as having checked their music, flags or towns. Nobody has looked into whether the Kenyatta International Convention Centre, the one recent building among the landmarks that's open today, can be drawn freely.
+- 95 of the 249 places have no official animal in `animals.csv`. [#42](https://github.com/lukeocodes/far-afield/issues/42)
+- Nobody from the UK's nations or Kenya is recorded as having checked their music, flags or towns. Nobody has looked into whether the Kenyatta International Convention Centre, the one recent building among the landmarks that's open today, can be drawn freely. [#40](https://github.com/lukeocodes/far-afield/issues/40) and [#41](https://github.com/lukeocodes/far-afield/issues/41)
 - Two achievements still cover both countries together: `maps-all` counts to 72 and `towns-all` to seven.

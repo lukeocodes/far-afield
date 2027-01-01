@@ -77,7 +77,7 @@ Chosen option: "Both for any species" (Luke, 2027-01-01). Where they differ, as 
 
 ## Still open
 
-- **Say plainly in the guidebook which animals are mythical or extinct.** Today a mythical one only has the word "legendary" after its rarity, and nothing marks an extinct one.
+- **Say plainly in the guidebook which animals are mythical or extinct.** Today a mythical one only has the word "legendary" after its rarity, and nothing marks an extinct one. [#49](https://github.com/lukeocodes/far-afield/issues/49)
 - **Draw more females.** Only lions and some deer have them, and only as company for a male (`partnerOf` in [`src/play/meet.ts`](../../apps/web/src/play/meet.ts)).
 - **Keep a photo of each in the guidebook.** It has room for one best photo of each species, and a photo doesn't record which sex is in it.
 - **Write the quests** for the unicorn, the Welsh dragon and the heraldic lion.

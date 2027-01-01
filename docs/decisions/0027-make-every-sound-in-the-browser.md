@@ -74,4 +74,4 @@ Chosen options: "A small one of our own" and "Described in numbers" ([#17](https
 
 ## Still open
 
-- 48 calls are marked `check` in `sounds.csv`, because the description and the recordings disagree. Someone needs to listen to them.
+- 48 calls are marked `check` in `sounds.csv`, because the description and the recordings disagree. Someone needs to listen to them. [#37](https://github.com/lukeocodes/far-afield/issues/37)

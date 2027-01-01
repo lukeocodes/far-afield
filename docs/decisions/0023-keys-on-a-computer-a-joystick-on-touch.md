@@ -66,4 +66,4 @@ Chosen options: "Keys on a computer, and a joystick on a touch screen" ([#19](ht
 
 ## Still open
 
-- Firefox, voice control and screen readers haven't been tried ([#48](https://github.com/lukeocodes/life-games/pull/48)).
+- Firefox, voice control and screen readers haven't been tried ([#48](https://github.com/lukeocodes/life-games/pull/48)). [#43](https://github.com/lukeocodes/far-afield/issues/43)

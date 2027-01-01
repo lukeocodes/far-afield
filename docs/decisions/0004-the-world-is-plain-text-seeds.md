@@ -52,7 +52,7 @@ Chosen option: "CSV and JSON files in the repository", which is what Luke asked 
 
 ## Still open
 
-- **Nobody has checked the habits in `wild.csv`**, and Wikipedia doesn't correct them. The lengths, habits and homes are from general knowledge, they decide where and when an animal is found, and the guidebook shows the length. They have to be checked before a place opens, and the UK's and Kenya's still have to be. The maps, flowering times and how common each plant is in `plants.csv` are from general knowledge too.
+- **Nobody has checked the habits in `wild.csv`**, and Wikipedia doesn't correct them. The lengths, habits and homes are from general knowledge, they decide where and when an animal is found, and the guidebook shows the length. They have to be checked before a place opens, and the UK's and Kenya's still have to be. The maps, flowering times and how common each plant is in `plants.csv` are from general knowledge too. [#38](https://github.com/lukeocodes/far-afield/issues/38) and [#45](https://github.com/lukeocodes/far-afield/issues/45)
 - **Nobody kept a list of the GBIF datasets used**, or a download link, so we can't credit each one or show that they were all CC0 or CC BY. The list of sources names them from now on.
 - No test checks that an id which has been in a data release is never taken out.
 - Take the `checked` column out of `decisions.csv` and `routes.csv`. We don't keep track of that.
