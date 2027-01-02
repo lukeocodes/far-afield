@@ -967,7 +967,9 @@ try {
     await page.setViewportSize({ width: 1200, height: 860 })
     await also.getByRole('button', { name: 'European hedgehog' }).click()
     await title.getByText('European hedgehog', { exact: true }).waitFor()
-    // Back to the album, then into the photo itself from its page
+    // Back to the fox, then to the album, then into the photo itself from its page
+    await sheet.locator('header').getByRole('button', { name: 'Back' }).click()
+    await title.getByText('Red fox', { exact: true }).waitFor()
     await sheet.locator('header').getByRole('button', { name: 'Back' }).click()
     await sheet.locator('.photo').first().click()
     await sheet.locator('.stuck .polaroid').click()
