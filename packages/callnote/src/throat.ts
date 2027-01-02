@@ -1,5 +1,5 @@
-import type { Score, Throat } from '@far-afield/world-data/types'
 import { laidOut, pitchAt, pitchesOf } from './perform.ts'
+import type { Score, Throat } from './types.ts'
 
 /**
  * A voice made the way an animal makes one: puffs of air from the vocal folds, sent down a tube the

@@ -1,4 +1,4 @@
-import type { Score, Syllable } from '@far-afield/world-data/types'
+import type { Score, Syllable } from './types.ts'
 
 /**
  * Plays a call written as a score: an instrument, some notes and a rhythm. It's Web Audio's own

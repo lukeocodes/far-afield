@@ -1,8 +1,8 @@
+import { type Take, Voices } from '@far-afield/callnote/voice'
 import type { AnimalSeed, Music } from '@far-afield/world-data/types'
 import { type Caller, nextCaller } from './calls.ts'
 import { Band, room } from './music/band.ts'
 import { onSettings, settings } from './settings.ts'
-import { type Take, Voices } from './voices/voice.ts'
 
 /** Every sound is made here as it's needed, so there are no files to load and nothing to license. */
 

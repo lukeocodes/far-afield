@@ -11,6 +11,7 @@ export function buildName(): string {
     'services/api/src',
     'packages/world-data/src',
     'packages/world-data/base',
+    'packages/callnote/src',
     'packages/world/src',
     'packages/drawing/src',
     'packages/game/src',

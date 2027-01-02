@@ -1,8 +1,8 @@
+import { middleOf, scoreOf } from '@far-afield/callnote/voice'
 import { gameData, readSeeds } from '@far-afield/world-data/read'
 import type { MapSeed } from '@far-afield/world-data/types'
 import { expect, test } from 'vitest'
 import { type Caller, callers, HABITS, nextCaller } from './calls.ts'
-import { middleOf, scoreOf } from './voices/voice.ts'
 
 const { places } = gameData(readSeeds())
 const ids = (who: Caller[]) => who.map(({ animal }) => animal.id)

@@ -39,6 +39,7 @@ Chosen options: "A small one of our own" and "Described in numbers" ([#17](https
 - **Someone from the place listens to it before it opens** (Luke, 2027-01-01). The guide in [`src/client/music`](../../apps/web/src/client/music) already suggests it, and now it's a rule ([0006](0006-places-open-one-at-a-time.md)).
 - It writes a new tune each time and then rests for a minute or more.
 - **Calls are lines in [`sounds.csv`](../../packages/world-data/base/sounds.csv).** An AI described 1,329 animals, and the pitch of 343 was moved to match real recordings. Those were only measured, and none is in the repository. A few that people know best are tuned by ear, in [`calls.csv`](../../packages/world-data/base/calls.csv).
+- **What plays the calls is a package of its own, [`packages/callnote`](../../packages/callnote)** (Luke, 2027-01-02). It knows nothing about the game, so anyone could use it, and it could be published from here one day.
 - A bird that can be found sings clearly from one side. Animals far off are faint and echoing and come from nowhere in particular, so nobody goes looking for them.
 - Crickets, animals and music take turns. How loud each is next to the others is `BASE` in [`src/client/sound.ts`](../../apps/web/src/client/sound.ts), set by Luke by ear ([#30](https://github.com/lukeocodes/life-games/pull/30)).
 - Settings have sliders for everything, music, nature and weather, and effects.
@@ -52,7 +53,7 @@ Chosen options: "A small one of our own" and "Described in numbers" ([#17](https
 
 ### Confirmation
 
-[`src/client/music/music.test.ts`](../../apps/web/src/client/music/music.test.ts), [`src/client/calls.test.ts`](../../apps/web/src/client/calls.test.ts) and [`src/client/voices/voice.test.ts`](../../apps/web/src/client/voices/voice.test.ts).
+[`src/client/music/music.test.ts`](../../apps/web/src/client/music/music.test.ts), [`src/client/calls.test.ts`](../../apps/web/src/client/calls.test.ts) and [`src/client/voices.test.ts`](../../apps/web/src/client/voices.test.ts).
 
 ## Pros and Cons of the Options
 

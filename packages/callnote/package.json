@@ -1,0 +1,11 @@
+{
+  "name": "@far-afield/callnote",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  }
+}
