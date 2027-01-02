@@ -1,36 +1,42 @@
-import type { Score, Syllable } from './types.ts'
+import type { Callnote, Instrument, Note, Shape } from './types.ts'
 
 /**
- * Plays a call written as a score: an instrument, some notes and a rhythm. It's Web Audio's own
- * oscillators and noise, so there's nothing recorded.
+ * Plays notes on an instrument. It's Web Audio's own oscillators and noise, so there's nothing
+ * recorded.
  */
 
-const STEPS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
-/** 'A4' is 440 Hz. 'Bb4' and 'F#4' work too */
-export function hertz(note: string): number {
-  const [, letter = '', bend = '', octave] = /^([A-G])([#b]?)(\d)$/.exec(note) ?? []
-  if (!letter) throw new Error(`${note} isn’t a note`)
-  const sharp = bend === '#' ? 1 : bend === 'b' ? -1 : 0
-  return 440 * 2 ** (((STEPS[letter] as number) + sharp - 9) / 12 + Number(octave) - 4)
+/** A note that's ready to sing: when it starts and how long it lasts, in seconds */
+export type Sung = Pick<Note, 'hz' | 'flutter' | 'vibrato'> & {
+  at: number
+  long: number
+  loud: number
+  shape: Shape
 }
-export const pitchesOf = ({ pitch }: Syllable): number[] =>
-  typeof pitch === 'string' ? pitch.split(' ').map(hertz) : pitch
+/** Each note as many times as it says */
+export const spread = (notes: Note[]): Note[] =>
+  notes.flatMap(({ times = 1, ...note }) => Array.from({ length: times }, () => note))
 
-export type Sung = Syllable & { at: number; long: number }
-/** When each syllable starts and how long it lasts, in seconds */
-export function laidOut({ tempo, phrase, times = 1, gap = 0 }: Score): Sung[] {
-  const beat = 60 / tempo
+export function laidOut({ notes, times = 1, rest = 0 }: Omit<Callnote, 'voice'>): Sung[] {
+  const all = spread(notes)
   let at = 0
   return Array.from({ length: times }, (_, round) => {
-    if (round) at += gap * beat
-    return phrase.map((one): Sung => {
-      const sung = { ...one, at, long: one.beats * beat }
-      at += (one.beats + (one.rest ?? 0)) * beat
+    if (round) at += rest / 1000
+    return all.map(({ hz, ms, gap = 0, loud = 1, shape, flutter, vibrato }): Sung => {
+      const sung: Sung = {
+        hz,
+        at,
+        long: ms / 1000,
+        loud,
+        shape: shape ?? (ms > 350 ? 'swell' : 'hold'),
+        ...(flutter && { flutter }),
+        ...(vibrato && { vibrato }),
+      }
+      at += (ms + gap) / 1000
       return sung
     })
   }).flat()
 }
-export const longOf = (score: Score) => Math.max(...laidOut(score).map(({ at, long }) => at + long))
+export const longOf = (sung: Sung[]) => Math.max(...sung.map(({ at, long }) => at + long))
 
 /** The pitch part of the way through, from 0 to 1, sliding smoothly from one to the next */
 export function pitchAt(pitches: number[], part: number): number {
@@ -42,7 +48,7 @@ export function pitchAt(pitches: number[], part: number): number {
   return from * (to / from) ** (t * t * (3 - 2 * t))
 }
 
-const SHAPES: Record<NonNullable<Syllable['shape']>, (part: number) => number> = {
+const LOUDNESS: Record<Shape, (part: number) => number> = {
   swell: (p) => Math.sin(Math.PI * p ** 0.85) ** 0.8,
   hold: (p) => 1 - 0.25 * p,
   punch: (p) => Math.exp(-2.6 * p),
@@ -53,14 +59,14 @@ const SHAPES: Record<NonNullable<Syllable['shape']>, (part: number) => number> =
 /** No two goes are quite the same, as with anything alive. */
 export function perform(
   audio: BaseAudioContext,
-  score: Score,
+  how: Instrument,
+  notes: Sung[],
   /** At least a second of white noise */
   noise: AudioBuffer,
   into: AudioNode,
   start: number,
   chance: () => number = Math.random,
 ) {
-  const how = score.plays
   const about = (much: number) => 1 + (chance() * 2 - 1) * much
   let mouth = into
   if (how.push) {
@@ -75,28 +81,29 @@ export function perform(
     Float32Array.from([0, ...how.tone]),
   )
   const whole = about(0.015)
-  for (const sung of laidOut(score)) {
-    const { at, long, loud = 1, shape = 'swell', flutter, vibrato } = sung
-    const pitches = pitchesOf(sung)
+  for (const { hz: pitches, at, long, loud, shape, flutter, vibrato } of notes) {
     const from = start + at * about(0.006)
-    const steps = Math.max(8, Math.ceil(long * Math.max(250, 7 * (flutter?.[0] ?? 0))))
+    const steps = Math.max(8, Math.ceil(long * Math.max(250, 7 * (flutter?.hz ?? 0))))
     const tune = whole * about(0.008)
     const drift = chance() * 7
     const strength = loud * about(0.08)
-    const notes = new Float32Array(steps)
+    const tuned = new Float32Array(steps)
     const swells = new Float32Array(steps)
-    const [starts, stops] = how.tongue.map((each) => Math.min(each, long * 0.4)) as [number, number]
+    const [starts, stops] = [how.start, how.stop].map((each) => Math.min(each, long * 0.4)) as [
+      number,
+      number,
+    ]
     for (let i = 0; i < steps; i++) {
       const part = i / (steps - 1)
       const t = part * long
-      const waver = vibrato ? vibrato[1] * Math.sin(2 * Math.PI * vibrato[0] * t) : 0
+      const waver = vibrato ? vibrato.semitones * Math.sin(2 * Math.PI * vibrato.hz * t) : 0
       const unsteady = 0.08 * Math.sin(t * 23 + drift) + 0.06 * Math.sin(t * 41 + drift * 3)
-      notes[i] = pitchAt(pitches, part) * tune * 2 ** ((waver + unsteady) / 12)
+      tuned[i] = pitchAt(pitches, part) * tune * 2 ** ((waver + unsteady) / 12)
       const beat = flutter
-        ? 1 - flutter[1] * (0.5 + 0.5 * Math.cos(2 * Math.PI * flutter[0] * t + Math.PI))
+        ? 1 - flutter.depth * (0.5 + 0.5 * Math.cos(2 * Math.PI * flutter.hz * t + Math.PI))
         : 1
       const edge = Math.min(1, t / starts) * Math.min(1, (long - t) / stops)
-      swells[i] = strength * SHAPES[shape](part) * beat * Math.sin((Math.PI / 2) * edge) ** 2
+      swells[i] = strength * LOUDNESS[shape](part) * beat * Math.sin((Math.PI / 2) * edge) ** 2
     }
     swells[steps - 1] = 0
     const gain = audio.createGain()
@@ -107,7 +114,7 @@ export function perform(
     const { above = 1 } = how
     note.setPeriodicWave(wave)
     note.frequency.setValueCurveAtTime(
-      notes.map((hz) => hz / above),
+      tuned.map((hz) => hz / above),
       from,
       long,
     )
@@ -121,14 +128,14 @@ export function perform(
     const near = audio.createBiquadFilter()
     near.type = 'bandpass'
     near.Q.value = how.around
-    near.frequency.setValueCurveAtTime(notes, from, long)
+    near.frequency.setValueCurveAtTime(tuned, from, long)
     const breath = audio.createGain()
     // A narrow band lets less through, so it needs more
     breath.gain.value =
       how.breath * Math.sqrt((audio.sampleRate / 2) * (how.around / pitchAt(pitches, 0.5)))
     air.connect(near).connect(breath).connect(gain)
     if (how.rough) {
-      const [much, hz] = how.rough
+      const { much, hz } = how.rough
       const steady = audio.createOscillator()
       steady.frequency.value = hz * about(0.1)
       const slow = audio.createBiquadFilter()

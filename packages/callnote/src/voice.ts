@@ -1,45 +1,23 @@
-import { longOf, perform, pitchesOf } from './perform.ts'
+import { laidOut, longOf, perform, type Sung, spread } from './perform.ts'
 import { THROAT_RATE, voice } from './throat.ts'
-import type { Caller, Instrument, Score, Sound, Syllable, Tuned } from './types.ts'
+import type { Caller, Callnote, Instrument, Note, Plain, Throat } from './types.ts'
 
-/** Turns what's written down about a call into something that can be played. */
+/** Turns a Callnote into something that can be played. */
 
-/** The pitch of it on the whole: louder and longer syllables count for more */
-export function middleOf({ phrase }: Score): number {
+/** The pitch of it on the whole: louder and longer notes count for more */
+export function middleOf(notes: Note[]): number {
   let sum = 0
   let all = 0
-  for (const one of phrase) {
-    const pitches = pitchesOf(one)
-    const weight = one.beats * (one.loud ?? 1)
-    sum += (weight * pitches.reduce((total, hz) => total + Math.log2(hz), 0)) / pitches.length
+  for (const { hz, ms, loud = 1, times = 1 } of notes) {
+    const weight = ms * loud * times
+    sum += (weight * hz.reduce((total, each) => total + Math.log2(each), 0)) / hz.length
     all += weight
   }
   return 2 ** (sum / all)
 }
 
-const NOTE = /^([\d-]+):(\d+)\+(\d+)(?:x(\d+))?(?:\*([\d.]+))?(?:~(\d+))?$/
-/**
- * `300-340-320:400+100x2*.5~25` goes through 300, 340 and 320 hertz in 400 milliseconds, then
- * waits 100, and does it twice, half as loud as it can, fluttering 25 times a second.
- */
-export function phraseOf(notes: string): Syllable[] {
-  return notes.split(' ').flatMap((note): Syllable[] => {
-    const [, pitches, long, rest, repeat = 1, loud = 1, flutter] = NOTE.exec(note) ?? []
-    if (!pitches) throw new Error(`${note} isn’t a note`)
-    const pitch = pitches.split('-').map(Number)
-    return Array.from({ length: Number(repeat) }, () => ({
-      pitch,
-      beats: Number(long),
-      rest: Number(rest),
-      loud: Number(loud),
-      shape: Number(long) > 350 ? 'swell' : 'hold',
-      ...(flutter && { flutter: [Number(flutter), 0.85] as [number, number] }),
-    }))
-  })
-}
-
 /** An instrument worked out from how pure and how rough it is, so that no animal needs its own */
-function instrument({ base, pure, rough }: Sound, hz: number): Instrument {
+function instrument({ base, pure, rough }: Plain, hz: number): Instrument {
   const above = base ? Math.max(1, hz / base) : 1
   const wide = 0.16 + (1 - pure) * 1.15
   const many = base ? Math.min(28, Math.max(2, Math.floor((10_000 * above) / hz))) : 1
@@ -53,43 +31,39 @@ function instrument({ base, pure, rough }: Sound, hz: number): Instrument {
     above,
     breath: base ? 0.03 + 0.42 * (1 - pure) ** 2 : 0.9,
     around: base ? 1.2 + 4 * pure : 1 + 6 * pure,
-    ...(rough > 0.08 && { rough: [rough * 0.85, hz < 700 ? 34 : 72] as [number, number] }),
+    ...(rough > 0.08 && { rough: { much: rough * 0.85, hz: hz < 700 ? 34 : 72 } }),
     ...(rough > 0.5 && { push: 1 + rough }),
-    tongue: [0.008 + 0.02 * pure, 0.02 + 0.035 * pure],
+    start: 0.008 + 0.02 * pure,
+    stop: 0.02 + 0.035 * pure,
   }
 }
 
 /** The same animal mixing up its notes, as thrushes and warblers do, so it's never the same twice */
-function mixed(score: Score, chance: () => number): Score {
-  const { phrase, times = 1, gap = 0 } = score
-  const song = Array.from({ length: times }, () => {
-    const round = [...phrase]
+function mixed({ notes, times = 1, rest = 0 }: Callnote, chance: () => number): Note[] {
+  const all = spread(notes)
+  return Array.from({ length: times }, () => {
+    const round = [...all]
     for (let i = round.length - 1; i > 0; i--) {
       const other = Math.floor(chance() * (i + 1))
-      ;[round[i], round[other]] = [round[other] as Syllable, round[i] as Syllable]
+      ;[round[i], round[other]] = [round[other] as Note, round[i] as Note]
     }
     return round.map((one, i) => {
       const by = 1 + (chance() - 0.5) * 0.24
-      const rest = (one.rest ?? 0) + (i === round.length - 1 ? gap : 0)
-      return { ...one, rest, pitch: pitchesOf(one).map((hz) => hz * by) }
+      const gap = (one.gap ?? 0) + (i === round.length - 1 ? rest : 0)
+      return { ...one, gap, hz: one.hz.map((hz) => hz * by) }
     })
-  })
-  return { ...score, phrase: song.flat(), times: 1, gap: 0 }
+  }).flat()
 }
 
-/** What an animal plays, if it makes a sound. It's different each time if it mixes up its notes. */
-export function scoreOf({ sound, tuned }: Caller, chance = Math.random): Tuned | undefined {
-  if (tuned || !sound) return tuned
-  const score: Score = {
-    plays: { tone: [1], breath: 0, around: 1, tongue: [0.01, 0.01] },
-    // So that a beat is a millisecond
-    tempo: 60_000,
-    times: sound.times,
-    gap: sound.rest,
-    phrase: phraseOf(sound.notes),
+/** What sings a call, and each note it sings */
+export type Ready = { voice: Instrument | Throat; sung: Sung[] }
+/** It's different each time if it mixes up its notes. */
+export function ready(call: Callnote, chance: () => number = Math.random): Ready {
+  const { voice, notes, varies } = call
+  return {
+    voice: 'base' in voice ? instrument(voice, middleOf(notes)) : voice,
+    sung: laidOut(varies ? { callnote: 1, notes: mixed(call, chance) } : call),
   }
-  score.plays = instrument(sound, middleOf(score))
-  return { score: sound.varies ? mixed(score, chance) : score }
 }
 
 const RATE = 32_000
@@ -141,9 +115,10 @@ function level(buffer: AudioBuffer): Take {
 
 let white: AudioBuffer | undefined
 /** Work a call out before it's played, which is far less work for a phone than doing it live. */
-export async function take({ score, throat }: Tuned): Promise<Take> {
-  if (throat) {
-    const sums = voice(score, throat)
+export async function take(call: Callnote): Promise<Take> {
+  const { voice: how, sung } = ready(call)
+  if ('mouths' in how) {
+    const sums = voice(sung, how)
     for (;;) {
       const until = performance.now() + 4
       while (performance.now() < until) {
@@ -156,13 +131,13 @@ export async function take({ score, throat }: Tuned): Promise<Take> {
       await new Promise((go) => setTimeout(go, 12))
     }
   }
-  const audio = new OfflineAudioContext(1, Math.ceil((longOf(score) + 0.3) * RATE), RATE)
+  const audio = new OfflineAudioContext(1, Math.ceil((longOf(sung) + 0.3) * RATE), RATE)
   if (!white) {
     white = new AudioBuffer({ length: RATE * 2, sampleRate: RATE })
     const data = white.getChannelData(0)
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
   }
-  perform(audio, score, white, audio.destination, 0.05)
+  perform(audio, how, sung, white, audio.destination, 0.05)
   return level(await audio.startRendering())
 }
 
@@ -178,7 +153,7 @@ export class Voices {
 
   /** One that's ready, if there is one yet */
   get(animal: Caller): Take | undefined {
-    const { id, sound } = animal
+    const { id, call } = animal
     const mine = this.kept.get(id) ?? { takes: [], making: false }
     // Last asked for, last to go
     this.kept.delete(id)
@@ -188,20 +163,19 @@ export class Voices {
       this.kept.delete(old)
     }
     const { takes } = mine
-    if (takes.length < (sound?.varies ? TAKES : 1) && !mine.making) void this.make(animal, mine)
+    if (takes.length < (call?.varies ? TAKES : 1) && !mine.making) void this.make(animal, mine)
     return takes[Math.floor(Math.random() * takes.length)]
   }
 
-  private async make(animal: Caller, mine: Kept) {
-    const score = scoreOf(animal)
-    if (!score) return
+  private async make({ id, call }: Caller, mine: Kept) {
+    if (!call) return
     mine.making = true
     try {
-      mine.takes.push(await take(score))
+      mine.takes.push(await take(call))
       mine.making = false
     } catch (error) {
       // A browser that can't do it goes without, and isn't asked again
-      console.warn(`No sound for ${animal.id}`, error)
+      console.warn(`No sound for ${id}`, error)
     }
   }
 }

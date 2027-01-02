@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import type { Instrument, Sound, Syllable, Tuned } from '@far-afield/callnote/types'
+import { hertz } from '@far-afield/callnote/notes'
+import type { Callnote, Instrument, Note, Throat } from '@far-afield/callnote/types'
 import { parseCsv } from './csv.ts'
 import { createDatabase } from './database.ts'
 import type {
@@ -386,7 +387,7 @@ export const plantLooks = (seeds: Seeds) => looksOf(seeds.plantLooks, seeds.plan
 /** The wild animals of one place, with what the big list says about each. */
 function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
   const all = new Map(seeds.animals.map((animal) => [animal.id, animal]))
-  const sounds = soundsOf(seeds)
+  const far = new Map(seeds.sounds.map((row) => [row.id, Number(row.far)]))
   const calls = callsOf(seeds)
   const lands = linksOf(seeds.wildLand, 'land', 'animal', 'place')
   const homes = linksOf(seeds.wildHomes, 'home', 'animal', 'place')
@@ -398,8 +399,8 @@ function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
     .map((row) => {
       const animal = all.get(row.id)
       if (!animal) throw new Error(`${row.id} isn't in animals.csv`)
-      const sound = sounds.get(row.id)
-      const tuned = calls.get(row.id)
+      const call = calls.get(row.id)
+      const carries = far.get(row.id)
       return {
         id: row.id ?? '',
         place,
@@ -421,39 +422,40 @@ function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
         maps: maps(row.id, place).map(
           ({ map, nation, town, lives }) => `${lives === 'no' ? '-' : ''}${map || nation || town}`,
         ),
-        ...(sound && { sound }),
-        ...(tuned && { tuned }),
+        ...(call && { call }),
+        ...(carries && { far: carries }),
       }
     })
 }
 
-/** What each animal sounds like, with its notes as the game reads them: `300-340:400+100x2*0.5~25` */
-export function soundsOf(seeds: Seeds): Map<string | undefined, Sound> {
+/** What each animal sounds like. One that's been tuned by ear wins over a description */
+export const callsOf = (seeds: Seeds): Map<string | undefined, Callnote> =>
+  new Map([...describedOf(seeds), ...tunedOf(seeds)])
+
+function describedOf(seeds: Seeds): [string | undefined, Callnote][] {
   const notes = rowsBy(seeds.soundNotes, 'animal')
-  return new Map(
-    seeds.sounds.map((row) => [
-      row.id,
-      {
-        notes: notes(row.id)
-          .map(
-            ({ pitches, ms, gap, times, loud, flutter }) =>
-              `${pitches}:${ms}+${gap}${times && `x${times}`}${loud && `*${loud}`}${flutter && `~${flutter}`}`,
-          )
-          .join(' '),
-        base: Number(row.base),
-        times: Number(row.times),
-        rest: Number(row.rest),
-        pure: Number(row.pure),
-        rough: Number(row.rough),
-        ...(row.varies && { varies: true }),
-        ...(row.far && { far: Number(row.far) }),
-      },
-    ]),
-  )
+  return seeds.sounds.map((row) => [
+    row.id,
+    {
+      callnote: 1,
+      voice: { base: Number(row.base), pure: Number(row.pure), rough: Number(row.rough) },
+      notes: notes(row.id).map(({ pitches = '', ms, gap, times, loud, flutter }) => ({
+        hz: pitches.split('-').map(Number),
+        ms: Number(ms),
+        ...(Number(gap) && { gap: Number(gap) }),
+        ...(times && { times: Number(times) }),
+        ...(loud && { loud: Number(loud) }),
+        ...(flutter && { flutter: { hz: Number(flutter), depth: 0.85 } }),
+      })),
+      times: Number(row.times),
+      rest: Number(row.rest),
+      ...(row.varies && { varies: true }),
+    },
+  ])
 }
 
-/** The calls that were tuned by ear, by their animals */
-export function callsOf(seeds: Seeds): Map<string | undefined, Tuned> {
+/** These are written in notes and beats, and played on an instrument or a throat of their own */
+function tunedOf(seeds: Seeds): [string | undefined, Callnote][] {
   const [tones, notes, tears, mouths] = [
     rowsBy(seeds.instrumentTones, 'instrument'),
     rowsBy(seeds.callNotes, 'animal'),
@@ -467,14 +469,15 @@ export function callsOf(seeds: Seeds): Map<string | undefined, Tuned> {
         tone: tones(row.id).map(({ loud }) => Number(loud)),
         breath: Number(row.breath),
         around: Number(row.around),
-        ...(row.rough && { rough: [Number(row.rough), Number(row.rough_hz)] }),
+        ...(row.rough && { rough: { much: Number(row.rough), hz: Number(row.rough_hz) } }),
         ...(row.push && { push: Number(row.push) }),
-        tongue: [Number(row.start), Number(row.stop)],
+        start: Number(row.start),
+        stop: Number(row.stop),
       },
     ]),
   )
   const throats = new Map(
-    seeds.throats.map(({ animal, ...row }) => {
+    seeds.throats.map(({ animal, ...row }): [string | undefined, Throat] => {
       const open: number[][] = []
       for (const { syllable, open: wide } of mouths(animal)) {
         const i = Number(syllable) - 1
@@ -493,29 +496,30 @@ export function callsOf(seeds: Seeds): Map<string | undefined, Tuned> {
       return [animal, throat]
     }),
   )
-  return new Map(
-    seeds.calls.map(({ animal, instrument = '', tempo, times, gap }) => {
-      const plays = instruments.get(instrument) as Instrument
-      const throat = throats.get(animal)
-      const score = {
-        plays,
-        tempo: Number(tempo),
+  return seeds.calls.map(({ animal, instrument = '', tempo, times, gap }) => {
+    const beat = 60_000 / Number(tempo)
+    return [
+      animal,
+      {
+        callnote: 1,
+        voice: throats.get(animal) ?? (instruments.get(instrument) as Instrument),
+        notes: notes(animal).map((row) => noteOf(row, beat)),
         ...(times && { times: Number(times) }),
-        ...(gap && { gap: Number(gap) }),
-        phrase: notes(animal).map(syllableOf),
-      }
-      return [animal, { score, ...(throat && { throat }) }]
-    }),
-  )
+        ...(gap && { rest: Number(gap) * beat }),
+      },
+    ]
+  })
 }
-const syllableOf = (row: Record<string, string>): Syllable => ({
-  pitch: row.pitches ?? '',
-  beats: Number(row.beats),
-  ...(row.rest && { rest: Number(row.rest) }),
+const noteOf = (row: Record<string, string>, beat: number): Note => ({
+  hz: (row.pitches ?? '').split(' ').map(hertz),
+  ms: Number(row.beats) * beat,
+  ...(row.rest && { gap: Number(row.rest) * beat }),
   ...(row.loud && { loud: Number(row.loud) }),
-  ...(row.shape && { shape: row.shape as NonNullable<Syllable['shape']> }),
-  ...(row.flutter && { flutter: [Number(row.flutter), Number(row.flutter_depth)] }),
-  ...(row.vibrato && { vibrato: [Number(row.vibrato), Number(row.vibrato_semitones)] }),
+  shape: (row.shape || 'swell') as NonNullable<Note['shape']>,
+  ...(row.flutter && { flutter: { hz: Number(row.flutter), depth: Number(row.flutter_depth) } }),
+  ...(row.vibrato && {
+    vibrato: { hz: Number(row.vibrato), semitones: Number(row.vibrato_semitones) },
+  }),
 })
 
 const viewOf = (row: Record<string, string>, animals: Record<string, string>[]): ViewSeed => ({

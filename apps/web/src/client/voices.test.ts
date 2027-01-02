@@ -1,76 +1,66 @@
-import { longOf, pitchesOf } from '@far-afield/callnote/perform'
+import { longOf } from '@far-afield/callnote/perform'
+import { problems } from '@far-afield/callnote/problems'
 import { THROAT_RATE, voice } from '@far-afield/callnote/throat'
-import { middleOf, phraseOf, scoreOf } from '@far-afield/callnote/voice'
+import { middleOf, ready } from '@far-afield/callnote/voice'
 import { isSong } from '@far-afield/game/spots'
-import { callsOf, gameData, readSeeds, soundsOf } from '@far-afield/world-data/read'
+import { callsOf, gameData, readSeeds } from '@far-afield/world-data/read'
 import { expect, test } from 'vitest'
 
 const seeds = readSeeds()
 const { places } = gameData(seeds)
 const animals = Object.values(places).flatMap(({ animals }) => animals)
+const callOf = (id: string) => {
+  const call = animals.find((each) => each.id === id)?.call
+  if (!call) throw new Error(`No ${id}`)
+  return call
+}
 
-test('everything in sounds.csv can be played', () => {
-  const sounds = soundsOf(seeds)
-  expect(sounds.size).toBeGreaterThan(1300)
-  for (const [id, { notes }] of sounds) {
-    const syllables = phraseOf(notes)
-    expect(syllables.length, id).toBeGreaterThan(0)
-    for (const hz of syllables.flatMap(pitchesOf)) {
-      expect(hz, id).toBeGreaterThan(10)
-      expect(hz, id).toBeLessThan(14_001)
-    }
-  }
+test('every call in the world data is a Callnote', () => {
+  const calls = callsOf(seeds)
+  expect(calls.size).toBeGreaterThan(1300)
+  for (const [id, call] of calls) expect(problems(call), id).toEqual([])
 })
 
-test('every call that’s been tuned by ear can be played', () => {
+test('a call that’s been tuned by ear wins over a description', () => {
   const calls = callsOf(seeds)
-  expect(calls.size).toBe(seeds.calls.length)
-  for (const [id, { score, throat }] of calls) {
-    expect(score.phrase.length, id).toBeGreaterThan(0)
-    expect(score.plays.tone.length, id).toBeGreaterThan(0)
-    for (const hz of score.phrase.flatMap(pitchesOf)) expect(hz, id).toBeGreaterThan(10)
-    if (throat) expect(throat.mouths.length * throat.tear.length, id).toBeGreaterThan(0)
-  }
+  for (const { animal } of seeds.calls)
+    expect(calls.get(animal)?.voice, animal).not.toHaveProperty('base')
 })
 
 test('every animal’s call is a sensible length, however it mixes its notes', () => {
-  for (const animal of animals) {
-    const made = scoreOf(animal)
-    if (!made) continue
-    const long = longOf(made.score)
-    expect(long, animal.id).toBeGreaterThan(0.1)
-    expect(long, animal.id).toBeLessThan(26)
+  for (const { id, call } of animals) {
+    if (!call) continue
+    const long = longOf(ready(call).sung)
+    expect(long, id).toBeGreaterThan(0.1)
+    expect(long, id).toBeLessThan(26)
   }
 })
 
 test('every bird that gives itself away by singing has a song, and no two are the same', () => {
   const singers = animals.filter(({ home }) => home.some((kind) => isSong(kind as never)))
   const songs = new Map<string, string>()
-  for (const animal of singers) {
-    expect(scoreOf(animal), animal.id).toBeDefined()
-    const { notes = '' } = animal.sound ?? {}
-    expect(songs.get(notes) ?? animal.id, notes).toBe(animal.id)
-    songs.set(notes, animal.id)
+  for (const { id, call } of singers) {
+    expect(call, id).toBeDefined()
+    const notes = JSON.stringify(call?.notes)
+    expect(songs.get(notes) ?? id, notes).toBe(id)
+    songs.set(notes, id)
   }
   expect(songs.size).toBeGreaterThan(150)
 })
 
 test('a thrush never sings the same thing twice, and a pigeon always does', () => {
-  const song = (id: string) => {
-    const animal = animals.find((each) => each.id === id)
-    if (!animal) throw new Error(`No ${id}`)
-    return JSON.stringify(scoreOf(animal))
-  }
+  const song = (id: string) => JSON.stringify(ready(callOf(id)))
   expect(song('song-thrush')).not.toBe(song('song-thrush'))
   expect(song('common-wood-pigeon')).toBe(song('common-wood-pigeon'))
 })
 
 test('a lion’s roar is low, and never distorts', () => {
-  const { score, throat } = animals.find(({ id }) => id === 'lion')?.tuned ?? {}
-  if (!score || !throat) throw new Error('No lion')
-  expect(middleOf(score)).toBeLessThan(200)
+  const lion = callOf('lion')
+  expect(middleOf(lion.notes)).toBeLessThan(200)
   // One roar is enough to tell
-  const sums = voice({ ...score, phrase: score.phrase.slice(1, 2) }, throat, () => 0.5)
+  const { voice: throat, sung } = ready({ ...lion, notes: lion.notes.slice(1, 2) })
+  if (!('mouths' in throat)) throw new Error('No throat')
+  const sums = voice(sung, throat, () => 0.5)
   let step = sums.next()
   while (!step.done) step = sums.next()
   const peak = step.value.reduce((most, n) => Math.max(most, Math.abs(n)), 0)

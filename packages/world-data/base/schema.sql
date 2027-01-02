@@ -786,7 +786,7 @@ CREATE TABLE call_notes (
   CHECK ((vibrato IS NULL) = (vibrato_semitones IS NULL))
 ) STRICT;
 
--- For a voice too rough for an instrument. What each column does is in `Throat` in types.ts
+-- For a voice too rough for an instrument. What each column does is in callnote/FORMAT.md
 CREATE TABLE throats (
   animal TEXT PRIMARY KEY REFERENCES calls,
   -- From the vocal folds to the lips, in centimetres
