@@ -767,6 +767,19 @@ CREATE TABLE wild_maps (
 ) STRICT;
 CREATE UNIQUE INDEX wild_maps_once ON wild_maps (animal, place, coalesce(map, nation, town));
 
+-- Pictures of things to own, each in a square 64 across
+CREATE TABLE pictures (
+  id TEXT PRIMARY KEY
+) STRICT;
+
+-- What each way of travelling looks like on the map of a journey
+CREATE TABLE vehicles (
+  way TEXT PRIMARY KEY CHECK (way IN ('flight', 'train', 'road', 'ferry')),
+  picture TEXT NOT NULL REFERENCES pictures,
+  -- One seen from above turns to where it's going, and one seen from the side only turns round
+  faces TEXT NOT NULL CHECK (faces IN ('up', 'right'))
+) STRICT;
+
 CREATE TABLE routes (
   id TEXT PRIMARY KEY,
   "from" TEXT NOT NULL REFERENCES towns,
@@ -780,6 +793,8 @@ CREATE TABLE route_stops (
   route TEXT NOT NULL REFERENCES routes,
   n INTEGER NOT NULL CHECK (n > 0),
   town TEXT NOT NULL REFERENCES towns,
+  -- How they go on from there, if it isn't the way they came
+  onward TEXT REFERENCES vehicles,
   PRIMARY KEY (route, n),
   UNIQUE (route, town)
 ) STRICT;
@@ -847,11 +862,6 @@ CREATE TABLE plant_spots (
   plant TEXT NOT NULL REFERENCES plants,
   spot TEXT NOT NULL CHECK (spot IN ('wild', 'town', 'water', 'clump', 'shore', 'floating')),
   PRIMARY KEY (plant, spot)
-) STRICT;
-
--- Pictures of things to own, each in a square 64 across
-CREATE TABLE pictures (
-  id TEXT PRIMARY KEY
 ) STRICT;
 
 -- The shapes in a picture, from the back to the front. A colour is written out, or it's the name of

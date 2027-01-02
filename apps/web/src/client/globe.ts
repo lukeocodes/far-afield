@@ -19,6 +19,8 @@ export class GlobeView {
   chosen: string | undefined
   /** Where they've been, once they're playing */
   travels: Travels | undefined
+  /** The maps in some countries, to draw in place of their outlines. They're sharper up close */
+  closer: Record<string, Shape[]> = {}
   private readonly surface: Surface
   private readonly world: Omit<WorldFile, 'outline'>
   private readonly shapes: Shape[]
@@ -59,7 +61,8 @@ export class GlobeView {
       const place = this.places.get(shape.id)
       context.beginPath()
       let seen = false
-      for (const ring of shape.rings) seen = globe.trace(context, ring) || seen
+      for (const { rings } of this.closer[shape.id] ?? [shape])
+        for (const ring of rings) seen = globe.trace(context, ring) || seen
       if (!seen) continue
       const chosen = shape.id === this.chosen
       context.fillStyle = colours[place?.open ? 'open' : chosen ? 'chosen' : 'locked']
