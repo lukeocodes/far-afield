@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@far-afield/api-spec": "workspace:*",
+    "@far-afield/callnote": "workspace:*",
     "@far-afield/drawing": "workspace:*",
     "@far-afield/game": "workspace:*",
     "@far-afield/life": "workspace:*",

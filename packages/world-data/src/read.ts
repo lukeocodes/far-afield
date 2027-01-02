@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs'
+import type { Instrument, Sound, Syllable, Tuned } from '@far-afield/callnote/types'
 import { parseCsv } from './csv.ts'
 import { createDatabase } from './database.ts'
 import type {
@@ -6,7 +7,6 @@ import type {
   Article,
   GameData,
   Growth,
-  Instrument,
   Landmark,
   Landscape,
   MapSeed,
@@ -20,13 +20,10 @@ import type {
   SeaSeed,
   Shape,
   Side,
-  SoundSeed,
-  Syllable,
   Topology,
   TownLook,
   TownSeed,
   Tradition,
-  Tuned,
   ViewSeed,
   Wall,
   Words,
@@ -431,7 +428,7 @@ function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
 }
 
 /** What each animal sounds like, with its notes as the game reads them: `300-340:400+100x2*0.5~25` */
-export function soundsOf(seeds: Seeds): Map<string | undefined, SoundSeed> {
+export function soundsOf(seeds: Seeds): Map<string | undefined, Sound> {
   const notes = rowsBy(seeds.soundNotes, 'animal')
   return new Map(
     seeds.sounds.map((row) => [

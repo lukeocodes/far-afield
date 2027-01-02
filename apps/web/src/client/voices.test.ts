@@ -1,28 +1,13 @@
+import { longOf, pitchesOf } from '@far-afield/callnote/perform'
+import { THROAT_RATE, voice } from '@far-afield/callnote/throat'
+import { middleOf, phraseOf, scoreOf } from '@far-afield/callnote/voice'
 import { isSong } from '@far-afield/game/spots'
 import { callsOf, gameData, readSeeds, soundsOf } from '@far-afield/world-data/read'
 import { expect, test } from 'vitest'
-import { longOf, pitchesOf } from './perform.ts'
-import { THROAT_RATE, voice } from './throat.ts'
-import { middleOf, phraseOf, scoreOf } from './voice.ts'
 
 const seeds = readSeeds()
 const { places } = gameData(seeds)
 const animals = Object.values(places).flatMap(({ animals }) => animals)
-
-test('notes turn into syllables', () => {
-  expect(phraseOf('300-340:400+100x2*.5~25 90:50+0')).toEqual([
-    ...Array.from({ length: 2 }, () => ({
-      pitch: [300, 340],
-      beats: 400,
-      rest: 100,
-      loud: 0.5,
-      shape: 'swell',
-      flutter: [25, 0.85],
-    })),
-    { pitch: [90], beats: 50, rest: 0, loud: 1, shape: 'hold' },
-  ])
-  expect(() => phraseOf('300:400')).toThrow('isn’t a note')
-})
 
 test('everything in sounds.csv can be played', () => {
   const sounds = soundsOf(seeds)

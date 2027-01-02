@@ -1,17 +1,8 @@
-import type {
-  AnimalSeed,
-  Instrument,
-  Score,
-  SoundSeed,
-  Syllable,
-  Tuned,
-} from '@far-afield/world-data/types'
 import { longOf, perform, pitchesOf } from './perform.ts'
 import { THROAT_RATE, voice } from './throat.ts'
+import type { Caller, Instrument, Score, Sound, Syllable, Tuned } from './types.ts'
 
-/** Turns what the world data says about an animal into something that can be played. */
-
-export type Vocal = Pick<AnimalSeed, 'id' | 'sound' | 'tuned'>
+/** Turns what's written down about a call into something that can be played. */
 
 /** The pitch of it on the whole: louder and longer syllables count for more */
 export function middleOf({ phrase }: Score): number {
@@ -48,7 +39,7 @@ export function phraseOf(notes: string): Syllable[] {
 }
 
 /** An instrument worked out from how pure and how rough it is, so that no animal needs its own */
-function instrument({ base, pure, rough }: SoundSeed, hz: number): Instrument {
+function instrument({ base, pure, rough }: Sound, hz: number): Instrument {
   const above = base ? Math.max(1, hz / base) : 1
   const wide = 0.16 + (1 - pure) * 1.15
   const many = base ? Math.min(28, Math.max(2, Math.floor((10_000 * above) / hz))) : 1
@@ -87,7 +78,7 @@ function mixed(score: Score, chance: () => number): Score {
 }
 
 /** What an animal plays, if it makes a sound. It's different each time if it mixes up its notes. */
-export function scoreOf({ sound, tuned }: Vocal, chance = Math.random): Tuned | undefined {
+export function scoreOf({ sound, tuned }: Caller, chance = Math.random): Tuned | undefined {
   if (tuned || !sound) return tuned
   const score: Score = {
     plays: { tone: [1], breath: 0, around: 1, tongue: [0.01, 0.01] },
@@ -186,7 +177,7 @@ export class Voices {
   private kept = new Map<string, Kept>()
 
   /** One that's ready, if there is one yet */
-  get(animal: Vocal): Take | undefined {
+  get(animal: Caller): Take | undefined {
     const { id, sound } = animal
     const mine = this.kept.get(id) ?? { takes: [], making: false }
     // Last asked for, last to go
@@ -201,7 +192,7 @@ export class Voices {
     return takes[Math.floor(Math.random() * takes.length)]
   }
 
-  private async make(animal: Vocal, mine: Kept) {
+  private async make(animal: Caller, mine: Kept) {
     const score = scoreOf(animal)
     if (!score) return
     mine.making = true
