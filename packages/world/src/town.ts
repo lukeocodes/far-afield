@@ -1,4 +1,4 @@
-import type { Plan, PlantSeed, TownSeed } from '@far-afield/world-data/types'
+import type { Landmark, Plan, PlantSeed, TownSeed } from '@far-afield/world-data/types'
 import { type Land, SHRUB, type Thing, TILE } from './land.ts'
 import { firstPlan } from './plans.ts'
 import { growingOn, lowOn } from './plants.ts'
@@ -8,13 +8,9 @@ import { hashOf, noise, roll } from './random.ts'
 export const BUILT = 0.8
 
 type Building = {
-  /** How wide it's drawn, and how far along its door is. Landmarks have no door */
+  /** How wide it's drawn, and how far along its door is */
   wide: number
   door?: number
-  /** How high it's drawn, roof and all, if it isn't an ordinary building */
-  high?: number
-  /** People walk under it, and only its feet stand in the way */
-  arch?: true
 }
 export const BUILDINGS: Record<string, Building> = {
   picture: { wide: 310, door: 233 },
@@ -27,21 +23,15 @@ export const BUILDINGS: Record<string, Building> = {
   airport: { wide: 360, door: 180 },
   harbour: { wide: 270, door: 196 },
   house: { wide: 200 },
-  // Landmarks
-  'clock-tower': { wide: 440, high: 600 },
-  'castle-rock': { wide: 600, high: 430 },
-  broch: { wide: 360, high: 230 },
-  'castle-keep': { wide: 600, high: 420 },
-  cranes: { wide: 560, high: 440 },
-  'round-tower': { wide: 480, high: 600 },
-  tusks: { wide: 430, high: 360, arch: true },
 }
 
 /** How high a landmark is as it's drawn, and half how wide. Nothing else counts as one */
-export function landmarkSize(thing?: Pick<Thing, 'kind' | 'scale'>): [high: number, half: number] {
-  const { high = 0, wide = 0 } = BUILDINGS[thing?.kind ?? ''] ?? {}
-  return high && thing ? [(high * thing.scale) / 100, (wide * thing.scale) / 200] : [270, 0]
-}
+export const landmarkSize = (
+  thing?: Pick<Thing, 'landmark' | 'scale'>,
+): [high: number, half: number] =>
+  thing?.landmark
+    ? [(thing.landmark.high * thing.scale) / 100, (thing.landmark.wide * thing.scale) / 200]
+    : [270, 0]
 
 type Around = {
   sea: string
@@ -53,12 +43,14 @@ type Around = {
   plants: PlantSeed[]
   /** Its own plan. Without one it's as every town was at first */
   plan?: Plan
+  /** The landmarks that plans can name */
+  landmarks: Record<string, Landmark>
 }
 
 /** Lay out a town from its plan, and let things grow in what's left. */
 export function growTown(
   town: Pick<TownSeed, 'id'>,
-  { sea, trains, port, wild, biome, plants, plan: own }: Around,
+  { sea, trains, port, wild, biome, plants, plan: own, landmarks }: Around,
 ): Land {
   const plan = own ?? firstPlan(sea, port, trains)
   const { size } = plan
@@ -117,10 +109,11 @@ export function growTown(
   }
 
   const build = (id: string, tile: number, row: number) => {
-    const building = BUILDINGS[id]
+    const landmark = landmarks[id]
+    const building: Building | undefined = BUILDINGS[id] ?? landmark
     // There's a place kept for a shop that hasn't been built yet
     if (!building) return
-    const { wide, door, arch } = building
+    const { wide, door } = building
     const left = tile * TILE
     const foot = (row + 1) * TILE - 4
     things.push({
@@ -129,13 +122,14 @@ export function growTown(
       x: left + (wide * BUILT) / 2,
       y: foot,
       scale: BUILT * 100,
+      ...(landmark && { landmark }),
     })
     const last = Math.ceil((left + wide * BUILT) / TILE) - 1
-    if (arch) solid[row * size + tile] = solid[row * size + last] = 1
+    if (landmark?.arch) solid[row * size + tile] = solid[row * size + last] = 1
     else
       for (let y = row - 3; y <= row; y++)
         for (let x = tile; x <= last; x++) solid[y * size + x] = 1
-    if (!door && id !== 'house') showOff(tile, last, row)
+    if (landmark) showOff(tile, last, row)
     // Nobody can go into a house but their own
     if (door) doors.push({ id, x: left + door * BUILT, y: foot + 14 })
   }

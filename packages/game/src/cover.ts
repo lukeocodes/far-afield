@@ -19,14 +19,14 @@ const BLOCKS: Record<string, [number, number]> = {
   bench: [54, 46],
   planter: [44, 62],
 }
-type Cover = Pick<Thing, 'kind' | 'x' | 'y' | 'scale' | 'plant'>
+type Cover = Pick<Thing, 'kind' | 'x' | 'y' | 'scale' | 'plant' | 'landmark'>
 /** How high buildings are drawn, roofs and all. Landmarks say how high they are */
 const ROOF = 300
 /** What a building hides. Nothing's hidden by an arch, which people walk through */
-function blockOf(kind: string): readonly [number, number] | undefined {
+function blockOf({ kind, landmark }: Cover): readonly [number, number] | undefined {
+  if (landmark) return [landmark.arch ? 0 : landmark.wide / 2, landmark.high]
   const building = BUILDINGS[kind]
-  if (!building) return BLOCKS[kind]
-  return [building.arch ? 0 : building.wide / 2, building.high ?? ROOF]
+  return building ? [building.wide / 2, ROOF] : BLOCKS[kind]
 }
 
 /** Someone this far to the side of a thing is still under it, or behind it */
@@ -42,7 +42,7 @@ export function isOver(thing: Cover, me: { x: number; y: number }, beside = BESI
   const below = thing.y - me.y
   if (below <= 0) return false
   const k = thing.scale / 100
-  const block = blockOf(thing.kind)
+  const block = blockOf(thing)
   if (block)
     return (
       Math.abs(me.x - thing.x) < block[0] * k + beside && below < block[1] * k + beside - BESIDE
@@ -55,7 +55,7 @@ export function isOver(thing: Cover, me: { x: number; y: number }, beside = BESI
 
 /** Whether a thing is in front of a point on something that stands at `foot`. */
 export function hides(thing: Thing, x: number, y: number, foot: number): boolean {
-  const block = blockOf(thing.kind)
+  const block = blockOf(thing)
   if (thing.y <= foot + (block ? 0 : 2)) return false
   if (block) {
     const k = thing.scale / 100

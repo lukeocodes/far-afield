@@ -11,7 +11,7 @@ import { button, count, el } from '@far-afield/ui/dom'
 import { hoursUntil, lightAt, type Moment, momentAt } from '@far-afield/world/clock'
 import { blocked, type Land, TILE, underfoot } from '@far-afield/world/land'
 import type { Season } from '@far-afield/world/season'
-import { BUILDINGS, landmarkSize } from '@far-afield/world/town'
+import { landmarkSize } from '@far-afield/world/town'
 import { flashAt, type Weather, weatherAt, weatherWords } from '@far-afield/world/weather'
 import type { Side } from '@far-afield/world-data/types'
 import { type Caller, callers } from './calls.ts'
@@ -889,7 +889,7 @@ export class Game {
             words: 'Take the bus',
             act: () => this.panels.openBus(),
           })
-        else if (BUILDINGS[thing.kind]?.high) {
+        else if (thing.landmark) {
           const { landmark = 'this place' } = context.guide.towns.get(where.id) ?? {}
           add(thing, thing.kind, size, {
             reach: landmarkSize(thing)[1] + 110,
@@ -1460,7 +1460,7 @@ export class Game {
     }
     const [town] = where.kind === 'map' ? context.guide.townsOn(where.id) : []
     if (town) label(town.name, land.start.x + 76, land.start.y - 128)
-    const famous = land.things.find(({ kind }) => BUILDINGS[kind]?.high)
+    const famous = land.things.find(({ landmark }) => landmark)
     const landmark = context.guide.towns.get(where.id)?.landmark
     if (famous && landmark) label(landmark, famous.x, famous.y - landmarkSize(famous)[0] * 0.55)
     // Shops have signs, and a home looks like any other house

@@ -41,6 +41,20 @@ export type Plan = {
   start: [x: number, y: number]
 }
 
+/** A shape in a drawing, as `Mark` in the drawing package has it */
+export type Shape =
+  | { fill: string; d: string; alpha?: number }
+  | { stroke: string; d: string; width: number; alpha?: number }
+  | { fill: string; shade: string; body: string[]; dx: number; dy: number }
+/** What a town's famous for. It stands on 0, and it's drawn from its left edge */
+export type Landmark = {
+  wide: number
+  high: number
+  /** People walk under it, and only its feet stand in the way */
+  arch?: true
+  marks: Shape[]
+}
+
 export type TownSeed = {
   id: string
   map: string
@@ -205,6 +219,8 @@ export type WorldFile = {
   towns: TownSeed[]
   /** The streets of towns, by the names of their plans */
   plans: Record<string, Plan>
+  /** Each landmark, by its name in those plans */
+  landmarks: Record<string, Landmark>
   routes: RouteSeed[]
   seas: SeaSeed[]
   views: ViewSeed[]

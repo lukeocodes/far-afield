@@ -1,3 +1,4 @@
+import type { Thing } from '@far-afield/world/land'
 import { BUILDINGS } from '@far-afield/world/town'
 import {
   awning,
@@ -14,7 +15,6 @@ import {
   small,
   text,
 } from './built.ts'
-import { LANDMARKS } from './landmarks.ts'
 import { fence, localTo, STREETS } from './local.ts'
 import { fill, line, type Mark } from './pen.ts'
 
@@ -405,12 +405,19 @@ const STREET: Record<string, (look: number) => Mark[]> = {
   ],
 }
 
+type Landmark = NonNullable<Thing['landmark']>
+/** A landmark, centred like everything else */
+export const drawLandmark = ({ wide, marks }: Landmark): Mark[] => [put(marks, -wide / 2, 0)]
+/** How far a landmark reaches from its foot: left, up, right and down */
+export const landmarkReach = ({ wide, high }: Landmark): [number, number, number, number] => {
+  const half = wide / 2 + 16
+  return [half, high + 20, half, 10]
+}
+
 /** Something in a town, as it's drawn in the town with that plan. Without one it's as they all were at first */
 export function townThing(kind: string, look: number, town?: string): Mark[] | undefined {
   const local = localTo(town)
   const centred = (marks: Mark[]) => [put(marks, -(BUILDINGS[kind]?.wide ?? 0) / 2, 0)]
-  const landmark = LANDMARKS[kind]
-  if (landmark) return centred(landmark())
   if (kind === 'house' && local) return centred(local.house(look))
   const front = FRONTS[kind]
   if (front) return centred(front(look, local))
@@ -435,9 +442,6 @@ export const TOWN_REACH: Record<string, [number, number, number, number]> = {
   airport: wide('airport', 310),
   harbour: wide('harbour', 310),
   house: wide('house', 320),
-  ...Object.fromEntries(
-    Object.keys(LANDMARKS).map((kind) => [kind, wide(kind, (BUILDINGS[kind]?.high ?? 0) + 20)]),
-  ),
   lamp: [24, 170, 24, 4],
   bench: [54, 46, 54, 4],
   stall: [98, 172, 98, 4],

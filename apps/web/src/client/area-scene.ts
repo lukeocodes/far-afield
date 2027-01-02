@@ -5,7 +5,7 @@ import { type Spot, spotsOn } from '@far-afield/game/spots'
 import { el } from '@far-afield/ui/dom'
 import { type Land, TILE } from '@far-afield/world/land'
 import { hashOf } from '@far-afield/world/random'
-import { BUILDINGS, landmarkSize } from '@far-afield/world/town'
+import { landmarkSize } from '@far-afield/world/town'
 import type { AnimalSeed } from '@far-afield/world-data/types'
 import { cutOut } from './cut-out.ts'
 import { sceneOf } from './photo.ts'
@@ -246,7 +246,7 @@ function glow(canvas: HTMLCanvasElement, dots: number) {
 export function drawArea(canvas: HTMLCanvasElement, guide: Guide, id: string, landmark = false) {
   const scene = sceneOf(guide, id)
   const { size, things } = scene.land
-  const famous = landmark && things.find(({ kind }) => BUILDINGS[kind]?.high)
+  const famous = landmark && things.find((each) => each.landmark)
   const [high, half] = famous ? landmarkSize(famous) : [0, 0]
   const shape = canvas.height / canvas.width
   const wide = famous ? Math.max(half * 2 + 60, (high + 90) / shape) : 520

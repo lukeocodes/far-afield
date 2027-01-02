@@ -5,6 +5,7 @@ import type {
   AnimalSeed,
   Article,
   GameData,
+  Landmark,
   MapSeed,
   PlaceFile,
   Plan,
@@ -12,6 +13,7 @@ import type {
   Rarity,
   RouteSeed,
   SeaSeed,
+  Shape,
   Side,
   SoundSeed,
   Topology,
@@ -47,6 +49,8 @@ export function readSeeds(folder = BASE) {
     seaBefore: all('map_sea_before'),
     waysBefore: all('map_ways_before'),
     plans: all('plans'),
+    landmarks: all('landmarks'),
+    landmarkMarks: all('landmark_marks'),
     planStreets: all('plan_streets'),
     planBuildings: all('plan_buildings'),
     planThings: all('plan_things'),
@@ -113,6 +117,10 @@ export function worldFile(seeds: Seeds): WorldFile {
   const inView = rowsBy(seeds.viewAnimals, 'view')
   const maps = new Map<string | undefined, number>()
   for (const { place } of seeds.maps) maps.set(place, (maps.get(place) ?? 0) + 1)
+  const plans = plansOf(
+    seeds,
+    seeds.towns.filter((town) => open.has(placeOf(town.id))).map(({ plan = '' }) => plan),
+  )
   return {
     places: seeds.places.map((place) => ({
       id: place.id ?? '',
@@ -128,9 +136,10 @@ export function worldFile(seeds: Seeds): WorldFile {
     towns: seeds.towns
       .filter((town) => open.has(placeOf(town.id)))
       .map((town) => townOf(seeds, town, townSea(town.id))),
-    plans: plansOf(
+    plans,
+    landmarks: landmarksOf(
       seeds,
-      seeds.towns.filter((town) => open.has(placeOf(town.id))).map(({ plan = '' }) => plan),
+      Object.values(plans).flatMap(({ buildings }) => buildings.map(([id]) => id)),
     ),
     routes: seeds.routes
       .filter((route) => open.has(placeOf(route.from)) && open.has(placeOf(route.to)))
@@ -469,6 +478,30 @@ function plansOf(seeds: Seeds, names: string[]): Record<string, Plan> {
         },
       ]),
   )
+}
+
+/** The landmarks with these names */
+function landmarksOf(seeds: Seeds, names: string[]): Record<string, Landmark> {
+  const marks = rowsBy(seeds.landmarkMarks, 'landmark')
+  return Object.fromEntries(
+    seeds.landmarks
+      .filter(({ id = '' }) => names.includes(id))
+      .map((row) => [
+        row.id,
+        {
+          wide: Number(row.wide),
+          high: Number(row.high),
+          ...(row.arch && { arch: true }),
+          marks: marks(row.id).map(shapeOf),
+        },
+      ]),
+  )
+}
+function shapeOf(row: Record<string, string>): Shape {
+  const { d = '', fill = '', stroke, shade } = row
+  if (shade) return { fill, shade, body: [d], dx: Number(row.dx), dy: Number(row.dy) }
+  const alpha = row.alpha ? { alpha: Number(row.alpha) } : {}
+  return stroke ? { stroke, d, width: Number(row.width), ...alpha } : { fill, d, ...alpha }
 }
 
 /** Where you can walk from each map, for a list of ways */

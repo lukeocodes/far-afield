@@ -156,5 +156,6 @@ export function landAt(guide: Guide, where: Where): Land {
     biome: where.grows,
     plants,
     ...(plan && { plan }),
+    landmarks: guide.world.landmarks,
   })
 }

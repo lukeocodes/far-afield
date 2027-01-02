@@ -260,6 +260,31 @@ CREATE TABLE plan_streets (
   PRIMARY KEY (plan, x0, y0, x1, y1)
 ) STRICT;
 
+-- One famous building for each town, standing on 0 and drawn from its left edge
+CREATE TABLE landmarks (
+  id TEXT PRIMARY KEY,
+  wide INTEGER NOT NULL CHECK (wide > 0),
+  high INTEGER NOT NULL CHECK (high > 0),
+  -- People walk under it, and only its feet stand in the way
+  arch TEXT CHECK (arch = 'yes')
+) STRICT;
+
+-- The shapes a landmark is made of, from the back to the front. Each is filled or it's a line, and
+-- one with a shade has its shadow along one side, `dx` and `dy` away
+CREATE TABLE landmark_marks (
+  landmark TEXT NOT NULL REFERENCES landmarks,
+  n INTEGER NOT NULL CHECK (n > 0),
+  d TEXT NOT NULL,
+  fill TEXT,
+  stroke TEXT CHECK ((stroke IS NULL) <> (fill IS NULL)),
+  width REAL CHECK ((width IS NULL) = (stroke IS NULL)),
+  alpha REAL CHECK (alpha BETWEEN 0 AND 1),
+  shade TEXT CHECK (shade IS NULL OR fill IS NOT NULL),
+  dx REAL CHECK ((dx IS NULL) = (shade IS NULL)),
+  dy REAL CHECK ((dy IS NULL) = (shade IS NULL)),
+  PRIMARY KEY (landmark, n)
+) STRICT;
+
 -- Each building's left side, and the row it stands on. Its door opens on the row below
 CREATE TABLE plan_buildings (
   plan TEXT NOT NULL REFERENCES plans,

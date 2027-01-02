@@ -1,6 +1,5 @@
 import { TILE } from '@far-afield/world/land'
 import { hashOf } from '@far-afield/world/random'
-import { BUILDINGS } from '@far-afield/world/town'
 import { articlesFile, gameData, readSeeds } from '@far-afield/world-data/read'
 import { expect, it } from 'vitest'
 import { guideTo, landAt, whereIs } from './data'
@@ -43,7 +42,7 @@ it('gives every open town its own streets, one landmark, and something to read a
     expect(guide.world.plans[town.plan ?? ''], town.id).toBeDefined()
     expect(town.landmark, town.id).toBeTruthy()
     expect(articles[`landmark/${town.id}`], town.id).toBeDefined()
-    const famous = placeOf(town.id).land.things.filter(({ kind }) => BUILDINGS[kind]?.high)
+    const famous = placeOf(town.id).land.things.filter(({ landmark }) => landmark)
     expect(famous.length, town.id).toBe(1)
     return famous[0]?.kind
   })
