@@ -243,7 +243,7 @@ const startsOf = (seeds: Seeds): WorldFile['starts'] & {} =>
     }
   })
 
-/** What the globe needs. It names every place, but says nothing about the maps of locked ones. */
+/** What the globe needs. It names every place, but says nothing of a locked one's maps except their landscapes. */
 export function worldFile(seeds: Seeds): WorldFile {
   const open = released(seeds)
   const wear = rowsBy(seeds.kitWear, 'kit')
@@ -278,6 +278,7 @@ export function worldFile(seeds: Seeds): WorldFile {
       .filter((row) => row.kind === 'area' && !row.shown_in)
       .map((row) => ({ id: row.id ?? '', label: row.label ?? '' })),
     biomes: seeds.biomes.map(({ id = '', name = '', colour = '' }) => ({ id, name, colour })),
+    spots: spotsOf(seeds),
     landscapes: landscapesOf(seeds),
     towns: seeds.towns
       .filter((town) => open.has(placeOf(town.id)))
@@ -1032,6 +1033,15 @@ function musicOf(seeds: Seeds, open: Set<string | undefined>): Music {
       ]),
     ),
   }
+}
+
+function spotsOf(seeds: Seeds): Record<string, number[]> {
+  const spots: Record<string, number[]> = {}
+  for (const { biome = '', lon, lat } of seeds.maps) {
+    spots[biome] ??= []
+    spots[biome].push(Math.round(Number(lon) * 10) / 10, Math.round(Number(lat) * 10) / 10)
+  }
+  return spots
 }
 
 function landscapesOf(seeds: Seeds): Record<string, Landscape> {

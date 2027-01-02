@@ -18,7 +18,7 @@ export const SOURCES: Source[] = [
     name: 'Natural Earth',
     url: 'https://www.naturalearthdata.com',
     licence: 'Public domain',
-    use: 'Outlines, towns and airports. We changed them to make our maps.',
+    use: 'Outlines, towns, airports and railways. We changed them to make our maps.',
     more: ['Disputed areas start from it too, and we changed them to follow the United Nations.'],
   },
   {

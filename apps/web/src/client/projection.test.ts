@@ -1,7 +1,17 @@
 import { readSeeds, worldFile } from '@far-afield/world-data/read'
 import type { LonLat } from '@far-afield/world-data/types'
 import { expect, it } from 'vitest'
-import { along, between, Globe, kmAlong, kmBetween, midst, shortWay, soFar } from './projection'
+import {
+  along,
+  between,
+  flatAt,
+  fromFlat,
+  Globe,
+  kmAlong,
+  kmBetween,
+  midst,
+  shortWay,
+} from './projection'
 import { contains, shapesOf } from './shapes'
 
 const shapes = shapesOf(worldFile(readSeeds()).outline)
@@ -55,16 +65,19 @@ it('knows how far it is from London to Nairobi', () => {
   expect(kmBetween([-0.119, 51.502], [36.815, -1.281])).toBeCloseTo(6818, -1)
 })
 
-it('follows a way as far as they’ve come', () => {
-  const way = between([0, 51], [37, -1])
-  expect(soFar(way, 0)).toEqual([way[0]])
-  expect(soFar(way, 1)).toEqual(way)
-  const half = soFar(way, 0.51)
-  expect(half.length).toBe(26)
-  const [lon = 0, lat = 0] = half.at(-1) ?? []
-  expect(lon).toBeGreaterThan(way[24]?.[0] ?? 0)
-  expect(lon).toBeLessThan(way[25]?.[0] ?? 0)
-  expect(lat).toBeLessThan(way[24]?.[1] ?? 0)
+it('finds the same place on a flat map, there and back', () => {
+  for (const at of [
+    [37.5, 0.5],
+    [-1.5, 52.5],
+    [179, -60],
+  ] as LonLat[]) {
+    const back = fromFlat(flatAt(...at))
+    expect(back[0]).toBeCloseTo(at[0])
+    expect(back[1]).toBeCloseTo(at[1])
+  }
+  // North is up, and the poles aren't endlessly far away
+  expect(flatAt(0, 50)[1]).toBeLessThan(0)
+  expect(flatAt(0, -90)[1]).toBeLessThan(200)
 })
 
 it.each([
@@ -76,11 +89,11 @@ it.each([
   const globe = new Globe()
   globe.radius = 1000
   globe.centre = midst([from, to])
-  const way = between(from, to)
+  const way = between(from, to, 200)
   const [x0, y0] = globe.project(...from)
   let before = -1
-  for (let part = 0; part <= 1; part += 0.005) {
-    const [x, y, z] = globe.project(...(soFar(way, part).at(-1) as LonLat))
+  for (const at of way) {
+    const [x, y, z] = globe.project(...at)
     expect(z).toBeGreaterThan(0)
     // Always further on than it was, and never by a jump
     const far = Math.hypot(x - x0, y - y0)

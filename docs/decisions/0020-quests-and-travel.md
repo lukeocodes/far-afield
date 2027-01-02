@@ -38,9 +38,14 @@ Chosen options: "Written for each player" and "Real flights, trains and boats".
 - **Each mythical official animal gets a quest of its own** (Luke, 2027-01-01), because ordinary quests leave out anything that rare ([0036](0036-official-animals-and-both-sexes.md)). It isn't built yet.
 - Walking goes from one map to the next where they really meet. Flights, trains and ferries are in [`routes.csv`](../../packages/world-data/base/routes.csv), with a source where we have one, and each trip costs what [`prices.csv`](../../packages/world-data/base/prices.csv) says.
 - **A flight that stops on the way is one flight with one ticket, and its line goes through each stop** (Luke, 2027-01-02). The stops are in [`route-stops.csv`](../../packages/world-data/base/route-stops.csv), and only the country they land in is loaded. A stop can also be a place with no town where the route turns, so that a ferry keeps to the sea. Every flight we have so far goes straight there.
-- **Every way from one zone to another is watched on the map** (Luke, 2027-01-02), because the next zone loads on the way ([0014](0014-world-data-comes-in-data-releases.md)). A town is a zone, so walking in or out of one is watched too. The globe turns with the vehicle in the middle, close enough that the leg they're on fills the window. Ferries leave from a town's harbour and need a passport to go abroad, as flights do. There's none between open towns yet. On the map, it's a plane by air, a 4x4 by road and a boat by sea, from [`vehicles.csv`](../../packages/world-data/base/vehicles.csv). Someone who walks is there themselves, as they look now. There's no passport check at a border.
-- A journey can change on the way, such as a flight and then a drive. It's one screen, and the view and the vehicle change at the stop. A short leg still gets long enough to be seen.
-- The map keeps still for anyone who's asked for less movement.
+- **Every way from one zone to another is watched from above** (Luke, 2027-01-02), because the next zone loads on the way ([0014](0014-world-data-comes-in-data-releases.md)). A town is a zone, so walking in or out of one is watched too. The land goes by under a plane by air, a 4x4 by road, a train by rail or a boat by sea, from [`vehicles.csv`](../../packages/world-data/base/vehicles.csv). Someone who walks is there themselves, as they look now. All of the way is on a small map in the corner.
+- **How high we look from depends on how they're travelling, and a longer leg is seen from higher up** ([#129](https://github.com/lukeocodes/far-afield/issues/129)). It's 500 to 1,000 feet on foot, 1,000 to 2,500 by road or rail, 2,500 to 5,000 by sea, 5,000 to 10,000 for a flight inside a country, and 10,000 to 20,000 for one between two. Twice as high shows twice as much land with less on it: no houses above 2,500 feet, no trees above 5,000, and no fields above 10,000. There's cloud above 5,000, which is thicker higher up.
+- The land is drawn from each map's landscape, in its colours for the time of year. Countries that aren't on the device are drawn from the landscape of the closest map.
+- A walk or a drive goes from map to map where they meet, so it keeps to the land as far as our outlines can. Trains follow real railways, from [`route-stops.csv`](../../packages/world-data/base/route-stops.csv).
+- **A trip always plays to the end, and slows down if loading is slower.** A leg takes from 1.8 to 6.5 seconds by how much ground it covers, and a whole journey never takes more than 11.
+- Ferries leave from a town's harbour and need a passport to go abroad, as flights do. There's none between open towns yet. There's no passport check at a border.
+- A journey can change on the way, such as a flight and then a drive. It's one screen, and the height and the vehicle change at the stop.
+- For anyone who's asked for less movement, the land keeps still and only the small map changes.
 - **The bus is free, so nobody is ever stuck.**
 - Going abroad takes a passport. Each area of sea is reached from a real port, in a boat that's big enough.
 - The world map draws every journey someone has made, along the way they really went. A line stays dotted until they've stopped at both ends of it (from a sketch that Luke liked, 2026-12-31).
@@ -53,7 +58,7 @@ Chosen options: "Written for each player" and "Real flights, trains and boats".
 
 ### Confirmation
 
-[`packages/game/src/quests.test.ts`](../../packages/game/src/quests.test.ts) follows quests round every open country and home, and checks that they never cost anything. [`packages/game/src/seeds.test.ts`](../../packages/game/src/seeds.test.ts) checks that every open town can be reached from any other. [`packages/game/src/trips.test.ts`](../../packages/game/src/trips.test.ts) covers the lines.
+[`packages/game/src/quests.test.ts`](../../packages/game/src/quests.test.ts) follows quests round every open country and home, and checks that they never cost anything. [`packages/game/src/seeds.test.ts`](../../packages/game/src/seeds.test.ts) checks that every open town can be reached from any other. [`packages/game/src/trips.test.ts`](../../packages/game/src/trips.test.ts) covers the lines. [`legs.test.ts`](../../apps/web/src/client/legs.test.ts) and [`overland.test.ts`](../../apps/web/src/client/overland.test.ts) cover the heights, and the ways over land.
 
 ## Still open
 
