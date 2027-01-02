@@ -300,8 +300,7 @@ export function createAtlas({ provider, world, places, look, surface, say, been,
         ? [
             el('p', {
               className: 'soft',
-              textContent:
-                'Thick lines are journeys you’ve made. Thin ones are flights and trains you could take.',
+              textContent: 'Thick lines are journeys you’ve made. Thin ones are ways you could go.',
             }),
           ]
         : []),

@@ -97,7 +97,7 @@ export function guideTo({ world, places }: GameData) {
     },
     townsOn: (map: string) => world.towns.filter((town) => town.map === map),
     seasFrom: (town: string) => world.seas.filter((sea) => sea.town === town),
-    /** Flights and trains from a town, and what each costs */
+    /** Flights, trains and ferries from a town, and what each costs */
     routesFrom: (town: string) =>
       world.routes.flatMap((route) => {
         const to = route.from === town ? route.to : route.to === town ? route.from : ''
@@ -131,7 +131,8 @@ export function legsOn(
 
 function fare(world: GameData['world'], from: string, { kind }: RouteSeed, to: string): number {
   const abroad = from.slice(0, 2) !== to.slice(0, 2)
-  return world.prices[kind === 'train' ? 'train' : abroad ? 'flight-abroad' : 'flight'] ?? 0
+  // A train costs the same wherever it goes
+  return world.prices[abroad && kind !== 'train' ? `${kind}-abroad` : kind] ?? 0
 }
 
 const seaMap = (sea: SeaSeed): MapSeed => ({

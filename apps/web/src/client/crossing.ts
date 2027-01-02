@@ -3,6 +3,7 @@ import { el } from '@far-afield/ui/dom'
 import type { Travel } from '@far-afield/world-data/types'
 import type { Context } from './context.ts'
 import { crossingGlobe } from './crossing-globe.ts'
+import type { Leg } from './legs.ts'
 import { meter } from './loading.ts'
 
 /** Long enough to watch them get there, however fast it comes, and a bit more for each change */
@@ -21,7 +22,7 @@ const WORDS: Record<Travel, [going: string, doing: string]> = {
  * device on the way, and they get as far as there is of it.
  */
 export function travel(context: Pick<Context, 'guide' | 'outlines'>, journey: Journey) {
-  const least = LEAST + MORE * (journey.by.length - 1)
+  const least = LEAST + MORE * journey.places.slice(1, -1).filter(({ name }) => name).length
   const { map, move } = crossingGlobe(context, journey)
   const heading = el('h2')
   const words = el('p')
@@ -30,16 +31,16 @@ export function travel(context: Pick<Context, 'guide' | 'outlines'>, journey: Jo
   bar.setAttribute('aria-valuemin', '0')
   bar.setAttribute('aria-valuemax', '100')
   const screen = el('dialog', { className: 'crossing' }, heading, bar)
-  let on = -1
+  let on: Leg | undefined
   const show = (part: number) => {
     const leg = move(part)
     const percent = Math.floor(part * 100)
-    const [going, doing] = WORDS[journey.by[leg] as Travel]
+    const [going, doing] = WORDS[leg.by]
     words.textContent = `${doing} (${percent}%)`
     bar.setAttribute('aria-valuenow', `${percent}`)
     if (leg === on) return
     on = leg
-    heading.textContent = `${going} ${journey.places[leg + 1]?.name}`
+    heading.textContent = `${going} ${leg.to}`
     screen.setAttribute('aria-label', heading.textContent)
     bar.setAttribute('aria-label', doing)
   }

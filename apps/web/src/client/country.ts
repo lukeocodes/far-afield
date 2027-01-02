@@ -1,5 +1,6 @@
+import { MODES } from '@far-afield/game/trips'
 import type { LonLat, PlaceFile, PlaceSeed, WorldFile } from '@far-afield/world-data/types'
-import type { Surface } from './canvas.ts'
+import { type Surface, wayColour } from './canvas.ts'
 import type { Travels } from './globe.ts'
 import { type Flat, flatten, type Point, shortWay } from './projection.ts'
 import { towards, type Way } from './reach.ts'
@@ -100,7 +101,7 @@ export class CountryView {
       const a = towns.get(from)
       const b = towns.get(to)
       if (!a || !b || !from.startsWith(this.place.id) || !to.startsWith(this.place.id)) continue
-      context.strokeStyle = colours[kind === 'flight' ? 'by-air' : 'by-land']
+      context.strokeStyle = colours[wayColour(MODES[kind])]
       context.stroke(join(a, ...via, b))
     }
     const seas = new Map(this.world.seas.map((sea) => [sea.id, sea.town]))

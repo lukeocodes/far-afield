@@ -213,13 +213,13 @@ function countOf(seeds: Seeds, id = '') {
   return file.open ? { animals: file.animals.length } : {}
 }
 
-/** Where a route lands on the way. Its towns may be in places that aren't open yet */
+/** Where a route goes on the way. Its towns may be in places that aren't open yet */
 const stopsOn = (seeds: Seeds, route: string): Stop[] =>
   seeds.routeStops
     .filter((stop) => stop.route === route)
     .toSorted((a, b) => Number(a.n) - Number(b.n))
-    .map(({ town, onward }) => {
-      const { name = '', lon, lat } = seeds.towns.find(({ id }) => id === town) ?? {}
+    .map(({ town, onward, ...turn }) => {
+      const { name = '', lon, lat } = seeds.towns.find(({ id }) => id === town) ?? turn
       return { name, at: [Number(lon), Number(lat)], ...(onward && { onward: onward as Travel }) }
     })
 

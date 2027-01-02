@@ -532,6 +532,7 @@ export function createPlay(data: GameData) {
           break
         }
         case 'flight':
+        case 'ferry':
         case 'train': {
           const route = guide
             .routesFrom(place)

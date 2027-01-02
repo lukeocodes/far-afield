@@ -1,11 +1,11 @@
 import type { Journey } from '@far-afield/game/ways'
 import type { LonLat } from '@far-afield/world-data/types'
 import { describe, expect, it } from 'vitest'
-import { fitting, legsOf, shownAt, sizeAt, whereAt } from './legs'
+import { facing, fitting, legsOf, shownAt, sizeAt, whereAt } from './legs'
 import { along, Globe, midst } from './projection'
 
 const trip = (stops: LonLat[], by: Journey['by'] = ['flight']): Journey => ({
-  places: stops.map((at) => ({ name: '', at })),
+  places: stops.map((at, i) => ({ name: `Town ${i}`, at })),
   by,
 })
 const [LONDON, NAIROBI, DUBAI, ADDIS] = [
@@ -74,4 +74,20 @@ it('swaps one vehicle for the next where they change, and not where they don’t
   expect([shownAt(swap, 0), shownAt(swap, 1)]).toEqual([1, 1])
   const same = legsOf(trip([LONDON, NAIROBI, ADDIS], ['flight', 'flight']))
   expect(shownAt(same, same[1]?.begins ?? 0)).toBe(1)
+})
+
+it('turns at a place with no name, without stopping there', () => {
+  const journey = trip([LONDON, DUBAI, ADDIS], ['ferry', 'ferry'])
+  journey.places = journey.places.map((place, i) => (i === 1 ? { ...place, name: '' } : place))
+  const legs = legsOf(journey)
+  expect(legs).toMatchObject([{ to: 'Town 2', by: 'ferry', begins: 0, ends: 1 }])
+  const way = legs[0]?.way ?? []
+  const turn = way.findIndex(([lon, lat]) => Math.hypot(lon - 55.3, lat - 25.2) < 0.001)
+  expect(turn).toBeGreaterThan(0)
+  // It faces east until it turns, and then west
+  const east = (part: number) => {
+    const [back, ahead] = facing(way, whereAt(legs, part).come)
+    return ahead[0] > back[0]
+  }
+  expect([east(0), east(0.5), east(0.9), east(1)]).toEqual([true, true, false, false])
 })

@@ -784,17 +784,20 @@ CREATE TABLE routes (
   id TEXT PRIMARY KEY,
   "from" TEXT NOT NULL REFERENCES towns,
   "to" TEXT NOT NULL REFERENCES towns,
-  kind TEXT NOT NULL CHECK (kind IN ('flight', 'train')),
+  kind TEXT NOT NULL CHECK (kind IN ('flight', 'train', 'ferry')),
   source TEXT
 ) STRICT;
 
--- Where a route lands on the way, in order. Going back, it's the other way round
+-- Where a route goes on the way, in order. Each is a town that it stops in, or a place where it
+-- turns, such as round a headland. Going back, it's the other way round
 CREATE TABLE route_stops (
   route TEXT NOT NULL REFERENCES routes,
   n INTEGER NOT NULL CHECK (n > 0),
-  town TEXT NOT NULL REFERENCES towns,
+  town TEXT REFERENCES towns,
+  lon REAL CHECK ((lon IS NULL) <> (town IS NULL)),
+  lat REAL CHECK ((lat IS NULL) = (lon IS NULL)),
   -- How they go on from there, if it isn't the way they came
-  onward TEXT REFERENCES vehicles,
+  onward TEXT REFERENCES vehicles CHECK (onward IS NULL OR town IS NOT NULL),
   PRIMARY KEY (route, n),
   UNIQUE (route, town)
 ) STRICT;

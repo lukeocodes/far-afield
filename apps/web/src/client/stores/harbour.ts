@@ -15,6 +15,7 @@ import {
   yours,
 } from './pieces.ts'
 import { routeMap } from './route-map.ts'
+import { type Journey, journeys, setOff } from './travel.ts'
 import { afloat, viewOf } from './views.ts'
 
 const NEEDS = ['', 'A small boat will do', 'Needs a harbour boat', 'Needs an ocean boat']
@@ -30,6 +31,7 @@ export function openHarbour(shop: Shop) {
     ...boats.filter(({ id }) => me.kit.includes(id)).map(({ strength }) => strength),
   )
   const seas = guide.seasFrom(me.place)
+  const ferries = journeys(shop, 'ferry')?.ways ?? []
 
   const trip = (sea: SeaSeed) => {
     const paid = me.quest.tickets.includes(`${me.place}>${sea.id}`)
@@ -68,6 +70,24 @@ export function openHarbour(shop: Shop) {
     )
   }
 
+  const crossing = (way: Journey) =>
+    el(
+      'li',
+      {},
+      el('div', { className: 'scenery' }, viewOf(context, way.id)),
+      el(
+        'div',
+        { className: 'about' },
+        el('h4', { textContent: way.name }),
+        way.need && !way.passport
+          ? toGo(way.need)
+          : way.paid
+            ? soft('Your ticket’s paid for')
+            : price(way.cost),
+      ),
+      setOff(way, 'Take the ferry'),
+    )
+
   const berth = (item: KitSeed) => {
     const deal = dealing(shop, item, () => openHarbour(shop))
     return el(
@@ -97,6 +117,32 @@ export function openHarbour(shop: Shop) {
       line: 'Whales, dolphins and the biggest fish there are.',
     },
     [
+      ferries.length > 0 &&
+        el(
+          'section',
+          { className: 'trips' },
+          el(
+            'div',
+            { className: 'row' },
+            heading(`Ferries from ${from.name}`),
+            soft('Pick somewhere to sail to.'),
+          ),
+          el(
+            'ul',
+            {},
+            el(
+              'li',
+              { className: 'trip-map' },
+              routeMap(context, {
+                from,
+                to: ferries.map((way) => ({ ...way, chosen: true })),
+                by: 's',
+                words: `A map of the ferries from ${from.name}`,
+              }),
+            ),
+            ...ferries.map(crossing),
+          ),
+        ),
       el(
         'section',
         { className: 'trips' },
