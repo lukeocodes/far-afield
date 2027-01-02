@@ -1,6 +1,6 @@
-import type { PlantSeed, TownSeed } from '@far-afield/world-data/types'
+import type { Plan, PlantSeed, TownSeed } from '@far-afield/world-data/types'
 import { type Land, SHRUB, type Thing, TILE } from './land.ts'
-import { firstPlan, PLANS, type Plan } from './plans.ts'
+import { firstPlan } from './plans.ts'
 import { growingOn, lowOn } from './plants.ts'
 import { hashOf, noise, roll } from './random.ts'
 
@@ -51,8 +51,8 @@ type Around = {
   wild: string
   biome: string
   plants: PlantSeed[]
-  /** The name of its own plan. Without one it's as every town was at first */
-  plan?: string
+  /** Its own plan. Without one it's as every town was at first */
+  plan?: Plan
 }
 
 /** Lay out a town from its plan, and let things grow in what's left. */
@@ -60,7 +60,7 @@ export function growTown(
   town: Pick<TownSeed, 'id'>,
   { sea, trains, port, wild, biome, plants, plan: own }: Around,
 ): Land {
-  const plan = (own && PLANS[own]) || firstPlan(sea, port, trains)
+  const plan = own ?? firstPlan(sea, port, trains)
   const { size } = plan
   const seed = hashOf(`town:${town.id}`)
   const corners = size + 1

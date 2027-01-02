@@ -11,6 +11,8 @@ import type { Disk } from './disk.ts'
  */
 
 const KEPT = 'base'
+/** A release, and how its files are laid out. Ones kept before that was written down don't say */
+type Kept = Release & { format?: number }
 const fileName = (hash: string) => `file/${hash}`
 /** How long to wait to hear about a new release, if there's one here to play with already */
 const PATIENCE = 6000
@@ -27,22 +29,27 @@ export async function latestBase(
   get: typeof fetch = (...args) => fetch(...args),
 ): Promise<{ name: string; files: Files }> {
   const client = createClient({ baseUrl: '/api', fetch: get })
-  const here = await disk.get<Release>(KEPT)
-  const old = here && (await readAll(disk, here))
+  const here = await disk.get<Kept>(KEPT)
+  const kept = here && (await readAll(disk, here))
+  // This page can't play with files that are laid out for another, but most of them may be the same
+  const old = here && here.format === FORMAT ? kept : undefined
   try {
     const signal = old ? AbortSignal.timeout(PATIENCE) : null
     const query = { format: FORMAT }
     const { data: release } = await getLatestData({ client, query, signal, parseAs: 'json' })
     if (!release) throw new Error('No base data')
-    if (old && here.name === release.name) return { name: here.name, files: old }
+    if (here && old && here.name === release.name) return { name: here.name, files: old }
 
     const had = new Map(
-      Object.entries(old ? here.files : {}).map(([name, { hash }]) => [hash, old?.[name] ?? '']),
+      Object.entries(here && kept ? here.files : {}).map(([name, { hash }]) => [
+        hash,
+        kept?.[name] ?? '',
+      ]),
     )
     const lacking = Object.values(release.files).filter(({ hash }) => !had.has(hash))
     start(
       lacking.reduce((sum, { bytes }) => sum + bytes, 0),
-      !old,
+      !kept,
     )
     await Promise.all(
       lacking.map(async ({ hash }) => had.set(hash, await getFile(client, hash, came))),
@@ -51,7 +58,7 @@ export async function latestBase(
     await disk
       .write(
         {
-          [KEPT]: release,
+          [KEPT]: { ...release, format: FORMAT } satisfies Kept,
           ...Object.fromEntries(lacking.map(({ hash }) => [fileName(hash), had.get(hash)])),
         },
         Object.values(here?.files ?? {}).flatMap(({ hash }) =>
@@ -63,7 +70,7 @@ export async function latestBase(
     const files = Object.entries(release.files).map(([name, { hash }]) => [name, had.get(hash)])
     return { name: release.name, files: Object.fromEntries(files) }
   } catch (error) {
-    if (!old) throw error
+    if (!here || !old) throw error
     return { name: here.name, files: old }
   }
 }

@@ -7,6 +7,7 @@ import type {
   GameData,
   MapSeed,
   PlaceFile,
+  Plan,
   PlantSeed,
   Rarity,
   RouteSeed,
@@ -60,6 +61,11 @@ export function readSeeds(folder = BASE) {
     before: all('maps_before'),
     seaBefore: all('map_sea_before'),
     waysBefore: all('map_ways_before'),
+    plans: all('plans'),
+    planStreets: all('plan_streets'),
+    planBuildings: all('plan_buildings'),
+    planThings: all('plan_things'),
+    planPens: all('plan_pens'),
     towns: all('towns'),
     townSea: all('town_sea'),
     routes: all('routes'),
@@ -137,6 +143,10 @@ export function worldFile(seeds: Seeds): WorldFile {
     towns: seeds.towns
       .filter((town) => open.has(placeOf(town.id)))
       .map((town) => townOf(seeds, town, townSea(town.id))),
+    plans: plansOf(
+      seeds,
+      seeds.towns.filter((town) => open.has(placeOf(town.id))).map(({ plan = '' }) => plan),
+    ),
     routes: seeds.routes
       .filter((route) => open.has(placeOf(route.from)) && open.has(placeOf(route.to)))
       .map(({ from = '', to = '', kind }) => ({ from, to, kind: kind as RouteSeed['kind'] })),
@@ -429,6 +439,52 @@ const townOf = (seeds: Seeds, row: Record<string, string>, sea: string[]): TownS
   ...(sea.length && { sea: sea.join('') }),
   ...(row.grows && { grows: row.grows }),
 })
+
+/** The plans with these names */
+function plansOf(seeds: Seeds, names: string[]): Record<string, Plan> {
+  const numbers = (row: Record<string, string>, ...columns: string[]) =>
+    columns.map((name) => Number(row[name]))
+  const streets = rowsBy(seeds.planStreets, 'plan')
+  const buildings = rowsBy(seeds.planBuildings, 'plan')
+  const things = rowsBy(seeds.planThings, 'plan')
+  const pens = rowsBy(seeds.planPens, 'plan')
+  return Object.fromEntries(
+    seeds.plans
+      .filter(({ id = '' }) => names.includes(id))
+      .map((row) => [
+        row.id,
+        {
+          size: Number(row.size),
+          ...(row.sea_side && {
+            sea: { side: row.sea_side as 'N' | 'E' | 'S', at: Number(row.sea_at) },
+          }),
+          ...(row.loch_x && {
+            loch: numbers(row, 'loch_x', 'loch_y', 'loch_across', 'loch_down') as Plan['loch'],
+          }),
+          ...(row.bare && { bare: true }),
+          streets: streets(row.id).map(
+            (each) => numbers(each, 'x0', 'y0', 'x1', 'y1') as Plan['streets'][0],
+          ),
+          buildings: buildings(row.id).map(
+            (each) => [each.building ?? '', ...numbers(each, 'x', 'row')] as Plan['buildings'][0],
+          ),
+          street: things(row.id).map((each): Plan['street'][0] => [
+            each.thing ?? '',
+            Number(each.x),
+            Number(each.y),
+            Number(each.scale || 100),
+            Number(each.look),
+          ]),
+          pens: pens(row.id).map(
+            (each) =>
+              [...numbers(each, 'x0', 'y0', 'x1', 'y1'), each.gate ?? ''] as Plan['pens'][0],
+          ),
+          out: Number(row.out),
+          start: numbers(row, 'start_x', 'start_y') as Plan['start'],
+        },
+      ]),
+  )
+}
 
 /** Where you can walk from each map, for a list of ways */
 export function waysFrom(rows: Record<string, string>[]) {

@@ -1,5 +1,4 @@
 import { TILE } from '@far-afield/world/land'
-import { PLANS } from '@far-afield/world/plans'
 import { hashOf } from '@far-afield/world/random'
 import { BUILDINGS } from '@far-afield/world/town'
 import { articlesFile, gameData, readSeeds } from '@far-afield/world-data/read'
@@ -41,7 +40,7 @@ it('keeps every town as it was for photos from before they had plans', () => {
 it('gives every open town its own streets, one landmark, and something to read about it', () => {
   const articles = articlesFile(seeds)
   const drawn = towns.map((town) => {
-    expect(PLANS[town.plan ?? ''], town.id).toBeDefined()
+    expect(guide.world.plans[town.plan ?? ''], town.id).toBeDefined()
     expect(town.landmark, town.id).toBeTruthy()
     expect(articles[`landmark/${town.id}`], town.id).toBeDefined()
     const famous = placeOf(town.id).land.things.filter(({ kind }) => BUILDINGS[kind]?.high)
