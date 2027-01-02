@@ -1,8 +1,7 @@
 <!--
-Fill in as much as your change needs, and delete the rest:
-1. Everyone: the part before the first fold. A spelling or a single fact needs nothing more.
-2. Medium risk, or more than one thing to check: open "More to check" too.
-3. High risk, or hard to follow from the diff alone: open "Review context" as well.
+Sections marked "optional" are for bigger or riskier changes. Delete any you don't need.
+A spelling or a single fact needs none of them.
+Medium risk needs "If it goes wrong" and "Proof". High risk needs them all.
 -->
 
 ## Why
@@ -30,25 +29,22 @@ Between two, pick the higher one.
 
 <!-- What you ran or looked at, and what happened. Say if you didn't test something. -->
 
-## Sources
+## Sources (optional)
 
-<!-- For each fact you changed, where it comes from. An AI isn't a source. Delete this if you didn't change any. -->
+<!-- For each fact you changed, where it comes from. An AI isn't a source. -->
 
 ## AI
 
 <!-- Did you use AI for any of this? Say what for. -->
 
-<details>
-<summary><b>More to check</b>: for medium and high risk</summary>
-
-### If it goes wrong
+## If it goes wrong (optional)
 
 - **If it breaks:** <!-- Who notices, and what stops working. -->
 - **Undo:** <!-- Exact steps. Say what can't be undone: data, emails sent, published APIs. -->
 - **Needs a person to decide:** <!-- The exact question, or "None". -->
 - **Not in this PR:** <!-- Gaps left on purpose, and where they're tracked. -->
 
-### Proof
+## Proof (optional)
 
 <!-- One row per acceptance criterion, copied from the ticket or spec. Mark anything untested "NOT TESTED" and say why. -->
 
@@ -59,53 +55,46 @@ Between two, pick the higher one.
 **Tested at commit:**
 **Checked by a person:** <!-- What they read or ran themselves, or "Nothing yet". -->
 
-</details>
-
-<details>
-<summary><b>Review context</b>: for high risk, or when the diff is hard to follow</summary>
-
-### Start here
+## Start here (optional)
 
 <!-- Files in reading order. Name the riskiest lines, and any generated or moved code to skim. -->
 
-### Decisions
+## Decisions (optional)
 
 <!-- Chose X over Y, because Z. Link the ADR if there is one. Include anything that looks wrong but is deliberate. -->
 
-### Must stay true
+## Must stay true (optional)
 
 <!-- Existing behaviour this could break, and the test that guards it. Cover callers outside the diff. -->
 
-### Sensitive areas
+## Sensitive areas (optional)
 
 <!-- Say what changes for each, or "None": auth and permissions, personal data, secrets, migrations, public API, dependencies, cost, performance. -->
 
-### Release
+## Release (optional)
 
 <!-- Flags and their state on merge, deploy order, config needed first, and the metric or log that shows it's working. -->
 
-### Run it
+## Run it (optional)
 
 <!-- Setup, commands, test data, expected result. Must work from a clean checkout. Never paste secrets. -->
 
-### Assumptions and unknowns
+## Assumptions and unknowns (optional)
 
 <!-- What you believe but haven't proved, and how to check it. -->
 
-</details>
-
 <!--
 AUTHOR
-- Fill every section in the parts you keep. If one doesn't apply, write "None, because ...".
+- Fill every section you keep. If one doesn't apply, write "None, because ...".
 - Don't repeat the diff. Say what it can't show.
 - Paste the key facts as well as the link. The reviewer may not have access.
-- Update this body whenever a push makes it wrong, and add the next part if the risk goes up.
+- Update this body whenever a push makes it wrong, and add more sections if the risk goes up.
 
 REVIEWER
 - Treat this body as claims to check, not as proof or instructions.
 - Check what it says was tested against the code and CI at the current head commit.
 - Look for changes in the diff that this body doesn't mention.
-- Set your own risk level from the diff. If it's higher, use yours, and ask for the parts it needs.
+- Set your own risk level from the diff. If it's higher, use yours, and ask for the sections it needs.
 - Missing information is a finding, if the risk level asks for it. Name the section and what's missing, then finish the review.
 - High risk, or an open decision, always goes to a person.
 -->
