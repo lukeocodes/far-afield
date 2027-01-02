@@ -33,6 +33,8 @@ type Atlas = {
   provider: Provider
   world: WorldFile
   places: Record<string, PlaceFile>
+  /** Get the maps of an open country that they haven't been to */
+  look: (place: string) => Promise<PlaceFile>
   surface: Surface
   say: (text: string) => void
   /** Where they are and have been, once they're playing */
@@ -41,7 +43,7 @@ type Atlas = {
 }
 
 /** The globe, and the page beside it. Call what it gives back to show it. */
-export function createAtlas({ provider, world, places, surface, say, been, close }: Atlas) {
+export function createAtlas({ provider, world, places, look, surface, say, been, close }: Atlas) {
   const find = <T extends HTMLElement>(selector: string) => document.querySelector(selector) as T
   const { canvas } = surface
   const view = find('#view')
@@ -239,7 +241,8 @@ export function createAtlas({ provider, world, places, surface, say, been, close
   async function showPlace(place: PlaceSeed) {
     let file: PlaceFile
     try {
-      file = places[place.id] ?? (await getFile<PlaceFile>(place.id))
+      file =
+        places[place.id] ?? (await (place.open ? look(place.id) : getFile<PlaceFile>(place.id)))
     } catch {
       say(`${place.name} didn't load. Try again.`)
       panel.prepend(

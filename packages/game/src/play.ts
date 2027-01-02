@@ -605,6 +605,22 @@ export function createPlay(data: GameData) {
     actions,
     rules,
 
+    /** Put in the rest of some countries, now that someone's going there. */
+    open(places: GameData['places']) {
+      for (const [id, place] of Object.entries(places)) guide.add(id, place)
+    },
+
+    /**
+     * The countries that a save can't be played without: where they are, where they're sent, and
+     * where any film they haven't developed was used. They've been to others too, in `stamps`.
+     */
+    countriesFor(save: Save): string[] {
+      const { place, film, quest } = save
+      const lead = quest?.now && !canFinish(asking(save, ''), quest.now) ? quest.now.steps : []
+      const all = [place, ...lead.map((step) => step.place), ...film.shots.map(({ map }) => map)]
+      return [...new Set(all.map(guide.placeOf))]
+    },
+
     begin(body: Record<string, unknown>, player: string, now: number): Save {
       const town = String(body.town)
       if (!guide.towns.has(town)) throw new Refusal(400, 'bad_request')

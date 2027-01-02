@@ -144,11 +144,13 @@ export const face = (context: Context) =>
     stand(made, marks, palette, [-38, -140, 38, -46])
   })
 
+const isHere = ({ home, guide }: Context, { map }: Photo) => home.holds(guide.placeOf(map))
 /** One of their photos, all of it, on dark card if it isn't the shape of the frame */
 export const photo = (context: Context, each: Photo, words: string) =>
-  picture(`photo ${each.n} ${each.at}`, words, (made) => {
+  picture(`photo ${each.n} ${each.at} ${isHere(context, each)}`, words, (made) => {
     const whole = el('canvas')
-    drawPhoto(whole, each, context.guide, context.drawings, Math.max(made.width, made.height))
+    if (isHere(context, each))
+      drawPhoto(whole, each, context.guide, context.drawings, Math.max(made.width, made.height))
     const k = Math.min(made.width / whole.width, made.height / whole.height)
     const [w, h] = [whole.width * k, whole.height * k]
     const brush = made.getContext('2d') as CanvasRenderingContext2D

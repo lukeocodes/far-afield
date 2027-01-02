@@ -108,6 +108,9 @@ async function squeezed(text: string): Promise<Blob | undefined> {
 /** What went wrong, in words */
 export const PROBLEMS: Record<string, string> = {
   offline: 'You seem to be offline. Try again in a moment.',
+  no_country:
+    'You need a connection the first time you go to a country. You haven’t paid for anything.',
+  no_countries: 'You need a connection to get the countries in your game. Try again in a moment.',
   no_save: 'There’s no game for that key.',
   bad_key: 'That isn’t a save key. It has 20 letters and numbers.',
   too_many_games: 'You have as many games as there’s room for. Delete one from its settings first.',

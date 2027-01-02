@@ -203,6 +203,11 @@ const released = (seeds: Seeds) =>
 /** A map's place is the start of its id: `KE-05` and `GB-SCT-02`. */
 const placeOf = (id = '') => id.slice(0, 2)
 
+function countOf(seeds: Seeds, id = '') {
+  const file = placeFile(seeds, id)
+  return file.open ? { animals: file.animals.length } : {}
+}
+
 /** What the globe needs. It names every place, but says nothing about the maps of locked ones. */
 export function worldFile(seeds: Seeds): WorldFile {
   const open = released(seeds)
@@ -232,6 +237,7 @@ export function worldFile(seeds: Seeds): WorldFile {
       at: [Number(place.lon), Number(place.lat)],
       maps: maps.get(place.id) ?? 0,
       open: open.has(place.id),
+      ...countOf(seeds, place.id),
     })),
     areas: seeds.decisions
       .filter((row) => row.kind === 'area' && !row.shown_in)

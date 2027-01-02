@@ -19,7 +19,15 @@ export type Topology = {
   }
 }
 
-export type PlaceSeed = { id: string; name: string; at: LonLat; maps: number; open: boolean }
+export type PlaceSeed = {
+  id: string
+  name: string
+  at: LonLat
+  maps: number
+  open: boolean
+  /** How many kinds of animal live there, if it's open */
+  animals?: number
+}
 /** `nation` is the name of the part of its country it's in, such as Wales, if it has one */
 /** Where everything goes in a town. All of it's counted in tiles, from the top left. */
 export type Plan = {

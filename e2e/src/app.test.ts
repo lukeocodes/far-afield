@@ -301,10 +301,9 @@ describe('copies in the cloud', () => {
     const online = { is: true }
     const disk = memoryDisk()
     const key = makeKey()
-    await playingOn(disk, key, online)
-    online.is = false
     const one = await playingOn(disk, key, online)
     await one.home.begin({ town: 'GB-ENG-T1', looks: {} })
+    online.is = false
     await one.home.act('go', { by: 'walk', to: 'GB-ENG-07' })
     const taken = await shoot(one, 'GB-ENG-07')
     await expect(one.home.backUp()).rejects.toThrow('offline')
@@ -801,6 +800,7 @@ describe('in Postgres', () => {
 
     // Every animal in the UK goes, so none of those photos could be taken now
     const place = JSON.parse(files['place-GB'] ?? '')
+    const { 'place-KE': _maps, 'drawings-KE': _animals, ...home } = files
     const changed: Files = {
       ...files,
       'place-GB': JSON.stringify({ ...place, animals: place.animals.slice(0, 1) }),
@@ -814,7 +814,7 @@ describe('in Postgres', () => {
     }
     const start = vi.fn()
     const latest = await latestBase(one.disk, { start, came: () => {} }, ask)
-    expect(latest.files).toEqual(changed)
+    expect(latest.files).toEqual({ ...home, 'place-GB': changed['place-GB'] })
     expect(asked).toHaveLength(2)
     expect(start).toHaveBeenCalledWith(Buffer.byteLength(changed['place-GB'] ?? ''), false)
     await one.home.backUp()
@@ -824,7 +824,9 @@ describe('in Postgres', () => {
     // Going back to what there was before only happens if it's asked for
     expect(await addRelease(query, files)).toBe(false)
     expect(await addRelease(query, files, true)).toBe(true)
-    expect((await latestBase(memoryDisk(), { start, came: () => {} }, ask)).files).toEqual(files)
+    const { 'place-GB': _uk, 'drawings-GB': _foxes, ...common } = home
+    const fresh = await latestBase(memoryDisk(), { start, came: () => {} }, ask)
+    expect(fresh.files).toEqual(common)
     expect(await addRelease(query, changed, true)).toBe(true)
 
     // Without a connection, or if a file won't come, it's as it was
@@ -832,13 +834,79 @@ describe('in Postgres', () => {
       () => Promise.reject(new TypeError('Offline')),
       async (what: Request) => (/base\/\w/.test(what.url) ? new Response('{}') : send(what)),
     ])
-      expect(await latestBase(one.disk, { start, came: () => {} }, broken as typeof fetch)).toEqual(
-        latest,
-      )
+      expect(
+        await latestBase(one.disk, { start, came: () => {} }, broken as typeof fetch),
+      ).toMatchObject({ name: latest.name, files: latest.files })
     await expect(
       latestBase(memoryDisk(), { start, came: () => {} }, () => Promise.reject(new TypeError())),
     ).rejects.toThrow()
     await db.close()
+  })
+})
+
+describe('a country', () => {
+  const inKenya = ['place-KE', 'drawings-KE']
+  /** Someone at the airport in London, with a passport and the money for it */
+  async function atTheAirport(online = { is: true }) {
+    const disk = memoryDisk()
+    const key = makeKey()
+    const one = await playingOn(disk, key, online)
+    await one.home.begin({ town: 'GB-ENG-T1', looks: {} })
+    const name = `save/${one.id}`
+    const kept = await disk.get<{ version: number; save: Save }>(name)
+    if (!kept) throw new Error('No game')
+    kept.save.coins = 5000
+    kept.save.kit.push('passport')
+    await disk.write({ [name]: kept })
+    return { ...one, key, online }
+  }
+  const held = async (disk: Disk) =>
+    Object.keys(
+      (
+        await latestBase(disk, { start: () => {}, came: () => {} }, () =>
+          Promise.reject(new TypeError()),
+        )
+      ).files,
+    )
+  const fly = { by: 'flight', to: 'KE-T1' }
+
+  it('comes to the device when someone flies there, and stays', async () => {
+    const one = await atTheAirport()
+    expect(one.home.holds('GB')).toBe(true)
+    expect(one.home.holds('KE')).toBe(false)
+    expect(await held(one.disk)).not.toEqual(expect.arrayContaining(inKenya))
+    await one.home.act('go', fly)
+    expect(one.home.holds('KE')).toBe(true)
+    await one.home.act('go', { by: 'walk', to: 'KE-11' })
+    await shoot(one, 'KE-11')
+    // It's all there the next time, with no connection
+    one.online.is = false
+    expect(await held(one.disk)).toEqual(expect.arrayContaining(inKenya))
+    const again = await playingOn(one.disk, one.key, one.online)
+    expect(meOf(again.arrival).place).toBe('KE-11')
+    await again.home.act('signs')
+  })
+
+  it('needs a connection the first time, and costs nothing without one', async () => {
+    const one = await atTheAirport()
+    one.online.is = false
+    await expect(one.home.act('go', fly)).rejects.toThrow('no_country')
+    const { me } = await one.home.act('signs')
+    expect([me.place, me.coins]).toEqual(['GB-ENG-T1', 5000])
+    one.online.is = true
+    await one.home.act('go', fly)
+  })
+
+  it('is the one they’re in when a game loads, and the rest come while they play', async () => {
+    const one = await atTheAirport()
+    await one.home.act('go', fly)
+    await one.home.backUp()
+    const { home, arrival } = await playingOn(memoryDisk(), one.key)
+    expect(meOf(arrival).place).toBe('KE-T1')
+    expect([home.holds('GB'), home.holds('KE')]).toEqual([false, true])
+    await home.act('signs')
+    await home.fetch('GB')
+    expect(home.holds('GB')).toBe(true)
   })
 })
 

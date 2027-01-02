@@ -421,6 +421,35 @@ aside > * {
   font-variant-numeric: tabular-nums;
 }
 
+/* The first flight to a country, while what's there comes to the device */
+.flight {
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem max(1.5rem, env(safe-area-inset-bottom));
+  border: 0;
+  background: var(--canvas);
+  color: var(--thread);
+}
+
+.flight[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1.2rem;
+  justify-items: center;
+}
+
+.flight .way {
+  display: grid;
+  font-variant-numeric: tabular-nums;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 1rem;
+  width: min(52rem, 100%);
+  text-align: center;
+}
+
 /* When they've played on two devices */
 .two-games {
   display: grid;

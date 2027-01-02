@@ -58,10 +58,14 @@ export function createSaves(
   /** The release of the base data that they're playing with */
   base: string,
   clock: () => number = Date.now,
+  /** Get whatever's needed to play a save, such as the countries it's been to */
+  prepare: (save: Save) => Promise<void> = async () => {},
 ) {
   async function load(player: string) {
     const kept = await disk.get<Kept>(saveOf(player))
-    if (kept) mustKnow(kept.save)
+    if (!kept) return
+    mustKnow(kept.save)
+    await prepare(kept.save)
     return kept
   }
   const view = (save: Save): Me => structuredClone(play.view(save))

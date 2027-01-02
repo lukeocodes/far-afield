@@ -1,6 +1,7 @@
-import { gameData } from '@far-afield/drawing/files'
+import { baseFiles, gameData } from '@far-afield/drawing/files'
 import { readSeeds } from '@far-afield/world-data/read'
 import { expect, it } from 'vitest'
+import { guideOf, openBase } from './base'
 import { guideTo, landAt, type Where, whereIs } from './data'
 import {
   type Asking,
@@ -186,4 +187,22 @@ it('knows when a quest was for an animal that has moved away', () => {
   expect(after('red-fox', 'GB-ENG-99')).toBe(false)
   // What they've done already can't spoil it
   expect(after('lion', 'GB-ENG-07', 1)).toBe(true)
+})
+
+it('sends people abroad before their device has the rest of that country', () => {
+  const { 'place-KE': _maps, 'drawings-KE': _animals, ...files } = baseFiles(readSeeds())
+  const glimpse = guideOf(openBase(files))
+  let many = 0
+  for (let n = 0; n < 20; n++) {
+    const save = newSave({}, 'GB-ENG-T1', START, guide.start)
+    save.quest.done = 2
+    const asking: Asking = { guide: glimpse, save, player: `player ${n}`, kindsOn }
+    const lead = leadsFor(asking).find(({ theme }) => theme === 'abroad')
+    if (!lead) continue
+    many++
+    expect(canFinish(asking, lead), lead.title).toBe(true)
+    // It's the same once they've landed
+    expect(canFinish({ ...asking, guide }, lead), lead.title).toBe(true)
+  }
+  expect(many).toBe(20)
 })

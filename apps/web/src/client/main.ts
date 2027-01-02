@@ -1,25 +1,33 @@
 // First, so that anything with styles of its own comes after them
-import type { Files } from '@far-afield/world-data/files'
 import '@fontsource-variable/national-park'
 import '@far-afield/ui/styles.css'
 import './styles.css'
-import { type Base, guideOf, openBase } from '@far-afield/game/base'
+import { type Base, guideOf, openBase, wildOf } from '@far-afield/game/base'
 import { INVITES } from '@far-afield/game/invites'
 import type { Me } from '@far-afield/game/play'
 import { Refusal } from '@far-afield/game/refusal'
 import type { News } from '@far-afield/game/save'
 import { button, el } from '@far-afield/ui/dom'
-import { latestBase } from '../device/base.ts'
+import { placeFileName } from '@far-afield/world-data/files'
+import { type Latest, latestBase } from '../device/base.ts'
 import { browserDisk, type Disk, memoryDisk } from '../device/disk.ts'
 import { createApi, problemOf } from './api.ts'
 import { createAtlas } from './atlas.ts'
 import { badge } from './badge.ts'
 import { Surface } from './canvas.ts'
 import type { Context } from './context.ts'
+import { flightTo } from './flight.ts'
 import { canInstall, install, onOffer } from './full-screen.ts'
 import { Game } from './game.ts'
 import { holdKeys } from './grip.ts'
-import { type Arrival, createHome, type Home, lastPlayed, type Which } from './home.ts'
+import {
+  type Arrival,
+  createHome,
+  type Home,
+  lastPlayed,
+  type Options,
+  type Which,
+} from './home.ts'
 import { readAbout } from './learn.ts'
 import { loadingBar, meter } from './loading.ts'
 import { Log } from './log.ts'
@@ -93,7 +101,7 @@ async function run() {
 
   let disk: Disk
   /** The base data, as it came and as it's used */
-  let latest: { name: string; files: Files }
+  let latest: Latest
   let base: Base
   // They pressed Reload in the middle of a game, so they go straight back to it
   const back = returning()
@@ -221,6 +229,12 @@ async function run() {
       api,
       disk,
       base: latest,
+      onGetting: (going) => getting(going),
+      onCountry(more) {
+        Object.assign(base.places, more.places)
+        Object.assign(base.drawings, more.drawings)
+        arrived(wildOf(more.places))
+      },
       onNewer: () => newer(),
       onClash: () => clash(),
     })
@@ -285,10 +299,30 @@ async function run() {
   // These need the game to be on the screen, so they're set once it is
   let newer = () => {}
   let clash = () => {}
+  let arrived = (_countries: ReturnType<typeof wildOf>) => {}
+  let getting: NonNullable<Options['onGetting']> = () => {
+    const before = play.textContent
+    const show = (part: number) => {
+      play.textContent = `Loading (${Math.floor(part * 100)}%)`
+    }
+    let bytes = meter(1, show)
+    return {
+      start: (total) => {
+        bytes = meter(total, show)
+      },
+      came: (many) => bytes.came(many),
+      done: () => {
+        play.textContent = before
+      },
+    }
+  }
 
   async function open(home: Home, first: Arrival, standing?: Standing) {
     const guide = guideOf(base)
     const { world, drawings } = base
+    arrived = (countries) => {
+      for (const [id, place] of Object.entries(countries)) guide.add(id, place)
+    }
     const surface = new Surface(find<HTMLCanvasElement>('#view canvas'))
 
     const messages = find('#messages')
@@ -355,13 +389,18 @@ async function run() {
       who: whoIs(first.player.displayName),
       guide,
       drawings,
-      outlines: [world, ...Object.values(base.places)].map(({ outline }) => outline),
+      outlines: () => ({ world: world.outline, places: base.places }),
       now: home.now,
       say,
       tell,
       log,
     }
     const context = shared as unknown as Context
+    const onTitle = getting
+    getting = (going) =>
+      going && guide.towns.has(going) && guide.towns.has(context.me.place)
+        ? flightTo(context, going)
+        : onTitle()
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') home.leaving()
     })
@@ -386,6 +425,7 @@ async function run() {
       provider,
       world,
       places: base.places,
+      look: async (id) => JSON.parse(await latest.look(placeFileName(id))),
       surface,
       say,
       been: () => context.me,
