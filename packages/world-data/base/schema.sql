@@ -59,3 +59,52 @@ CREATE TABLE animal_best_known_in (
   place TEXT NOT NULL REFERENCES places,
   PRIMARY KEY (animal, place)
 ) STRICT;
+
+-- An animal in an open place. Its looks and maps still hold lists
+CREATE TABLE wild (
+  id TEXT NOT NULL REFERENCES animals,
+  place TEXT NOT NULL REFERENCES places,
+  seen TEXT NOT NULL CHECK (seen IN ('walk', 'binoculars', 'rod', 'boat')),
+  -- Without one it's there all year
+  season TEXT CHECK (season IN ('summer', 'winter')),
+  herd INTEGER CHECK (herd > 0),
+  fight INTEGER,
+  shy REAL,
+  cm REAL NOT NULL CHECK (cm > 0),
+  look TEXT NOT NULL,
+  colours TEXT,
+  maps TEXT,
+  PRIMARY KEY (id, place)
+) STRICT;
+
+-- A landscape, or the coast of any, or a town in any
+CREATE TABLE wild_land (
+  animal TEXT NOT NULL,
+  place TEXT NOT NULL,
+  land TEXT NOT NULL,
+  biome TEXT GENERATED ALWAYS AS (nullif(nullif(land, 'coast'), 'town')) REFERENCES biomes,
+  PRIMARY KEY (animal, place, land),
+  FOREIGN KEY (animal, place) REFERENCES wild
+) STRICT;
+
+CREATE TABLE wild_homes (
+  animal TEXT NOT NULL,
+  place TEXT NOT NULL,
+  home TEXT NOT NULL CHECK (
+    home IN (
+      'grass', 'water', 'tree', 'open', 'song', 'shore', 'flowers', 'town', 'surf', 'inshore',
+      'pen', 'pet', 'river', 'offshore'
+    )
+  ),
+  PRIMARY KEY (animal, place, home),
+  FOREIGN KEY (animal, place) REFERENCES wild
+) STRICT;
+
+CREATE TABLE wild_active (
+  animal TEXT NOT NULL,
+  place TEXT NOT NULL,
+  -- Dusk is dawn as well
+  time TEXT NOT NULL CHECK (time IN ('any', 'day', 'night', 'dusk')),
+  PRIMARY KEY (animal, place, time),
+  FOREIGN KEY (animal, place) REFERENCES wild
+) STRICT;

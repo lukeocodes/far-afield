@@ -45,7 +45,10 @@ export function readSeeds(folder = BASE) {
     towns: csv('towns'),
     routes: csv('routes'),
     animals: all('animals'),
-    wild: csv('wild'),
+    wild: all('wild'),
+    wildLand: all('wild_land'),
+    wildHomes: all('wild_homes'),
+    wildActive: all('wild_active'),
     sounds: csv('sounds'),
     plants: csv('plants'),
     kit: csv('kit'),
@@ -227,10 +230,25 @@ export function articlesFile(seeds: Seeds): Record<string, Article> {
   return articles
 }
 
+/** What a link table joins each animal of one place to */
+function linksOf(rows: Record<string, string>[], place: string, to: string) {
+  const own = new Map<string | undefined, string[]>()
+  for (const row of rows) {
+    if (row.place !== place) continue
+    const found = own.get(row.animal) ?? []
+    own.set(row.animal, found)
+    found.push(row[to] ?? '')
+  }
+  return (animal?: string) => own.get(animal) ?? []
+}
+
 /** The wild animals of one place, with what the big list says about each. */
 function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
   const all = new Map(seeds.animals.map((animal) => [animal.id, animal]))
   const sounds = new Map(seeds.sounds.map((row) => [row.id, soundOf(row)]))
+  const lands = linksOf(seeds.wildLand, place, 'land')
+  const homes = linksOf(seeds.wildHomes, place, 'home')
+  const times = linksOf(seeds.wildActive, place, 'time')
   return seeds.wild
     .filter((row) => row.place === place)
     .map((row) => {
@@ -246,9 +264,9 @@ function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
         rarity: animal.rarity as Rarity,
         points: Number(animal.points),
         seen: row.seen ?? '',
-        land: words(row.land),
-        home: words(row.home),
-        active: words(row.active),
+        land: lands(row.id),
+        home: homes(row.id),
+        active: times(row.id),
         season: words(row.season),
         herd: Number(row.herd) || 1,
         fight: Number(row.fight),

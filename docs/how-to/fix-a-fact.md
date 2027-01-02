@@ -5,18 +5,19 @@ You can do this on GitHub, without installing anything.
 1. **Find a source.** A page that someone else can open and check is enough for one fact.
 2. **Find the file.** They're all in [`packages/world-data/base`](../../packages/world-data/base):
 
-   | What's wrong                                                       | File                                                                                |
-   | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-   | An animal's name, or how rare it is                                | `animals.csv`                                                                       |
-   | Which countries or landscapes an animal lives in                   | `animal-places.csv` or `animal-biomes.csv`                                          |
-   | Where an animal is in the game, when it's about, its size or looks | `wild.csv`                                                                          |
-   | A plant                                                            | `plants.csv`                                                                        |
-   | What an animal sounds like                                         | `sounds.csv`                                                                        |
-   | The name of an area                                                | `maps.csv`                                                                          |
-   | A town                                                             | `towns.csv`                                                                         |
-   | A flight or a train                                                | `routes.csv`                                                                        |
-   | The page opens the wrong Wikipedia article                         | `articles.csv`                                                                      |
-   | A border, or what a country is called                              | [Open an issue](https://github.com/lukeocodes/far-afield/issues/new/choose) instead |
+   | What's wrong                                           | File                                                                                |
+   | ------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+   | An animal's name, or how rare it is                    | `animals.csv`                                                                       |
+   | Which countries or landscapes an animal lives in       | `animal-places.csv` or `animal-biomes.csv`                                          |
+   | An animal's size, looks, season, or which maps it's on | `wild.csv`                                                                          |
+   | The landscapes, spots or times an animal is found in   | `wild-land.csv`, `wild-homes.csv` or `wild-active.csv`                              |
+   | A plant                                                | `plants.csv`                                                                        |
+   | What an animal sounds like                             | `sounds.csv`                                                                        |
+   | The name of an area                                    | `maps.csv`                                                                          |
+   | A town                                                 | `towns.csv`                                                                         |
+   | A flight or a train                                    | `routes.csv`                                                                        |
+   | The page opens the wrong Wikipedia article             | `articles.csv`                                                                      |
+   | A border, or what a country is called                  | [Open an issue](https://github.com/lukeocodes/far-afield/issues/new/choose) instead |
 
 3. **Change the row.** The first line of the file names each column, and [`types.ts`](../../packages/world-data/src/types.ts) explains them. Leave the `id` as it is, even if it's spelt wrong, because people's photos point at it.
 4. **Send a PR** with a title such as `fix: say that hedgehogs sleep through winter`. Put your source in it.
