@@ -1,6 +1,7 @@
+import { randomBytes } from 'node:crypto'
 import { inviteParts } from '@far-afield/api/invite/plugin'
 import { buildName } from '@far-afield/api-spec/build-name'
-import { blobsFor, isLive } from '@far-afield/api-spec/where'
+import { blobsFor, isLive, isPreview } from '@far-afield/api-spec/where'
 import { seedData } from '@far-afield/drawing/files'
 import { defineConfig, loadEnv } from 'vite'
 
@@ -20,6 +21,10 @@ export default defineConfig(({ mode }) => {
     define: {
       __BUILD__: JSON.stringify(buildName()),
       __BLOBS__: JSON.stringify(blobsFor(process.env) ?? null),
+      // Anyone's pull request can read what Netlify gives it, so a preview makes up its own secret
+      __PREVIEW__: JSON.stringify(
+        isPreview(process.env) ? { secret: randomBytes(32).toString('hex') } : null,
+      ),
     },
     plugins: [
       seedData(),

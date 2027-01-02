@@ -40,7 +40,7 @@ The leaderboard for everyone needs Postgres. Ours is on [Neon](https://neon.com)
 
 Games already in Netlify's storage stay there, so do this before people start playing.
 
-If you turn on previews for PRs, set `SAVES` to `blobs:preview` for them and give them their own `SESSION_SECRET`, so that they never touch real games.
+Previews for PRs keep their saves apart from real games by themselves. If you turn them on, give your secrets no value for **Deploy Previews**, because a preview runs whatever code is in the PR.
 
 ## Somewhere other than Netlify
 

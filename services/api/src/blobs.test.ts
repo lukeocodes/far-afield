@@ -13,14 +13,18 @@ const server = new BlobsServer({
   token: 'only-for-this-test',
 })
 
+let context: Parameters<typeof setEnvironmentContext>[0]
+
 beforeAll(async () => {
   const { port } = await server.start()
-  setEnvironmentContext({
+  context = {
     edgeURL: `http://localhost:${port}`,
     uncachedEdgeURL: `http://localhost:${port}`,
     siteID: 'far-afield',
     token: 'only-for-this-test',
-  })
+    primaryRegion: 'us-east-2',
+  }
+  setEnvironmentContext(context)
 })
 afterAll(() => server.stop())
 
@@ -44,9 +48,12 @@ it('keeps a save only if nothing changed it first, and forgets it all when asked
   expect(await store.photos('sam', [1])).toEqual([])
 })
 
-it('keeps each preview’s saves apart', async () => {
-  const [one, two] = [createBlobStore('preview-1'), createBlobStore('preview-2')]
-  await one.keep('sam', newSave({}, 'GB-ENG-T1', 0, { kit: [], coins: 100 }))
-  expect(await one.load('sam')).toBeTruthy()
-  expect(await two.load('sam')).toBeUndefined()
+it('keeps the saves of each deploy apart, and away from the real ones', async () => {
+  const store = createBlobStore()
+  setEnvironmentContext({ ...context, deployID: 'one' })
+  await store.keep('sam', newSave({}, 'GB-ENG-T1', 0, { kit: [], coins: 100 }))
+  expect(await store.load('sam')).toBeTruthy()
+  expect(await createBlobStore('far-afield').load('sam')).toBeUndefined()
+  setEnvironmentContext({ ...context, deployID: 'two' })
+  expect(await store.load('sam')).toBeUndefined()
 })
