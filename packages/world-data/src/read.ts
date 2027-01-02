@@ -6,6 +6,7 @@ import { createDatabase } from './database.ts'
 import type {
   AnimalSeed,
   Article,
+  Build,
   Building,
   Fence,
   GameData,
@@ -156,6 +157,7 @@ export function readSeeds(folder = BASE) {
     cloths: all('cloths'),
     lookParts: all('look_parts'),
     lookOptions: all('look_options'),
+    builds: all('builds'),
     lookPatches: all('look_patches'),
     kit: all('kit'),
     kitWear: all('kit_wear'),
@@ -780,9 +782,20 @@ function questsOf(seeds: Seeds): Record<string, QuestWords> {
   )
 }
 
+const buildOf = (row: Record<string, string>): Build => ({
+  shoulders: Number(row.shoulders),
+  chest: Number(row.chest),
+  waist: Number(row.waist),
+  hips: Number(row.hips),
+  chestDeep: Number(row.chest_deep),
+  waistDeep: Number(row.waist_deep),
+  hipsDeep: Number(row.hips_deep),
+})
+
 /** Every way that someone can look */
 export function peopleOf(seeds: Seeds): People {
   const options = rowsBy(seeds.lookOptions, 'part')
+  const builds = new Map(seeds.builds.map((row) => [row.option, buildOf(row)]))
   const patches = linksOf(seeds.lookPatches, 'colour', 'part', 'option')
   const cloths = new Map(seeds.cloths.map((cloth) => [cloth.id, cloth]))
   return Object.fromEntries(
@@ -797,6 +810,7 @@ export function peopleOf(seeds: Seeds): People {
           ({ id = '', cloth, own_colour: own, patch_size, picture, ...row }) => {
             const { name = '', colour } = cloths.get(cloth) ?? row
             const colours = patches(part, id)
+            const build = part === 'shape' && builds.get(id)
             return {
               id,
               name,
@@ -804,6 +818,12 @@ export function peopleOf(seeds: Seeds): People {
               ...(own && { own }),
               ...(colours.length && { patches: { colours, size: Number(patch_size || 1) } }),
               ...(picture && { picture }),
+              ...(row.size && { size: Number(row.size) }),
+              ...(build && { build }),
+              ...(row.covers_ears && { coversEars: true }),
+              ...(row.scarf && { scarf: true }),
+              ...(row.treat && { treat: true }),
+              ...(row.place && { place: Number(row.place) }),
             }
           },
         ),

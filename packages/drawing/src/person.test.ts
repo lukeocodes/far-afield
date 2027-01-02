@@ -46,6 +46,12 @@ const POSES: Pose[] = [
 ]
 
 describe('people', () => {
+  it('have a size for every build, height and chest', () => {
+    const { shape, height, chest } = people
+    for (const { id, build } of shape?.options ?? []) expect(build, id).toBeDefined()
+    for (const { id, size } of [...(height?.options ?? []), ...(chest?.options ?? [])])
+      expect(size, id).toBeDefined()
+  })
   // One test for each part, as all of them together take longer than a slow computer allows
   it.each(Object.entries(people))(
     'can be drawn in every %s, from every side',

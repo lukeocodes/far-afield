@@ -112,6 +112,12 @@ test.each([
     'look_patches',
     { part: 'coat', option: 'x', n: '1', colour: '#ffffff' },
   ],
+  ['a height that isn’t any size', 'look_options', { part: 'height', id: 'x', name: 'X' }],
+  [
+    'a hat that covers ears',
+    'look_options',
+    { part: 'hat', id: 'x', name: 'X', covers_ears: 'yes' },
+  ],
   ['clothes that fly', 'wear_effects', { part: 'feet', value: 'waders', effect: 'flies' }],
   ['a title for no quest', 'quest_titles', { story: 'x', n: '1', title: 'Lost' }],
   ['a first step twice', 'quest_steps', { story: 'dark', n: '1', words: 'Go' }],

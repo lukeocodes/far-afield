@@ -342,7 +342,22 @@ export type LookOption = {
   patches?: { colours: string[]; size: number }
   /** What it looks like by itself, as in `pictures` */
   picture?: string
+  /** How tall a height is, where 1 is middling, or how far a chest comes out */
+  size?: number
+  build?: Build
+  /** Hair that goes over someone's ears, and hair with a scarf or beads in it */
+  coversEars?: true
+  scarf?: true
+  /** Dyed hair, which few people who are made by chance have */
+  treat?: true
+  /** Where it goes among the choices, if that isn't where it is in the list */
+  place?: number
 }
+/** How wide someone is from the front, and how deep they are from the side */
+export type Build = Record<
+  'shoulders' | 'chest' | 'waist' | 'hips' | 'chestDeep' | 'waistDeep' | 'hipsDeep',
+  number
+>
 export type LookPart = {
   name: string
   kind: 'body' | 'head' | 'clothes'
