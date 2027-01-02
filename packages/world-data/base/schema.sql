@@ -115,6 +115,11 @@ CREATE TABLE proper_words (
   word TEXT PRIMARY KEY
 ) STRICT;
 
+-- Names of maps and seas that have `the` before them in a sentence, if it isn't in the name
+CREATE TABLE the_names (
+  name TEXT PRIMARY KEY CHECK (name NOT LIKE 'the %')
+) STRICT;
+
 -- Kinds of the same animal that could count separately
 CREATE TABLE animal_varieties (
   animal TEXT NOT NULL REFERENCES animals,

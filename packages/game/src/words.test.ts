@@ -49,6 +49,19 @@ it('has a word for several of every animal, and a hint about each', () => {
   }
 })
 
+it('knows which places are called the something', () => {
+  expect(say.place('Cotswolds')).toBe('the Cotswolds')
+  expect(say.place('White Cliffs of Dover')).toBe('the White Cliffs of Dover')
+  expect(say.place('The Weald')).toBe('the Weald')
+  expect(say.place('Cornwall')).toBe('Cornwall')
+})
+
+it('only lists names that a place has', () => {
+  const { maps, before, sea, theNames } = readSeeds()
+  const names = new Set([...maps, ...before, ...sea].map(({ name }) => name))
+  for (const { name } of theNames) expect(names, name).toContain(name)
+})
+
 it('only sends words for animals in open places', () => {
   for (const id of Object.keys(world.words.animals)) expect(animals.has(id)).toBe(true)
 })

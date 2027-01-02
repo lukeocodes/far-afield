@@ -1,5 +1,4 @@
 import type { Guide } from './data.ts'
-import { placeName } from './words.ts'
 
 /** One leg of a journey */
 export type Leg = {
@@ -83,7 +82,7 @@ const BY: Record<Leg['by'], string> = {
 /** `Bus to Cardiff, then walk to Pembrokeshire` */
 export function wayWords(guide: Guide, { legs }: Way): string {
   const name = (id: string) => (guide.towns.get(id) ?? guide.maps.get(id))?.name ?? id
-  const words = legs.map(({ to, by }) => `${BY[by]} ${placeName(name(to))}`)
+  const words = legs.map(({ to, by }) => `${BY[by]} ${guide.say.place(name(to))}`)
   const line = words.join(', then ')
   return line && line.charAt(0).toUpperCase() + line.slice(1)
 }
