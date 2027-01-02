@@ -1,5 +1,5 @@
 import { TURNS } from '@far-afield/drawing/bike'
-import { TOWN_REACH, townThing } from '@far-afield/drawing/buildings'
+import { townReach, townThing } from '@far-afield/drawing/buildings'
 import { type Facing, facingOf } from '@far-afield/drawing/person'
 import { poseOf } from '@far-afield/game/catch'
 import { type Where, whereIs } from '@far-afield/game/data'
@@ -855,8 +855,8 @@ export class Game {
     const { me, land, where, field, context } = this
     const away = (x: number, y: number) => Math.hypot(x - me.x, y - me.y)
     const list: Target[] = []
-    const add = (thing: { x: number; y: number }, name: string, size: number, rest: Use) => {
-      const [left, up, right] = TOWN_REACH[name] ?? [90, 162, 90, 4]
+    const add = (thing: NonNullable<Item['thing']>, name: string, size: number, rest: Use) => {
+      const [left, up, right] = townReach(thing) ?? [90, 162, 90, 4]
       const { x, y } = thing
       const box: Box = [x - left * size, y - up * size, x + right * size, y]
       const lit = (item: Item) => item.x === x && item.y === y && item.key.startsWith(name)
@@ -901,9 +901,9 @@ export class Game {
         }
       }
     const [stop] = this.stops()
-    if (stop) {
+    if (stop?.thing) {
       const [town] = context.guide.townsOn(where.id)
-      add(stop, 'busstop', stop.scale, {
+      add(stop.thing, 'busstop', stop.scale, {
         away: away(stop.x, stop.y + 8),
         reach: 95,
         rank: 1,
@@ -1295,15 +1295,23 @@ export class Game {
   private stops(): Item[] {
     if (this.where.kind !== 'map') return []
     const { x, y } = this.land.start
+    const thing = {
+      kind: 'busstop',
+      look: 0,
+      piece: this.context.guide.world.street.busstop,
+      x: x + 76,
+      y: y - 18,
+      scale: 62,
+    }
     return [
       {
         key: 'busstop0',
-        drawing: () => ({ marks: townThing('busstop', 0) ?? [], palette: this.scene.palette }),
-        reach: TOWN_REACH.busstop ?? [90, 162, 90, 4],
-        x: x + 76,
-        y: y - 18,
+        drawing: () => ({ marks: townThing(thing) ?? [], palette: this.scene.palette }),
+        reach: townReach(thing) ?? [90, 162, 90, 4],
+        x: thing.x,
+        y: thing.y,
         scale: 0.62,
-        thing: { kind: 'busstop', x: x + 76, y: y - 18, scale: 62 },
+        thing,
       },
     ]
   }

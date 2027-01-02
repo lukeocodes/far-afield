@@ -6,6 +6,7 @@ import { createDatabase } from './database.ts'
 import type {
   AnimalSeed,
   Article,
+  Building,
   GameData,
   Growth,
   Habit,
@@ -27,6 +28,7 @@ import type {
   SeaSeed,
   Shape,
   Side,
+  StreetThing,
   Topology,
   TownLook,
   TownSeed,
@@ -81,6 +83,12 @@ export function readSeeds(folder = BASE) {
     planStreets: all('plan_streets'),
     planBuildings: all('plan_buildings'),
     planThings: all('plan_things'),
+    buildings: all('buildings'),
+    buildingColours: all('building_colours'),
+    buildingMarks: all('building_marks'),
+    streetThings: all('street_things'),
+    streetColours: all('street_colours'),
+    streetMarks: all('street_marks'),
     planPens: all('plan_pens'),
     towns: all('towns'),
     townSea: all('town_sea'),
@@ -212,6 +220,8 @@ export function worldFile(seeds: Seeds): WorldFile {
       Object.values(plans).flatMap(({ buildings }) => buildings.map(([id]) => id)),
     ),
     townLooks: townLooksOf(seeds, Object.keys(plans)),
+    buildings: buildingsOf(seeds),
+    street: streetOf(seeds),
     music: musicOf(seeds, open),
     words: wordsOf(seeds, open),
     routes: seeds.routes
@@ -958,6 +968,79 @@ function townLooksOf(seeds: Seeds, names: string[]): Record<string, TownLook> {
           house: houseOf(row.plan),
         },
       ]),
+  )
+}
+
+/** The colours of something's parts, for each of its looks in order */
+function paintOf(rows: Record<string, string>[], column: string) {
+  const colours = rowsBy(rows, column)
+  return (id?: string): Record<string, string>[] => {
+    const looks: Record<string, string>[] = []
+    for (const { look, part = '', colour = '' } of colours(id))
+      looks[Number(look)] = { ...looks[Number(look)], [part]: colour }
+    return looks
+  }
+}
+function buildingsOf(seeds: Seeds): Record<string, Building> {
+  const looks = paintOf(seeds.buildingColours, 'building')
+  const marks = rowsBy(seeds.buildingMarks, 'building')
+  return Object.fromEntries(
+    seeds.buildings.map((row) => [
+      row.id,
+      {
+        wide: Number(row.wide),
+        high: Number(row.high),
+        roof: Number(row.roof),
+        reach: Number(row.reach),
+        ...(row.flat && { flat: true }),
+        ...(row.door && { door: Number(row.door) }),
+        ...(row.home && { home: true }),
+        ...(row.plain && { plain: true }),
+        ...(row.sign && {
+          sign: {
+            words: row.sign,
+            wide: Number(row.sign_wide),
+            up: Number(row.sign_up),
+            back: row.sign_back ?? '',
+            ink: row.sign_ink ?? '',
+          },
+        }),
+        looks: looks(row.id),
+        marks: marks(row.id).map(shapeOf),
+      },
+    ]),
+  )
+}
+function streetOf(seeds: Seeds): Record<string, StreetThing> {
+  const looks = paintOf(seeds.streetColours, 'thing')
+  const marks = rowsBy(seeds.streetMarks, 'thing')
+  return Object.fromEntries(
+    seeds.streetThings.map((row) => [
+      row.id,
+      {
+        reach: [
+          Number(row.left_reach),
+          Number(row.up_reach),
+          Number(row.right_reach),
+          Number(row.down_reach),
+        ],
+        beside: Number(row.beside),
+        ...(row.small && { small: true }),
+        ...(row.hides && { hides: true }),
+        ...(row.flag_x && { flag: [Number(row.flag_x), Number(row.flag_y)] }),
+        ...(row.words && {
+          words: {
+            text: row.words,
+            x: Number(row.words_x),
+            y: Number(row.words_y),
+            size: Number(row.words_size),
+            fill: row.words_colour ?? '',
+          },
+        }),
+        looks: looks(row.id),
+        marks: marks(row.id).map(shapeOf),
+      },
+    ]),
   )
 }
 function wallOf({ kind, light = '', dark = '', ...row }: Record<string, string>): Wall {

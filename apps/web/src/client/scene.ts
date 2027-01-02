@@ -1,6 +1,6 @@
 import { type Drawings, drawAnimal } from '@far-afield/drawing/beasts'
 import type { Box } from '@far-afield/drawing/box'
-import { drawLandmark, landmarkReach, TOWN_REACH, townThing } from '@far-afield/drawing/buildings'
+import { drawLandmark, landmarkReach, townReach, townThing } from '@far-afield/drawing/buildings'
 import { drawGround, overhead, PIECE } from '@far-afield/drawing/ground'
 import { bendOf, drawLiving, plantReach } from '@far-afield/drawing/living'
 import { paletteFor, snowyFor } from '@far-afield/drawing/palette'
@@ -16,7 +16,7 @@ import {
 } from '@far-afield/drawing/person'
 import { REACH, thing } from '@far-afield/drawing/scenery'
 import { poseOf } from '@far-afield/game/catch'
-import { isOver, LEANING } from '@far-afield/game/cover'
+import { type Cover, isOver, LEANING } from '@far-afield/game/cover'
 import type { Where } from '@far-afield/game/data'
 import type { Member } from '@far-afield/game/meet'
 import { type Light, lightAt, type Moment } from '@far-afield/world/clock'
@@ -31,7 +31,7 @@ import {
 } from '@far-afield/world/land'
 import { hashOf } from '@far-afield/world/random'
 import { type Season, seasonOf } from '@far-afield/world/season'
-import { BUILDINGS, landmarkSize } from '@far-afield/world/town'
+import { landmarkSize } from '@far-afield/world/town'
 import {
   flashAt,
   gustAt,
@@ -80,7 +80,7 @@ export type Item = {
   /** How much of it's under water, so it isn't drawn */
   sunk?: number
   /** Trees and buildings let us see whoever's behind them */
-  thing?: Pick<Thing, 'kind' | 'x' | 'y' | 'scale' | 'plant' | 'landmark'>
+  thing?: Cover
   shadow?: false
   /** The animals it's one of, if it's an animal on the map */
   group?: object
@@ -157,14 +157,14 @@ export class Scene {
             : {
                 marks: landmark
                   ? drawLandmark(landmark)
-                  : (townThing(kind, look, land.looks) ?? thing(kind, look)),
+                  : (townThing(each, land.looks) ?? thing(kind, look)),
                 palette: this.palette,
               },
         reach: plant
           ? plantReach(plant.look, look)
           : landmark
             ? landmarkReach(landmark)
-            : (TOWN_REACH[kind] ?? REACH[kind] ?? [50, 50, 50, 10]),
+            : (townReach(each) ?? REACH[kind] ?? [50, 50, 50, 10]),
         x: each.x,
         y: each.y,
         scale: each.scale / 100,
@@ -428,7 +428,7 @@ export class Scene {
     const { marks, palette } = item.drawing()
     paint(brush, marks, palette)
     // A roof slopes towards us, so more of it shows
-    const roof = item.thing?.landmark || BUILDINGS[item.thing?.kind ?? ''] ? 2.6 : 1
+    const roof = item.thing?.landmark || item.thing?.building ? 2.6 : 1
     const unit = (dots / item.scale) * 1.7
     if (snowy) layOn(brush, picture, unit, top, item.flip ? -side : side, roof)
     // Its outline in one colour, small, to lay down as a shadow

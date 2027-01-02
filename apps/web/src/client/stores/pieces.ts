@@ -40,7 +40,9 @@ export function openStore(
 ) {
   const purse = price(context.me.coins, 'purse')
   purse.setAttribute('aria-label', `You have ${coins(context.me.coins)}`)
-  sheet.open(name, children, { store: { id, front: front(id), line, purse, till } })
+  sheet.open(name, children, {
+    store: { id, front: front(context.guide.world, id), line, purse, till },
+  })
 }
 
 /** A row of choices, with one of them chosen */

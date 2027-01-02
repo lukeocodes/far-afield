@@ -205,6 +205,8 @@ export function landAt(guide: Guide, where: Where): Land {
     biome: where.grows,
     plants,
     ...(plan && { plan }),
+    buildings: guide.world.buildings,
+    street: guide.world.street,
     landmarks: guide.world.landmarks,
   })
   return looks ? { ...land, looks } : land

@@ -128,6 +128,12 @@ test.each([
       quest_bonus: '0',
     },
   ],
+  ['a shape on no building', 'building_marks', { building: 'x', n: '1', d: 'M0 0z', fill: '#fff' }],
+  [
+    'something in the street that isn’t drawn',
+    'plan_things',
+    { plan: 'london', thing: 'x', x: '1', y: '1' },
+  ],
   ['a reward for nothing the game knows', 'rewards', { id: 'x', amount: '1', about: 'Luck' }],
   ['a price below nothing', 'prices', { id: 'x', coins: '-1', about: 'Free money' }],
   [

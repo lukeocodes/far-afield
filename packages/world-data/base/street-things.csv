@@ -1,0 +1,13 @@
+id,left_reach,up_reach,right_reach,down_reach,beside,small,hides,flag_x,flag_y,words,words_x,words_y,words_size,words_colour
+lamp,24,170,24,4,0,yes,,,,,,,,
+bench,54,46,54,4,0,yes,yes,,,,,,,
+stall,98,172,98,4,0,,yes,,,,,,,
+board,54,134,54,4,0,,yes,,,Jobs,0,-110,20,#2c211c
+planter,44,62,44,4,0,yes,yes,,,,,,,
+busstop,90,162,90,4,1,,yes,,,Bus,0,-129,24,#2c211c
+phone,30,138,30,4,0,,,,,,,,,
+postbox,20,78,20,4,0,,,,,,,,,
+flag,12,200,66,4,0,,,3,-186,,,,,
+minibus,84,100,90,6,2,,,,,,,,,
+boat,60,58,60,6,1,,,,,,,,,
+trough,30,22,30,6,0,,,,,,,,,

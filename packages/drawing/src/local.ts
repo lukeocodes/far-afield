@@ -1,6 +1,6 @@
 import type { Land } from '@far-afield/world/land'
 import { GATE_LOOK, GOING_AWAY } from '@far-afield/world/town'
-import { box, building, CREAM, GLASS, INK, type Local, oval, put } from './built.ts'
+import { box, building, type Local, painted } from './built.ts'
 import { dice, fill, line, type Mark, shade } from './pen.ts'
 
 /** Drawing whatever makes one town look different from another. What those things are is world data. */
@@ -96,21 +96,17 @@ export function localTo({ home, roof, chimneys: on, tank: dry, wall }: TownLook)
 /** A house nobody can go into, in one of the looks they have in this town */
 export function houseIn({ house, ...town }: TownLook, look: number): Mark[] {
   const { colours = {}, wall } = house.looks[look % house.looks.length] ?? {}
-  const named = (colour: string) => colours[colour] ?? colour
   const { wall: _, ...local } = localTo({ ...town, house })
   return building({
     local: { ...local, ...(wall && { wall: wallOf(wall) }) },
     w: house.wide,
     h: house.high,
-    wall: named('wall'),
-    shade: named('shade'),
+    wall: colours.wall ?? '',
+    shade: colours.shade ?? '',
     rd: house.roof,
-    ...(house.flat && { roof: 'flat', rc: named('roof') }),
-    front: house.front.map((each) =>
-      'stroke' in each
-        ? { ...each, stroke: named(each.stroke) }
-        : { ...each, fill: named(each.fill) },
-    ),
+    flat: house.flat,
+    roof: [colours.roof ?? '', ''],
+    front: painted(house.front, colours),
   })
 }
 
@@ -198,71 +194,4 @@ function stoneAway(long: number): Mark[] {
       box(1.5, -9.5 - row * 10, 6.5, 8.8, one(STONE, row + 2), 3),
     )
   return marks
-}
-
-const wheel = (x: number): Mark[] => [oval(x, -13, 14, 14, INK), oval(x, -13, 6, 6, '#b9c0c2')]
-
-/** What's only in some streets */
-export const STREETS: Record<string, (look: number, town?: TownLook) => Mark[]> = {
-  phone: () => [
-    box(-24, -116, 48, 116, '#c42f2a', 3),
-    box(-26, -124, 52, 12, '#a62420', 3),
-    fill('M-22 -124Q0 -136 22 -124z', '#c42f2a'),
-    box(-17, -112, 34, 8, '#fff6e0'),
-    box(-17, -98, 34, 74, '#bcd5d6'),
-    line(
-      'M-17 -86h34M-17 -74h34M-17 -62h34M-17 -50h34M-17 -38h34M-8 -98V-24M8 -98V-24',
-      '#c42f2a',
-      3,
-    ),
-    box(17, -116, 7, 116, '#000000', 0, 0.16),
-    box(-27, -6, 54, 8, '#8f1f1c', 1),
-  ],
-  postbox: () => [
-    box(-15, -62, 30, 62, '#c42f2a', 3),
-    box(6, -62, 9, 62, '#000000', 0, 0.16),
-    fill('M-18 -62Q-16 -74 0 -75Q16 -74 18 -62z', '#a62420'),
-    box(-10, -52, 20, 5, INK, 2),
-    box(-7, -43, 14, 14, '#fff6e0', 1),
-    box(-17, -7, 34, 8, '#2a2326', 1),
-  ],
-  flag: (_, town) => [
-    box(-3, -190, 6, 190, '#d9dcd8', 2),
-    box(1, -190, 2, 190, '#a5aaa8'),
-    oval(0, -192, 5, 5, '#e9bf62'),
-    box(-9, -8, 18, 9, '#a39a8c', 2),
-    ...(town ? [put(town.flag, 3, -186)] : []),
-  ],
-  // A matatu, which is never plain
-  minibus: () => [
-    box(-78, -74, 150, 62, '#7a3fa0', 12),
-    fill('M52 -74Q78 -70 84 -40V-14H52z', '#7a3fa0'),
-    box(-78, -40, 162, 9, '#f3c145'),
-    box(-78, -30, 162, 5, '#3fb0a8'),
-    box(-70, -68, 30, 24, GLASS, 4),
-    box(-36, -68, 30, 24, GLASS, 4),
-    box(-2, -68, 30, 24, GLASS, 4),
-    fill('M34 -68H56Q68 -64 73 -44H34z', GLASS),
-    box(-66, -82, 110, 8, '#d9dcd8', 3),
-    box(-54, -96, 34, 15, '#c9784f', 3),
-    box(-16, -92, 24, 11, '#5f8f45', 3),
-    box(-78, -16, 164, 7, '#3a2a48', 3),
-    oval(80, -26, 5, 5, '#ffe9ae'),
-    ...wheel(-48),
-    ...wheel(50),
-  ],
-  // A small boat drawn up on the quay
-  boat: () => [
-    box(-44, -6, 90, 8, '#000000', 4, 0.2),
-    fill('M-54 -34Q0 -24 56 -38Q48 -4 24 -2H-28Q-48 -6 -54 -34z', '#2b6f9c'),
-    fill('M-54 -34Q0 -24 56 -38L54 -30Q0 -16 -52 -27z', CREAM),
-    fill('M-44 -32Q0 -24 46 -34Q0 -40 -44 -32z', '#7d5533'),
-    line('M-20 -32L-34 -50M14 -33L34 -52', '#c58250', 4),
-  ],
-  trough: () => [
-    box(-26, -16, 52, 16, '#8b9094', 3),
-    box(-23, -18, 46, 7, '#9fc6cf', 3),
-    box(-20, -2, 7, 5, '#6a6f73'),
-    box(13, -2, 7, 5, '#6a6f73'),
-  ],
 }

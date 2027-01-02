@@ -1,6 +1,5 @@
 import { coverOf } from '@far-afield/drawing/living'
 import type { Thing } from '@far-afield/world/land'
-import { BUILDINGS } from '@far-afield/world/town'
 
 /** The part of a thing that can hide an animal: half its width and height, and how high up it is */
 const roundOf = ({ kind, plant }: Pick<Thing, 'kind' | 'plant'>) =>
@@ -11,22 +10,21 @@ export function perchOf(tree: Thing | undefined): [number, number] {
   const middle = ((tree && roundOf(tree)?.[2]) ?? 140) * ((tree?.scale ?? 100) / 100)
   return [Math.round(middle * 0.5), Math.round(middle * 0.85)]
 }
-/** The same for what stands in a town, as boxes: half its width, and how high it is */
-const BLOCKS: Record<string, [number, number]> = {
-  stall: [98, 172],
-  board: [54, 134],
-  busstop: [90, 162],
-  bench: [54, 46],
-  planter: [44, 62],
-}
-type Cover = Pick<Thing, 'kind' | 'x' | 'y' | 'scale' | 'plant' | 'landmark'>
+/** A thing that someone could be behind, or that could hide an animal */
+export type Cover = Pick<
+  Thing,
+  'kind' | 'x' | 'y' | 'scale' | 'plant' | 'landmark' | 'building' | 'piece'
+>
 /** How high buildings are drawn, roofs and all. Landmarks say how high they are */
 const ROOF = 300
-/** What a building hides. Nothing's hidden by an arch, which people walk through */
-function blockOf({ kind, landmark }: Cover): readonly [number, number] | undefined {
+/**
+ * What something in a town hides, as a box: half its width, and how high it is. Nothing's hidden by
+ * an arch, which people walk through.
+ */
+function blockOf({ landmark, building, piece }: Cover): readonly [number, number] | undefined {
   if (landmark) return [landmark.arch ? 0 : landmark.wide / 2, landmark.high]
-  const building = BUILDINGS[kind]
-  return building ? [building.wide / 2, ROOF] : BLOCKS[kind]
+  if (building) return [building.wide / 2, ROOF]
+  return piece?.hides && [piece.reach[0], piece.reach[1]]
 }
 
 /** Someone this far to the side of a thing is still under it, or behind it */
