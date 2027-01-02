@@ -1,9 +1,9 @@
 import { paint } from '@far-afield/drawing/pen'
 import type { Looks } from '@far-afield/drawing/person'
-import { CHOICES, FACINGS, type Facing, HEIGHTS, isMany, person } from '@far-afield/drawing/person'
+import { FACINGS, type Facing, HEIGHTS, person } from '@far-afield/drawing/person'
 import { startersIn } from '@far-afield/game/clothes'
 import { button, el } from '@far-afield/ui/dom'
-import type { KitSeed } from '@far-afield/world-data/types'
+import type { KitSeed, People } from '@far-afield/world-data/types'
 import { backdrop } from './backdrop.ts'
 import type { Context } from './context.ts'
 import { type IconName, icon } from './icons.ts'
@@ -62,15 +62,16 @@ const ORDER: Record<string, string[]> = {
 /** Any others are for sale, or have to be earned */
 const GLASSES = ['none', 'glasses']
 
-const has = (looks: Looks, part: string) => looks[part] || CHOICES[part]?.options[0]?.id || ''
+const has = (people: People, looks: Looks, part: string) =>
+  looks[part] || people[part]?.options[0]?.id || ''
 /** A colour is only there to choose while it's the colour of something */
 const matters = (looks: Looks, part: string): boolean =>
-  part !== 'scarfColour' || ['headscarf', 'braids'].includes(has(looks, 'hair'))
+  part !== 'scarfColour' || ['headscarf', 'braids'].includes(looks.hair ?? '')
 
 /** Draw someone so that a shot fills the height of a canvas. */
-function take(canvas: HTMLCanvasElement, looks: Looks, { up, tall, facing }: Shot) {
+function take(people: People, canvas: HTMLCanvasElement, looks: Looks, { up, tall, facing }: Shot) {
   const brush = canvas.getContext('2d') as CanvasRenderingContext2D
-  const { marks, palette } = person(looks, { facing })
+  const { marks, palette } = person(people, looks, { facing })
   const k = canvas.height / tall
   brush.setTransform(1, 0, 0, 1, 0, 0)
   brush.clearRect(0, 0, canvas.width, canvas.height)
@@ -86,7 +87,7 @@ function thumb(upright: boolean): HTMLCanvasElement {
 }
 
 /** How far someone's head is from where it is on someone of middling height, standing up */
-const sizeOf = (looks: Looks) => HEIGHTS[has(looks, 'height')] ?? 1
+const sizeOf = (looks: Looks) => HEIGHTS[looks.height ?? ''] ?? 1
 const sunkBy = (looks: Looks) => ((looks.aid ?? '').split(' ').includes('wheelchair') ? 12 : 0)
 /** Follow whoever it is up or down, unless the shot has all of them in it. */
 const follow = (shot: Shot, looks: Looks): Shot =>
@@ -120,7 +121,7 @@ function stage(context: Pick<Context, 'guide' | 'who'>, looks: Looks, tools: Nod
   const draw = () => {
     if (!figure.height) return
     const worn = hatless ? { ...looks, hat: 'none' } : looks
-    take(figure, worn, { ...now, facing: FACINGS[turned] as Facing })
+    take(context.guide.world.people, figure, worn, { ...now, facing: FACINGS[turned] as Facing })
     land.move(now.up, WHOLE.up, WHOLE.tall / now.tall)
   }
   const go = () => {
@@ -198,17 +199,16 @@ const any = <T>(from: readonly T[]): T => from[Math.floor(Math.random() * from.l
 export const startIn = (outfit: KitSeed | undefined): Looks => ({ hat: 'none', ...outfit?.wear })
 
 /** Someone new, in one of the outfits to start in */
-export function surprise(starters: KitSeed[]): Looks {
+export function surprise(people: People, starters: KitSeed[]): Looks {
   const looks: Looks = {}
   for (const part of ['shape', 'height', 'chest', 'skin', 'hair', 'hairColour'])
-    looks[part] = any(CHOICES[part]?.options ?? []).id
+    looks[part] = any(people[part]?.options ?? []).id
   // Dyed hair is a treat, not every other person
-  if (Math.random() < 0.7)
-    looks.hairColour = any((CHOICES.hairColour?.options ?? []).slice(0, 7)).id
-  const features = CHOICES.face?.options ?? []
+  if (Math.random() < 0.7) looks.hairColour = any((people.hairColour?.options ?? []).slice(0, 7)).id
+  const features = people.face?.options ?? []
   const some = [any(features).id, any(features).id].slice(0, Math.floor(Math.random() * 3))
   looks.face = [...new Set(some)].join(' ')
-  looks.aid = Math.random() < 0.2 ? any(CHOICES.aid?.options ?? []).id : ''
+  looks.aid = Math.random() < 0.2 ? any(people.aid?.options ?? []).id : ''
   looks.glasses = Math.random() < 0.3 ? 'glasses' : 'none'
   return Object.assign(looks, startIn(any(starters)))
 }
@@ -223,7 +223,8 @@ export function maker(
   looks: Looks,
   foot: Node[],
 ): HTMLElement {
-  const starters = startersIn(context.guide.world.kit)
+  const { people, kit } = context.guide.world
+  const starters = startersIn(kit)
   const before: Looks[] = []
   /** Whatever's on show, which has to keep up with each choice */
   let keepUp: (() => void)[] = []
@@ -257,14 +258,13 @@ export function maker(
     if (undo.disabled) lucky.focus()
   })
   undo.disabled = true
-  const lucky = button('', () => change(surprise(starters)), 'lucky')
+  const lucky = button('', () => change(surprise(people, starters)), 'lucky')
   lucky.append(icon('dice'), 'Surprise me')
   const view = stage(context, looks, [tool('Turn round', 'spin', () => view.turn(1)), undo, lucky])
 
   /** One thing to choose, as a picture of them with it or as a dab of colour */
   function field(part: string): HTMLElement {
-    const { name, options } = CHOICES[part] as (typeof CHOICES)[string]
-    const many = isMany(part)
+    const { name, options, many } = people[part] as People[string]
     const order = ORDER[part]
     const can = options.filter(({ id }) => part !== 'glasses' || GLASSES.includes(id))
     if (order) can.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
@@ -277,7 +277,9 @@ export function maker(
         change({ [part]: many ? [...now, ...(input.checked ? [id] : [])].join(' ') : id })
       }
       keepUp.push(() => {
-        input.checked = many ? (looks[part] ?? '').split(' ').includes(id) : has(looks, part) === id
+        input.checked = many
+          ? (looks[part] ?? '').split(' ').includes(id)
+          : has(people, looks, part) === id
       })
       if (colour) {
         const dab = el('span', { title: label })
@@ -290,7 +292,7 @@ export function maker(
       keepUp.push(() => {
         const crop = { ...CROPS[part], ...(part === 'aid' ? AIDS[id] : {}) } as Crop
         const shown = { ...looks, ...crop.without, [part]: id }
-        take(picture, shown, part === 'height' ? crop : follow(crop, shown))
+        take(people, picture, shown, part === 'height' ? crop : follow(crop, shown))
       })
       set.append(el('label', { className: 'pick' }, input, el('span', {}, picture, label)))
     })
@@ -311,9 +313,9 @@ export function maker(
       const wear = button('', () => change(worn), 'pick')
       wear.append(el('span', {}, picture, name))
       keepUp.push(() => {
-        const on = Object.entries(worn).every(([part, id]) => has(looks, part) === id)
+        const on = Object.entries(worn).every(([part, id]) => has(people, looks, part) === id)
         wear.setAttribute('aria-pressed', String(on))
-        take(picture, { ...looks, ...worn }, { up: 59, tall: 140, facing: 'SE' })
+        take(people, picture, { ...looks, ...worn }, { up: 59, tall: 140, facing: 'SE' })
       })
       set.append(wear)
     }

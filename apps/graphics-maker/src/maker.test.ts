@@ -24,20 +24,23 @@ import { EXTRAS, SHAPES } from '@far-afield/drawing/shapes'
 import * as small from '@far-afield/drawing/small'
 import * as treebirds from '@far-afield/drawing/treebirds'
 import * as waterbirds from '@far-afield/drawing/waterbirds'
-import { drawingsFile, readSeeds } from '@far-afield/world-data/read'
+import { drawingsFile, peopleOf, readSeeds } from '@far-afield/world-data/read'
 import { describe, expect, it } from 'vitest'
 import { everythingAlive } from './alive'
 import { BASES } from './bases'
 import { fileFor } from './files'
 import { FOLDERS, KEPT, keptIn, withPictures } from './kept'
-import { coloursIn, draw, readRecipe, writeRecipe } from './recipe'
+import { coloursIn, makerOf, writeRecipe } from './recipe'
 import { surprise } from './surprise'
 import { toSvg } from './svg'
 
 const base = `${import.meta.dirname}/..`
 const drawings: Drawings = JSON.parse(drawingsFile())
-const alive = everythingAlive(readSeeds())
-const svgOf = (text: string) => toSvg(draw(readRecipe(text).recipe, drawings))
+const seeds = readSeeds()
+const alive = everythingAlive(seeds)
+const maker = makerOf({ drawings, people: peopleOf(seeds) })
+const { shapeOf, readRecipe, draw } = maker
+const svgOf = (text: string) => toSvg(draw(readRecipe(text).recipe))
 
 describe('the list of shapes', () => {
   const { snake, butterfly, insect, spider, snail, crab } = small
@@ -87,8 +90,8 @@ describe('the list of shapes', () => {
     for (const [id, { colours, kind }] of Object.entries(SHAPES)) {
       if (kind !== 'animal' || id in drawings.drawings) continue
       const spelled = colours.map(([, colour]) => colour)
-      const plain = draw({ shape: id, parts: {}, colours: [], swaps: {} }, drawings)
-      const same = draw({ shape: id, parts: {}, colours: spelled, swaps: {} }, drawings)
+      const plain = draw({ shape: id, parts: {}, colours: [], swaps: {} })
+      const same = draw({ shape: id, parts: {}, colours: spelled, swaps: {} })
       expect(same.marks, id).toEqual(plain.marks)
     }
   })
@@ -121,7 +124,7 @@ describe('building up from a base', () => {
   })
 
   it('makes room for horns, and for a new height and width', () => {
-    const box = (text: string) => draw(readRecipe(text).recipe, drawings).box
+    const box = (text: string) => draw(readRecipe(text).recipe).box
     const [left, top, right, bottom] = box('pony')
     expect(box('pony height=1.5 width=0.5')).toEqual([left / 2, top * 1.5, right / 2, bottom * 1.5])
     expect(box('pony horns=lyre')[1]).toBeLessThan(top)
@@ -158,10 +161,10 @@ describe('a recipe', () => {
   })
 
   it('swaps one colour and leaves the others', () => {
-    const before = coloursIn(draw(readRecipe('red-fox').recipe, drawings).marks)
+    const before = coloursIn(draw(readRecipe('red-fox').recipe).marks)
     const [first = '', ...rest] = before
     const { recipe } = readRecipe(`fox ${first}=#123456`)
-    const after = coloursIn(draw(recipe, drawings).marks)
+    const after = coloursIn(draw(recipe).marks)
     expect(after).toEqual(['#123456', ...rest])
   })
 })
@@ -169,7 +172,7 @@ describe('a recipe', () => {
 describe('an SVG', () => {
   it('can’t have anything added to it by a name', () => {
     const { recipe } = readRecipe('fox')
-    const svg = toSvg(draw(recipe, drawings), {
+    const svg = toSvg(draw(recipe), {
       title: '</title><script>alert(1)</script>',
       about: '<script>',
       id: '"><script>',
@@ -195,9 +198,9 @@ describe('an SVG', () => {
     const roll = () => Math.abs((Math.sin(++n) * 10_000) % 1)
     for (const shape of Object.keys(SHAPES))
       for (let i = 0; i < 5; i++) {
-        const recipe = surprise(shape, roll, ['#dd6a2a', '#241f2b'])
+        const recipe = surprise(shape, shapeOf(shape), roll, ['#dd6a2a', '#241f2b'])
         expect(readRecipe(writeRecipe(recipe)).problems, writeRecipe(recipe)).toEqual([])
-        expect(toSvg(draw(recipe, drawings)), shape).not.toMatch(/NaN|undefined|Infinity|#ff00ff/)
+        expect(toSvg(draw(recipe)), shape).not.toMatch(/NaN|undefined|Infinity|#ff00ff/)
       }
   })
 })
@@ -208,7 +211,7 @@ describe('everything alive in the game', () => {
       if (kind !== 'animals') continue
       const [look = '', ...colours] = recipe.split(/ (?=#)/)
       const { marks, box } = drawAnimal(look, colours, drawings)
-      const mine = draw(readRecipe(recipe).recipe, drawings)
+      const mine = draw(readRecipe(recipe).recipe)
       expect(mine.box, recipe).toEqual(box)
       expect(mine.marks.length, recipe).toBe(marks.length)
     }
@@ -216,7 +219,7 @@ describe('everything alive in the game', () => {
 
   it('has colours for all of it', () => {
     for (const each of alive)
-      expect(fileFor(each, drawings), each.id).not.toMatch(/NaN|undefined|#ff00ff/)
+      expect(fileFor(each, maker), each.id).not.toMatch(/NaN|undefined|#ff00ff/)
   })
 })
 
@@ -233,7 +236,7 @@ describe('the pictures kept here', () => {
       expect(readdirSync(`${base}/${folder}`).sort(), again).toEqual(files.sort())
       for (const each of keptIn(folder, alive))
         expect(
-          readFileSync(`${base}/${folder}/${each.id}.svg`, 'utf8') === fileFor(each, drawings),
+          readFileSync(`${base}/${folder}/${each.id}.svg`, 'utf8') === fileFor(each, maker),
           `${each.id}: ${again}`,
         ).toBe(true)
     }

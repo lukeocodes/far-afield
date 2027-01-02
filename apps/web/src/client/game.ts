@@ -760,6 +760,7 @@ export class Game {
       pose: poseOf(fish, cm, x, y),
       items: catchItems(
         scene,
+        context.guide.world.people,
         context.me.looks,
         { ...fish, cm },
         { x, y },
@@ -1310,6 +1311,7 @@ export class Game {
   private player(moment: Moment): Item {
     const { me, context } = this
     const { looks, kit } = context.me
+    const { people } = context.guide.world
     if (this.where.kind === 'sea') {
       const size = Math.max(
         context.guide.seas.get(this.where.id)?.boat ?? 1,
@@ -1318,16 +1320,16 @@ export class Game {
           return item?.kind === 'boat' ? item.strength : 0
         }),
       )
-      return sailorItem(looks, me.x, me.y, me.facing, size)
+      return sailorItem(people, looks, me.x, me.y, me.facing, size)
     }
     const cold = isCold(this.scene, moment.day)
     if (this.cycling) {
       const ride = me.stride ? 1 + (Math.floor(me.stride / PEDAL) % TURNS) : 0
-      return personItem(looks, me.x, me.y, me.facing, { ride, cold })
+      return personItem(people, looks, me.x, me.y, me.facing, { ride, cold })
     }
     const step = me.stride ? 1 + (Math.floor(me.stride / 26) % 4) : 0
     const hop = me.stride && !isCalm() ? Math.abs(Math.sin((me.stride / 52) * Math.PI)) * 3 : 0
-    const item = personItem(looks, me.x, me.y, me.facing, { step, cold })
+    const item = personItem(people, looks, me.x, me.y, me.facing, { step, cold })
     return inWater(this.land, { ...item, up: hop })
   }
 

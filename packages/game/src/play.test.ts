@@ -356,7 +356,13 @@ describe('photos of a catch', () => {
 })
 
 describe('taking the same animals again', () => {
-  const rules = { jobs: [], achievements: [], animals: guide.animals, kit: guide.kit }
+  const rules = {
+    jobs: [],
+    achievements: [],
+    animals: guide.animals,
+    kit: guide.kit,
+    wardrobe: guide.wardrobe,
+  }
   const facts = { seen: [], when: 'day' as const, home: '', season: '', place: '' }
   /** Take some photos, each of some animals worth 100, and sell them all. */
   function earn(...photos: string[]) {

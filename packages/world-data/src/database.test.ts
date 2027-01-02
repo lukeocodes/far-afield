@@ -94,6 +94,24 @@ test.each([
   ],
   ['kit that flies', 'kit_effects', { kit: 'hide', effect: 'flies' }],
   ['an effect of kit that isn’t there', 'kit_effects', { kit: 'x', effect: 'hides' }],
+  ['clothes nobody can draw', 'kit_wear', { kit: 'quiet-boots', part: 'hat', value: 'x' }],
+  [
+    'clothes that do something but aren’t there',
+    'wear_effects',
+    { part: 'feet', value: 'x', effect: 'rain' },
+  ],
+  ['a hat in a cloth that isn’t there', 'look_options', { part: 'hatColour', id: 'x', cloth: 'x' }],
+  [
+    'a cloth by another name',
+    'look_options',
+    { part: 'top', id: 'straw', cloth: 'straw', name: 'Hay' },
+  ],
+  ['a look with no name', 'look_options', { part: 'hat', id: 'x' }],
+  [
+    'patches on a coat that isn’t there',
+    'look_patches',
+    { part: 'coat', option: 'x', n: '1', colour: '#ffffff' },
+  ],
   ['clothes that fly', 'wear_effects', { part: 'feet', value: 'waders', effect: 'flies' }],
   ['a price below nothing', 'prices', { id: 'x', coins: '-1', about: 'Free money' }],
   [

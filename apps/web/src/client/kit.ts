@@ -1,6 +1,5 @@
 import type { Looks } from '@far-afield/drawing/person'
-import { CHOICES } from '@far-afield/drawing/person'
-import { isOn, type Piece, piecesIn, piecesOf, WORN } from '@far-afield/game/clothes'
+import { isOn, type Piece } from '@far-afield/game/clothes'
 import { does, fitsSlot, isSwitched } from '@far-afield/game/effects'
 import { SLOTS } from '@far-afield/game/save'
 import { button, count, el } from '@far-afield/ui/dom'
@@ -36,6 +35,10 @@ const BODY: [part: string, name: string][] = [
  */
 export function createKit(context: Context, sheet: Sheet) {
   const { guide } = context
+  const {
+    wardrobe,
+    world: { people },
+  } = guide
   let tab: 'kit' | 'clothes' = 'kit'
   let picked: Held | undefined
   let back: (() => void) | undefined
@@ -89,8 +92,7 @@ export function createKit(context: Context, sheet: Sheet) {
   const canTakeOff = (part: string) =>
     part === 'lens'
       ? context.me.lens !== ''
-      : CHOICES[part]?.options.some(({ id }) => id === 'none') === true &&
-        context.me.looks[part] !== 'none'
+      : wardrobe.canGoWithout(part) && context.me.looks[part] !== 'none'
   const takeOff = (part: string) => (part === 'lens' ? putOn(part, '') : wear({ [part]: 'none' }))
 
   /** What letting go of something here would do, if anything */
@@ -232,9 +234,9 @@ export function createKit(context: Context, sheet: Sheet) {
       return id ? { held: { from: 'kit', id }, picture: thingIcon(id) } : undefined
     }
     const piece =
-      piecesOf(me, guide.kit).find((each) => each.part === part && isOn(each, me.looks)) ??
-      piecesIn(me.looks).find((each) => each.part === part)
-    return piece && { held: wearing(piece), picture: wearIcon(piece) }
+      wardrobe.piecesOf(me).find((each) => each.part === part && isOn(each, me.looks)) ??
+      wardrobe.piecesIn(me.looks).find((each) => each.part === part)
+    return piece && { held: wearing(piece), picture: wearIcon(people, piece) }
   }
 
   function bodySlot([part, name]: [string, string]): HTMLElement {
@@ -280,7 +282,7 @@ export function createKit(context: Context, sheet: Sheet) {
         ({ id, wear }) =>
           me.kit.includes(id) &&
           Object.keys(wear).length &&
-          piecesIn(wear).every((each) => isOn(piece, each.looks)),
+          wardrobe.piecesIn(wear).every((each) => isOn(piece, each.looks)),
       )
       about = from ? `${from.about}.` : ''
       if (!isOn(piece, me.looks))
@@ -364,9 +366,11 @@ export function createKit(context: Context, sheet: Sheet) {
                 on ? 'in use' : me.off.includes(id) ? 'off' : '',
               )
             })
-        : piecesOf(me, guide.kit).map((piece) =>
-            tile(wearing(piece), wearIcon(piece), isOn(piece, me.looks) ? 'on' : ''),
-          )
+        : wardrobe
+            .piecesOf(me)
+            .map((piece) =>
+              tile(wearing(piece), wearIcon(people, piece), isOn(piece, me.looks) ? 'on' : ''),
+            )
     const grid = el('div', { className: 'bag' }, ...things)
     grid.dataset.bag = ''
     return grid
@@ -395,7 +399,7 @@ export function createKit(context: Context, sheet: Sheet) {
           el(
             'section',
             { className: 'doll', ariaLabel: 'What you’re wearing' },
-            portrait(me.looks, { size: 300, facing: 'S' }),
+            portrait(people, me.looks, { size: 300, facing: 'S' }),
             ...BODY.map(bodySlot),
           ),
           el(

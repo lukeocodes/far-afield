@@ -5,7 +5,7 @@
 ## Clothes
 
 1. Add a row to `kit.csv` with `wear` as its kind.
-2. Say what it looks like in `kit-wear.csv`, one part to a line, such as `hat` and `cap`, then `hatColour` and `red`. Something with several pieces is an outfit, and each piece can be worn with anything else. The choices are in `CHOICES` in [`person.ts`](../../packages/drawing/src/person.ts).
+2. Say what it looks like in `kit-wear.csv`, one part to a line, such as `hat` and `cap`, then `hatColour` and `red`. Something with several pieces is an outfit, and each piece can be worn with anything else. The choices are in `look-options.csv`.
 3. If it does something, such as keep the rain off, say so in `wear-effects.csv`. What it can do is in `wear_effects` in [`schema.sql`](../../packages/world-data/base/schema.sql).
 4. Pick its shop:
 
@@ -16,11 +16,14 @@
    | `start`   | The outfits people choose from when they begin              |
    | Empty     | Nowhere. It comes with an achievement, which has to name it |
 
-If it's a new shape, and not only a new colour:
+For a new colour of cloth, add it to `cloths.csv`, then to `look-options.csv` once for each part it's for.
 
-1. Add it to `CHOICES`, and draw it there. Each part says how near it is from every side, and the nearest is drawn last. Give yours a depth too.
-2. Draw how it looks in a shop, in `WEAR` in [`things.ts`](../../packages/drawing/src/things.ts).
-3. Look at it from all eight sides, and on someone in a wheelchair.
+If it's a new shape:
+
+1. Add it to the end of its part in `look-options.csv`. If it only comes in one colour, put that in `own_colour`.
+2. Draw it in [`person.ts`](../../packages/drawing/src/person.ts). Each part says how near it is from every side, and the nearest is drawn last. Give yours a depth too.
+3. Draw how it looks in a shop, in `WEAR` in [`things.ts`](../../packages/drawing/src/things.ts).
+4. Look at it from all eight sides, and on someone in a wheelchair.
 
 ## A badge
 

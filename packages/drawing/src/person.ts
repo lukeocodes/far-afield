@@ -1,3 +1,4 @@
+import type { People } from '@far-afield/world-data/types'
 import { bars, bicycle, grip, handcycle, LIFT, pedalling } from './bike.ts'
 import {
   body,
@@ -14,140 +15,14 @@ import {
 } from './pen.ts'
 
 /**
- * How someone looks, and what they're wearing. Each is a choice from `CHOICES`, or several
- * with spaces between them.
+ * How someone looks, and what they're wearing. Each is a choice from `People` in the world data,
+ * or several with spaces between them.
  */
 export type Looks = Record<string, string>
 
-type Option = {
-  id: string
-  name: string
-  colour?: string
-}
-const idOf = (name: string) => name.toLowerCase().replaceAll(' ', '-')
-const colours = (text: string): Option[] =>
-  text.split(', ').map((each) => {
-    const [name = '', colour = ''] = each.split(' #')
-    return { id: idOf(name), name, colour: `#${colour}` }
-  })
-const named = (text: string): Option[] => text.split(', ').map((name) => ({ id: idOf(name), name }))
-
-const CLOTH =
-  'Red #e8553b, Yellow #f3c145, Green #5f8f45, Teal #2f7a68, Blue #3f7fb0, Navy #33415f, Purple #7d5a9c, Pink #d96f83, White #f4eee2, Grey #8b9094, Black #2f2d35, Brown #8a5a3c, Khaki #b9a36b, Orange #e58a3c, Gold #dfae3c'
-
-type Choice = {
-  name: string
-  group: 'Body' | 'Head' | 'Clothes'
-  options: Option[]
-  /** Any number of these go together */
-  many?: true
-}
-
-/**
- * Every way someone can look. They choose all but their clothes when they start, and clothes are
- * things to own, which `kit.csv` in the world data lists.
- */
-export const CHOICES: Record<string, Choice> = {
-  shape: {
-    name: 'Build',
-    group: 'Body',
-    options: named('Medium, Slim, Straight, Athletic, Curvy, Pear, Stocky, Broad, Round, Big'),
-  },
-  height: {
-    name: 'Height',
-    group: 'Body',
-    options: named('Middling, Short, Shorter, Tall, Taller'),
-  },
-  chest: { name: 'Chest', group: 'Body', options: named('Flat, Small, Medium, Full') },
-  skin: {
-    name: 'Skin tone',
-    group: 'Body',
-    options: colours(
-      'Tone 1 #8d5a3c, Tone 2 #5a3825, Tone 3 #6f452e, Tone 4 #a9714c, Tone 5 #c68d63, Tone 6 #dba981, Tone 7 #efc7a4, Tone 8 #f8dcc6',
-    ),
-  },
-  aid: {
-    name: 'Aids',
-    group: 'Body',
-    many: true,
-    options: named('Hearing aid, Prosthetic leg, Wheelchair, Walking stick'),
-  },
-  hair: {
-    name: 'Hair',
-    group: 'Head',
-    options: named(
-      'Short, None, Buzz cut, Curly, Wavy, Bob, Long, Ponytail, Bun, Braids, Locs, Afro, Mohawk, Headscarf',
-    ),
-  },
-  hairColour: {
-    name: 'Hair colour',
-    group: 'Head',
-    options: colours(
-      'Black #241c1a, Dark brown #45302b, Brown #7a4f33, Ginger #c2622d, Blond #dcb264, Grey #a5a5a3, White #ece8e0, Blue #3f7fb0, Pink #d96f83, Green #5f8f45',
-    ),
-  },
-  scarfColour: {
-    name: 'Scarf or bead colour',
-    group: 'Head',
-    options: colours(`Straw #f3e2b8, ${CLOTH}`),
-  },
-  face: {
-    name: 'Face, as many as you like',
-    group: 'Head',
-    many: true,
-    options: named(
-      'Freckles, Rosy cheeks, Stubble, Moustache, Beard, Long beard, Bold brows, Lashes, Lipstick, Laughter lines, Scar, Vitiligo',
-    ),
-  },
-  glasses: {
-    name: 'Glasses',
-    group: 'Clothes',
-    options: named('None, Glasses, Sunglasses, Star glasses'),
-  },
-  hat: {
-    name: 'Hat',
-    group: 'Clothes',
-    options: [
-      ...named('Sun hat, None, Cap, Woolly hat, Flat cap'),
-      { id: 'bucket-hat', name: 'Fishing hat' },
-      { id: 'feather-hat', name: 'Feathered hat' },
-      { id: 'captains-cap', name: 'Captain’s cap' },
-      ...named('Top hat, Crown'),
-    ],
-  },
-  hatColour: {
-    name: 'Hat colour',
-    group: 'Clothes',
-    options: colours(`Straw #f3e2b8, ${CLOTH}`),
-  },
-  top: { name: 'Top', group: 'Clothes', options: colours(CLOTH) },
-  coat: {
-    name: 'Coat',
-    group: 'Clothes',
-    options: named(
-      'None, Waistcoat, Jacket, Warm coat, Camouflage jacket, Rain jacket, Spotted jacket, Patchwork jacket',
-    ),
-  },
-  coatColour: { name: 'Coat colour', group: 'Clothes', options: colours(CLOTH) },
-  legs: { name: 'Bottoms', group: 'Clothes', options: named('Trousers, Shorts, Skirt') },
-  legsColour: {
-    name: 'Bottoms colour',
-    group: 'Clothes',
-    options: colours(`Slate #46586b, ${CLOTH}`),
-  },
-  feet: {
-    name: 'Shoes',
-    group: 'Clothes',
-    options: named('Shoes, Walking boots, Wellies, Quiet boots, Waders'),
-  },
-  shoes: { name: 'Shoe colour', group: 'Clothes', options: colours(`Dark #241f2b, ${CLOTH}`) },
-  bag: { name: 'Bag', group: 'Clothes', options: named('Rucksack, None, Satchel') },
-  bagColour: { name: 'Bag colour', group: 'Clothes', options: colours(`Moss #2f7a68, ${CLOTH}`) },
-}
-export const isMany = (part: string) => CHOICES[part]?.many === true
-
-const colourOf = (looks: Looks, part: string) => {
-  const options = CHOICES[part]?.options ?? []
+/** The first of a part is what someone has if nobody says, or if they've chosen nothing that's there. */
+const colourOf = (people: People, looks: Looks, part: string) => {
+  const options = people[part]?.options ?? []
   return (options.find(({ id }) => id === looks[part]) ?? options[0])?.colour ?? '#888888'
 }
 
@@ -209,40 +84,39 @@ export type Pose = {
 
 /** Someone with their feet at 0, 0, seen from any of the eight sides. */
 export function person(
+  people: People,
   looks: Looks,
   { facing = 'E', step = 0, arms, ride, cold = false }: Pose = {},
 ): {
   marks: Mark[]
   palette: Palette
 } {
-  const has = (part: string) => looks[part] || CHOICES[part]?.options[0]?.id || ''
+  const has = (part: string) => looks[part] || people[part]?.options[0]?.id || ''
   const wears = (part: string, id: string) => (looks[part] ?? '').split(' ').includes(id)
+  const madeOf = (part: string) => people[part]?.options.find(({ id }) => id === has(part))
   const palette: Palette = {}
   const dye = (name: string, colour: string) => {
     palette[name] = colour
     palette[`${name}S`] = shade(colour, -0.24)
   }
-  dye('skin', colourOf(looks, 'skin'))
-  dye('hair', colourOf(looks, 'hairColour'))
-  dye('hat', colourOf(looks, 'hatColour'))
+  /** Something to wear is its own colour if it only comes in one, or else what it's been dyed */
+  const wear = (name: string, part: string) =>
+    dye(name, madeOf(part)?.own ?? colourOf(people, looks, people[part]?.dye ?? part))
+  dye('skin', colourOf(people, looks, 'skin'))
+  dye('hair', colourOf(people, looks, 'hairColour'))
+  wear('hat', 'hat')
   // It was the same as a hat's once, and old photos still say so
-  dye('scarf', colourOf(looks, looks.scarfColour ? 'scarfColour' : 'hatColour'))
-  dye('top', colourOf(looks, 'top'))
-  const patched = PATCHED[has('coat')]
-  dye(
-    'coat',
-    patched
-      ? patched.cloth
-      : cold && has('coat') === 'none'
-        ? '#3f7fb0'
-        : colourOf(looks, 'coatColour'),
-  )
-  dye('legs', colourOf(looks, 'legsColour'))
-  dye('shoe', OWN_SHADE[has('feet')] ?? colourOf(looks, 'shoes'))
+  dye('scarf', colourOf(people, looks, looks.scarfColour ? 'scarfColour' : 'hatColour'))
+  wear('top', 'top')
+  const patched = madeOf('coat')?.patches
+  wear('coat', 'coat')
+  if (cold && has('coat') === 'none') dye('coat', '#3f7fb0')
+  wear('legs', 'legs')
+  wear('shoe', 'feet')
   // Waders go over whatever's on their legs, and up to their chest
   const waders = has('feet') === 'waders'
   const bottoms = waders ? 'trousers' : has('legs')
-  dye('bag', colourOf(looks, 'bagColour'))
+  wear('bag', 'bag')
 
   const turn = (TURN[facing] * Math.PI) / 180
   // How much of their front we see, and how much of their side
@@ -719,17 +593,6 @@ export function person(
 
 /** How far in front of them their feet are, sitting down */
 const SEATED_FOOT = 15
-/** Shoes that only come in one colour */
-const OWN_SHADE: Record<string, string> = { 'quiet-boots': '#6b5a48', waders: '#66734d' }
-/** Coats with patches all over them, which only come in their own colours */
-const PATCHED: Record<string, { cloth: string; colours: string[]; size?: number }> = {
-  'camouflage-jacket': { cloth: '#7c8556', colours: ['#a89a6a', '#4f5b3a'] },
-  'spotted-jacket': { cloth: '#e3ae55', colours: ['#5b3a22'], size: 0.6 },
-  'patchwork-jacket': {
-    cloth: '#33415f',
-    colours: ['#e8553b', '#f3c145', '#5f8f45', '#d96f83', '#3f9c98'],
-  },
-}
 /** Patches on a coat: how far round, how high and how big */
 const PATCHES: [number, number, number][] = [
   [-75, 72, 5],

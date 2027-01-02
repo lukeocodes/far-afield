@@ -69,6 +69,7 @@ export function drawPhoto(
       items.push(
         ...catchItems(
           scene,
+          guide.world.people,
           looks,
           { ...fish, cm },
           clear,
@@ -145,7 +146,7 @@ export function drawPoster(canvas: HTMLCanvasElement, guide: Guide, drawings: Dr
     ...put('african-elephant-savanna', 170, 20, true),
     ...put('plains-zebra', 10, 40, true),
     ...put('superb-starling', -90, 80, false),
-    personItem({}, x - 190, y + 70, 'E', { arms: 'camera' }),
+    personItem(guide.world.people, {}, x - 190, y + 70, 'E', { arms: 'camera' }),
   ]
   const context = canvas.getContext('2d') as CanvasRenderingContext2D
   const dots = canvas.width / wide

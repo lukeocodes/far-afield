@@ -1,8 +1,11 @@
+import { peopleOf, readSeeds } from '@far-afield/world-data/read'
 import { describe, expect, it } from 'vitest'
 import { TURNS } from './bike.ts'
 import type { Mark } from './pen.ts'
 import type { Looks } from './person.ts'
-import { CHOICES, FACINGS, type Facing, type Pose, person } from './person.ts'
+import { FACINGS, type Facing, type Pose, person } from './person.ts'
+
+const people = peopleOf(readSeeds())
 
 type Flat = { colour: string; d: string }
 /** Every shape in the order it's drawn, whatever it's inside */
@@ -19,7 +22,7 @@ const flat = (marks: Mark[]): Flat[] =>
     if ('text' in mark) return []
     return [{ colour: 'fill' in mark ? mark.fill : mark.stroke, d: mark.d }]
   })
-const drawn = (looks: Looks, pose: Pose) => flat(person(looks, pose).marks)
+const drawn = (looks: Looks, pose: Pose) => flat(person(people, looks, pose).marks)
 
 const DOT = /^M(\S+) (\S+)a(\S+) (\S+) 0 1 0 \S+ 0a\S+ \S+ 0 1 0 \S+ 0z$/
 const dots = (looks: Looks, pose: Pose) =>
@@ -44,7 +47,7 @@ const POSES: Pose[] = [
 
 describe('people', () => {
   // One test for each part, as all of them together take longer than a slow computer allows
-  it.each(Object.entries(CHOICES))(
+  it.each(Object.entries(people))(
     'can be drawn in every %s, from every side',
     (part, { options }) => {
       // Another colour's the same shape, so one pose will do for those
@@ -53,7 +56,7 @@ describe('people', () => {
         for (const aid of ['', 'wheelchair'])
           for (const facing of FACINGS)
             for (const pose of colour ? [{}] : POSES) {
-              const { marks, palette } = person({ aid, [part]: id }, { ...pose, facing })
+              const { marks, palette } = person(people, { aid, [part]: id }, { ...pose, facing })
               for (const { colour, d } of flat(marks))
                 if (
                   !(colour.startsWith('#') || palette[colour]) ||
@@ -79,7 +82,7 @@ describe('people', () => {
         .map((place) => place.replace(' -0.0 ', ' 0.0 '))
         .sort()
     // A bun has a shadow on one side
-    const hairs = (CHOICES.hair?.options ?? []).map(({ id }) => id).filter((id) => id !== 'bun')
+    const hairs = (people.hair?.options ?? []).map(({ id }) => id).filter((id) => id !== 'bun')
     for (const hair of hairs)
       for (const [one, other] of mirrored)
         expect(places({ ...PLAIN, hair }, one, 1), `${hair} ${one}`).toEqual(
@@ -94,7 +97,7 @@ describe('people', () => {
     }
     // Both arms sink into the seat with the rest of them
     for (const facing of FACINGS) {
-      const { marks } = person({ ...PLAIN, aid: 'wheelchair' }, { facing })
+      const { marks } = person(people, { ...PLAIN, aid: 'wheelchair' }, { facing })
       const sunk = marks.flatMap((mark) => ('move' in mark ? flat(mark.marks) : []))
       expect(
         sunk.filter(({ colour, d }) => colour.startsWith('skin') && DOT.exec(d)?.[3] === '4.8'),

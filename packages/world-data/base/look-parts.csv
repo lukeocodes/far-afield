@@ -1,0 +1,22 @@
+id,name,kind,many,dye
+shape,Build,body,,
+height,Height,body,,
+chest,Chest,body,,
+skin,Skin tone,body,,
+aid,Aids,body,yes,
+hair,Hair,head,,
+hairColour,Hair colour,head,,
+scarfColour,Scarf or bead colour,head,,
+face,"Face, as many as you like",head,yes,
+hat,Hat,clothes,,hatColour
+hatColour,Hat colour,clothes,,
+glasses,Glasses,clothes,,
+top,Top,clothes,,top
+coat,Coat,clothes,,coatColour
+coatColour,Coat colour,clothes,,
+legs,Bottoms,clothes,,legsColour
+legsColour,Bottoms colour,clothes,,
+feet,Shoes,clothes,,shoes
+shoes,Shoe colour,clothes,,
+bag,Bag,clothes,,bagColour
+bagColour,Bag colour,clothes,,

@@ -3,9 +3,10 @@ import { type Box, boxOf } from '@far-afield/drawing/box'
 import { drawLiving } from '@far-afield/drawing/living'
 import type { Mark, Palette } from '@far-afield/drawing/pen'
 import { type Facing, type Pose, person } from '@far-afield/drawing/person'
-import { type Part, SHAPES, type Shape } from '@far-afield/drawing/shapes'
+import { type Part, partsOf, SHAPES, type Shape } from '@far-afield/drawing/shapes'
 import { recoloured } from '@far-afield/drawing/svg'
 import type { Season } from '@far-afield/world/season'
+import type { People } from '@far-afield/world-data/types'
 
 /**
  * One drawing, as a line of text: a shape, what's different about it, its colours in order, then
@@ -49,60 +50,6 @@ const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
 export const longHex = (colour: string) =>
   (colour.length === 4 ? colour.replace(/[^#]/g, '$&$&') : colour).toLowerCase()
 
-/** What a shape is, and nothing for names every object has, such as `constructor`. */
-export function shapeOf(name: string): Shape | undefined {
-  const shape = Object.hasOwn(SHAPES, name) ? SHAPES[name] : undefined
-  return shape?.kind === 'plant' ? { ...shape, parts: [...WHEN, ...shape.parts] } : shape
-}
-
-/**
- * Read a recipe. It leaves out what it can't use and says what that was, so a page can carry on
- * and a command can stop.
- */
-export function readRecipe(text: string): { recipe: Recipe; problems: string[] } {
-  const [name = '', ...rest] = text.trim().split(/\s+/)
-  const problems: string[] = []
-  const found = shapeOf(name)
-  if (!found) problems.push(`There's no shape called “${name}”.`)
-  const shape = found ?? (SHAPES.fox as Shape)
-  const recipe: Recipe = {
-    shape: found ? name : 'fox',
-    parts: {},
-    colours: [],
-    swaps: {},
-  }
-  for (const word of found ? rest : []) {
-    const [key = '', value] = word.split('=')
-    if (key.startsWith('#')) {
-      if (!HEX.test(key) || (value !== undefined && !HEX.test(value)))
-        problems.push(`“${word}” isn't a colour. Write one like #aa5533.`)
-      else if (value !== undefined) recipe.swaps[longHex(key)] = longHex(value)
-      else if (recipe.colours.length < shape.colours.length) recipe.colours.push(longHex(key))
-      else problems.push(`${shape.name} takes ${shape.colours.length} colours, so ${key} is spare.`)
-      continue
-    }
-    const part = shape.parts.find((each) => each.word === key)
-    if (part?.colour) {
-      if (value && HEX.test(value)) recipe.parts[key] = longHex(value)
-      else problems.push(`“${key}” is a colour, such as ${key}=#aa5533.`)
-      continue
-    }
-    if (part?.range && value) {
-      const [least, most] = part.range
-      const n = Number(value)
-      if (n >= least && n <= most) recipe.parts[key] = String(n)
-      else problems.push(`“${key}” goes from ${least} to ${most}.`)
-    } else if (part?.choices && value !== undefined) {
-      const chosen = part.many ? value.split('+').filter(Boolean) : [value]
-      if (chosen.every((id) => part.choices?.some((option) => option.id === id)))
-        recipe.parts[key] = chosen.join('+')
-      else problems.push(`“${key}” can be ${part.choices.map(({ id }) => id).join(', ')}.`)
-    } else if (part && !part.range && !part.choices && value === undefined) recipe.parts[key] = ''
-    else problems.push(`${shape.name} doesn't know “${word}”.`)
-  }
-  return { recipe, problems }
-}
-
 /** The same line of text back again. */
 export const writeRecipe = ({ shape, parts, colours, swaps }: Recipe) =>
   [lookOf(shape, parts), ...colours, ...Object.entries(swaps).map((swap) => swap.join('='))].join(
@@ -113,46 +60,112 @@ const lookOf = (shape: string, parts: Recipe['parts']) =>
     ' ',
   )
 
-function pictureOf(
-  shape: string,
-  parts: Recipe['parts'],
-  colours: string[],
-  drawings: Drawings,
-): { marks: Mark[]; palette: Palette; box?: Box } {
-  if (shape === 'person') {
-    const { facing = 'SE', arms = 'down', ...looks } = parts
-    return person(
-      Object.fromEntries(
-        Object.entries(looks).map(([part, id]) => [part, id.replaceAll('+', ' ')]),
-      ),
-      {
-        facing: facing as Facing,
-        ...(arms === 'down' ? {} : { arms: arms as NonNullable<Pose['arms']> }),
-      },
-    )
-  }
-  const { season = 'any', variety = '1', ...rest } = parts
-  return drawLiving(lookOf(shape, rest), colours, {
-    drawings,
-    seed: Number(variety) - 1,
-    ...(season === 'any' ? {} : { season: season as Season }),
-  })
-}
+/** The game's own art: animals drawn by hand, and every way that people can look */
+export type Art = { drawings: Drawings; people: People }
+export type Maker = ReturnType<typeof makerOf>
 
-/** Draw it with the game's own art. */
-export function draw(recipe: Recipe, drawings: Drawings): Drawn {
-  const { shape, parts, colours, swaps } = recipe
-  const picture = pictureOf(shape, parts, colours, drawings)
-  const { marks, palette } = picture
-  const colour = (name: string) => {
-    const now = palette[name] ?? (name.startsWith('#') ? name : '#ff00ff')
-    const [solid, clear] = [longHex(now.slice(0, 7)), now.slice(7)]
-    return (swaps[solid] ?? solid) + (now.length === 9 ? clear : '')
+/** Reads recipes, and draws them with the game's own art */
+export function makerOf({ drawings, people }: Art) {
+  /** What a shape is, and nothing for names every object has, such as `constructor`. */
+  function shapeOf(name: string): Shape | undefined {
+    const shape = Object.hasOwn(SHAPES, name) ? SHAPES[name] : undefined
+    if (shape?.kind === 'plant') return { ...shape, parts: [...WHEN, ...shape.parts] }
+    if (shape?.kind === 'person') return { ...shape, parts: [...shape.parts, ...partsOf(people)] }
+    return shape
   }
-  const done = recoloured(marks, colour)
-  // A flower with no stem, leaves or head is nothing at all, which still needs a box
-  const box: Box = done.length ? (picture.box ?? boxOf(done)) : [-50, -100, 50, 0]
-  return { marks: done, box }
+
+  /**
+   * Read a recipe. It leaves out what it can't use and says what that was, so a page can carry on
+   * and a command can stop.
+   */
+  function readRecipe(text: string): { recipe: Recipe; problems: string[] } {
+    const [name = '', ...rest] = text.trim().split(/\s+/)
+    const problems: string[] = []
+    const found = shapeOf(name)
+    if (!found) problems.push(`There's no shape called “${name}”.`)
+    const shape = found ?? (SHAPES.fox as Shape)
+    const recipe: Recipe = {
+      shape: found ? name : 'fox',
+      parts: {},
+      colours: [],
+      swaps: {},
+    }
+    for (const word of found ? rest : []) {
+      const [key = '', value] = word.split('=')
+      if (key.startsWith('#')) {
+        if (!HEX.test(key) || (value !== undefined && !HEX.test(value)))
+          problems.push(`“${word}” isn't a colour. Write one like #aa5533.`)
+        else if (value !== undefined) recipe.swaps[longHex(key)] = longHex(value)
+        else if (recipe.colours.length < shape.colours.length) recipe.colours.push(longHex(key))
+        else
+          problems.push(`${shape.name} takes ${shape.colours.length} colours, so ${key} is spare.`)
+        continue
+      }
+      const part = shape.parts.find((each) => each.word === key)
+      if (part?.colour) {
+        if (value && HEX.test(value)) recipe.parts[key] = longHex(value)
+        else problems.push(`“${key}” is a colour, such as ${key}=#aa5533.`)
+        continue
+      }
+      if (part?.range && value) {
+        const [least, most] = part.range
+        const n = Number(value)
+        if (n >= least && n <= most) recipe.parts[key] = String(n)
+        else problems.push(`“${key}” goes from ${least} to ${most}.`)
+      } else if (part?.choices && value !== undefined) {
+        const chosen = part.many ? value.split('+').filter(Boolean) : [value]
+        if (chosen.every((id) => part.choices?.some((option) => option.id === id)))
+          recipe.parts[key] = chosen.join('+')
+        else problems.push(`“${key}” can be ${part.choices.map(({ id }) => id).join(', ')}.`)
+      } else if (part && !part.range && !part.choices && value === undefined) recipe.parts[key] = ''
+      else problems.push(`${shape.name} doesn't know “${word}”.`)
+    }
+    return { recipe, problems }
+  }
+
+  function pictureOf(
+    shape: string,
+    parts: Recipe['parts'],
+    colours: string[],
+  ): { marks: Mark[]; palette: Palette; box?: Box } {
+    if (shape === 'person') {
+      const { facing = 'SE', arms = 'down', ...looks } = parts
+      return person(
+        people,
+        Object.fromEntries(
+          Object.entries(looks).map(([part, id]) => [part, id.replaceAll('+', ' ')]),
+        ),
+        {
+          facing: facing as Facing,
+          ...(arms === 'down' ? {} : { arms: arms as NonNullable<Pose['arms']> }),
+        },
+      )
+    }
+    const { season = 'any', variety = '1', ...rest } = parts
+    return drawLiving(lookOf(shape, rest), colours, {
+      drawings,
+      seed: Number(variety) - 1,
+      ...(season === 'any' ? {} : { season: season as Season }),
+    })
+  }
+
+  /** Draw it with the game's own art. */
+  function draw(recipe: Recipe): Drawn {
+    const { shape, parts, colours, swaps } = recipe
+    const picture = pictureOf(shape, parts, colours)
+    const { marks, palette } = picture
+    const colour = (name: string) => {
+      const now = palette[name] ?? (name.startsWith('#') ? name : '#ff00ff')
+      const [solid, clear] = [longHex(now.slice(0, 7)), now.slice(7)]
+      return (swaps[solid] ?? solid) + (now.length === 9 ? clear : '')
+    }
+    const done = recoloured(marks, colour)
+    // A flower with no stem, leaves or head is nothing at all, which still needs a box
+    const box: Box = done.length ? (picture.box ?? boxOf(done)) : [-50, -100, 50, 0]
+    return { marks: done, box }
+  }
+
+  return { shapeOf, readRecipe, draw }
 }
 
 /** Every colour in a drawing, in the order it's painted */

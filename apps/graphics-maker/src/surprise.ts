@@ -1,4 +1,5 @@
-import { type Recipe, shapeOf } from './recipe.ts'
+import type { Shape } from '@far-afield/drawing/shapes'
+import type { Recipe } from './recipe.ts'
 
 const hex = (parts: number[]) =>
   `#${parts.map((part) => Math.round(part).toString(16).padStart(2, '0')).join('')}`
@@ -30,6 +31,7 @@ function turned(colour: string, by: number): string {
  */
 export function surprise(
   shape: string,
+  found: Pick<Shape, 'parts' | 'colours'> | undefined,
   roll: () => number = Math.random,
   drawn: string[] = [],
 ): Recipe {
@@ -43,7 +45,6 @@ export function surprise(
     }
     return hex([part(5), part(3), part(1)].map((share) => share * 255))
   }
-  const found = shapeOf(shape)
   for (const { word, range, choices, many, colour: tint } of found?.parts ?? []) {
     if (tint) parts[word] = colour()
     else if (range) {

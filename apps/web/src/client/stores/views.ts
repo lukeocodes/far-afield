@@ -3,7 +3,6 @@ import { TOWN_REACH, townThing } from '@far-afield/drawing/buildings'
 import { type Mark, type Palette, paint } from '@far-afield/drawing/pen'
 import { boat, person } from '@far-afield/drawing/person'
 import { kitPicture, wearPicture } from '@far-afield/drawing/things'
-import { piecesIn } from '@far-afield/game/clothes'
 import type { Photo } from '@far-afield/game/save'
 import { el } from '@far-afield/ui/dom'
 import { type Land, TILE } from '@far-afield/world/land'
@@ -103,24 +102,27 @@ export const goods = (id: string) =>
 
 /** Something for sale: an outfit on someone, or one thing by itself */
 export function ware(context: Context, item: KitSeed): HTMLCanvasElement {
-  const [piece, ...others] = piecesIn(item.wear)
+  const { wardrobe, world } = context.guide
+  const [piece, ...others] = wardrobe.piecesIn(item.wear)
   if (!piece) return goods(item.id)
   if (others.length) return tried(context, item)
   return picture(`ware ${item.id}`, '', (made) => {
     const spare = Math.max(0, made.height / made.width - 1) * 32
     const { part, looks } = piece
-    stand(made, wearPicture(part, looks[part] ?? '', looks), {}, [0, -spare, 64, 64 + spare])
+    stand(made, wearPicture(world.people, part, looks), {}, [0, -spare, 64, 64 + spare])
   })
 }
 
 /** Them, in something they're thinking of buying */
 export function tried(context: Context, item: KitSeed): HTMLCanvasElement {
   // A whole outfit comes without the hat they have on now
-  const bare = piecesIn(item.wear).length > 1 ? { hat: 'none', coat: 'none', glasses: 'none' } : {}
+  const { wardrobe, world } = context.guide
+  const bare =
+    wardrobe.piecesIn(item.wear).length > 1 ? { hat: 'none', coat: 'none', glasses: 'none' } : {}
   const looks = { ...context.me.looks, ...bare, ...item.wear }
   return picture(`tried ${JSON.stringify(looks)}`, '', (made) => {
     const facing = item.wear.bag && Object.keys(item.wear).length < 3 ? 'NW' : 'SE'
-    const { marks, palette } = person(looks, { facing })
+    const { marks, palette } = person(world.people, looks, { facing })
     stand(made, marks, palette, [-50, -142, 50, 10])
   })
 }
@@ -137,7 +139,7 @@ export const animal = (each: AnimalSeed, drawings: Drawings, outline = '') =>
 /** Their passport photo */
 export const face = (context: Context) =>
   picture(`face ${JSON.stringify(context.me.looks)}`, 'You, as you look now', (made) => {
-    const { marks, palette } = person(context.me.looks, { facing: 'S' })
+    const { marks, palette } = person(context.guide.world.people, context.me.looks, { facing: 'S' })
     stand(made, marks, palette, [-38, -140, 38, -46])
   })
 
@@ -199,7 +201,10 @@ function drawView(
       animalItem({ look, x: x + dx, y: y + dy, up: 0, flip, scale } as never, colours, drawings),
     ]
   })
-  if (sea) items.push(sailorItem(me.looks, x - view.wide * 0.22, y + 16, 'E', sea.boat))
+  if (sea)
+    items.push(
+      sailorItem(guide.world.people, me.looks, x - view.wide * 0.22, y + 16, 'E', sea.boat),
+    )
   const brush = made.getContext('2d') as CanvasRenderingContext2D
   brush.setTransform(dots, 0, 0, dots, -part.x * dots, -part.y * dots)
   scene.draw(brush, part, dots, view, items, {

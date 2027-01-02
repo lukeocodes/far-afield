@@ -1,5 +1,4 @@
 import { middleOf, poseOf } from '@far-afield/game/catch'
-import { looksFrom, piecesIn } from '@far-afield/game/clothes'
 import { guideTo, landAt, whereIs } from '@far-afield/game/data'
 import { timesFor, wantsAt } from '@far-afield/game/desk'
 import { boxAt, membersOf } from '@far-afield/game/meet'
@@ -16,6 +15,7 @@ import { createSaves } from './saves.ts'
 const YOU = 'guest-you'
 const data = gameData(readSeeds())
 const guide = guideTo(data)
+const { looksFrom, piecesIn } = guide.wardrobe
 const play = createPlay(data)
 let disk: Disk
 let saves: ReturnType<typeof createSaves>

@@ -1,6 +1,6 @@
+import type { People } from '@far-afield/world-data/types'
 import { body, curve, dot, fill, line, type Mark, shade } from './pen.ts'
 import type { Looks } from './person.ts'
-import { CHOICES } from './person.ts'
 
 /** Pictures of everything someone can carry or wear. Each fits a square 64 across. */
 
@@ -309,22 +309,13 @@ const WEAR: Record<string, (colour: string) => Mark[]> = {
   ],
 }
 
-/** The part of someone's looks that colours each thing they can wear */
-export const DYES: Record<string, string> = {
-  hat: 'hatColour',
-  coat: 'coatColour',
-  legs: 'legsColour',
-  feet: 'shoes',
-  bag: 'bagColour',
-  top: 'top',
-}
-
 export const kitPicture = (id: string): Mark[] => KIT[id]?.() ?? []
 
 /** A hat, a coat or a pair of boots, in the colour they've chosen for it */
-export function wearPicture(part: string, id: string, looks: Looks): Mark[] {
-  const options = CHOICES[DYES[part] ?? '']?.options ?? []
-  const colour =
-    options.find((each) => each.id === looks[DYES[part] ?? ''])?.colour ?? options[0]?.colour
-  return WEAR[part === 'top' ? 'top' : id]?.(colour ?? '#888888') ?? []
+export function wearPicture(people: People, part: string, looks: Looks): Mark[] {
+  const dye = people[part]?.dye ?? ''
+  const options = people[dye]?.options ?? []
+  const { colour = '#888888' } = options.find(({ id }) => id === looks[dye]) ?? options[0] ?? {}
+  // A top is only a colour, so they're all one shape
+  return WEAR[dye === part ? part : (looks[part] ?? '')]?.(colour) ?? []
 }

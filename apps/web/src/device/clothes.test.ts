@@ -1,14 +1,6 @@
 import type { Looks } from '@far-afield/drawing/person'
-import { CHOICES } from '@far-afield/drawing/person'
-import { DYES, wearPicture } from '@far-afield/drawing/things'
-import {
-  countClothes,
-  isOn,
-  piecesIn,
-  piecesOf,
-  startersIn,
-  UNDYED,
-} from '@far-afield/game/clothes'
+import { wearPicture } from '@far-afield/drawing/things'
+import { isOn, startersIn } from '@far-afield/game/clothes'
 import { guideTo } from '@far-afield/game/data'
 import { createPlay } from '@far-afield/game/play'
 import type { Save } from '@far-afield/game/save'
@@ -18,7 +10,9 @@ import { memoryDisk } from './disk.ts'
 import { createSaves } from './saves.ts'
 
 const data = gameData(readSeeds())
-const { kit, world } = guideTo(data)
+const { kit, world, wardrobe } = guideTo(data)
+const { people } = world
+const { piecesIn, piecesOf, countClothes } = wardrobe
 const play = createPlay(data)
 const clothes = world.kit.filter(({ kind }) => kind === 'wear')
 const NOW = Date.UTC(2026, 5, 1, 12)
@@ -45,17 +39,19 @@ describe('the clothes there are', () => {
     for (const { id, wear } of clothes) {
       for (const [part, choice] of Object.entries(wear))
         expect(
-          CHOICES[part]?.options.map((each) => each.id),
+          people[part]?.options.map((each) => each.id),
           `${id} ${part}`,
         ).toContain(choice)
       const pieces = piecesIn(wear)
       expect(Object.assign({}, ...pieces.map(({ looks }) => looks)), id).toEqual(wear)
       for (const { part, looks } of pieces)
-        expect(wearPicture(part, looks[part] ?? '', looks).length, id).toBeGreaterThan(0)
+        expect(wearPicture(people, part, looks).length, id).toBeGreaterThan(0)
       // Anything that comes in several colours says which
-      for (const { part, looks } of pieces)
-        if (DYES[part] && !UNDYED.includes(looks[part] ?? ''))
-          expect(looks[DYES[part]], `${id} ${part}`).toBeDefined()
+      for (const { part, looks } of pieces) {
+        const { dye, options } = people[part] ?? {}
+        if (dye && !options?.find((each) => each.id === looks[part])?.own)
+          expect(looks[dye], `${id} ${part}`).toBeDefined()
+      }
     }
   })
 
@@ -78,7 +74,7 @@ describe('the clothes there are', () => {
   })
 
   it('are enough to earn everything there is for owning them', () => {
-    const all = countClothes({ kit: clothes.map(({ id }) => id), clothes: {}, receipt: [] }, kit)
+    const all = countClothes({ kit: clothes.map(({ id }) => id), clothes: {}, receipt: [] })
     expect(all).toBeGreaterThan(70)
   })
 })
@@ -149,7 +145,7 @@ describe('getting dressed', () => {
     // Taking off what came from the shop leaves something to wear
     const shoes = { feet: 'walking-boots', shoes: 'red' }
     expect((await act('looks', { looks: shoes })).me.looks).toMatchObject({ ...shoes, hat: 'cap' })
-    expect(piecesOf(me, kit).map(({ name }) => name)).toContain('Purple cap')
+    expect(piecesOf(me).map(({ name }) => name)).toContain('Purple cap')
   })
 })
 

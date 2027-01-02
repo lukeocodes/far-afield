@@ -4,11 +4,12 @@ import './maker.css'
 import type { Drawings } from '@far-afield/drawing/beasts'
 import type { Part } from '@far-afield/drawing/shapes'
 import { button, el } from '@far-afield/ui/dom'
+import type { People } from '@far-afield/world-data/types'
 import type { Alive } from './alive.ts'
 import { BASES, type Base, baseName } from './bases.ts'
 import { aboutOf } from './files.ts'
 import { toCanvas } from './picture.ts'
-import { coloursIn, draw, type Recipe, readRecipe, shapeOf, writeRecipe } from './recipe.ts'
+import { coloursIn, makerOf, type Recipe, writeRecipe } from './recipe.ts'
 import { surprise } from './surprise.ts'
 import { toSvg } from './svg.ts'
 
@@ -20,7 +21,12 @@ async function start() {
     if (!response.ok) throw new Error(`${name}: ${response.status}`)
     return response.json()
   }
-  const [drawings, alive] = await Promise.all([get<Drawings>('drawings'), get<Alive[]>('alive')])
+  const [drawings, people, alive] = await Promise.all([
+    get<Drawings>('drawings'),
+    get<People>('people'),
+    get<Alive[]>('alive'),
+  ])
+  const { shapeOf, readRecipe, draw } = makerOf({ drawings, people })
 
   /** What someone started from, so they can go back to it */
   let first = ''
@@ -57,15 +63,11 @@ async function start() {
   size.value = '1024'
   const saveSvg = button(
     'Save SVG',
-    () =>
-      download(
-        new Blob([toSvg(draw(recipe, drawings), about())], { type: 'image/svg+xml' }),
-        'svg',
-      ),
+    () => download(new Blob([toSvg(draw(recipe), about())], { type: 'image/svg+xml' }), 'svg'),
     'main',
   )
   const savePng = button('Save PNG', () =>
-    toCanvas(draw(recipe, drawings), Number(size.value), background).toBlob((file) =>
+    toCanvas(draw(recipe), Number(size.value), background).toBlob((file) =>
       file
         ? download(file, 'png')
         : say('Your browser couldn’t make that PNG. Try a smaller size.'),
@@ -104,7 +106,7 @@ async function start() {
   function show(from?: HTMLElement) {
     const text = writeRecipe(recipe)
     const file = new DOMParser().parseFromString(
-      toSvg(draw(recipe, drawings), {
+      toSvg(draw(recipe), {
         title: name,
         id: 'stage',
         ...(background ? { background } : {}),
@@ -128,7 +130,7 @@ async function start() {
   }
 
   /** Its colours before any swaps */
-  const plainColours = () => coloursIn(draw({ ...recipe, swaps: {} }, drawings).marks)
+  const plainColours = () => coloursIn(draw({ ...recipe, swaps: {} }).marks)
 
   function showEvery() {
     every.replaceChildren(
@@ -235,9 +237,9 @@ async function start() {
     // A tree has few choices, so the first try can be just what's there already
     const now = writeRecipe(recipe)
     let next = recipe
-    const same = () => writeRecipe(next) === now || !draw(next, drawings).marks.length
+    const same = () => writeRecipe(next) === now || !draw(next).marks.length
     for (let i = 0; i < 20 && same(); i++)
-      next = surprise(recipe.shape, Math.random, plainColours())
+      next = surprise(recipe.shape, shapeOf(recipe.shape), Math.random, plainColours())
     change(next)
   }
 
@@ -263,7 +265,7 @@ async function start() {
       heading.focus({ preventScroll: true })
       heading.scrollIntoView({ block: 'start' })
     })
-    const thumb = toCanvas(draw(readRecipe(one.recipe).recipe, drawings), 128)
+    const thumb = toCanvas(draw(readRecipe(one.recipe).recipe), 128)
     thumb.setAttribute('aria-hidden', 'true')
     choose.append(thumb, el('span', { textContent: one.name }))
     return choose

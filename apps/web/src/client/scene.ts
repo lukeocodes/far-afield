@@ -40,6 +40,7 @@ import {
   type Weather,
   weatherAt,
 } from '@far-afield/world/weather'
+import type { People } from '@far-afield/world-data/types'
 import { FULL, type Quality } from './quality.ts'
 import { drawWeather } from './sky.ts'
 
@@ -970,6 +971,7 @@ export function animalItem(member: Member, colours: string[], drawings: Drawings
 }
 
 export function personItem(
+  people: People,
   looks: Looks,
   x: number,
   y: number,
@@ -979,7 +981,7 @@ export function personItem(
   const pose = { ...rest, facing }
   return {
     key: `person${JSON.stringify([looks, pose])}`,
-    drawing: () => person(looks, pose),
+    drawing: () => person(people, looks, pose),
     reach: rest.ride === undefined ? PERSON_REACH : RIDER_REACH,
     x,
     y,
@@ -989,6 +991,7 @@ export function personItem(
 
 /** Boats are only drawn from the side, so whoever's aboard sits side on too. */
 export function sailorItem(
+  people: People,
   looks: Looks,
   x: number,
   y: number,
@@ -999,7 +1002,11 @@ export function sailorItem(
   return {
     key: `sailor${size}${arms}${JSON.stringify(looks)}`,
     drawing: () => {
-      const { marks, palette } = person(looks, arms ? { facing: 'SE', arms } : { facing: 'E' })
+      const { marks, palette } = person(
+        people,
+        looks,
+        arms ? { facing: 'SE', arms } : { facing: 'E' },
+      )
       return { marks: [{ move: [1, 0, 0, 1, 0, -6], marks }, ...boat(size)], palette }
     },
     reach: [160, 136, 176, 14],
@@ -1045,6 +1052,7 @@ export function drawWading(
 /** Someone holding up what they caught, at its real size next to them. At sea they're in a boat. */
 export function catchItems(
   { land }: Scene,
+  people: People,
   looks: Looks,
   fish: { look: string; colours: string[]; cm: number },
   { x, y }: { x: number; y: number },
@@ -1062,8 +1070,8 @@ export function catchItems(
   const reach = Math.max(right - left, bottom - top) / 2 + 6
   return [
     boatSize
-      ? sailorItem(looks, x, y, 'SE', boatSize, 'hold')
-      : inWater(land, personItem(looks, x, y, 'SE', { arms: 'hold', cold })),
+      ? sailorItem(people, looks, x, y, 'SE', boatSize, 'hold')
+      : inWater(land, personItem(people, looks, x, y, 'SE', { arms: 'hold', cold })),
     {
       key: `catch${fish.look}${fish.colours}${hung}`,
       drawing: () => ({ marks: [{ move, marks: picture.marks }], palette: picture.palette }),

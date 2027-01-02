@@ -35,7 +35,7 @@ Chosen option: "Parts that each know how near they are". Depending on the order 
 
 Chosen option: "Things to buy or earn" ([#57](https://github.com/lukeocodes/life-games/pull/57)).
 
-- [`packages/drawing/src/person.ts`](../../packages/drawing/src/person.ts) has every choice in `CHOICES`, and [`packages/drawing/src/bike.ts`](../../packages/drawing/src/bike.ts) has the bicycle.
+- Every choice is in [`look-options.csv`](../../packages/world-data/base/look-options.csv). [`packages/drawing/src/person.ts`](../../packages/drawing/src/person.ts) draws them, and [`packages/drawing/src/bike.ts`](../../packages/drawing/src/bike.ts) draws the bicycle.
 - **The editor never asks for a gender** (Luke's decision). It has builds, heights, faces and hair, and any of them go together. Using a wheelchair or a stick is a choice like the others, and a wheelchair gets a wheel turned by hand where others get a bicycle.
 - Choices are shown as pictures of the player with each one on, not as names ([#29](https://github.com/lukeocodes/life-games/pull/29)).
 - **Body, hair and face are chosen once**, when a game begins, to make creating a character meaningful (Luke, 2027-01-01). After that only clothes change.

@@ -1,4 +1,4 @@
-import { piecesIn } from '@far-afield/game/clothes'
+import type { Wardrobe } from '@far-afield/game/clothes'
 import type { KitSeed } from '@far-afield/world-data/types'
 import { forSale, openStore, pills, type Shop, soft } from './pieces.ts'
 import { shelf, till } from './shelves.ts'
@@ -15,13 +15,14 @@ const RAILS = {
 }
 type Rail = keyof typeof RAILS
 
-const railOf = ({ wear }: KitSeed): Rail => {
-  const [piece, ...others] = piecesIn(wear)
+const railOf = (wardrobe: Wardrobe, { wear }: KitSeed): Rail => {
+  const [piece, ...others] = wardrobe.piecesIn(wear)
   return others.length || !piece ? 'outfits' : (piece.part as Rail)
 }
 
 export function openClothes(shop: Shop, rail: Rail = 'outfits', chosen?: string) {
-  const items = forSale(shop, 'clothes').filter((each) => railOf(each) === rail)
+  const { wardrobe } = shop.context.guide
+  const items = forSale(shop, 'clothes').filter((each) => railOf(wardrobe, each) === rail)
   const shown = items.find(({ id }) => id === chosen) ?? items[0]
   openStore(
     shop,

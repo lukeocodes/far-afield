@@ -1,4 +1,4 @@
-import { drawingsFile, readSeeds } from '@far-afield/world-data/read'
+import { drawingsFile, peopleOf, readSeeds } from '@far-afield/world-data/read'
 import { defineConfig, type Plugin } from 'vite'
 import { everythingAlive } from './src/alive.ts'
 
@@ -20,10 +20,14 @@ export default defineConfig({
 
 /** What the page asks for, made from the game's seeds, and the headers for Netlify */
 function files(): Plugin {
-  const make = () => ({
-    'drawings.json': drawingsFile(),
-    'alive.json': JSON.stringify(everythingAlive(readSeeds())),
-  })
+  const make = () => {
+    const seeds = readSeeds()
+    return {
+      'drawings.json': drawingsFile(),
+      'people.json': JSON.stringify(peopleOf(seeds)),
+      'alive.json': JSON.stringify(everythingAlive(seeds)),
+    }
+  }
   return {
     name: 'maker-files',
     configureServer(server) {
