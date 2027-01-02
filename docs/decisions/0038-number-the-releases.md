@@ -29,7 +29,8 @@ Chosen option: "A number for each release, and an older page that refuses a newe
 - **The first number goes up when saves have to be converted.** The middle one goes up for something new, and the last for a fix. A change to how data is laid out that older code can still read isn't a reason for a new first number (Luke, 2027-01-01).
 - **release-please works the numbers out** from the titles of pull requests, and keeps the changelog (Luke, 2027-01-01). Merging its pull request is the release ([0003](0003-host-on-netlify-with-one-project.md)). [The ticket](https://github.com/lukeocodes/far-afield/issues/13) has all of it.
 - **The menu shows the number and the build's code**, such as `1.0.0 (a1b2c3d)`. Staging has changes that the number doesn't.
-- **Only the parts that changed are released.** `packages/dev` has no number, because only tests use it. The browser client and the apps share a number, and the server, the world data, the graphics maker and each package have their own. Tags name the part, such as `web-v1.0.0`, which is the first.
+- **Only the game and the graphics maker have numbers** (Luke, 2027-01-02). The game's covers the page, the apps, the server and every package it's made of. Nobody installs the packages by themselves, so they use each other through `workspace:*` and have no number. Tags name which it is, such as `web-v1.0.0`, which is the first.
+- **The graphics maker gets a new number when its own folder changes.** A change to a package that it uses only raises the game's.
 - **A release that players would notice needs a new file in `whats-new`** before it can be merged (Luke, 2027-01-01). The game shows those files on its What's new page. They're written for players, with nothing internal, and easier to read than the changelog. `AGENTS.md` in that folder has the format.
 - A page that's given a save from a newer major version leaves it alone, and asks to load the new version. **The game already offers Reload when there's one**, so this has the same button.
 
@@ -41,7 +42,7 @@ Chosen option: "A number for each release, and an older page that refuses a newe
 
 ### Confirmation
 
-`mustKnow` in [`save.ts`](../../packages/game/src/save.ts) refuses a newer save, wherever it came from. The server turns away any save that isn't version 1. [`release.yml`](../../.github/workflows/release.yml) makes the releases, and [`whats-new.ts`](../../.github/scripts/whats-new.ts) checks for the new file. release-please was tried here first, without changing anything. It reads a SHA-256 repository, starts at `1.0.0`, and releases what uses a package when the package changes.
+`mustKnow` in [`save.ts`](../../packages/game/src/save.ts) refuses a newer save, wherever it came from. The server turns away any save that isn't version 1. [`release.yml`](../../.github/workflows/release.yml) makes the releases, and [`whats-new.ts`](../../.github/scripts/whats-new.ts) checks for the new file. release-please was tried here first, without changing anything. It reads a SHA-256 repository, and starts at `1.0.0`.
 
 ## Pros and Cons of the Options
 
@@ -52,5 +53,4 @@ Chosen option: "A number for each release, and an older page that refuses a newe
 
 ## Still open
 
-- **Give the server its own number.** It's still inside `apps/web`, so it shares the website's.
-- **Release world data without the website.** It has its own number, and a change to it still releases the website too, as the website's build has the data inside. That stops when the data goes out by itself ([0014](0014-world-data-comes-in-data-releases.md)).
+- **Release world data without the website.** It gets a number of its own when it goes out by itself ([0014](0014-world-data-comes-in-data-releases.md)). Until then the website's build has the data inside, so a change to it is a release of the game.

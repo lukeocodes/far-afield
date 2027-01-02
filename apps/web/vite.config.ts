@@ -1,4 +1,4 @@
-import { buildName, numberOf } from '@far-afield/api-spec/build-name'
+import { buildName, releaseNumber } from '@far-afield/api-spec/build-name'
 import { headersFor } from '@far-afield/api-spec/headers'
 import { isLive, siteOf } from '@far-afield/api-spec/where'
 import { gameApi, pretendLifePlugin } from '@far-afield/dev/vite'
@@ -30,7 +30,7 @@ export default defineConfig(({ command, mode }) => {
     define: {
       __LIFE_ORIGIN__: JSON.stringify(lifeOrigin),
       __BUILD__: JSON.stringify(buildName()),
-      __VERSION__: JSON.stringify(numberOf(import.meta.dirname)),
+      __VERSION__: JSON.stringify(releaseNumber()),
     },
     // The page's security policy allows files, not data in the styles, so inline nothing.
     build: {
