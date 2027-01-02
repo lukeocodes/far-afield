@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 
+const root = `${import.meta.dirname}/../../..`
+
 /** A short name for everything that goes into the game, the same for the page and the server. */
 export function buildName(): string {
-  const root = `${import.meta.dirname}/../../..`
   const hash = createHash('sha256')
   for (const folder of [
     'apps/web/src',
@@ -25,7 +26,7 @@ export function buildName(): string {
   return hash.digest('hex').slice(0, 7)
 }
 
-/** The number of the last release, or nothing before the first */
-export function numberOf(folder: string): string {
-  return JSON.parse(readFileSync(`${folder}/package.json`, 'utf8')).version ?? ''
+/** The game's number in its last release, or nothing before the first. It's for the whole repository */
+export function releaseNumber(): string {
+  return JSON.parse(readFileSync(`${root}/package.json`, 'utf8')).version ?? ''
 }

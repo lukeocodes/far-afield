@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
+import { releaseNumber } from '@far-afield/api-spec/build-name'
 import { expect, test } from 'vitest'
 
 const root = `${import.meta.dirname}/../..`
@@ -11,4 +12,12 @@ test('the release settings only name folders that exist', () => {
   for (const [path, { 'exclude-paths': others = [] }] of named)
     for (const folder of [path, ...others])
       expect(existsSync(`${root}/${folder}`), folder).toBe(true)
+})
+
+test('the menu shows the number that release-please raises', () => {
+  const [folder] = Object.entries<{ component: string }>(packages).find(
+    ([, { component }]) => component === 'web',
+  ) ?? ['']
+  const { version = '' } = JSON.parse(readFileSync(`${root}/${folder}/package.json`, 'utf8'))
+  expect(releaseNumber()).toBe(version)
 })
