@@ -1,5 +1,5 @@
 import type { AnimalSeed } from '@far-afield/world-data/types'
-import { type Guide, habitatOf, whereIs } from './data.ts'
+import { type Guide, habitatOf, whereIs, zoneOf } from './data.ts'
 import { livesOn } from './meet.ts'
 import type { Photo, Save } from './save.ts'
 import type { SpotKind } from './spots.ts'
@@ -24,6 +24,16 @@ export function livingAt(guide: Guide, id: string, animals: AnimalSeed[]): Anima
   const land = where.sea ? [...ON_LAND, 'surf' as const] : ON_LAND
   const spots = { map: land, town: IN_TOWN, sea: [where.biome as SpotKind, 'shoal' as const] }
   return livesOn(animals, where, spots[where.kind])
+}
+
+/** Every animal that's ever in the same zone as somewhere, by their ids */
+export function livingRound(guide: Guide, id: string): string[] {
+  const zone = zoneOf(guide, id)
+  const animals = guide.animalsIn(guide.placeOf(id))
+  const places = [zone, ...guide.townsOn(zone).map((town) => town.id)]
+  return [
+    ...new Set(places.flatMap((each) => livingAt(guide, each, animals).map((animal) => animal.id))),
+  ]
 }
 
 /** The habitats of a country, with the one that has most in it first */

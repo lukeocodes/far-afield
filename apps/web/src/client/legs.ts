@@ -1,9 +1,9 @@
-import type { Journey } from '@far-afield/game/ways'
-import type { LonLat, Travel } from '@far-afield/world-data/types'
+import type { Going, Journey } from '@far-afield/game/ways'
+import type { LonLat } from '@far-afield/world-data/types'
 import { along, Globe, kmAlong, midst, soFar } from './projection.ts'
 
 /** One part of a journey. It begins and ends at a share of the whole, from 0 to 1 */
-export type Leg = { to: string; way: LonLat[]; by: Travel; begins: number; ends: number }
+export type Leg = { to: string; way: LonLat[]; by: Going; begins: number; ends: number }
 
 /** The biggest the globe gets, because the edges of countries are only so detailed */
 const CLOSEST = 20000
@@ -22,7 +22,7 @@ export function legsOf({ places, by }: Journey): Leg[] {
   places.slice(1).forEach(({ name, at }, i) => {
     points.push(at)
     if (!name && i < by.length - 1) return
-    legs.push({ to: name, way: along(points), by: by[i] as Travel })
+    legs.push({ to: name, way: along(points), by: by[i] as Going })
     points = [at]
   })
   const far = legs.map(({ way }) => kmAlong(way))

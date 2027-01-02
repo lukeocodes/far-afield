@@ -97,16 +97,20 @@ test('a flight goes by way of wherever it lands, whichever way they go', () => {
   expect(names(line?.via)).toEqual(['Addis Ababa', 'Abu Dhabi'])
 })
 
-test('flights and ways into another country are on the map, and going round one isn’t', () => {
+test('any way out of a zone is on the map, and going between a town and its map isn’t', () => {
   const by = (from: string, to: string, way: string) => journeyTo(guide, from, to, way)?.by
+  const sea = guide.seasFrom(MOMBASA)[0]?.id ?? ''
   expect(by(LONDON, NAIROBI, 'flight')).toEqual(['flight'])
   expect(by(LONDON, EDINBURGH, 'flight')).toEqual(['flight'])
-  expect(by(LONDON, EDINBURGH, 'train')).toBeUndefined()
-  expect(by(LONDON, 'GB-ENG-07', 'bus')).toBeUndefined()
-  expect(by(LONDON, 'SEA-01', 'boat')).toBeUndefined()
+  expect(by(LONDON, EDINBURGH, 'train')).toEqual(['train'])
+  expect(by(LONDON, EDINBURGH, 'bus')).toEqual(['road'])
+  expect(by('GB-ENG-07', 'GB-ENG-11', 'walk')).toEqual(['walk'])
+  expect(by(MOMBASA, sea, 'boat')).toEqual(['ferry'])
+  expect(by(sea, MOMBASA, 'port')).toEqual(['ferry'])
+  expect(by(LONDON, guide.towns.get(LONDON)?.map ?? '', 'walk')).toBeUndefined()
   // No two open countries meet yet
   expect(by(NAIROBI, EDINBURGH, 'bus')).toEqual(['road'])
-  expect(by(NAIROBI, EDINBURGH, 'walk')).toEqual(['road'])
+  expect(by(NAIROBI, EDINBURGH, 'walk')).toEqual(['walk'])
 })
 
 test('there’s a picture of every way to travel', () => {

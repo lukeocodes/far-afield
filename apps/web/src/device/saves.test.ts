@@ -53,7 +53,12 @@ async function cheat(change: (save: Save) => void) {
 beforeEach(() => {
   disk = memoryDisk()
   now = Date.UTC(2026, 5, 1, 12)
-  saves = createSaves(disk, play, 'a-release', () => now)
+  saves = createSaves(
+    disk,
+    play,
+    () => 'a-release',
+    () => now,
+  )
 })
 
 const begin = async (town = 'GB-ENG-T1') => {

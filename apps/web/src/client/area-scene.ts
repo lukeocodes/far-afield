@@ -1,5 +1,4 @@
 import { dice } from '@far-afield/drawing/pen'
-import type { Drawings } from '@far-afield/drawing/picture'
 import { type Guide, type Where, whereIs } from '@far-afield/game/data'
 import { type Spot, spotsOn } from '@far-afield/game/spots'
 import { el } from '@far-afield/ui/dom'
@@ -7,7 +6,8 @@ import { type Land, TILE } from '@far-afield/world/land'
 import { hashOf } from '@far-afield/world/random'
 import { landmarkSize } from '@far-afield/world/town'
 import type { AnimalSeed } from '@far-afield/world-data/types'
-import { cutOut } from './cut-out.ts'
+import type { Context } from './context.ts'
+import { cutOut, whenDrawn } from './cut-out.ts'
 import { sceneOf } from './photo.ts'
 
 /** Noon on a day when the trees are out, wherever it is */
@@ -92,8 +92,7 @@ function suits(animal: AnimalSeed, land: Land, trees: Land['things'], x: number,
  * shape until they've a photo of it, and opens its own page.
  */
 export function areaScene(
-  guide: Guide,
-  drawings: Drawings,
+  { guide, drawings, home }: Pick<Context, 'guide' | 'drawings' | 'home'>,
   id: string,
   animals: AnimalSeed[],
   {
@@ -205,8 +204,10 @@ export function areaScene(
             const size = each * Math.min(1.3, 0.6 + 0.3 * Math.log10(Math.max(5, animal.cm) / 5))
             const picture = el('canvas', { width: size * dots, height: size * dots })
             const found = isFound(animal.id)
-            cutOut(picture, animal, drawings, found ? undefined : '#1c2a22')
-            glow(picture, dots)
+            whenDrawn(home, [animal.id], () => {
+              cutOut(picture, animal, drawings, found ? undefined : '#1c2a22')
+              glow(picture, dots)
+            })
             picture.style.width = `${size}px`
             const press = el(
               'button',

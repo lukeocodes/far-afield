@@ -3,8 +3,8 @@ export type Files = Record<string, string>
 
 export const PLACE = 'place-'
 export const placeFileName = (id: string) => `${PLACE}${id}`
-/** The finished drawings of a place's animals */
-export const DRAWINGS = 'drawings-'
-export const drawingsFileName = (id: string) => `${DRAWINGS}${id}`
+/** The finished drawing of one animal, and of whoever keeps it company */
+export const DRAWING = 'drawing-'
+export const drawingFileName = (animal: string) => `${DRAWING}${animal}`
 /** A little of every open country, for anyone who hasn't been there */
 export const GLIMPSES = 'glimpses'

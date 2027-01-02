@@ -406,6 +406,8 @@ export class Field {
 
   private itemsOf(group: Group, now: number): Item[] {
     const { animal, members, fled, since, spot } = group
+    // Everything in a zone comes with it, but the world data could have changed without a connection
+    if (!this.context.home.canDraw([animal.id])) return []
     return members.map((member, i) => {
       const item = animalItem(member, animal.colours, this.context.drawings)
       const out = Math.min(1, (now - since) / 500)

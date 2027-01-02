@@ -1,6 +1,8 @@
 import type { Looks } from '@far-afield/drawing/person'
 import type { GameData } from '@far-afield/world-data/types'
+import { livingRound } from './chapters.ts'
 import { startersIn } from './clothes.ts'
+import { zoneOf } from './data.ts'
 import { timesFor, wantsAt } from './desk.ts'
 import { canDo, does, fitsSlot, isSwitched } from './effects.ts'
 import { sightOf } from './meet.ts'
@@ -621,6 +623,10 @@ export function createPlay(data: GameData) {
       const all = [place, ...lead.map((step) => step.place), ...film.shots.map(({ map }) => map)]
       return [...new Set(all.map(guide.placeOf))]
     },
+
+    /** The animals in the zone that somewhere's in */
+    livingRound: (place: string) => livingRound(guide, place),
+    zoneOf: (place: string) => zoneOf(guide, place),
 
     begin(body: Record<string, unknown>, player: string, now: number): Save {
       const town = String(body.town)

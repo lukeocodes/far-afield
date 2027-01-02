@@ -169,6 +169,10 @@ function shores(maps: Map<string, MapSeed>) {
   return over
 }
 
+/** The zone somewhere is in: a map with the towns on it, or a sea. Each loads on its own */
+export const zoneOf = (guide: Pick<Guide, 'towns'>, id: string): string =>
+  guide.towns.get(id)?.map ?? id
+
 /** A map, a town or a sea: anywhere someone can be */
 export type Where = MapSeed & {
   kind: 'map' | 'town' | 'sea'

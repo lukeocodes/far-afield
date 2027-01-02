@@ -28,7 +28,7 @@ type Desk = Shop & {
 
 export function openDesk(shop: Desk, sort: keyof typeof SORTS = 'best') {
   const { context } = shop
-  const { guide, me, drawings } = context
+  const { guide, me } = context
   const again = () => openDesk(shop, sort)
   const place = guide.placeOf(me.place)
   const here = guide.animalsIn(place)
@@ -66,11 +66,11 @@ export function openDesk(shop: Desk, sort: keyof typeof SORTS = 'best') {
       ...wants.species
         .map((id) => guide.animals.get(id))
         .filter((each): each is AnimalSeed => Boolean(each))
-        .map((each) => pinned(each.name, rewards['wanted-species'], animal(each, drawings))),
+        .map((each) => pinned(each.name, rewards['wanted-species'], animal(each, context))),
       pinned(
         `Any ${wants.group.toLowerCase()}`,
         rewards['wanted-group'],
-        one && animal(one, drawings, '#8d3a28'),
+        one && animal(one, context, '#8d3a28'),
       ),
     ),
   )

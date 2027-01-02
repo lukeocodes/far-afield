@@ -1,12 +1,5 @@
 import type { Drawings } from '@far-afield/drawing/picture'
-import {
-  DRAWINGS,
-  drawingsFileName,
-  type Files,
-  GLIMPSES,
-  PLACE,
-  placeFileName,
-} from '@far-afield/world-data/files'
+import { DRAWING, type Files, GLIMPSES, PLACE } from '@far-afield/world-data/files'
 import type { Article, GameData, PlaceFile, WorldFile } from '@far-afield/world-data/types'
 import { type Guide, guideTo } from './data.ts'
 
@@ -19,14 +12,14 @@ import { type Guide, guideTo } from './data.ts'
  * How the files are laid out. Raise it if older code couldn't read new files, or newer code needs
  * something that old files don't have.
  */
-export const FORMAT = 7
+export const FORMAT = 8
 
 /** What's in each file */
 export type Base = {
   world: WorldFile
   /** A little of every open country, for anyone who hasn't been there */
   glimpses: GameData['places']
-  /** Every animal in those and in the glimpses, finished */
+  /** Every animal whose drawing is here, and those in the glimpses */
   drawings: Drawings
   articles: Record<string, Article>
   /** The open places that are here, by their ids. A device gets each when someone goes there */
@@ -72,7 +65,7 @@ function read(files: Files, name: string) {
 export function openBase(files: Files): Base {
   // Releases from before there were any have every country whole
   const glimpses: Glimpses = files[GLIMPSES] ? read(files, GLIMPSES) : { places: {}, drawings: {} }
-  const { places, drawings } = openPlaces(files)
+  const { places, drawings } = openSome(files)
   return {
     world: read(files, 'world'),
     articles: read(files, 'articles'),
@@ -83,11 +76,11 @@ export function openBase(files: Files): Base {
 }
 type Glimpses = { places: GameData['places']; drawings: Drawings }
 
-/** Only the countries in some files */
-export function openPlaces(files: Files): Pick<Base, 'places' | 'drawings'> {
+/** What's in some files: countries, the drawings of animals, or both */
+export function openSome(files: Files): Pick<Base, 'places' | 'drawings'> {
   const from = (start: string) => Object.keys(files).filter((name) => name.startsWith(start))
   return {
-    drawings: Object.assign({}, ...from(DRAWINGS).map((name) => read(files, name))),
+    drawings: Object.assign({}, ...from(DRAWING).map((name) => read(files, name))),
     places: Object.fromEntries(
       from(PLACE).map((name) => [name.slice(PLACE.length), read(files, name)]),
     ),
@@ -97,8 +90,8 @@ export function openPlaces(files: Files): Pick<Base, 'places' | 'drawings'> {
 /** The open places that a release has */
 export const countriesIn = (files: Record<string, unknown>): string[] =>
   Object.keys(files).flatMap((name) => (name.startsWith(PLACE) ? [name.slice(PLACE.length)] : []))
-/** The files that are only about one country */
-export const filesOf = (country: string) => [placeFileName(country), drawingsFileName(country)]
+/** A file with a drawing in it, which only comes to a device when that animal's about to be seen */
+export const isDrawing = (name: string) => name.startsWith(DRAWING) || name.startsWith('drawings-')
 
 /** What the rules need of each country */
 export const wildOf = (places: Base['places']): GameData['places'] =>

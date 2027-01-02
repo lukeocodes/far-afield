@@ -1,4 +1,4 @@
-import { drawingsFileName, type Files, GLIMPSES, placeFileName } from '@far-afield/world-data/files'
+import { drawingFileName, type Files, GLIMPSES, placeFileName } from '@far-afield/world-data/files'
 import * as read from '@far-afield/world-data/read'
 import type { AnimalFacts, AnimalSeed, GameData } from '@far-afield/world-data/types'
 import type { Plugin } from 'vite'
@@ -108,20 +108,24 @@ function glimpsesFile(seeds: read.Seeds, hand: HandDrawn) {
 /** The base data, which goes in the database. See `packages/game/src/base.ts` in the game. */
 export function baseFiles(seeds: read.Seeds): Files {
   const hand: HandDrawn = JSON.parse(read.drawingsFile())
+  // An animal that looks different in two countries has both in its file
+  const kinds = new Map<string, AnimalSeed[]>()
   const open = seeds.places.flatMap(({ id = '' }) => {
     const file = read.placeFile(seeds, id)
     if (!file.open) return []
     const animals = file.animals.map(measured)
-    return [
-      [placeFileName(id), JSON.stringify({ ...file, animals })],
-      [drawingsFileName(id), JSON.stringify(drawingsOf(animals, hand))],
-    ]
+    for (const animal of animals) kinds.set(animal.id, [...(kinds.get(animal.id) ?? []), animal])
+    return [[placeFileName(id), JSON.stringify({ ...file, animals })]]
   })
+  const drawn = [...kinds].map(([id, looks]) => [
+    drawingFileName(id),
+    JSON.stringify(drawingsOf(looks, hand)),
+  ])
   return {
     world: JSON.stringify(read.worldFile(seeds)),
     articles: JSON.stringify(read.articlesFile(seeds)),
     [GLIMPSES]: JSON.stringify(glimpsesFile(seeds, hand)),
-    ...Object.fromEntries(open),
+    ...Object.fromEntries([...open, ...drawn]),
   }
 }
 
