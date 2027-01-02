@@ -200,6 +200,19 @@ export type AnimalSeed = {
   call?: Callnote
   /** How many metres away it can be heard. It's only known for low ones, which carry */
   far?: number
+  /** How it calls from far off, if people know a place by it or it only calls at some times */
+  habit?: Habit
+}
+export type Habit = {
+  /** How often it's picked, next to the others */
+  often: number
+  /** Seconds before the same one calls again */
+  rest?: number
+  /** Heard from a boat near the shore as well */
+  boat?: true
+  /** The only times of day and seasons that it calls, or none if it's whenever it's about */
+  times: string[]
+  seasons: string[]
 }
 /** A tree or a bush, and where in a place it really grows */
 export type PlantSeed = {

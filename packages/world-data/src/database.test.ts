@@ -96,6 +96,8 @@ test.each([
     { achievement: 'x', animal: 'y' },
   ],
   ['a fifth side of a map', 'map_sea', { map: 'KE-01', side: 'X' }],
+  ['a habit of an animal that’s silent', 'call_habits', { animal: 'x', often: '1' }],
+  ['a call at a time that isn’t one', 'call_times', { animal: 'lion', time: 'noon' }],
   [
     'a call from an unknown animal',
     'sound_notes',
