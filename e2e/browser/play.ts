@@ -859,7 +859,7 @@ try {
     // Kenya comes to the device on the way
     const flight = game.getByRole('dialog', { name: 'Flying to Nairobi' })
     await flight.getByRole('progressbar', { name: 'Getting Kenya ready' }).waitFor()
-    await page.waitForTimeout(600)
+    await page.waitForTimeout(900)
     await picture('17-flight')
     await flight.waitFor({ state: 'hidden' })
     await place.getByText('Nairobi').waitFor()

@@ -1,50 +1,40 @@
 import { el } from '@far-afield/ui/dom'
-import type { Watch } from '../device/base.ts'
 import type { Context } from './context.ts'
 import { meter } from './loading.ts'
-import { routeMap } from './stores/route-map.ts'
+import { flightMap } from './stores/route-map.ts'
 
-/** Long enough to see where they're going, however fast it comes */
-const LEAST = 1800
+/** Long enough to watch them get there, however fast it comes */
+const LEAST = 2200
 
 /**
  * The flight to a country they haven't been to before. What's in that country comes to the device
- * while they look at the way there.
+ * on the way, and a dot goes as far along the map as there is of it.
  */
 export function flightTo({ guide, me, outlines }: Context, to: string) {
-  const { places } = guide.world
   const there = guide.towns.get(to)
   const from = guide.towns.get(me.place)
-  const country = places.find(({ id }) => id === guide.placeOf(to))?.name ?? ''
-  const name = there?.name ?? country
-  const fill = el('div', { className: 'fill' })
-  const words = el('p', { textContent: `Getting ${guide.say.place(country)} ready…` })
-  const bar = el('div', {}, el('div', { className: 'track' }, fill), words)
+  if (!from || !there) throw new Error(`There are no flights from ${me.place} to ${to}`)
+  const id = guide.placeOf(to)
+  const country = guide.say.place(guide.world.places.find((place) => place.id === id)?.name ?? '')
+  const words = el('p', { textContent: `Getting ${country} ready…` })
+  const { map, fly } = flightMap(
+    { guide, outlines },
+    {
+      from,
+      to: [{ ...there, chosen: true }],
+      by: 'a',
+      words: `A map of the flight from ${from.name} to ${there.name}`,
+    },
+  )
+  const bar = el('div', { className: 'way' }, map, words)
   bar.setAttribute('role', 'progressbar')
-  bar.setAttribute('aria-label', `Getting ${guide.say.place(country)} ready`)
+  bar.setAttribute('aria-label', `Getting ${country} ready`)
   bar.setAttribute('aria-valuemin', '0')
   bar.setAttribute('aria-valuemax', '100')
-  const show = (part: number) => {
-    fill.style.scale = `${part} 1`
-    bar.setAttribute('aria-valuenow', `${Math.round(part * 100)}`)
-  }
-  show(0)
-
   const screen = el(
     'dialog',
-    { className: 'flight', ariaLabel: `Flying to ${name}` },
-    el('h2', { textContent: `Flying to ${name}` }),
-    from &&
-      there &&
-      routeMap(
-        { guide, outlines },
-        {
-          from,
-          to: [{ ...there, chosen: true }],
-          by: 'a',
-          words: `A map of the flight from ${from.name} to ${name}`,
-        },
-      ),
+    { className: 'flight', ariaLabel: `Flying to ${there.name}` },
+    el('h2', { textContent: `Flying to ${there.name}` }),
     bar,
   )
   // They've taken off, so there's no getting off
@@ -52,22 +42,39 @@ export function flightTo({ guide, me, outlines }: Context, to: string) {
   screen.addEventListener('keydown', (event) => event.stopPropagation())
   document.body.append(screen)
   screen.showModal()
-  const landed = new Promise((done) => setTimeout(done, LEAST))
 
+  /** How much has come, and how far along the dot is. It never goes faster than LEAST takes */
+  let come = 0
+  let at = 0
+  let land = () => {}
+  const landed = new Promise<void>((resolve) => (land = resolve))
+  let last = performance.now()
+  const move = (now: number) => {
+    if (!screen.isConnected) return land()
+    at = Math.min(come, at + Math.max(0, now - last) / LEAST)
+    last = now
+    fly(at)
+    bar.setAttribute('aria-valuenow', `${Math.round(at * 100)}`)
+    if (at >= 1) return land()
+    requestAnimationFrame(move)
+  }
+  requestAnimationFrame(move)
+
+  const show = (part: number) => {
+    come = part
+  }
   let bytes = meter(1, show)
-  const watch: Watch = {
-    start: (total) => {
+  return {
+    start(total: number) {
       bytes = meter(total, show)
     },
-    came: (many) => bytes.came(many),
-  }
-  return {
-    ...watch,
-    /** Land, once they've had time to see the map */
+    came: (many: number) => bytes.came(many),
+    /** Land, once the dot's there */
     async done(worked: boolean) {
       if (worked) {
         bytes.done()
-        await landed
+        // Frames stop while nobody's looking at the page, and the game shouldn't wait for them
+        await Promise.race([landed, new Promise((done) => setTimeout(done, LEAST * 1.5))])
       }
       screen.close()
       screen.remove()

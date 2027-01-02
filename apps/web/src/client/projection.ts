@@ -146,6 +146,30 @@ export function between(from: LonLat, to: LonLat, steps = 48): LonLat[] {
   })
 }
 
+/** As much of a way as they've come, from 0 to 1, ending exactly where they are. */
+export function soFar(way: LonLat[], part: number): LonLat[] {
+  const at = Math.max(0, Math.min(1, part)) * (way.length - 1)
+  const whole = Math.floor(at)
+  const [a, b] = [way[whole], way[whole + 1]]
+  const come = way.slice(0, whole + 1)
+  const t = at - whole
+  if (!a || !b || !t) return come
+  // The short way round, where the numbers jump from 180 to -180
+  const across = ((b[0] - a[0] + 540) % 360) - 180
+  return [...come, [a[0] + across * t, a[1] + (b[1] - a[1]) * t]]
+}
+
+/** The middle of some places on the globe, whichever side of it they're on */
+export function midst(places: LonLat[]): LonLat {
+  let [x, y, z] = [0, 0, 0]
+  for (const [lon, lat] of places) {
+    x += Math.cos(lat * RAD) * Math.cos(lon * RAD)
+    y += Math.cos(lat * RAD) * Math.sin(lon * RAD)
+    z += Math.sin(lat * RAD)
+  }
+  return [Math.atan2(y, x) / RAD, Math.atan2(z, Math.hypot(x, y)) / RAD]
+}
+
 /** How far it is between two places, in kilometres */
 export function kmBetween([lon, lat]: LonLat, [toLon, toLat]: LonLat): number {
   const across = Math.sin(((toLon - lon) * RAD) / 2) ** 2

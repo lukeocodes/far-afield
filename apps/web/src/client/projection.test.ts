@@ -1,7 +1,7 @@
 import { readSeeds, worldFile } from '@far-afield/world-data/read'
 import type { LonLat } from '@far-afield/world-data/types'
 import { expect, it } from 'vitest'
-import { between, Globe, kmBetween, shortWay } from './projection'
+import { between, Globe, kmBetween, midst, shortWay, soFar } from './projection'
 import { contains, shapesOf } from './shapes'
 
 const shapes = shapesOf(worldFile(readSeeds()).outline)
@@ -53,4 +53,39 @@ it('flies the short way between two towns', () => {
 
 it('knows how far it is from London to Nairobi', () => {
   expect(kmBetween([-0.119, 51.502], [36.815, -1.281])).toBeCloseTo(6818, -1)
+})
+
+it('follows a way as far as they’ve come', () => {
+  const way = between([0, 51], [37, -1])
+  expect(soFar(way, 0)).toEqual([way[0]])
+  expect(soFar(way, 1)).toEqual(way)
+  const half = soFar(way, 0.51)
+  expect(half.length).toBe(26)
+  const [lon = 0, lat = 0] = half.at(-1) ?? []
+  expect(lon).toBeGreaterThan(way[24]?.[0] ?? 0)
+  expect(lon).toBeLessThan(way[25]?.[0] ?? 0)
+  expect(lat).toBeLessThan(way[24]?.[1] ?? 0)
+})
+
+it.each([
+  ['London to Nairobi', [-0.1, 51.5], [36.8, -1.3]],
+  ['Tokyo to Los Angeles, over the date line', [139.7, 35.7], [-118.2, 34.1]],
+  ['Auckland to Santiago', [174.8, -36.8], [-70.7, -33.4]],
+  ['Singapore to New York, past the pole', [103.8, 1.4], [-74, 40.7]],
+] as [string, LonLat, LonLat][])('keeps all of a flight in view, from %s', (_, from, to) => {
+  const globe = new Globe()
+  globe.radius = 1000
+  globe.centre = midst([from, to])
+  const way = between(from, to)
+  const [x0, y0] = globe.project(...from)
+  let before = -1
+  for (let part = 0; part <= 1; part += 0.005) {
+    const [x, y, z] = globe.project(...(soFar(way, part).at(-1) as LonLat))
+    expect(z).toBeGreaterThan(0)
+    // Always further on than it was, and never by a jump
+    const far = Math.hypot(x - x0, y - y0)
+    expect(far).toBeGreaterThan(before)
+    expect(far - Math.max(0, before)).toBeLessThan(40)
+    before = far
+  }
 })

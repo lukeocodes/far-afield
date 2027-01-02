@@ -397,7 +397,10 @@ async function run() {
     }
     const context = shared as unknown as Context
     const onTitle = getting
-    getting = (going) => (going ? flightTo(context, going) : onTitle())
+    getting = (going) =>
+      going && guide.towns.has(going) && guide.towns.has(context.me.place)
+        ? flightTo(context, going)
+        : onTitle()
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') home.leaving()
     })
