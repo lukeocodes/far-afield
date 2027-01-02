@@ -72,18 +72,47 @@ CREATE TABLE biome_growth (
   bridges TEXT CHECK (bridges = 'yes')
 ) STRICT;
 
+-- The words for each group of animals
+CREATE TABLE animal_groups (
+  id TEXT PRIMARY KEY,
+  -- What to call several of them, unless an animal has its own word
+  together TEXT NOT NULL,
+  -- For a hint that gives nothing away
+  feels TEXT NOT NULL
+) STRICT;
+
 CREATE TABLE animals (
   id TEXT PRIMARY KEY CHECK (id GLOB '[a-z]*' AND id NOT GLOB '*[^a-z0-9-]*'),
   name TEXT NOT NULL,
   -- Legendary animals have none
   scientific_name TEXT,
-  "group" TEXT NOT NULL,
+  "group" TEXT NOT NULL REFERENCES animal_groups,
   kind TEXT NOT NULL CHECK (kind IN ('Wild', 'Farm or pet', 'Extinct', 'Legendary')),
   rarity TEXT NOT NULL
     CHECK (rarity IN ('Common', 'Uncommon', 'Rare', 'Very rare', 'Once in a lifetime')),
   points INTEGER NOT NULL,
   shore TEXT CHECK (shore = 'yes'),
   lives_in TEXT
+) STRICT;
+
+-- The words for an animal, if they aren't its group's or its name's
+CREATE TABLE animal_words (
+  animal TEXT PRIMARY KEY REFERENCES animals,
+  -- What to call several of them, such as a pride
+  together TEXT,
+  -- What to call one of them, if its name only works for several
+  one TEXT CHECK (coalesce(together, one) IS NOT NULL)
+) STRICT;
+
+-- Names of animals that don't end in s when there are several. It can be the end of a longer name
+CREATE TABLE plurals (
+  word TEXT PRIMARY KEY CHECK (word = lower(word)),
+  plural TEXT NOT NULL
+) STRICT;
+
+-- First words of animals' names that are names themselves, so they keep their capital
+CREATE TABLE proper_words (
+  word TEXT PRIMARY KEY
 ) STRICT;
 
 -- Kinds of the same animal that could count separately

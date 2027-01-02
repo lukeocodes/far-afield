@@ -73,6 +73,9 @@ test.each([
     { id: 'x', kind: 'courses', dark: '#000', alpha: '1' },
   ],
   ['two hats at once', 'kit_wear', { kit: 'safari', part: 'hat', value: 'cap' }],
+  ['a group of animals that isn’t there', 'animals', { ...fox, ...rest, group: 'Robot' }],
+  ['words for an unknown animal', 'animal_words', { animal: 'x', together: 'pride' }],
+  ['an animal’s words without any', 'animal_words', { animal: 'red-fox' }],
   ['a price below nothing', 'prices', { id: 'x', coins: '-1', about: 'Free money' }],
   [
     'a picture of an unknown animal',

@@ -27,9 +27,9 @@ const KEPT = `public, durable, max-age=${30 * DAY}`
 
 export function createInvites({ files, letterings, wasm, page }: InviteSettings) {
   const base = openBase(files)
-  const { animals } = guideOf(base)
+  const { animals, say } = guideOf(base)
   const plants = Object.values(base.places).flatMap((place) => (place.open ? place.plants : []))
-  const art = { drawings: base.drawings, plants, letterings }
+  const art = { drawings: base.drawings, plants, letterings, say }
   let ready: Promise<unknown> | undefined
 
   async function picture(invite: Invite): Promise<Response> {
@@ -55,7 +55,7 @@ export function createInvites({ files, letterings, wasm, page }: InviteSettings)
   function invitation(invite: Invite | undefined, site: string): Response {
     const animal = invite && animals.get(invite.id)
     return new Response(
-      animal ? pageFor(caughtWords(animal, invite.how), invite, site) : page.html,
+      animal ? pageFor(caughtWords(say, animal, invite.how), invite, site) : page.html,
       {
         status: animal ? 200 : 404,
         headers: {

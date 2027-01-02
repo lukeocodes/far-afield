@@ -6,7 +6,7 @@ import { isQuarry } from './nature.ts'
 import { counts, type Facts, type News, pay, ruleFrom, type Save } from './save.ts'
 import { isSong, type SpotKind } from './spots.ts'
 import { type Way, waysFrom } from './ways.ts'
-import { aNamed, many, placeName, plain, sizeWords, whereWords } from './words.ts'
+import { placeName, whereWords } from './words.ts'
 
 /**
  * Everybody's own line of quests. A quest, or a lead, is made up on the spot from where someone
@@ -120,10 +120,15 @@ const THEMES: Record<string, Theme> = {
     const where = nameOf(guide, place)
     return {
       title: ['The night shift', 'After the last bus', 'Lights out'][roll(3)] ?? '',
-      story: `Most people have only ever seen ${where} by day. Something ${sizeWords(animal)} comes out once the light has gone, ${whereWords({ ...animal, active: [] })}. Stay up and find it.`,
+      story: `Most people have only ever seen ${where} by day. Something ${guide.say.sizeWords(animal)} comes out once the light has gone, ${whereWords({ ...animal, active: [] })}. Stay up and find it.`,
       steps: [
         go(guide, place),
-        find(animal, place, `After dark, photograph ${aNamed(animal.name)}`, ' when=night'),
+        find(
+          animal,
+          place,
+          `After dark, photograph ${guide.say.aNamed(animal.name)}`,
+          ' when=night',
+        ),
       ],
       bonus: BONUS[animal.rarity] ?? 0,
     }
@@ -141,10 +146,15 @@ const THEMES: Record<string, Theme> = {
     if (!animal) return
     return {
       title: ['First light', 'The golden hour', 'Long shadows'][roll(3)] ?? '',
-      story: `Photographers love the hour when the sun sits on the horizon, and so do plenty of animals. Catch ${aNamed(animal.name)} in it, at dawn or at dusk.`,
+      story: `Photographers love the hour when the sun sits on the horizon, and so do plenty of animals. Catch ${guide.say.aNamed(animal.name)} in it, at dawn or at dusk.`,
       steps: [
         go(guide, place),
-        find(animal, place, `At dawn or dusk, photograph ${aNamed(animal.name)}`, ' when=dusk'),
+        find(
+          animal,
+          place,
+          `At dawn or dusk, photograph ${guide.say.aNamed(animal.name)}`,
+          ' when=dusk',
+        ),
       ],
       bonus: BONUS[animal.rarity] ?? 0,
     }
@@ -160,7 +170,7 @@ const THEMES: Record<string, Theme> = {
     const where = nameOf(guide, place)
     return {
       title: ['Nobody believes them', 'A blurry photograph', 'What was that?'][roll(3)] ?? '',
-      story: `Someone came back from ${where} with a blurry photo and a good story. They saw it ${whereWords(animal)}. It was ${sizeWords(animal)}, about ${sizeOf(animal.cm)} long, and gone in a second. Go and find out what it was.`,
+      story: `Someone came back from ${where} with a blurry photo and a good story. They saw it ${whereWords(animal)}. It was ${guide.say.sizeWords(animal)}, about ${sizeOf(animal.cm)} long, and gone in a second. Go and find out what it was.`,
       steps: [
         go(guide, place),
         find(animal, place, `Look ${whereWords(animal)}, and photograph what they saw`),
@@ -171,7 +181,7 @@ const THEMES: Record<string, Theme> = {
 
   /** Two relatives that live apart */
   family(making, place) {
-    const { save, pick, ways } = making
+    const { guide, save, pick, ways } = making
     const near = within(making, place, () => true)
     const others = nearest(making, place).filter((id) => id !== place && ways.has(id))
     for (const id of others.slice(0, 5)) {
@@ -185,11 +195,11 @@ const THEMES: Record<string, Theme> = {
       const [a, b] = pair
       const kind = last(a.name)
       return {
-        title: `Meet the ${many(kind)}`,
-        story: `The ${plain(a.name)} and the ${plain(b.name)} are both ${many(kind)}, but they live their own way. Photograph one of each, a map apart, and look at them side by side in your album.`,
+        title: `Meet the ${guide.say.many(kind)}`,
+        story: `The ${guide.say.plain(a.name)} and the ${guide.say.plain(b.name)} are both ${guide.say.many(kind)}, but they live their own way. Photograph one of each, a map apart, and look at them side by side in your album.`,
         steps: [
-          find(a, place, `Photograph ${aNamed(a.name)}`),
-          find(b, id, `Photograph ${aNamed(b.name)}, its relative`),
+          find(a, place, `Photograph ${guide.say.aNamed(a.name)}`),
+          find(b, id, `Photograph ${guide.say.aNamed(b.name)}, its relative`),
         ],
         bonus: 40,
       }
@@ -210,13 +220,13 @@ const THEMES: Record<string, Theme> = {
     if (!animal) return
     const stars = (save.best[animal.id]?.stars ?? 1) + 1
     return {
-      title: `Portrait of ${aNamed(animal.name)}`,
-      story: `You’ve met ${aNamed(animal.name)}, but your best photo of one only has ${stars === 2 ? 'one star' : 'two stars'}. A good portrait takes patience: keep the wind in your face, creep in, and wait until it stands clear.`,
+      title: `Portrait of ${guide.say.aNamed(animal.name)}`,
+      story: `You’ve met ${guide.say.aNamed(animal.name)}, but your best photo of one only has ${stars === 2 ? 'one star' : 'two stars'}. A good portrait takes patience: keep the wind in your face, creep in, and wait until it stands clear.`,
       steps: [
         find(
           animal,
           place,
-          `Take a photo of ${aNamed(animal.name)} with ${stars === 2 ? 'two stars' : 'three stars'}. You’ll find them in ${nameOf(guide, place)}`,
+          `Take a photo of ${guide.say.aNamed(animal.name)} with ${stars === 2 ? 'two stars' : 'three stars'}. You’ll find them in ${nameOf(guide, place)}`,
           ` stars=${stars}`,
         ),
       ],
@@ -243,7 +253,11 @@ const THEMES: Record<string, Theme> = {
           words: 'Photograph anything there that’s new to you',
           place,
         },
-        find(animal, place, `Photograph ${aNamed(animal.name)}. Look ${whereWords(animal)}`),
+        find(
+          animal,
+          place,
+          `Photograph ${guide.say.aNamed(animal.name)}. Look ${whereWords(animal)}`,
+        ),
       ],
       bonus: 40,
     }
@@ -266,9 +280,9 @@ const THEMES: Record<string, Theme> = {
       story: `Set out from ${nameOf(guide, place)} and keep walking until you’re in ${nameOf(guide, to)}. Take one good photo on the way, and another when you get there.`,
       steps: [
         go(guide, place),
-        find(a, place, `Before you leave, photograph ${aNamed(a.name)}`),
+        find(a, place, `Before you leave, photograph ${guide.say.aNamed(a.name)}`),
         go(guide, to),
-        find(b, to, `Now find ${aNamed(b.name)}. Look ${whereWords(b)}`),
+        find(b, to, `Now find ${guide.say.aNamed(b.name)}. Look ${whereWords(b)}`),
       ],
       bonus: 50,
     }
@@ -284,10 +298,14 @@ const THEMES: Record<string, Theme> = {
     if (!animal) return
     return {
       title: ['A song with no singer', 'Heard, not seen', 'Up there somewhere'][roll(3)] ?? '',
-      story: `Everyone who walks through ${nameOf(guide, place)} hears it, and hardly anyone sees what’s singing. Follow the notes, find ${aNamed(animal.name)}, and get it on camera before it flies.`,
+      story: `Everyone who walks through ${nameOf(guide, place)} hears it, and hardly anyone sees what’s singing. Follow the notes, find ${guide.say.aNamed(animal.name)}, and get it on camera before it flies.`,
       steps: [
         go(guide, place),
-        find(animal, place, `Spot ${aNamed(animal.name)} with binoculars, then photograph it`),
+        find(
+          animal,
+          place,
+          `Spot ${guide.say.aNamed(animal.name)} with binoculars, then photograph it`,
+        ),
       ],
       bonus: 30 + (BONUS[animal.rarity] ?? 0),
     }
@@ -301,8 +319,8 @@ const THEMES: Record<string, Theme> = {
     if (!animal) return
     return {
       title: ['Under the surface', 'Something in the water', 'A patient morning'][roll(3)] ?? '',
-      story: `You can’t photograph a ${last(animal.name)} from the bank. There’s ${plain(animal.name)} in ${nameOf(guide, place)}, ${whereWords(animal)}. Land one and have your picture taken with it.`,
-      steps: [go(guide, place), find(animal, place, `Catch ${aNamed(animal.name)}`)],
+      story: `You can’t photograph a ${last(animal.name)} from the bank. There’s ${guide.say.plain(animal.name)} in ${nameOf(guide, place)}, ${whereWords(animal)}. Land one and have your picture taken with it.`,
+      steps: [go(guide, place), find(animal, place, `Catch ${guide.say.aNamed(animal.name)}`)],
       bonus: 30 + (BONUS[animal.rarity] ?? 0),
     }
   },
@@ -324,7 +342,7 @@ const THEMES: Record<string, Theme> = {
           ...go(guide, sea.id),
           words: `Sail to ${nameOf(guide, sea.id)} from ${nameOf(guide, sea.town)}`,
         },
-        find(animal, sea.id, `Photograph ${aNamed(animal.name)} at sea`),
+        find(animal, sea.id, `Photograph ${guide.say.aNamed(animal.name)} at sea`),
       ],
       bonus: 60 + (BONUS[animal.rarity] ?? 0),
     }
@@ -356,11 +374,15 @@ const THEMES: Record<string, Theme> = {
         ? `Another ${last(animal.name)}, another country`
         : (['A long way from home', 'One ticket'][roll(2)] ?? ''),
       story: kin
-        ? `You’ve photographed ${aNamed(home?.name ?? '')}. ${country.replace(/^t/, 'T')} has its own: the ${plain(animal.name)}. Your ticket’s paid for, there and back. Go and see how the other one lives.`
-        : `There’s a ticket to ${country} with your name on it, there and back. Get to ${where} and find ${aNamed(animal.name)}. After that, stay as long as you like.`,
+        ? `You’ve photographed ${guide.say.aNamed(home?.name ?? '')}. ${country.replace(/^t/, 'T')} has its own: the ${guide.say.plain(animal.name)}. Your ticket’s paid for, there and back. Go and see how the other one lives.`
+        : `There’s a ticket to ${country} with your name on it, there and back. Get to ${where} and find ${guide.say.aNamed(animal.name)}. After that, stay as long as you like.`,
       steps: [
         go(guide, place),
-        find(animal, place, `Photograph ${aNamed(animal.name)}. Look ${whereWords(animal)}`),
+        find(
+          animal,
+          place,
+          `Photograph ${guide.say.aNamed(animal.name)}. Look ${whereWords(animal)}`,
+        ),
       ],
       bonus: 150,
     }

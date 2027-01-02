@@ -30,7 +30,7 @@ Chosen option: "A link that names only the animal and how many there were" ([#40
 - Links are `/caught/lion`, `/caught/lion/pair` or `/caught/lion/group`. They open the game itself.
 - [`services/api/src/invite`](../../services/api/src/invite) answers with the right tags, and draws the picture from the game's own drawings in the design system's style. A function of its own turns it into a PNG.
 - The host keeps each picture until the next release, so it's drawn once.
-- [`words.ts`](../../packages/game/src/invites.ts) knows a pride from a flock.
+- [`animal-words.csv`](../../packages/world-data/base/animal-words.csv) knows a pride from a flock.
 - The Share button opens the device's own share list, or copies the link where there isn't one.
 - On Life, sharing a high score is Life's own, and separate.
 

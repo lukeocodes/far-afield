@@ -718,7 +718,7 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
               { className: 'name' },
               el('h3', { textContent: name }),
               ...(best
-                ? shareCaught(animal, async () => pressedOf(animal) ?? photoOf(best.n))
+                ? shareCaught(guide.say, animal, async () => pressedOf(animal) ?? photoOf(best.n))
                 : []),
             ),
             el(

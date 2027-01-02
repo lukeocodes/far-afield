@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { readLetterings } from '@far-afield/api/invite/lettering'
 import { createInvites } from '@far-afield/api/invite/server'
+import { guideOf, openBase } from '@far-afield/game/base'
 import { caughtWords, howMany, inviteAt, pathOf } from '@far-afield/game/invites'
 import { baseFiles } from '@far-afield/world-data/plugin'
 import { readSeeds } from '@far-afield/world-data/read'
@@ -29,17 +30,19 @@ test('a link says which animal it was and how many, and nothing else', () => {
 })
 
 test('what was caught reads well, alone or in a group', () => {
-  const words = (name: string, group: string, many: number) =>
-    caughtWords({ name, group }, howMany(many))
-  expect(words('Red fox', 'Mammal', 1)).toBe('a red fox')
-  expect(words('African elephant (savanna)', 'Mammal', 1)).toBe('an African elephant')
-  expect(words('Domestic cattle', 'Mammal', 1)).toBe('a domestic cow')
-  expect(words('Mute swan', 'Bird', 2)).toBe('a pair of mute swans')
-  expect(words('Lion', 'Mammal', 3)).toBe('a pride of lions')
-  expect(words('Canada goose', 'Bird', 4)).toBe('a gaggle of Canada geese')
-  expect(words('White-headed buffalo weaver', 'Bird', 3)).toBe(
-    'a flock of white-headed buffalo weavers',
-  )
+  const { animals, say } = guideOf(openBase(files))
+  const words = (id: string, many: number) => {
+    const animal = animals.get(id)
+    if (!animal) throw new Error(`There's no ${id}`)
+    return caughtWords(say, animal, howMany(many))
+  }
+  expect(words('red-fox', 1)).toBe('a red fox')
+  expect(words('african-elephant-savanna', 1)).toBe('an African elephant')
+  expect(words('domestic-cattle', 1)).toBe('a domestic cow')
+  expect(words('mute-swan', 2)).toBe('a pair of mute swans')
+  expect(words('lion', 3)).toBe('a pride of lions')
+  expect(words('canada-goose', 4)).toBe('a gaggle of Canada geese')
+  expect(words('white-headed-buffalo-weaver', 3)).toBe('a flock of white-headed buffalo weavers')
 })
 
 test('every letter of every name can be drawn', () => {

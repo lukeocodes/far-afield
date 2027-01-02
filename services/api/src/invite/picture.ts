@@ -3,6 +3,7 @@ import { drawLiving } from '@far-afield/drawing/living'
 import { recoloured, writeMarks } from '@far-afield/drawing/svg'
 import { caughtWords, type Invite } from '@far-afield/game/invites'
 import { partnerOf } from '@far-afield/game/meet'
+import type { Say } from '@far-afield/game/words'
 import { roll } from '@far-afield/world/random'
 import type { AnimalSeed, PlantSeed } from '@far-afield/world-data/types'
 import type { Letterings, Weight } from './lettering.ts'
@@ -174,7 +175,12 @@ function wrapped(text: string, wide: number, high: number, lettering: Letterings
 
 type Drawn = { inside: string; box: readonly [number, number, number, number] }
 
-export type InviteArt = { drawings: Drawings; plants: PlantSeed[]; letterings: Letterings }
+export type InviteArt = {
+  drawings: Drawings
+  plants: PlantSeed[]
+  letterings: Letterings
+  say: Say
+}
 
 /** Shapes that are drawn on the water, with ripples round them */
 const AFLOAT =
@@ -228,7 +234,7 @@ function treesFor({ land, place }: AnimalSeed): [string, string] {
 export function drawInvite(
   animal: AnimalSeed,
   how: Invite['how'],
-  { drawings, plants, letterings }: InviteArt,
+  { drawings, plants, letterings, say }: InviteArt,
 ): string {
   let drawn = 0
   /** Anything alive, with its colours written in */
@@ -290,7 +296,7 @@ export function drawInvite(
     stand(lead, middle - (how === 'pair' ? -gap * 0.45 : 0), foot, k)
 
   const words = swims ? PALE : sky.words
-  const { lines, size } = wrapped(caughtWords(animal, how), 590, 330, letterings[800])
+  const { lines, size } = wrapped(caughtWords(say, animal, how), 590, 330, letterings[800])
   const headline = lines
     .map((each, i) => write(each, 54, 122 + size * (i + 0.86), size, words, letterings[800]))
     .join('')

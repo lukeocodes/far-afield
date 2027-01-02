@@ -11,6 +11,7 @@ import type {
   SeaSeed,
   WorldFile,
 } from '@far-afield/world-data/types'
+import { wordsFrom } from './words.ts'
 
 export type Guide = ReturnType<typeof guideTo>
 
@@ -31,6 +32,7 @@ export function guideTo({ world, places }: GameData) {
   for (const place of Object.values(places))
     for (const animal of place.animals) if (!animals.has(animal.id)) animals.set(animal.id, animal)
   const over = shores(maps)
+  const say = wordsFrom(world.words)
 
   return {
     world,
@@ -41,6 +43,8 @@ export function guideTo({ world, places }: GameData) {
     towns,
     seas,
     kit,
+    /** How to say animals' names */
+    say,
     /** Every species once, however many places it's in */
     animals,
     animalsIn: (place: string) => places[place]?.animals ?? [],

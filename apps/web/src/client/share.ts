@@ -1,5 +1,6 @@
 import { caughtWords, howMany, pathOf } from '@far-afield/game/invites'
 import type { Photo } from '@far-afield/game/save'
+import type { Say } from '@far-afield/game/words'
 import { el } from '@far-afield/ui/dom'
 import type { AnimalSeed } from '@far-afield/world-data/types'
 import { icon } from './icons.ts'
@@ -14,6 +15,7 @@ const hasApps = () =>
  * come what it says, and the link for anyone who has to copy it themselves.
  */
 export function shareCaught(
+  say: Say,
   animal: AnimalSeed,
   photo: () => Promise<Photo | undefined>,
 ): HTMLElement[] {
@@ -30,7 +32,7 @@ export function shareCaught(
     const how = howMany(taken?.seen.find(({ id }) => id === animal.id)?.many ?? 1)
     return {
       title: 'Far Afield',
-      text: `I caught a photo of ${caughtWords(animal, how)} in Far Afield. Come and play.`,
+      text: `I caught a photo of ${caughtWords(say, animal, how)} in Far Afield. Come and play.`,
       url: `${location.origin}${pathOf({ id: animal.id, how })}`,
     }
   }

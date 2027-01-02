@@ -1,5 +1,9 @@
+import { gameData, readSeeds } from '@far-afield/world-data/read'
 import { expect, it } from 'vitest'
+import { guideTo } from './data'
 import { sortsOf } from './words'
+
+const { animals, say, world } = guideTo(gameData(readSeeds()))
 
 it('calls places what they are', () => {
   const of = (...kinds: ('city' | 'town' | 'village')[]) => sortsOf(kinds.map((kind) => ({ kind })))
@@ -8,4 +12,31 @@ it('calls places what they are', () => {
   expect(of('village', 'village')).toBe('Villages')
   expect(of('town', 'city', 'city')).toBe('Cities and towns')
   expect(of()).toBe('')
+})
+
+it('keeps the capitals of names inside names', () => {
+  expect(say.plain('Red fox')).toBe('red fox')
+  expect(say.plain('European hedgehog')).toBe('European hedgehog')
+  expect(say.plain('Grevy’s zebra')).toBe('Grevy’s zebra')
+  expect(say.aNamed('Otter')).toBe('an otter')
+  expect(say.aNamed('European hedgehog')).toBe('a European hedgehog')
+})
+
+it('says what several are called, whatever comes before it', () => {
+  expect(say.many('red fox')).toBe('red foxes')
+  expect(say.many('butterfly')).toBe('butterflies')
+  expect(say.many('Canada goose')).toBe('Canada geese')
+  expect(say.many('greater sage-grouse')).toBe('greater sage-grouse')
+  expect(say.many('wild boar')).toBe('wild boar')
+})
+
+it('has a word for several of every animal, and a hint about each', () => {
+  for (const animal of animals.values()) {
+    expect(say.together(animal)).toMatch(/^[a-z]+$/)
+    expect(say.sizeWords(animal)).toContain(' and ')
+  }
+})
+
+it('only sends words for animals in open places', () => {
+  for (const id of Object.keys(world.words.animals)) expect(animals.has(id)).toBe(true)
 })

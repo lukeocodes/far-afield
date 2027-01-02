@@ -29,6 +29,7 @@ import type {
   Tuned,
   ViewSeed,
   Wall,
+  Words,
   WorldFile,
 } from './types.ts'
 
@@ -79,6 +80,10 @@ export function readSeeds(folder = BASE) {
     townSea: all('town_sea'),
     routes: all('routes'),
     animals: all('animals'),
+    animalGroups: all('animal_groups'),
+    animalWords: all('animal_words'),
+    plurals: all('plurals'),
+    properWords: all('proper_words'),
     wild: all('wild'),
     wildLand: all('wild_land'),
     wildHomes: all('wild_homes'),
@@ -182,6 +187,7 @@ export function worldFile(seeds: Seeds): WorldFile {
     ),
     townLooks: townLooksOf(seeds, Object.keys(plans)),
     music: musicOf(seeds, open),
+    words: wordsOf(seeds, open),
     routes: seeds.routes
       .filter((route) => open.has(placeOf(route.from)) && open.has(placeOf(route.to)))
       .map(({ from = '', to = '', kind }) => ({ from, to, kind: kind as RouteSeed['kind'] })),
@@ -607,6 +613,26 @@ function landmarksOf(seeds: Seeds, names: string[]): Record<string, Landmark> {
       ]),
   )
 }
+/** The words for animals, with their own only for those in places that are open */
+function wordsOf(seeds: Seeds, open: Set<string | undefined>): Words {
+  const met = new Set(seeds.wild.filter(({ place }) => open.has(place)).map(({ id }) => id))
+  return {
+    groups: Object.fromEntries(
+      seeds.animalGroups.map(({ id, together = '', feels = '' }) => [id, { together, feels }]),
+    ),
+    animals: Object.fromEntries(
+      seeds.animalWords
+        .filter(({ animal }) => met.has(animal))
+        .map(({ animal, together, one }) => [
+          animal,
+          { ...(together && { together }), ...(one && { one }) },
+        ]),
+    ),
+    plurals: Object.fromEntries(seeds.plurals.map(({ word, plural = '' }) => [word, plural])),
+    proper: seeds.properWords.map(({ word = '' }) => word),
+  }
+}
+
 /** How the towns with these plans look */
 /** Numbers in groups, such as the notes of each bar, by the column that says which group */
 function groupsOf(rows: Record<string, string>[], group: string, value: string): number[][] {

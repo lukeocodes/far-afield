@@ -6,7 +6,7 @@ Files are in [`packages/world-data/base`](../../packages/world-data/base), and [
 
 ## An animal
 
-1. **Say what it is** with a row in `animals.csv`. Most are there already, so look first. Say where it lives with a row in `animal-places.csv` for each country, and one in `animal-biomes.csv` for each landscape.
+1. **Say what it is** with a row in `animals.csv`. Most are there already, so look first. Say where it lives with a row in `animal-places.csv` for each country, and one in `animal-biomes.csv` for each landscape. If several of them have a word of their own, such as a pride, put it in `animal-words.csv`. If the end of its name doesn't just get an s, as with geese, add that to `plurals.csv`.
 2. **Put it in a country** with a row in `wild.csv`. This says how it's seen, how long it is and how shy. Then give it rows in `wild-land.csv` for its landscapes, `wild-homes.csv` for the kinds of spot it uses, and `wild-active.csv` for the times it's about. If it's only in some areas, list them in `wild-maps.csv`. If it lives in two open countries, it needs a row for each.
 3. **Say how it looks.** `shape` in the same row is the base. Its features go in `wild-looks.csv`, one to a line, and its colours in `wild-colours.csv`, in the base's own order. These show what you can choose:
 
