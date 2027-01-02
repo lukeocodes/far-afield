@@ -1,42 +1,9 @@
+import type { Score, Syllable } from '@far-afield/world-data/types'
+
 /**
  * Plays a call written as a score: an instrument, some notes and a rhythm. It's Web Audio's own
  * oscillators and noise, so there's nothing recorded.
  */
-export type Shape = 'swell' | 'hold' | 'punch' | 'fade' | 'rise'
-export type Syllable = {
-  /** What it slides through: notes such as 'D4 F4', or hertz */
-  pitch: string | number[]
-  beats: number
-  rest?: number
-  loud?: number
-  shape?: Shape
-  flutter?: [rate: number, depth: number]
-  vibrato?: [rate: number, semitones: number]
-}
-export type Score = {
-  plays: Instrument
-  tempo: number
-  phrase: Syllable[]
-  times?: number
-  /** Beats of rest between phrases */
-  gap?: number
-}
-
-export type Instrument = {
-  /** How loud each harmonic is, from the note it's really on, up */
-  tone: number[]
-  /** How many times higher the pitch is than the note it's really on, if it isn't the same */
-  above?: number
-  /** Air you can hear around the note, and how narrow it is */
-  breath: number
-  around: number
-  /** How rough it is, from 0 to 1, and how fast it shakes */
-  rough?: [much: number, hertz: number]
-  /** Pushes it until it distorts, as lungs do */
-  push?: number
-  /** Seconds to start and to stop */
-  tongue: [start: number, stop: number]
-}
 
 const STEPS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 /** 'A4' is 440 Hz. 'Bb4' and 'F#4' work too */
@@ -75,7 +42,7 @@ export function pitchAt(pitches: number[], part: number): number {
   return from * (to / from) ** (t * t * (3 - 2 * t))
 }
 
-const SHAPES: Record<Shape, (part: number) => number> = {
+const SHAPES: Record<NonNullable<Syllable['shape']>, (part: number) => number> = {
   swell: (p) => Math.sin(Math.PI * p ** 0.85) ** 0.8,
   hold: (p) => 1 - 0.25 * p,
   punch: (p) => Math.exp(-2.6 * p),

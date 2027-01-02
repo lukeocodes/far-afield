@@ -44,4 +44,4 @@ It moves the pitch to where the recordings have it. If the two are more than an 
 
 To change one by hand, edit its row in `sounds.csv`, or its notes in [`sound-notes.csv`](../../base/sound-notes.csv), which has one to a line. `300-340-320,400,100,2,0.5,25` goes through 300, 340 and 320 Hz in 400 milliseconds, rests for 100, does it twice, at half the loudness, and flutters 25 times a second. The last three are optional.
 
-A few that people know best are tuned by ear in [`tuned.ts`](../../../../apps/web/src/client/voices/tuned.ts), and it wins over `sounds.csv`. The lion is there too. It has a [throat](../../../../apps/web/src/client/voices/throat.ts) of its own, because no instrument roars.
+A few that people know best are tuned by ear in [`calls.csv`](../../base/calls.csv), and it wins over `sounds.csv`. Their notes are in [`call-notes.csv`](../../base/call-notes.csv), and what they're played on is in [`instruments.csv`](../../base/instruments.csv). The lion is there too. It has a throat of its own in [`throats.csv`](../../base/throats.csv), because no instrument roars.

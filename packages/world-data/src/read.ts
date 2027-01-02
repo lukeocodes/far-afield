@@ -6,6 +6,7 @@ import type {
   Article,
   GameData,
   Growth,
+  Instrument,
   Landmark,
   Landscape,
   MapSeed,
@@ -18,9 +19,11 @@ import type {
   Shape,
   Side,
   SoundSeed,
+  Syllable,
   Topology,
   TownLook,
   TownSeed,
+  Tuned,
   ViewSeed,
   Wall,
   WorldFile,
@@ -82,6 +85,13 @@ export function readSeeds(folder = BASE) {
     wildColours: all('wild_colours'),
     sounds: all('sounds'),
     soundNotes: all('sound_notes'),
+    instruments: all('instruments'),
+    instrumentTones: all('instrument_tones'),
+    calls: all('calls'),
+    callNotes: all('call_notes'),
+    throats: all('throats'),
+    throatTears: all('throat_tears'),
+    throatMouths: all('throat_mouths'),
     plants: all('plants'),
     plantPlaces: all('plant_places'),
     plantBiomes: all('plant_biomes'),
@@ -359,6 +369,7 @@ export const plantLooks = (seeds: Seeds) => looksOf(seeds.plantLooks, seeds.plan
 function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
   const all = new Map(seeds.animals.map((animal) => [animal.id, animal]))
   const sounds = soundsOf(seeds)
+  const calls = callsOf(seeds)
   const lands = linksOf(seeds.wildLand, 'land', 'animal', 'place')
   const homes = linksOf(seeds.wildHomes, 'home', 'animal', 'place')
   const times = linksOf(seeds.wildActive, 'time', 'animal', 'place')
@@ -370,6 +381,7 @@ function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
       const animal = all.get(row.id)
       if (!animal) throw new Error(`${row.id} isn't in animals.csv`)
       const sound = sounds.get(row.id)
+      const tuned = calls.get(row.id)
       return {
         id: row.id ?? '',
         place,
@@ -392,6 +404,7 @@ function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
           ({ map, nation, town, lives }) => `${lives === 'no' ? '-' : ''}${map || nation || town}`,
         ),
         ...(sound && { sound }),
+        ...(tuned && { tuned }),
       }
     })
 }
@@ -420,6 +433,72 @@ export function soundsOf(seeds: Seeds): Map<string | undefined, SoundSeed> {
     ]),
   )
 }
+
+/** The calls that were tuned by ear, by their animals */
+export function callsOf(seeds: Seeds): Map<string | undefined, Tuned> {
+  const [tones, notes, tears, mouths] = [
+    rowsBy(seeds.instrumentTones, 'instrument'),
+    rowsBy(seeds.callNotes, 'animal'),
+    rowsBy(seeds.throatTears, 'animal'),
+    rowsBy(seeds.throatMouths, 'animal'),
+  ]
+  const instruments = new Map(
+    seeds.instruments.map((row): [string, Instrument] => [
+      row.id ?? '',
+      {
+        tone: tones(row.id).map(({ loud }) => Number(loud)),
+        breath: Number(row.breath),
+        around: Number(row.around),
+        ...(row.rough && { rough: [Number(row.rough), Number(row.rough_hz)] }),
+        ...(row.push && { push: Number(row.push) }),
+        tongue: [Number(row.start), Number(row.stop)],
+      },
+    ]),
+  )
+  const throats = new Map(
+    seeds.throats.map(({ animal, ...row }) => {
+      const open: number[][] = []
+      for (const { syllable, open: wide } of mouths(animal)) {
+        const i = Number(syllable) - 1
+        open[i] = [...(open[i] ?? []), Number(wide)]
+      }
+      const throat = {
+        long: Number(row.long),
+        breath: Number(row.breath),
+        rough: Number(row.rough),
+        double: Number(row.double),
+        tear: tears(animal).map(({ much }) => Number(much)),
+        dull: Number(row.dull),
+        push: Number(row.push),
+        mouths: open,
+      }
+      return [animal, throat]
+    }),
+  )
+  return new Map(
+    seeds.calls.map(({ animal, instrument = '', tempo, times, gap }) => {
+      const plays = instruments.get(instrument) as Instrument
+      const throat = throats.get(animal)
+      const score = {
+        plays,
+        tempo: Number(tempo),
+        ...(times && { times: Number(times) }),
+        ...(gap && { gap: Number(gap) }),
+        phrase: notes(animal).map(syllableOf),
+      }
+      return [animal, { score, ...(throat && { throat }) }]
+    }),
+  )
+}
+const syllableOf = (row: Record<string, string>): Syllable => ({
+  pitch: row.pitches ?? '',
+  beats: Number(row.beats),
+  ...(row.rest && { rest: Number(row.rest) }),
+  ...(row.loud && { loud: Number(row.loud) }),
+  ...(row.shape && { shape: row.shape as NonNullable<Syllable['shape']> }),
+  ...(row.flutter && { flutter: [Number(row.flutter), Number(row.flutter_depth)] }),
+  ...(row.vibrato && { vibrato: [Number(row.vibrato), Number(row.vibrato_semitones)] }),
+})
 
 const viewOf = (row: Record<string, string>, animals: Record<string, string>[]): ViewSeed => ({
   id: row.id ?? '',

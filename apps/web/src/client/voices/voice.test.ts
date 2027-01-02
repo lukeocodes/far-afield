@@ -1,9 +1,8 @@
 import { isSong } from '@far-afield/game/spots'
-import { gameData, readSeeds, soundsOf } from '@far-afield/world-data/read'
+import { callsOf, gameData, readSeeds, soundsOf } from '@far-afield/world-data/read'
 import { expect, test } from 'vitest'
 import { longOf, pitchesOf } from './perform.ts'
 import { THROAT_RATE, voice } from './throat.ts'
-import { TUNED } from './tuned.ts'
 import { middleOf, phraseOf, scoreOf } from './voice.ts'
 
 const seeds = readSeeds()
@@ -35,6 +34,17 @@ test('everything in sounds.csv can be played', () => {
       expect(hz, id).toBeGreaterThan(10)
       expect(hz, id).toBeLessThan(14_001)
     }
+  }
+})
+
+test('every call that’s been tuned by ear can be played', () => {
+  const calls = callsOf(seeds)
+  expect(calls.size).toBe(seeds.calls.length)
+  for (const [id, { score, throat }] of calls) {
+    expect(score.phrase.length, id).toBeGreaterThan(0)
+    expect(score.plays.tone.length, id).toBeGreaterThan(0)
+    for (const hz of score.phrase.flatMap(pitchesOf)) expect(hz, id).toBeGreaterThan(10)
+    if (throat) expect(throat.mouths.length * throat.tear.length, id).toBeGreaterThan(0)
   }
 })
 
@@ -71,7 +81,7 @@ test('a thrush never sings the same thing twice, and a pigeon always does', () =
 })
 
 test('a lion’s roar is low, and never distorts', () => {
-  const { score, throat } = TUNED.lion ?? {}
+  const { score, throat } = animals.find(({ id }) => id === 'lion')?.tuned ?? {}
   if (!score || !throat) throw new Error('No lion')
   expect(middleOf(score)).toBeLessThan(200)
   // One roar is enough to tell

@@ -1,18 +1,17 @@
-import type { AnimalSeed, SoundSeed } from '@far-afield/world-data/types'
-import {
-  type Instrument,
-  longOf,
-  perform,
-  pitchesOf,
-  type Score,
-  type Syllable,
-} from './perform.ts'
+import type {
+  AnimalSeed,
+  Instrument,
+  Score,
+  SoundSeed,
+  Syllable,
+  Tuned,
+} from '@far-afield/world-data/types'
+import { longOf, perform, pitchesOf } from './perform.ts'
 import { THROAT_RATE, voice } from './throat.ts'
-import { TUNED, type Tuned } from './tuned.ts'
 
-/** Turns what `sounds.csv` says about an animal into something that can be played. */
+/** Turns what the world data says about an animal into something that can be played. */
 
-export type Vocal = Pick<AnimalSeed, 'id' | 'sound'>
+export type Vocal = Pick<AnimalSeed, 'id' | 'sound' | 'tuned'>
 
 /** The pitch of it on the whole: louder and longer syllables count for more */
 export function middleOf({ phrase }: Score): number {
@@ -88,8 +87,7 @@ function mixed(score: Score, chance: () => number): Score {
 }
 
 /** What an animal plays, if it makes a sound. It's different each time if it mixes up its notes. */
-export function scoreOf({ id, sound }: Vocal, chance = Math.random): Tuned | undefined {
-  const tuned = TUNED[id]
+export function scoreOf({ sound, tuned }: Vocal, chance = Math.random): Tuned | undefined {
   if (tuned || !sound) return tuned
   const score: Score = {
     plays: { tone: [1], breath: 0, around: 1, tongue: [0.01, 0.01] },
