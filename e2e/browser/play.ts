@@ -182,6 +182,36 @@ async function standing(size: number) {
   return { x: (x / 100) * size * TILE, y: (y / 100) * size * TILE }
 }
 
+/**
+ * How fast they go over some of the game's own time. A slow machine draws fewer pictures, and the game
+ * never moves anyone by more than a twentieth of a second in one, so a clock can't time them.
+ */
+const speedOver = (size: number, time: number) =>
+  game.locator('.marker').evaluate(
+    (marker, { long, time }) =>
+      new Promise<number>((done) => {
+        const at = () => {
+          const { left, top } = (marker as HTMLElement).style
+          return [Number.parseFloat(left), Number.parseFloat(top)].map((n) => (n / 100) * long)
+        }
+        let [[x = 0, y = 0], last, far, seconds] = [at(), 0, 0, 0]
+        const watching = new MutationObserver(() => {
+          const now = performance.now()
+          const [toX = 0, toY = 0] = at()
+          if (last) {
+            far += Math.hypot(toX - x, toY - y)
+            seconds += Math.min(0.05, (now - last) / 1000)
+          }
+          ;[x, y, last] = [toX, toY, now]
+          if (seconds < time) return
+          watching.disconnect()
+          done(far / seconds)
+        })
+        watching.observe(marker, { attributeFilter: ['style'] })
+      }),
+    { long: size * TILE, time },
+  )
+
 /** Walk to a point with the arrow keys, as someone playing would: hold them, and turn as they go. */
 async function walkTo(id: string, to: { x: number; y: number }, close = 40) {
   const { land } = mapOf(id)
@@ -1475,17 +1505,15 @@ try {
     })
     const { land } = mapOf('KE-15')
     const slot = game.getByRole('button', { name: 'Slot 8: Bicycle' })
-    /** How far they go in half a second, there and back */
+    /** How fast they go there and back */
     const goes = async () => {
-      const from = await standing(land.size)
       await page.keyboard.down('ArrowDown')
-      await page.waitForTimeout(500)
-      const to = await standing(land.size)
+      const speed = await speedOver(land.size, 0.4)
       await page.keyboard.up('ArrowDown')
       await page.keyboard.down('ArrowUp')
-      await page.waitForTimeout(500)
+      await speedOver(land.size, 0.4)
       await page.keyboard.up('ArrowUp')
-      return Math.hypot(to.x - from.x, to.y - from.y)
+      return speed
     }
     const walked = await goes()
     await tap('v')
