@@ -60,7 +60,7 @@ Nothing checks this by machine. `released` in [`places.csv`](../../packages/worl
 
 **What's in a release season**
 
-- **Whether Kenya stays open until release season 4.** It's open today, and [0006](0006-places-open-one-at-a-time.md) has it in the first release with the UK.
+- **Whether Kenya is in the first release.** Luke hasn't decided (2027-01-02). Work carries on for both the UK and Kenya, and it's open today. It may stay, so that people can have international quests from day one, perhaps as an easter egg. Otherwise it waits for release season 4 with the rest of Africa.
 - **Whether a release season waits for all of its places, or starts with a few and adds the rest.** [0006](0006-places-open-one-at-a-time.md) opens places one at a time, so that each can be finished and checked by itself.
 
 **Places with no release season**
