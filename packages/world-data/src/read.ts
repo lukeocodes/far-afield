@@ -192,7 +192,11 @@ export function readSeeds(folder = BASE) {
     views: all('views'),
     viewAnimals: all('view_animals'),
     articles: all('articles'),
-    settings: json('settings') as { minutesPerGameDay: number; clearViews: boolean },
+    settings: json('settings') as {
+      minutesPerGameDay: number
+      clearViews: boolean
+      townFishing: boolean
+    },
     world: json('world') as Topology,
     outlines: Object.fromEntries(
       readdirSync(`${folder}/outlines`).map((file) => {
@@ -391,6 +395,7 @@ export function worldFile(seeds: Seeds): WorldFile {
     outline: seeds.world,
     minutesPerGameDay: seeds.settings.minutesPerGameDay,
     clearViews: seeds.settings.clearViews,
+    townFishing: seeds.settings.townFishing,
     fences: Object.fromEntries(seeds.fences.map((row) => [row.id ?? '', fenceOf(seeds, row)])),
   }
 }

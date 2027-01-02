@@ -3,6 +3,12 @@ opening,1,"Follow the arrow to an animal in the street, and photograph it"
 opening,2,Sell your photo at the picture desk
 opening,3,"Walk west out of the {kind}, into {place}"
 opening,4,Photograph something wild
+birds,1,Go to {town}
+birds,2,Photograph any animal in {town}
+birds,3,"Spot {animal} with your new binoculars, then photograph it"
+fishing,1,Go to {place}
+fishing,2,"Spot {bird} with binoculars, then photograph it"
+fishing,3,"Catch {animal}, and have your picture taken with it"
 dark,1,Go to {place}
 dark,2,"After dark, photograph {animal}"
 dawn,1,Go to {place}

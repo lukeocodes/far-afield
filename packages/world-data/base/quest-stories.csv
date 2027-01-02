@@ -1,5 +1,7 @@
 id,bonus,story
 opening,0,"You've just arrived in {town} with one simple camera. Every photographer starts with whatever's nearest, so look about you."
+birds,30,"Most of the birds in {town} are up in the trees, where you can hear them and not see them. The people at the picture desk have some old binoculars for anyone who can keep still. Show them that you can."
+fishing,30,"Someone's fishing in {place}, and there's a spare rod beside them. They'll give it to anyone with the patience to find {bird} up in the trees."
 dark,0,"Most people have only ever seen {place} by day. Something {size} comes out once the light has gone, {where}. Stay up and find it."
 dawn,0,"Photographers love the hour when the sun sits on the horizon, and so do plenty of animals. Catch {animal} in it, at dawn or at dusk."
 rumour,0,"Someone came back from {place} with a blurry photo and a good story. They saw it {where}. It was {size}, about {length} long, and gone in a second. Go and find out what it was."

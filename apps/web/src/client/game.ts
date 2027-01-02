@@ -675,7 +675,7 @@ export class Game {
     if (this.sheet.isOpen) return
     this.fishing?.stop()
     if (tool === 'binoculars' && !this.can('small-birds')) {
-      this.context.tell('You need binoculars. The outdoor shop sells them')
+      this.context.tell('You need binoculars. A quest in town gets you some')
       return
     }
     if (this.finder) return this.finder.stop(this.finder.tool === tool ? undefined : tool)
@@ -722,7 +722,7 @@ export class Game {
   private fish() {
     if (this.fishing || this.sheet.isOpen) return
     if (!this.hasRod()) {
-      this.context.tell('You need a rod. The outdoor shop sells them')
+      this.context.tell('You need a rod. A quest in town gets you your first')
       return
     }
     const near = this.target?.spot

@@ -20,6 +20,7 @@ import {
   canFinish,
   follow,
   type Happened,
+  lacksOpener,
   leadsFor,
   lureOf,
   opening,
@@ -391,6 +392,8 @@ export function createPlay(data: GameData) {
       inTown(turn)
       const item = guide.kit.get(String(body.id))
       if (!item?.price) throw new Refusal(400, 'bad_request')
+      // A quest gives everyone their first one
+      if (item.kind === 'rod' && !save.kit.some(rodOf)) throw new Refusal(400, 'needs_rod')
       if (item.shop === 'harbour' && !guide.seasFrom(save.place).length)
         throw new Refusal(400, 'no_harbour')
       if (item.kind !== 'film' && save.kit.includes(item.id)) throw new Refusal(400, 'have_it')
@@ -412,7 +415,7 @@ export function createPlay(data: GameData) {
     async refund({ save, body }: Turn) {
       const item = guide.kit.get(String(body.id))
       const at = save.receipt.lastIndexOf(item?.id ?? '')
-      if (!item || at < 0) throw new Refusal(400, 'too_late')
+      if (!item?.price || at < 0) throw new Refusal(400, 'too_late')
       // The roll that came with the camera goes back too
       const rolls = item.kind === 'film' || does(item, 'film') ? 1 : 0
       if (save.film.rolls < rolls) throw new Refusal(400, 'too_late')
@@ -665,6 +668,9 @@ export function createPlay(data: GameData) {
       }
       if (quest.now && !isSound(quest.now)) quest.now = undefined
       if (!quest.offers.every(isSound)) quest.offers = []
+      // Birds and fishing opened some other way when these were made up
+      if (!quest.now && lacksOpener(asking(save, player)))
+        quest.offers = leadsFor(asking(save, player))
       if (!quest.now && !quest.offers.length) {
         // Someone from before there were quests, who may know their way about already
         if (Object.keys(save.best).length) quest.offers = leadsFor(asking(save, player))

@@ -1,7 +1,7 @@
 import { at as chance, hashOf } from '@far-afield/world/random'
 import type { AnimalSeed } from '@far-afield/world-data/types'
 import { type Guide, whereIs } from './data.ts'
-import { canDo, type Items, itemFor } from './effects.ts'
+import { canDo, fitsSlot, type Items, itemFor } from './effects.ts'
 import { livesOn } from './meet.ts'
 import { isQuarry } from './nature.ts'
 import { counts, type Facts, type News, pay, ruleFrom, type Save } from './save.ts'
@@ -24,6 +24,8 @@ export type QuestStep = {
   place: string
   /** The species that will be there for them */
   target?: string
+  /** Something to own, which they're given for doing it */
+  gives?: string
 }
 export type Quest = {
   id: string
@@ -65,20 +67,26 @@ const strength = (guide: Guide, kit: string[], kind: string) =>
     ...kit.map((id) => (guide.kit.get(id)?.kind === kind ? (guide.kit.get(id)?.strength ?? 0) : 0)),
   )
 
+/** Everything on a map that a quest could be about */
+function livesIn({ guide, kindsOn }: Making, place: string): AnimalSeed[] {
+  const where = whereIs(guide, place)
+  if (!where) return []
+  return livesOn(guide.animalsIn(guide.placeOf(place)), where, [...kindsOn(place)]).filter(
+    (animal) => isQuarry(animal, guide.rarityOf),
+  )
+}
+
 /** Everything on a map that they could find and photograph with what they have */
 function within(
-  { guide, save, kindsOn }: Making,
+  making: Making,
   place: string,
   test: (animal: AnimalSeed) => boolean,
 ): AnimalSeed[] {
-  const where = whereIs(guide, place)
-  if (!where) return []
+  const { guide, save } = making
   const { kit } = save
-  const kinds = [...kindsOn(place)]
   const rod = strength(guide, kit, 'rod')
-  return livesOn(guide.animalsIn(guide.placeOf(place)), where, kinds).filter((animal) => {
+  return livesIn(making, place).filter((animal) => {
     const { seen, cm, fight } = animal
-    if (!isQuarry(animal, guide.rarityOf)) return false
     if (seen === 'rod' ? fight > rod : cm < (canDo(guide.kit, kit, 'close-up') ? 2 : 28))
       return false
     if (seen === 'binoculars' && !canDo(guide.kit, kit, 'small-birds')) return false
@@ -431,6 +439,80 @@ export function opening({ guide, save }: Asking): Quest {
   }
 }
 
+/** The simplest rod there is */
+const firstRod = (items: Items) =>
+  [...items.values()]
+    .filter(({ kind }) => kind === 'rod')
+    .sort((a, b) => a.strength - b.strength)[0]
+
+/**
+ * What opens next for someone. Birds come first, with binoculars, and then fishing, with a rod.
+ * Neither's for sale, so this is how everybody gets them.
+ */
+const openerFor = ({ guide, save }: Asking): 'birds' | 'fishing' | undefined =>
+  !canDo(guide.kit, save.kit, 'small-birds')
+    ? 'birds'
+    : !strength(guide, save.kit, 'rod')
+      ? 'fishing'
+      : undefined
+
+/** The quest that opens birds or fishing, in the nearest town that has them */
+function opener(making: Making, theme: 'birds' | 'fishing'): Draft | undefined {
+  const { guide, save, ways, pick } = making
+  const gift = theme === 'birds' ? itemFor(guide.kit, 'small-birds') : firstRod(guide.kit)
+  if (!gift) return
+  const given = { ...making, save: { ...save, kit: [...save.kit, gift.id] } }
+  const here = guide.placeOf(save.place)
+  const towns = [...guide.towns.keys()]
+    .filter((id) => guide.placeOf(id) === here && ways.get(id)?.price === 0)
+    .sort((a, b) => (ways.get(a)?.legs.length ?? 0) - (ways.get(b)?.legs.length ?? 0))
+  for (const place of towns) {
+    // However small it is, because it's as close as the nearest tree
+    const birds = livesIn(given, place).filter(({ seen }) => seen === 'binoculars')
+    const fresh = birds.filter(({ id }) => !save.best[id])
+    const bird = pick(fresh.length ? fresh : birds)
+    if (!bird) continue
+    const about = {
+      town: nameOf(guide, place),
+      place: nameOf(guide, place),
+      bird: guide.say.aNamed(bird.name),
+    }
+    if (theme === 'birds') {
+      const { steps, ...told } = tell(guide, theme, { ...about, animal: about.bird })
+      return {
+        ...told,
+        steps: [
+          go(place, steps[0]),
+          { rule: `photo at=${place}`, words: steps[1] ?? '', place, gives: gift.id },
+          find(bird, place, steps[2]),
+        ],
+      }
+    }
+    const fish = pick(within(given, place, ({ seen }) => seen === 'rod'))
+    if (!fish) continue
+    const { steps, ...told } = tell(guide, theme, {
+      ...about,
+      animal: guide.say.aNamed(fish.name),
+    })
+    return {
+      ...told,
+      steps: [
+        go(place, steps[0]),
+        { ...find(bird, place, steps[1]), gives: gift.id },
+        find(fish, place, steps[2]),
+      ],
+    }
+  }
+  return
+}
+
+/** Whether someone's leads leave out the one that opens birds or fishing for them */
+export function lacksOpener(asking: Asking): boolean {
+  const theme = openerFor(asking)
+  const { offers } = asking.save.quest
+  return !!theme && !!offers.length && !offers.some((each) => each.theme === theme)
+}
+
 /** A few leads to choose from: one close by, one further off, and one a long way away. */
 export function leadsFor(asking: Asking): Quest[] {
   const { guide, save, player } = asking
@@ -478,7 +560,10 @@ export function leadsFor(asking: Asking): Quest[] {
         return
       }
   }
-  add(close)
+  const opens = openerFor(asking)
+  const first = opens && opener(making, opens)
+  if (opens && first) offers.push(finish(making, opens, first, `${seed.toString(36)}0`))
+  else add(close)
   add(far.length ? far : close)
   if (done >= ABROAD_AFTER && abroad.length) add(abroad, 'abroad')
   while (offers.length < CHOICE) {
@@ -548,6 +633,16 @@ export function follow(save: Save, id: string, items: Items): boolean {
   return true
 }
 
+/** Put something in their kit, and in a slot if there's one free. Says whether it was new to them */
+function give({ guide, save }: Asking, id: string): boolean {
+  const item = guide.kit.get(id)
+  if (!item || save.kit.includes(id)) return false
+  save.kit.push(id)
+  const free = save.slots.indexOf('')
+  if (fitsSlot(item) && free >= 0) save.slots[free] = id
+  return true
+}
+
 export type Happened = { sold?: true; photo?: Facts }
 
 /** See whether what just happened finishes a step, or the whole quest. */
@@ -559,6 +654,7 @@ export function advance(asking: Asking, { sold, photo }: Happened, now: number):
   // One photo or one sale is worth one step
   let left = true
   const before = lead.step
+  let gift: string | undefined
   for (let step = lead.steps[lead.step]; step; step = lead.steps[lead.step]) {
     const rule = ruleFrom(step.rule)
     if (rule.what === 'at') {
@@ -569,10 +665,18 @@ export function advance(asking: Asking, { sold, photo }: Happened, now: number):
       left = false
     }
     lead.step++
+    if (step.gives && give(asking, step.gives)) gift = step.gives
   }
   if (lead.step === before) return []
   if (lead.step < lead.steps.length)
-    return [{ kind: 'step', id: lead.steps[lead.step]?.words ?? '', pay: 0 }]
+    return [
+      {
+        kind: 'step',
+        id: lead.steps[lead.step]?.words ?? '',
+        pay: 0,
+        ...(gift ? { gift } : {}),
+      },
+    ]
   pay(save, lead.pay)
   quest.now = undefined
   quest.done++

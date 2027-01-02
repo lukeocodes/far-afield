@@ -43,7 +43,7 @@ Chosen options: "One small badge" ([#55](https://github.com/lukeocodes/life-game
 - **Animals are only where nothing in front hides them**, in thick jungle too, so people have a chance of a clear photo (Luke, 2027-01-02). [`packages/game/src/spots.ts`](../../packages/game/src/spots.ts) checks each spot against the trees, bushes, rocks and buildings in front of it. Before, more than one in four in a British wood was hidden, and two in five in a rainforest. World data says to do this with `clearViews`, so photos from older data are still checked against the old spots.
 - The badge has a paw, a bird, a fish or a whale's tail ([`src/client/signs.ts`](../../apps/web/src/client/signs.ts)). **Without the kit for it, it's grey and at half strength**, and says what's needed. The arrow at the edge of the screen only points to what someone has the kit for.
 - A mouse shows itself from about 115 units away and a giraffe from about 315.
-- **Small birds need binoculars** to be found, and then a camera (Luke, 2026-12-31). Singing ones are heard first.
+- **Small birds need binoculars** to be found, and then a camera (Luke, 2026-12-31). A quest gives them to everyone ([0020](0020-quests-and-travel.md)). Singing ones are heard first.
 - How soon an animal runs depends on its size, how shy it is, the wind, the weather, clothes, and whether someone's still, walking or cycling ([`packages/game/src/fear.ts`](../../packages/game/src/fear.ts)). Wind carries scent, and a compass shows which way.
 
 ### Consequences

@@ -95,6 +95,11 @@ const IN_TOWN: [SpotKind, number, number][] = [
   ['tree', 2, 5],
   ['flowers', 2, 5],
 ]
+/** Along the quay, or beside a lake. They're found last too, for the same reason */
+const TOWN_WATER: typeof IN_TOWN = [
+  ['river', 3, 5],
+  ['surf', 6, 5],
+]
 /** A town that's been planned is bigger, and has fields. One without them keeps its spots, for old photos */
 const WITH_FIELDS: typeof IN_TOWN = [
   ['town', 5, 5],
@@ -127,7 +132,11 @@ export function spotsOn(map: Pick<MapSeed, 'id' | 'biome'>, land: Land): Spot[] 
   const sea = map.biome === 'inshore' || map.biome === 'offshore'
   const town = map.biome === 'town'
   // Lakes keep six tiles from the edge, so water nearer than that is the sea
-  const isSea = seaTiles(land)
+  const joined = seaTiles(land)
+  // A quay goes straight down, so in a town the water's first tile counts from its far side
+  const isSea = (x: number, y: number) =>
+    joined[y * size + x] === 1 ||
+    (town && x < size - 1 && [1, size, size + 1].some((on) => joined[y * size + x + on] === 1))
 
   const things = new Map<number, Thing>()
   for (const thing of land.things)
@@ -148,6 +157,7 @@ export function spotsOn(map: Pick<MapSeed, 'id' | 'biome'>, land: Land): Spot[] 
     return false
   }
 
+  const isReached = (x: number, y: number) => reached[y * size + x] === 1
   const suits = (kind: SpotKind, x: number, y: number): boolean => {
     const tile = y * size + x
     const near = reached[tile] === 1
@@ -174,8 +184,8 @@ export function spotsOn(map: Pick<MapSeed, 'id' | 'biome'>, land: Land): Spot[] 
       case 'surf':
         return (
           isWet(x, y) &&
-          (isSea[tile] === 1) === (kind === 'surf') &&
-          beside2(x, y, (a, b) => reached[b * size + a] === 1)
+          isSea(x, y) === (kind === 'surf') &&
+          (beside2(x, y, isReached) || (town && beside(x, y - 1, isReached)))
         )
       case 'tree':
       case 'song':
@@ -195,7 +205,7 @@ export function spotsOn(map: Pick<MapSeed, 'id' | 'biome'>, land: Land): Spot[] 
   const share = Math.max(1, Math.round((size / 64) ** 1.6))
   const inTown = pens.length ? WITH_FIELDS : IN_TOWN
   const kinds = sea ? [...AT_SEA, ...MORE_SEA] : town ? inTown : [...PLENTY, ...MORE_WATER]
-  for (const [kind, many, apart] of kinds) {
+  const look = ([kind, many, apart]: [SpotKind, number, number]) => {
     let left = many * share
     const own: Spot[] = []
     const again = spots.some((each) => each.kind === kind)
@@ -253,6 +263,7 @@ export function spotsOn(map: Pick<MapSeed, 'id' | 'biome'>, land: Land): Spot[] 
     }
     spots.push(...own)
   }
+  kinds.forEach(look)
   for (const [x0, y0, x1, y1] of pens)
     spots.push({
       i: spots.length,
@@ -260,6 +271,7 @@ export function spotsOn(map: Pick<MapSeed, 'id' | 'biome'>, land: Land): Spot[] 
       x: ((x0 + x1 + 1) / 2) * TILE,
       y: Math.floor((y0 + y1) / 2) * TILE + 18,
     })
+  if (land.townFishing) TOWN_WATER.forEach(look)
   return spots
 }
 

@@ -1,10 +1,10 @@
 import { gameData } from '@far-afield/drawing/files'
-import { ACROSS, blocked, TILE } from '@far-afield/world/land'
+import { ACROSS, blocked, type Land, TILE } from '@far-afield/world/land'
 import { readSeeds } from '@far-afield/world-data/read'
 import { describe, expect, it } from 'vitest'
 import { frameFor } from './camera'
 import { judgeCatch, middleOf, poseOf } from './catch'
-import { guideTo, landAt, whereIs } from './data'
+import { guideTo, landAt, type Where, whereIs } from './data'
 import { timesFor, wantsAt } from './desk'
 import { boxAt, livesAt, livesOn, type Member, membersOf, tierOf, type When } from './meet'
 import { createPlay } from './play'
@@ -65,6 +65,30 @@ describe('spots', () => {
           ).toBeGreaterThan(0)
       const fishing = all.some(({ kind }) => ['river', 'surf', 'shoal'].includes(kind))
       if (where.kind !== 'town') expect(fishing, where.id).toBe(true)
+    }
+  })
+
+  it('has fish that a first rod can land, in every water of every town', () => {
+    const towns = everywhere.filter(({ kind }) => kind === 'town')
+    const wet = towns.filter(({ id }) => spots.get(id)?.some(({ kind }) => isWater(kind)))
+    // Nairobi is the only one without
+    expect(towns.filter((each) => !wet.includes(each)).map(({ id }) => id)).toEqual(['KE-T1'])
+    for (const { id } of wet) {
+      const where = everywhere.find((each) => each.id === id) as Where
+      const waters = spots.get(id)?.filter(({ kind }) => isWater(kind)) ?? []
+      expect(waters.length, id).toBeGreaterThan(2)
+      for (const kind of new Set(waters.map((each) => each.kind)))
+        expect(
+          livesOn(guide.animalsIn(guide.placeOf(id)), where, [kind]).filter(
+            ({ fight }) => fight <= 6,
+          ).length,
+          `${id} ${kind}`,
+        ).toBeGreaterThan(0)
+      // Every other spot keeps its number, for photos from before
+      const land = lands.get(id) as Land
+      const before = spotsOn(where, { ...land, townFishing: false })
+      expect(spots.get(id)?.slice(0, before.length), id).toEqual(before)
+      expect(before.some(({ kind }) => isWater(kind))).toBe(false)
     }
   })
 

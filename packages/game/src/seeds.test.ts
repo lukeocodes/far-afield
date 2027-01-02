@@ -194,7 +194,15 @@ describe('where animals are met', () => {
 
   it('has the fewest kinds in and round a city, and more with each step away', () => {
     const size = [12, 16, 20, 25, 30]
-    for (const city of cities) expect(met.get(city)?.length, city).toBe(12)
+    const fish = new Set(seeds.wild.flatMap(({ id, seen }) => (seen === 'rod' ? [id] : [])))
+    for (const city of cities) {
+      const [swim, others] = [true, false].map((is) =>
+        met.get(city)?.filter((animal) => fish.has(animal) === is),
+      )
+      expect(others?.length, city).toBe(12)
+      // They're found once fishing's open
+      expect(swim?.length, city).toBe(2)
+    }
     for (const { id = '' } of seeds.maps.filter(({ place }) => place === 'GB'))
       expect(met.get(id)?.length, id).toBe(size[(steps.get(id) ?? size.length) - 1])
   })

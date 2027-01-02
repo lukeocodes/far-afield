@@ -149,8 +149,9 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
         guide.kit.get(id)?.kind === 'rod' ? (guide.kit.get(id)?.strength ?? 0) : 0,
       ),
     )
-    if (seen === 'binoculars' && !canDo(guide.kit, kit, 'small-birds')) return 'You need binoculars'
-    if (seen === 'rod' && !rod) return 'You need a rod'
+    if (seen === 'binoculars' && !canDo(guide.kit, kit, 'small-birds'))
+      return 'A quest in town opens these birds'
+    if (seen === 'rod' && !rod) return 'A quest in town opens fishing'
     if (seen === 'rod' && rod < fight) return 'You need a stronger rod'
     if (seen !== 'rod' && cm < 8 && !canDo(guide.kit, kit, 'close-up'))
       return 'Easier with a close-up lens'

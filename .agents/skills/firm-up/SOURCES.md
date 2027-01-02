@@ -67,3 +67,11 @@ curl -sG https://api.gbif.org/v1/occurrence/search \
 ### GBIF datasets we've used
 
 Nobody wrote these down before this list was made. Add each one's name, DOI and licence.
+
+Fish recorded in the water by the UK's open towns, all CC BY 4.0:
+
+- ICES Trawl Survey Datasets (DATRAS), [10.15468/6wehak](https://doi.org/10.15468/6wehak)
+- Consultancy Contract Surveys - Marine Species Records, [10.15468/hs4wyn](https://doi.org/10.15468/hs4wyn)
+- KiEco Ecology: Marine Fish, [10.15468/7c7kbv](https://doi.org/10.15468/7c7kbv)
+- Database for the Atlas of Freshwater Fishes, [10.15468/3wfao2](https://doi.org/10.15468/3wfao2)
+- Agri-Food and Biosciences Institute Marine Surveys, [10.15468/d2mwmv](https://doi.org/10.15468/d2mwmv)

@@ -34,6 +34,8 @@ Chosen option: "Random waits, and fish that move about and run out" (Luke, 2027-
 - **Every fish goes back** (Luke, 2027-01-01). See [0035](0035-nobody-and-nothing-gets-hurt.md).
 - **Nothing longer than 1.5 m is caught** (Luke, 2027-01-01). Those are seen from a boat. This isn't built yet, and [0035](0035-nobody-and-nothing-gets-hurt.md) has the list.
 - **A spot with a quest's fish never runs out.**
+- A quest gives everyone their first rod ([0020](0020-quests-and-travel.md)), and the shop sells a stronger one.
+- People can fish from a town's quay, or its loch. World data says so with `townFishing`, so data from before keeps the spots it had. Nairobi has no water.
 - The sea needs a boat and a stronger rod.
 
 ### Consequences

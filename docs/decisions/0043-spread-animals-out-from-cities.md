@@ -29,10 +29,11 @@ Each area of the UK had every animal that lives there: 107 kinds in a typical on
 
 Chosen option: "12 kinds near a city, up to 30 far away" (Luke, 2027-01-02).
 
-- A city has 12 kinds: 8 on land, and 4 birds. So does the map it's on. Each map further from the nearest city on foot has more: 16, 20, 25, then 30. Shetland, which nobody can walk to, has 30. Lerwick has as many as a city. An area of sea has 7 or 8.
+- A city has 12 kinds: 8 on land, and 4 birds. So does the map it's on. A town by the water has 2 fish too, for once fishing's open. Each map further from the nearest city on foot has more: 16, 20, 25, then 30. Shetland, which nobody can walk to, has 30. Lerwick has as many as a city. An area of sea has 7 or 8.
 - **[`wild-met.csv`](../../packages/world-data/base/wild-met.csv) lists where people meet each animal.** Where it really lives is still in `wild-land.csv`, `wild-homes.csv` and `wild-maps.csv`, so the facts are kept apart from a choice about the game.
 - Every animal in the UK is still somewhere, and each is in about three areas. A few are in up to 16. Robins and squirrels are among the few that live in trees, and seals among the few heard at night, and no map should be silent.
 - A country without a list has every animal wherever it lives. That's Kenya today.
+- **Birds that need binoculars, and then fish, are closed until a quest in a town opens them** (Luke, 2027-01-02). Until then the guidebook has their shapes, and says what opens them. Birds on the ground are there from the start ([0020](0020-quests-and-travel.md)).
 - There are fewer kinds, not fewer animals. Something is at a spot as often as before ([0018](0018-animals-stay-hidden-until-someone-is-near.md)).
 - Photos people already have don't change, because each is checked with the data of its time ([0016](0016-the-server-takes-the-best-photos-again.md)). A quest for an animal that has left gets replaced, and any tickets are kept ([0020](0020-quests-and-travel.md)).
 - A program chose the first lists by rule. They can be changed by hand.
@@ -67,6 +68,5 @@ Chosen option: "12 kinds near a city, up to 30 far away" (Luke, 2027-01-02).
 
 ## Still open
 
-- **Open birds, then fishing, with quests in a city** (Luke, 2027-01-02). Until then they're silhouettes in the guidebook. Nobody can fish in a town yet.
 - **Give Kenya a list**, once the UK's feels right.
 - The facts that the lists start from still need checking. [#38](https://github.com/lukeocodes/far-afield/issues/38)

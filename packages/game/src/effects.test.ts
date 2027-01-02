@@ -17,9 +17,12 @@ describe('what kit does', () => {
     expect(itemFor(kit, 'abroad')?.id).toBe('passport')
   })
 
-  it('has something for sale that does each thing', () => {
-    for (const { effect } of world.kitEffects)
-      expect(itemFor(kit, effect)?.price).toBeGreaterThan(0)
+  it('has something for sale that does each thing, apart from what a quest gives', () => {
+    for (const { effect } of world.kitEffects) {
+      const price = itemFor(kit, effect)?.price
+      if (effect === 'small-birds') expect(price).toBe(0)
+      else expect(price, effect).toBeGreaterThan(0)
+    }
   })
 
   it('puts in slots only what they hold or what goes on and off', () => {

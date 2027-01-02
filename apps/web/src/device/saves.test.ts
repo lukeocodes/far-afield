@@ -504,7 +504,10 @@ describe('fishing', () => {
 describe('shops', () => {
   it('sells, takes things back until they leave, and never lends money', async () => {
     await begin()
-    expect((await post('buy', { id: 'binoculars' })).error).toBe('not_enough')
+    expect((await post('buy', { id: 'red-torch' })).error).toBe('not_enough')
+    // Quests give these, or the first of them
+    expect((await post('buy', { id: 'binoculars' })).error).toBe('bad_request')
+    expect((await post('buy', { id: 'strong-rod' })).error).toBe('needs_rod')
     await cheat((save) => {
       save.coins = 650
     })
@@ -519,10 +522,10 @@ describe('shops', () => {
       kit: ['first-camera', 'glasses', 'hillwalker'],
     })
     expect((await post('refund', { id: 'long-lens' })).error).toBe('too_late')
-    await post('buy', { id: 'binoculars' })
+    await post('buy', { id: 'red-torch' })
     await post('go', { by: 'walk', to: 'GB-ENG-07' })
     expect((await post('buy', { id: 'red-torch' })).error).toBe('not_in_town')
-    expect((await post('refund', { id: 'binoculars' })).error).toBe('too_late')
+    expect((await post('refund', { id: 'red-torch' })).error).toBe('too_late')
   })
 
   it('takes each coin once, even from two requests at the same time', async () => {
@@ -641,6 +644,7 @@ describe('leads', () => {
     await cheat((save) => {
       const target = 'plains-zebra'
       save.coins = 0
+      save.kit.push('binoculars', 'first-rod')
       save.quest.now = undefined
       save.quest.offers = [
         {

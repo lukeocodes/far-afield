@@ -21,8 +21,8 @@ it('keeps every town as it was for photos from before they had plans', () => {
   // If this changes, old photos are drawn in the wrong street
   const before = towns.map(({ id }) => {
     const { where, land } = placeOf(id, 1)
-    // The data from then didn't say to keep to clear views
-    const spots = spotsOn(where, { ...land, clearViews: false })
+    // The data from then didn't say to keep to clear views, or to fish in towns
+    const spots = spotsOn(where, { ...land, clearViews: false, townFishing: false })
     const things = land.things.map(({ kind, look, x, y }) => [kind, look, x, y])
     return [id, hashOf(JSON.stringify([things, [...land.solid], land.start, spots]))]
   })

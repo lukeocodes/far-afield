@@ -692,9 +692,42 @@ try {
     assert((await saved()).coins > 100, 'Selling pays')
   })
 
-  await step('buys binoculars and a rod', async () => {
+  await step('is offered birds first, and then fishing', async () => {
+    await skip((save) => {
+      save.quest.now = undefined
+      save.quest.offers = []
+      save.place = 'GB-ENG-T1'
+    })
+    await tap('q')
+    await sheet.getByRole('heading', { name: 'Look up' }).waitFor()
+    await picture('10-birds')
+    await sheet.getByRole('button', { name: 'Follow this one' }).first().click()
+    await sheet.getByText('Photograph any animal in London').waitFor()
+    await skip((save) => {
+      save.quest.now = undefined
+      save.kit.push('binoculars')
+    })
+    await tap('q')
+    await sheet.getByRole('heading', { name: 'A spare rod' }).waitFor()
+    await tap('q')
+    // With it they can fish from the quay, wherever there are fish at the time
+    await skip((save) => save.kit.push('first-rod'))
+    const fish = game.locator('.prompt', { hasText: 'Fish here' })
+    for (const { i, kind } of mapOf('GB-ENG-T1').spots) {
+      if (kind !== 'surf') continue
+      await standBy('GB-ENG-T1', 'surf', [i], 110)
+      await page.waitForTimeout(700)
+      if (await fish.isVisible()) break
+    }
+    await fish.waitFor({ timeout: 1000 })
+    await picture('10-quay')
+    await press('Fish here')
+    await game.getByText('Waiting for a bite').waitFor()
+  })
+
+  await step('shops for kit', async () => {
     await goIn('GB-ENG-T1', 'outdoor', (save) => (save.coins = 5000))
-    for (const name of ['Binoculars', 'First rod', 'Better lures', 'Red torch', 'Quiet boots']) {
+    for (const name of ['Better lures', 'Red torch', 'Quiet boots']) {
       await sheet.locator('li', { hasText: name }).getByRole('button').click()
       await sheet.getByRole('button', { name: `Buy ${name} for` }).click()
       await sheet.locator('.till').getByText('Yours').waitFor()
@@ -705,7 +738,9 @@ try {
     await sheet.getByRole('button', { name: 'Buy Quiet boots for' }).click()
     await sheet.locator('.till').getByText('Yours').waitFor()
     assert.equal((await saved()).coins, coins)
-    await sheet.locator('li', { hasText: 'First rod' }).getByText('Yours').waitFor()
+    await sheet.locator('li', { hasText: 'Red torch' }).getByText('Yours').waitFor()
+    // Only a quest gives these
+    assert.equal(await sheet.locator('li', { hasText: 'Binoculars' }).count(), 0)
     await picture('11-shop')
   })
 

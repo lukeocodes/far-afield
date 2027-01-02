@@ -1,4 +1,5 @@
 {
   "minutesPerGameDay": 24,
-  "clearViews": true
+  "clearViews": true,
+  "townFishing": true
 }
