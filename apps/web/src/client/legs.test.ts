@@ -40,6 +40,15 @@ describe.each([
     )
   })
 
+  it('comes closer for a walk out of town, so its two ends are apart', () => {
+    const [belfast, lough] = [[-5.928, 54.594] as LonLat, [-5.96, 54.54] as LonLat]
+    const globe = new Globe()
+    globe.radius = fitting(along([belfast, lough]), 390, 780)
+    globe.centre = midst([belfast, lough])
+    const [[ax, ay], [bx, by]] = [globe.project(...belfast), globe.project(...lough)]
+    expect(Math.hypot(ax - bx, ay - by)).toBeCloseTo(130, 0)
+  })
+
   it('goes closer for a shorter leg, without a jump', () => {
     const legs = legsOf(trip([LONDON, DUBAI, ADDIS], ['flight', 'road']))
     const sizes = Array.from({ length: 101 }, (_, i) => sizeAt(legs, i / 100, width, height))

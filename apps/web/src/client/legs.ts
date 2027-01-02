@@ -7,6 +7,8 @@ export type Leg = { to: string; way: LonLat[]; by: Going; begins: number; ends: 
 
 /** The biggest the globe gets, because the edges of countries are only so detailed */
 const CLOSEST = 20000
+/** The shortest a way is drawn, so that a walk out of town doesn't end on top of where it began */
+const SHORTEST = 130
 /** The least of a journey that a leg gets, next to an even share, so a short one isn't missed */
 const LEAST = 0.6
 /** How much of a journey the view takes to get closer or further away at a stop */
@@ -63,7 +65,10 @@ export function fitting(way: LonLat[], width: number, height: number): number {
     width / 2 - Math.min(90, width * 0.2),
     height / 2 - Math.min(130, height * 0.24),
   ]
-  return Math.min(wide / (across || 1e-9), tall / (down || 1e-9), CLOSEST)
+  // From the middle of it to one end
+  const half = Math.hypot(across, down) || 1e-9
+  const closest = Math.max(CLOSEST, SHORTEST / 2 / half)
+  return Math.min(wide / (across || 1e-9), tall / (down || 1e-9), closest)
 }
 
 /**

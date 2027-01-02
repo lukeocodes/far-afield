@@ -10,7 +10,7 @@ import { createMemoryStore, type Store } from '@far-afield/api/store'
 import * as spec from '@far-afield/api-spec/generated/zod.gen'
 import { pretendLife } from '@far-afield/dev/pretend-life'
 import { dataOf, FORMAT, isDrawing, openBase, releaseOf } from '@far-afield/game/base'
-import { livingRound } from '@far-afield/game/chapters'
+import { livingIn, zonesBeside } from '@far-afield/game/chapters'
 import { idOf, makeKey } from '@far-afield/game/key'
 import { boxAt, membersOf } from '@far-afield/game/meet'
 import { createNature } from '@far-afield/game/nature'
@@ -308,6 +308,7 @@ describe('copies in the cloud', () => {
     const key = makeKey()
     const one = await playingOn(disk, key, online)
     await one.home.begin({ town: 'GB-ENG-T1', looks: {} })
+    await one.home.moveIn('GB-ENG-T1')
     online.is = false
     await one.home.act('go', { by: 'walk', to: 'GB-ENG-07' })
     const taken = await shoot(one, 'GB-ENG-07')
@@ -916,8 +917,8 @@ describe('a country', () => {
 })
 
 describe('a zone', () => {
-  const [WEALD, DOWNS] = ['GB-ENG-07', 'GB-ENG-11']
-  const living = (place: string) => livingRound(nature.guide, place)
+  const [LONDON, WEALD, DOWNS] = ['GB-ENG-T1', 'GB-ENG-07', 'GB-ENG-11']
+  const living = (place: string) => livingIn(nature.guide, place)
   const asksFor = (asked: string[], names: string[]) => {
     const hashes = new Map(Object.entries(listed).map(([name, { hash }]) => [hash, name]))
     expect(asked.map((url) => hashes.get(url.split('/').at(-1) ?? '')).toSorted()).toEqual(
@@ -932,7 +933,8 @@ describe('a zone', () => {
   it('brings only the animals that live there, and only the first time', async () => {
     const one = await begun()
     expect(one.home.canDraw(living(WEALD))).toBe(true)
-    const fresh = living(DOWNS).filter((id) => !living(WEALD).includes(id))
+    const before = [...living(LONDON), ...living(WEALD)]
+    const fresh = living(DOWNS).filter((id) => !before.includes(id))
     expect(fresh.length).toBeGreaterThan(0)
     expect(one.home.canDraw(fresh.slice(0, 1))).toBe(false)
 
@@ -953,6 +955,41 @@ describe('a zone', () => {
     expect(again.home.canDraw(living(WEALD))).toBe(true)
     await again.home.act('go', { by: 'walk', to: DOWNS })
     expect(again.home.canDraw(living(DOWNS))).toBe(true)
+  })
+
+  it('is a town or a map, and only has its own animals loaded once they’re there', async () => {
+    const one = await playingOn(memoryDisk(), makeKey())
+    await one.home.begin({ town: LONDON, looks: { hair: 'curly' } })
+    const wild = living(WEALD).filter((id) => !living(LONDON).includes(id))
+    const town = living(LONDON).filter((id) => !living(WEALD).includes(id))
+    expect(Math.min(wild.length, town.length)).toBeGreaterThan(0)
+    expect(one.home.canDraw(living(LONDON))).toBe(true)
+    expect(wild.some((id) => one.home.canDraw([id]))).toBe(false)
+
+    // The zones beside it come to the device, and not into the game
+    await one.home.moveIn(LONDON)
+    expect(wild.some((id) => one.home.canDraw([id]))).toBe(false)
+    one.asked.length = 0
+    one.online.is = false
+    await one.home.act('go', { by: 'walk', to: WEALD })
+    expect(one.home.canDraw(living(WEALD))).toBe(true)
+    await one.home.moveIn(WEALD)
+    expect(town.some((id) => one.home.canDraw([id]))).toBe(false)
+    expect(one.home.canDraw(living(WEALD))).toBe(true)
+
+    // What they left is still on the device
+    await one.home.act('go', { by: 'walk', to: LONDON })
+    expect(one.home.canDraw(living(LONDON))).toBe(true)
+    expect(one.asked).toEqual([])
+
+    one.online.is = true
+    await one.home.moveIn(WEALD)
+    const beside = zonesBeside(nature.guide, WEALD)
+    expect(beside).toEqual(expect.arrayContaining([LONDON, DOWNS]))
+    expect(one.asked.length).toBeGreaterThan(0)
+    one.asked.length = 0
+    await one.home.moveIn(WEALD)
+    expect(one.asked).toEqual([])
   })
 
   it('can’t be reached for the first time without a connection, and nobody moves', async () => {

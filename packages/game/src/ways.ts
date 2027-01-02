@@ -1,5 +1,5 @@
 import type { Stop, Travel } from '@far-afield/world-data/types'
-import { type Guide, legsOn, zoneOf } from './data.ts'
+import { type Guide, legsOn } from './data.ts'
 
 /** One leg of a journey */
 export type Leg = {
@@ -17,13 +17,13 @@ export type Journey = { places: Stop[]; by: Going[] }
 const BY_LEG: Record<string, Going> = { walk: 'walk', bus: 'road', boat: 'ferry', port: 'ferry' }
 
 /**
- * A journey to watch, which is any way out of the zone they're in. There's none between a town and
- * the map that it's on.
+ * A journey to watch, which is any way from one zone to another. A town is a zone, and so is the map
+ * it's on.
  */
 export function journeyTo(guide: Guide, from: string, to: string, by: string): Journey | undefined {
   const at = (id: string) => guide.towns.get(id) ?? guide.maps.get(id)
   const [start, end] = [at(from), at(to)]
-  if (!start || !end || zoneOf(guide, from) === zoneOf(guide, to)) return
+  if (!start || !end || from === to) return
   if (by !== 'flight' && by !== 'ferry' && by !== 'train')
     return { places: [start, end], by: [BY_LEG[by] ?? 'road'] }
   const legs = legsOn(guide.world.routes, from, to, by)

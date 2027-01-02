@@ -1,5 +1,5 @@
 import type { AnimalSeed } from '@far-afield/world-data/types'
-import { type Guide, habitatOf, whereIs, zoneOf } from './data.ts'
+import { type Guide, habitatOf, whereIs } from './data.ts'
 import { livesOn } from './meet.ts'
 import type { Photo, Save } from './save.ts'
 import type { SpotKind } from './spots.ts'
@@ -26,14 +26,17 @@ export function livingAt(guide: Guide, id: string, animals: AnimalSeed[]): Anima
   return livesOn(animals, where, spots[where.kind])
 }
 
-/** Every animal that's ever in the same zone as somewhere, by their ids */
-export function livingRound(guide: Guide, id: string): string[] {
-  const zone = zoneOf(guide, id)
-  const animals = guide.animalsIn(guide.placeOf(id))
-  const places = [zone, ...guide.townsOn(zone).map((town) => town.id)]
-  return [
-    ...new Set(places.flatMap((each) => livingAt(guide, each, animals).map((animal) => animal.id))),
-  ]
+/** Every animal that's ever in a zone, by their ids */
+export const livingIn = (guide: Guide, zone: string): string[] =>
+  livingAt(guide, zone, guide.animalsIn(guide.placeOf(zone))).map(({ id }) => id)
+
+/** The zones someone could walk to next: the maps and towns beside the one they're in */
+export function zonesBeside(guide: Guide, zone: string): string[] {
+  const town = guide.towns.get(zone)
+  if (town) return guide.maps.has(town.map) ? [town.map] : []
+  const ways = guide.maps.get(zone)?.nextTo ?? []
+  const maps = ways.flatMap(({ to }) => (guide.maps.has(to) ? [to] : []))
+  return [...new Set([...guide.townsOn(zone).map(({ id }) => id), ...maps])]
 }
 
 /** The habitats of a country, with the one that has most in it first */

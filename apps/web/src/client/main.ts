@@ -239,6 +239,9 @@ async function run() {
         Object.assign(base.drawings, more.drawings)
         arrived(wildOf(more.places))
       },
+      onLess(gone) {
+        for (const key of gone) delete base.drawings[key]
+      },
       onNewer: () => newer(),
       onClash: () => clash(),
     })
@@ -442,6 +445,8 @@ async function run() {
         context.me = answer.me
         for (const each of (answer as { news?: News[] }).news ?? []) announce(each)
         game?.refresh()
+        // Once the game has drawn where they are now
+        if (isLeaving) setTimeout(() => void home.moveIn(answer.me.place))
         return answer
       } catch (error) {
         const code = error instanceof Refusal ? error.code : ''
@@ -473,5 +478,6 @@ async function run() {
       showAtlas()
     }
     game = new Game(context, surface, view, sheet, atlas, standing)
+    void home.moveIn(context.me.place)
   }
 }

@@ -55,6 +55,8 @@ export type Latest = {
   edition: (file: string) => string | undefined
   /** Get some more files and keep them. Only those that aren't on this device are asked for */
   more: (names: string[], watch?: Partial<Watch>) => Promise<Files>
+  /** Keep some more files for later, without reading them. Nobody's waiting for them */
+  save: (names: string[]) => Promise<void>
   /** Have a look at one file of a country, without keeping it */
   look: (file: string) => Promise<string>
   /** The newest release, if there's been one since this, with what's changed in what's here */
@@ -139,6 +141,21 @@ async function moveTo(
 /** A release, with what's here of it and a way to get the rest */
 function playWith(disk: Disk, client: Client, release: Release, files: Files): Latest {
   const { name, files: listed } = release
+  /** What's on its way, so that nothing's asked for twice */
+  const coming = new Map<string, Promise<string>>()
+  function getOnce(hash: string, bytes: number, came: Watch['came']): Promise<string> {
+    const already = coming.get(hash)
+    if (already)
+      return already.then((text) => {
+        came(bytes)
+        return text
+      })
+    const getting = getFile(client, hash, came)
+    coming.set(hash, getting)
+    const over = () => void coming.delete(hash)
+    getting.then(over, over)
+    return getting
+  }
   const find = (file: string) => {
     const found = listed[file]
     if (!found) throw new Error(`The base data has no ${file}`)
@@ -163,7 +180,9 @@ function playWith(disk: Disk, client: Client, release: Release, files: Files): L
       )
       const fresh: Files = Object.fromEntries(
         await Promise.all(
-          lacking.map(async ({ file, hash }) => [file, await getFile(client, hash, came)] as const),
+          lacking.map(
+            async ({ file, hash, bytes }) => [file, await getOnce(hash, bytes, came)] as const,
+          ),
         ),
       )
       const found: Files = {}
@@ -172,6 +191,15 @@ function playWith(disk: Disk, client: Client, release: Release, files: Files): L
       // it's here for this time
       await keep(disk, release, names, fresh).catch(() => {})
       return found
+    },
+    async save(names) {
+      const lacking: string[] = []
+      for (const file of names) if (!(await disk.has(fileName(find(file).hash)))) lacking.push(file)
+      const all = lacking.map(async (file) => {
+        const { hash, bytes } = find(file)
+        return [file, await getOnce(hash, bytes, () => {})] as const
+      })
+      await keep(disk, release, lacking, Object.fromEntries(await Promise.all(all)))
     },
     async next() {
       const latest = await ask(client, true)

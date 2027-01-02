@@ -1,6 +1,14 @@
 import { BUILD } from '@far-afield/api-spec/build'
 import type { CloudGame, Restored, SignedIn } from '@far-afield/api-spec/types'
-import { type Base, countriesIn, dataOf, openBase, openSome, wildOf } from '@far-afield/game/base'
+import {
+  type Base,
+  countriesIn,
+  dataOf,
+  isDrawing,
+  openBase,
+  openSome,
+  wildOf,
+} from '@far-afield/game/base'
 import { NUMBERS, saveIdOf } from '@far-afield/game/games'
 import { createPlay, type Me, type Playing } from '@far-afield/game/play'
 import { Refusal } from '@far-afield/game/refusal'
@@ -68,6 +76,8 @@ export type Options = {
   onGetting?: (going?: string) => Watch & { done: (worked: boolean) => Promise<void> | void }
   /** There's another country to play in, or more animals to draw */
   onMore?: (more: Pick<Base, 'places' | 'drawings'>) => void
+  /** They've left some animals behind, so these drawings aren't needed any more */
+  onLess?: (drawings: string[]) => void
   /** The cloud has a newer build or newer base data than this page */
   onNewer?: () => void
   /** Another device has taken over, so copies have stopped */
@@ -78,18 +88,21 @@ export type Home = Awaited<ReturnType<typeof createHome>>
 
 /** Someone's game on this device, and the copy of it in the cloud. */
 export async function createHome(options: Options) {
-  const { provider, api, disk, onGetting, onMore, onNewer, onClash } = options
+  const { provider, api, disk, onGetting, onMore, onLess, onNewer, onClash } = options
   let base = options.base
   // How far our server's clock is from this one's, from the last time we heard
   let ahead = (await disk.get<number>(CLOCK)) ?? 0
   const now = () => Date.now() + ahead
   const whole = openBase(base.files)
   const play = createPlay(dataOf(whole))
+  let glimpsed = new Set(Object.keys(whole.drawings))
   /** The countries and drawings that are in the game, and which edition of each */
   const held = new Map<string, string | undefined>()
   const hold = (names: string[]) => {
     for (const name of names) held.set(name, base.edition(name))
   }
+  /** What each file of drawings has in it, while it's in the game */
+  const drawn = new Map<string, string[]>()
   const holds = (country: string) => held.has(placeFileName(country))
   hold(Object.keys(whole.places).map(placeFileName))
   const open = new Set(whole.world.places.flatMap((place) => (place.open ? [place.id] : [])))
@@ -107,6 +120,9 @@ export async function createHome(options: Options) {
         const more = openSome(files)
         play.open(wildOf(more.places))
         hold(fresh)
+        for (const name of fresh)
+          if (isDrawing(name))
+            drawn.set(name, Object.keys(openSome({ [name]: files[name] as string }).drawings))
         onMore?.(more)
       })
       for (const name of fresh) coming.set(name, arriving)
@@ -119,12 +135,38 @@ export async function createHome(options: Options) {
   }
   const without = (countries: string[]) =>
     countries.filter((id) => open.has(id) && !holds(id)).map(placeFileName)
-  /** The animals in the zone that somewhere's in, if they aren't here to be drawn yet */
-  const undrawnRound = (place: string) =>
+  /** The drawings of the animals in a zone */
+  const drawingsIn = (zone: string) =>
     play
-      .livingRound(place)
+      .livingIn(zone)
       .map(drawingFileName)
-      .filter((name) => !held.has(name) && base.edition(name))
+      .filter((name) => base.edition(name))
+  /** Those that aren't in the game yet */
+  const undrawnIn = (zone: string) => drawingsIn(zone).filter((name) => !held.has(name))
+
+  let inside = ''
+  /**
+   * They've come into a zone, so let go of the animals they've left. Those stay on the device. Then
+   * keep what's in the zones beside it there too, so that the next walk needs no connection.
+   */
+  async function moveIn(zone: string): Promise<void> {
+    inside = zone
+    const wanted = new Set(drawingsIn(zone))
+    const gone = [...drawn].filter(([name]) => !wanted.has(name))
+    for (const [name] of gone) {
+      drawn.delete(name)
+      held.delete(name)
+    }
+    // Two animals can share a drawing, and every device has those in the glimpses
+    const still = new Set([...drawn.values()].flat())
+    const keys = gone.flatMap(([, keys]) => keys)
+    onLess?.(keys.filter((key) => !still.has(key) && !glimpsed.has(key)))
+    for (const beside of play.zonesBeside(zone)) {
+      if (inside !== zone) return
+      // Without a connection or any room, it can wait until they go there
+      await base.save(drawingsIn(beside)).catch(() => {})
+    }
+  }
 
   /**
    * Make sure that a zone is here, with any countries that are needed too, then do something in it.
@@ -137,7 +179,7 @@ export async function createHome(options: Options) {
     going?: string,
   ): Promise<T> {
     const lacking = without([...new Set([place.slice(0, 2), ...countries])])
-    if (!lacking.length && !undrawnRound(place).length) return run()
+    if (!lacking.length && !undrawnIn(place).length) return run()
     const getting = onGetting?.(going)
     // What's in a zone isn't known until its country's here, so each has its own share of the way
     getting?.start(1, true)
@@ -154,7 +196,7 @@ export async function createHome(options: Options) {
     try {
       try {
         if (lacking.length) await bringHere(lacking, share(0.5))
-        await bringHere(undrawnRound(place), share(lacking.length ? 0.5 : 1))
+        await bringHere(undrawnIn(place), share(lacking.length ? 0.5 : 1))
       } catch {
         throw new Refusal(0, going ? 'no_zone' : 'no_game_zone')
       }
@@ -202,10 +244,12 @@ export async function createHome(options: Options) {
     base = next
     next = undefined
     const now = openBase(base.files)
+    glimpsed = new Set(Object.keys(now.drawings))
     Object.assign(play, createPlay(dataOf(now)))
     for (const [name, edition] of held) if (edition !== base.edition(name)) held.delete(name)
+    for (const name of drawn.keys()) if (!held.has(name)) drawn.delete(name)
     for (const id of countriesIn(base.files)) hold([placeFileName(id)])
-    await bringHere(undrawnRound(place)).catch(() => {})
+    await bringHere(undrawnIn(place)).catch(() => {})
     return now
   }
   let device = (await disk.get<string>(DEVICE)) ?? ''
@@ -433,6 +477,7 @@ export async function createHome(options: Options) {
     backUp,
     look,
     renew,
+    moveIn,
     /** Whether they've got a country, which they have once they've been there */
     holds,
     /** Whether some animals can be drawn yet */
