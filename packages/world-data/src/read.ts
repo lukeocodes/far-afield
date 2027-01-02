@@ -315,7 +315,7 @@ function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
         land: lands(row.id, place),
         home: homes(row.id, place),
         active: times(row.id, place),
-        season: words(row.season),
+        season: row.season ? [row.season] : [],
         herd: Number(row.herd) || 1,
         fight: Number(row.fight),
         shy: Number(row.shy),
