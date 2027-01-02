@@ -208,8 +208,6 @@ export function gameData(seeds: Seeds): GameData {
   return { world, places }
 }
 
-const words = (text = '') => text.split(' ').filter(Boolean)
-
 /** The trees and bushes of one place */
 function plantsOf(seeds: Seeds, place: string): PlantSeed[] {
   const places = linksOf(seeds.plantPlaces, 'place', 'plant')
