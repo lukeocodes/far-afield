@@ -2,7 +2,7 @@ import { middleOf } from '@far-afield/callnote/voice'
 import { gameData, readSeeds } from '@far-afield/world-data/read'
 import type { MapSeed } from '@far-afield/world-data/types'
 import { expect, test } from 'vitest'
-import { type Caller, callers, HABITS, nextCaller } from './calls.ts'
+import { type Caller, callers, nextCaller } from './calls.ts'
 
 const { places } = gameData(readSeeds())
 const ids = (who: Caller[]) => who.map(({ animal }) => animal.id)
@@ -14,9 +14,9 @@ const heard = (map: string, when: 'day' | 'night' | 'dusk', day: number, season:
 
 const everyone = Object.values(places).flatMap(({ animals }) => animals)
 
-test('every habit is of an animal in the game that makes a sound', () => {
-  const loud = new Set(everyone.filter(({ call }) => call).map(({ id }) => id))
-  for (const id of Object.keys(HABITS)) expect(loud.has(id), id).toBe(true)
+test('every habit is of an animal in an open place', () => {
+  const known = new Set(everyone.filter(({ habit }) => habit).map(({ id }) => id))
+  for (const { animal = '' } of readSeeds().callHabits) expect(known.has(animal), animal).toBe(true)
 })
 
 test('only low calls come from far away, as they do outside', () => {

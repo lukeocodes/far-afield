@@ -736,6 +736,32 @@ CREATE TABLE sound_notes (
   PRIMARY KEY (animal, n)
 ) STRICT;
 
+-- Animals heard calling from far off that people know a place by, or that only call at some times
+CREATE TABLE call_habits (
+  animal TEXT PRIMARY KEY REFERENCES sounds,
+  -- How often it's picked, next to the others
+  often INTEGER NOT NULL CHECK (often > 0),
+  -- Seconds before the same one calls again
+  rest INTEGER CHECK (rest > 0),
+  -- Heard from a boat near the shore as well
+  boat TEXT CHECK (boat = 'yes')
+) STRICT;
+
+-- The only times and seasons that it calls. With none here, it's whenever it's about
+CREATE TABLE call_times (
+  animal TEXT NOT NULL REFERENCES call_habits,
+  -- Dusk is dawn as well
+  time TEXT NOT NULL CHECK (time IN ('day', 'night', 'dusk')),
+  PRIMARY KEY (animal, time)
+) STRICT;
+CREATE TABLE call_seasons (
+  animal TEXT NOT NULL REFERENCES call_habits,
+  season TEXT NOT NULL CHECK (
+    season IN ('dry', 'rains', 'spring', 'summer', 'autumn', 'winter', 'snow')
+  ),
+  PRIMARY KEY (animal, season)
+) STRICT;
+
 -- What a tuned call is played on
 CREATE TABLE instruments (
   id TEXT PRIMARY KEY,

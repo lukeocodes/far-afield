@@ -8,6 +8,7 @@ import type {
   Article,
   GameData,
   Growth,
+  Habit,
   Landmark,
   Landscape,
   MapSeed,
@@ -92,6 +93,9 @@ export function readSeeds(folder = BASE) {
     wildColours: all('wild_colours'),
     sounds: all('sounds'),
     soundNotes: all('sound_notes'),
+    callHabits: all('call_habits'),
+    callTimes: all('call_times'),
+    callSeasons: all('call_seasons'),
     instruments: all('instruments'),
     instrumentTones: all('instrument_tones'),
     calls: all('calls'),
@@ -390,6 +394,7 @@ function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
   const all = new Map(seeds.animals.map((animal) => [animal.id, animal]))
   const far = new Map(seeds.sounds.map((row) => [row.id, Number(row.far)]))
   const calls = callsOf(seeds)
+  const habits = habitsOf(seeds)
   const lands = linksOf(seeds.wildLand, 'land', 'animal', 'place')
   const homes = linksOf(seeds.wildHomes, 'home', 'animal', 'place')
   const times = linksOf(seeds.wildActive, 'time', 'animal', 'place')
@@ -402,6 +407,7 @@ function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
       if (!animal) throw new Error(`${row.id} isn't in animals.csv`)
       const call = calls.get(row.id)
       const carries = far.get(row.id)
+      const habit = habits.get(row.id)
       return {
         id: row.id ?? '',
         place,
@@ -425,8 +431,27 @@ function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
         ),
         ...(call && { call }),
         ...(carries && { far: carries }),
+        ...(habit && { habit }),
       }
     })
+}
+
+/** When the animals that people know a place by call from far off */
+function habitsOf(seeds: Seeds): Map<string | undefined, Habit> {
+  const times = linksOf(seeds.callTimes, 'time', 'animal')
+  const seasons = linksOf(seeds.callSeasons, 'season', 'animal')
+  return new Map(
+    seeds.callHabits.map(({ animal, often, rest, boat }) => [
+      animal,
+      {
+        often: Number(often),
+        ...(rest && { rest: Number(rest) }),
+        ...(boat && { boat: true }),
+        times: times(animal),
+        seasons: seasons(animal),
+      },
+    ]),
+  )
 }
 
 /** What each animal sounds like. One that's been tuned by ear wins over a description */
