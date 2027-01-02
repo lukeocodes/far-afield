@@ -16,12 +16,6 @@ import {
 import { goods, zoomed } from './views.ts'
 
 const KINDS = { all: 'All', camera: 'Cameras', lens: 'Lenses', film: 'Film' }
-const SEEN = [
-  ['First camera', 28, 'A deer, tiny among the trees'],
-  ['Everyday camera', 70, 'The same deer, a bit bigger'],
-  ['Long lens', 250, 'The same deer, filling the picture'],
-] as const
-
 export function openCamera(shop: Shop, kind: keyof typeof KINDS = 'all') {
   const { context } = shop
   const again = () => openCamera(shop, kind)
@@ -59,19 +53,22 @@ export function openCamera(shop: Shop, kind: keyof typeof KINDS = 'all') {
         'section',
         { className: 'compare' },
         heading('The same deer, from the same spot'),
-        ...SEEN.map(([name, mm, words]) =>
-          el(
+        ...context.guide.world.zoomPictures.flatMap(({ kit, zoom, words }) => {
+          const item = context.guide.kit.get(kit)
+          if (!item) return []
+          const mm = item.mm[zoom === 'from' ? 0 : 1]
+          return el(
             'figure',
             {},
             el('div', {}, zoomed(context, mm, words)),
             el(
               'figcaption',
               {},
-              el('strong', { textContent: name }),
+              el('strong', { textContent: item.name }),
               el('span', { className: 'soft', textContent: `${mm} mm` }),
             ),
-          ),
-        ),
+          )
+        }),
       ),
       el(
         'div',

@@ -2,7 +2,7 @@ import type { Looks } from '@far-afield/drawing/person'
 import { at, hashOf } from '@far-afield/world/random'
 import type { AchievementSeed, AnimalSeed, JobSeed } from '@far-afield/world-data/types'
 import { clothesBefore, countClothes } from './clothes.ts'
-import { canDo, type Items } from './effects.ts'
+import { canDo, type Items, type Kit } from './effects.ts'
 import type { When } from './meet.ts'
 import type { Quest } from './quests.ts'
 import { Refusal } from './refusal.ts'
@@ -127,7 +127,12 @@ export const MOST_UNSOLD = 300
 
 export const dayOf = (now: number) => Math.floor(now / 86_400_000)
 
-export function newSave(looks: Looks, town: string, now: number): Save {
+/** The camera people start with, which nobody can be without */
+export const cameraIn = (start: Kit[]) => start.find(({ kind }) => kind === 'camera')?.id ?? ''
+
+export function newSave(looks: Looks, town: string, now: number, start: Kit[]): Save {
+  const kit = start.map(({ id }) => id)
+  const camera = cameraIn(start)
   return {
     v: 1,
     began: now,
@@ -139,9 +144,9 @@ export function newSave(looks: Looks, town: string, now: number): Save {
     earned: 0,
     score: 0,
     waited: 0,
-    kit: ['first-camera', 'glasses'],
+    kit,
     clothes: {},
-    camera: 'first-camera',
+    camera,
     lens: '',
     film: { left: 0, rolls: 0, shots: [] },
     best: {},
@@ -156,7 +161,7 @@ export function newSave(looks: Looks, town: string, now: number): Save {
     done: {},
     counts: { photos: 0, flights: 0, hours: 0, jobs: 0, rolls: 0, casts: 0 },
     receipt: [],
-    slots: ['first-camera', ...Array(SLOTS - 1).fill('')],
+    slots: [camera, ...Array(SLOTS - 1).fill('')],
     off: [],
     taken: [],
     quest: { done: 0, tries: 0, offers: [], log: [], tickets: [] },

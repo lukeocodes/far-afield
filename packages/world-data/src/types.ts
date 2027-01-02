@@ -246,6 +246,16 @@ export type KitSeed = {
   /** For clothes: what someone looks like in them, as in `CHOICES`. An outfit has several pieces */
   wear: Record<string, string>
 }
+/** A line that a camera shows over the photo before it's taken */
+export type ViewfinderMark = {
+  kind: 'frame' | 'corners' | 'thirds' | 'box' | 'cross' | 'ring' | 'split'
+  /** For a box, how far it is from the middle, from −1 to 1 */
+  at: [x: number, y: number]
+  size: number
+  colour: string
+  alpha: number
+  width: number
+}
 /** What owning a thing does. `kit_effects` in the schema says what each one means */
 export type KitEffect =
   | 'film'
@@ -407,6 +417,14 @@ export type WorldFile = {
   seas: SeaSeed[]
   views: ViewSeed[]
   kit: KitSeed[]
+  /** What everybody has when they begin */
+  startKit: string[]
+  /** The shelves in the outdoor shop, from the top */
+  shelves: { name: string; kit: string[] }[]
+  /** By camera */
+  viewfinders: Record<string, ViewfinderMark[]>
+  /** The camera shop's pictures of one deer, at the shortest or the longest zoom of each thing */
+  zoomPictures: { kit: string; zoom: 'from' | 'to'; words: string }[]
   kitEffects: KitEffectSeed[]
   wearEffects: WearEffectSeed[]
   prices: Record<string, number>

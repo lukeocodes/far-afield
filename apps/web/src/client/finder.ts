@@ -19,6 +19,7 @@ import { quality } from './quality.ts'
 import type { Item, Scene } from './scene.ts'
 import { actionFor, isCalm, keyFor } from './settings.ts'
 import { play } from './sound.ts'
+import { drawMarks } from './viewfinder.ts'
 
 const AIMS: Record<string, [number, number]> = {
   left: [-1, 0],
@@ -436,80 +437,16 @@ export class Finder {
 
   /** What each camera shows on top of the view */
   private drawFrame(c: CanvasRenderingContext2D, cx: number, cy: number, r: number, now: number) {
-    const { camera } = this.to.context.me
+    const { guide, me } = this.to.context
     const { w, h } = frameFor(r * 0.735, portrait)
-    const [l, t, right, b] = [cx - w, cy - h, cx + w, cy + h]
-    if (camera === 'film-camera') warm(c, c.canvas.width, c.canvas.height)
+    if (does(guide.kit.get(me.camera), 'film')) warm(c, c.canvas.width, c.canvas.height)
     // Outside the photo is a little darker
     c.fillStyle = 'rgb(0 0 0 / 0.38)'
     c.beginPath()
     c.rect(cx - r, cy - r, r * 2, r * 2)
-    c.rect(l, t, w * 2, h * 2)
+    c.rect(cx - w, cy - h, w * 2, h * 2)
     c.fill('evenodd')
-    const line = (colour: string, width: number, draw: () => void) => {
-      c.strokeStyle = colour
-      c.lineWidth = width
-      c.beginPath()
-      draw()
-      c.stroke()
-    }
-    const corners = (long: number) => () => {
-      for (const [x, y, dx, dy] of [
-        [l, t, 1, 1],
-        [right, t, -1, 1],
-        [l, b, 1, -1],
-        [right, b, -1, -1],
-      ] as const) {
-        c.moveTo(x + dx * long, y)
-        c.lineTo(x, y)
-        c.lineTo(x, y + dy * long)
-      }
-    }
-    const thirds = () => {
-      for (const i of [1, 2]) {
-        c.moveTo(l + (w * 2 * i) / 3, t)
-        c.lineTo(l + (w * 2 * i) / 3, b)
-        c.moveTo(l, t + (h * 2 * i) / 3)
-        c.lineTo(right, t + (h * 2 * i) / 3)
-      }
-    }
-    const box = (x: number, y: number, half: number) => () =>
-      c.rect(x - half, y - half * 0.8, half * 2, half * 1.6)
-    if (camera === 'film-camera') {
-      line('rgb(255 250 235 / 0.9)', 2, () => c.rect(l, t, w * 2, h * 2))
-      line('rgb(255 250 235 / 0.7)', 1.5, () => {
-        c.arc(cx, cy, 26, 0, 7)
-        c.moveTo(cx + 12, cy)
-        c.arc(cx, cy, 12, 0, 7)
-        c.moveTo(cx - 12, cy)
-        c.lineTo(cx + 12, cy)
-      })
-    } else if (camera === 'expedition-camera') {
-      line('rgb(255 255 255 / 0.25)', 1, thirds)
-      line('#f3b545', 2, corners(18))
-      for (const [dx, dy] of [
-        [0, 0],
-        [-0.45, 0],
-        [0.45, 0],
-        [-0.25, -0.35],
-        [0.25, -0.35],
-        [-0.25, 0.35],
-        [0.25, 0.35],
-      ] as const)
-        line(dx || dy ? 'rgb(243 181 69 / 0.6)' : '#f3b545', 1.6, box(cx + w * dx, cy + h * dy, 9))
-    } else if (camera === 'everyday-camera') {
-      line('rgb(255 255 255 / 0.3)', 1, thirds)
-      line('#ffffff', 2, corners(18))
-      line('#8fe388', 2, box(cx, cy, 22))
-    } else {
-      line('#ffffff', 5, corners(26))
-      line('#ffffff', 2, () => {
-        c.moveTo(cx - 9, cy)
-        c.lineTo(cx + 9, cy)
-        c.moveTo(cx, cy - 9)
-        c.lineTo(cx, cy + 9)
-      })
-    }
+    drawMarks(c, guide.world.viewfinders[me.camera] ?? [], { cx, cy, w, h })
     // The shutter: a blink, not a flash, so it's easy on the eyes
     const since = now - this.flash
     if (this.flash && since < 220) {

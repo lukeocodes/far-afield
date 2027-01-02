@@ -10,7 +10,7 @@ const store = createPostgresStore(async (text, values) => {
   const { rows } = await db.query<Record<string, unknown>>(text, values)
   return rows
 })
-const save = newSave({}, 'GB-ENG-T1', 0)
+const save = newSave({}, 'GB-ENG-T1', 0, [])
 const photo = (n: number) => ({ n, map: 'KE-15' }) as Photo
 
 beforeAll(async () => {
