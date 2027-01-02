@@ -1,13 +1,15 @@
 import type { Photo, Save } from '@far-afield/game/save'
-import { getStore } from '@netlify/blobs'
+import { getDeployStore, getStore } from '@netlify/blobs'
 import { type Listed, listed, rank, type Standing, type Store } from './store.ts'
 
 /**
  * Saves in Netlify Blobs, which come with every plan. Each player has one save, and it's only
- * replaced if it hasn't changed since it was read, so two requests can't both spend a coin.
+ * replaced if it hasn't changed since it was read, so two requests can't both spend a coin. With no
+ * name they belong to the deploy they're made on, and Netlify deletes them with it.
  */
-export function createBlobStore(name: string): Store {
-  const blobs = () => getStore({ name, consistency: 'strong' })
+export function createBlobStore(name?: string): Store {
+  const consistency = 'strong'
+  const blobs = () => (name ? getStore({ name, consistency }) : getDeployStore({ consistency }))
   const saveOf = (player: string) => `saves/${player}`
   const photoOf = (player: string, n: number) => `photos/${player}/${n}`
 

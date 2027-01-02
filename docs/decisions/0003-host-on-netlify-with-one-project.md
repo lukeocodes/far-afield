@@ -17,7 +17,7 @@ The game needs somewhere to serve its page and run a little code. Where does it 
 - It has to fit in a free plan, where builds and requests are limited.
 - Trying out a change must never touch a real player's game.
 - A release will also have to build and submit the iOS and Android apps.
-- Nobody outside can ever start a deploy, not even a preview (Luke, 2027-01-01).
+- Nobody outside can ever start a deploy by themselves, not even a preview (Luke, 2027-01-01).
 
 ## Considered Options
 
@@ -40,8 +40,8 @@ The game needs somewhere to serve its page and run a little code. Where does it 
 
 **Previews**
 
-- Only when a maintainer adds a label
-- One for every pull request
+- Netlify makes one for every pull request
+- Our own workflow makes one when a maintainer adds a label
 
 ## Decision Outcome
 
@@ -51,18 +51,21 @@ Chosen option: "One Netlify project, with separate values for each", because Net
 
 Chosen option: "`main` goes to staging, and merging a release pull request puts it live" (Luke, 2027-01-01). One ticket has [how it's deployed](https://github.com/lukeocodes/far-afield/issues/11), and another has [the release steps](https://github.com/lukeocodes/far-afield/issues/13).
 
-|             | Staging                     | Live                                        | Preview                                                   |
-| ----------- | --------------------------- | ------------------------------------------- | --------------------------------------------------------- |
-| Starts when | `main` changes              | Luke merges the release pull request        | A maintainer adds the label `preview` or `preview-mobile` |
-| Branch      | `main`                      | `production`, which only the workflow moves | The pull request's commit                                 |
-| Saves       | Neon, with its own database | Neon, with its own database                 | Netlify Blobs, one store for each pull request            |
+Chosen option: "Netlify makes one for every pull request" (Luke, 2027-01-02), because staging and live already come from Netlify's own link to GitHub, and it needs no token or workflow of ours.
+
+|             | Staging                     | Live                                        | Preview                               |
+| ----------- | --------------------------- | ------------------------------------------- | ------------------------------------- |
+| Starts when | `main` changes              | Luke merges the release pull request        | A pull request is opened or changed   |
+| Branch      | `main`                      | `production`, which only the workflow moves | The pull request's                    |
+| Saves       | Neon, with its own database | Neon, with its own database                 | Netlify Blobs, kept with that preview |
 
 - **release-please keeps one pull request open** with the parts that changed and their next numbers. It has to pass every check, including the long ones and every build. Merging it makes the GitHub releases, and the same run puts out only those parts: the website, the apps, the world data or the graphics maker ([0038](0038-number-the-releases.md)).
 - **The graphics maker has a Netlify project of its own**, and goes live from `production` in the same way (Luke, 2027-01-01). It has no staging.
 - **To undo a release**, put the previous deploy back in Netlify, fix `main` and release again. If the world data was bad, revert it and release that ([0014](0014-world-data-comes-in-data-releases.md)). `production` never moves backwards, and a tag is never used twice.
-- **A label builds the commit that was there when it was added.** To build again, remove it and add it again. It works for anyone's pull request, forks included, once a maintainer has read the code. The code is built in a job with no secrets, and another job deploys it without running it ([`preview.yml`](../../.github/workflows/preview.yml)).
-- **A preview never gets our real values.** It has a session secret of its own, made for each pull request, and Life doesn't know it. In Netlify, each secret has one value for live and another for branch deploys. `main` is the only branch that deploys, so those are staging's. Netlify won't take a value for a branch called `main` by name.
-- A preview's saves are deleted when its pull request is merged or closed. So is the preview. A daily job catches any that were missed ([`clear-previews.yml`](../../.github/workflows/clear-previews.yml)).
+- **A preview of a fork waits for Luke to approve it in Netlify**, once he has read the code. That's Netlify's [untrusted deploys policy](https://www.netlify.com/changelog/2026-11-16-untrusted-deploys-policy/), set to "Require approval".
+- **A preview never gets our real values**, because it runs whatever code is in the pull request. In Netlify, each secret has one value for live and another for branch deploys, and none for previews. `main` is the only branch that deploys besides `production`, so the branch ones are staging's. Netlify won't take a value for a branch called `main` by name.
+- Each preview's build makes up its own session secret ([`vite.config.ts`](../../apps/web/netlify/vite.config.ts)), and nobody can sign in with Life there.
+- **A preview's saves belong to that one build**, so each push starts with none in the cloud. Netlify deletes them with the preview, [after 30 days on our plan](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview).
 - Staging's address isn't shared, and a `noindex` header keeps crawlers away.
 - **Nobody can sign in with Life on staging**, because Life doesn't know its secret. Its saves and leaderboard are in a Neon branch called `staging`.
 - Staging and live refuse to start without a database ([0013](0013-back-games-up-to-postgres.md)).
@@ -105,10 +108,11 @@ Staging, before each release. [`e2e/src/app.test.ts`](../../e2e/src/app.test.ts)
 
 - Bad, because what was live could differ from `main`. It was how the game went out before [#7](https://github.com/lukeocodes/life-games/pull/7) was merged.
 
-### A preview for every pull request
+### Our own workflow makes a preview when a maintainer adds a label
 
-- Good, because nobody has to ask for one.
-- Bad, because anyone could start a deploy by opening a pull request.
+- Good, because nothing at all is built until someone asks.
+- Bad, because GitHub has to hold a token that can deploy anything on our Netlify account.
+- Bad, because it's two workflows and their scripts to look after, and another job to delete old saves.
 
 ## Still open
 
