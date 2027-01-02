@@ -444,10 +444,27 @@ aside > * {
 .flight .way {
   display: grid;
   font-variant-numeric: tabular-nums;
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: 1rem;
-  width: min(52rem, 100%);
-  text-align: center;
+  align-items: end;
+}
+
+/* The words are on top of the map */
+.flight h2,
+.flight .way p {
+  position: relative;
+  z-index: 1;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  background: var(--canvas);
+}
+
+/* All of the window, as it looks from above, without the edges of a map on paper */
+.flight .chart {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 
 /* When they've played on two devices */

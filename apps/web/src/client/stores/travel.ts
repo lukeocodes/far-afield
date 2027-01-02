@@ -1,7 +1,7 @@
 import { canDo } from '@far-afield/game/effects'
 import { button, el } from '@far-afield/ui/dom'
 import { icon } from '../icons.ts'
-import { kmBetween } from '../projection.ts'
+import { kmAlong } from '../projection.ts'
 import {
   coins,
   heading,
@@ -25,20 +25,21 @@ function journeys({ context, sheet, go }: Shop, kind: 'flight' | 'train') {
   const ways = guide
     .routesFrom(me.place)
     .filter((route) => route.kind === kind)
-    .map(({ to, price: full }) => {
+    .map(({ to, price: full, via }) => {
       const paid = me.quest.tickets.includes(`${me.place}>${to.id}`)
       const cost = paid ? 0 : full
       const abroad = guide.placeOf(to.id) !== guide.placeOf(me.place)
       const country = guide.world.places.find(({ id }) => id === guide.placeOf(to.id))?.name ?? ''
       return {
         ...to,
+        via,
         paid,
         cost,
         abroad,
         /** Where it is, as closely as we name it */
         in: to.nation || country,
         about: guide.world.views.find(({ id }) => id === to.id)?.about ?? '',
-        km: `${Math.round(kmBetween(from.at, to.at)).toLocaleString('en-GB')} km`,
+        km: `${Math.round(kmAlong([from, ...via, to].map(({ at }) => at))).toLocaleString('en-GB')} km`,
         passport: abroad && !canDo(guide.kit, me.kit, 'abroad'),
         need: Math.max(0, cost - me.coins),
         leave: () => void go(to.id, kind).then((went) => went && sheet.close()),

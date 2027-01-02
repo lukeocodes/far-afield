@@ -36,6 +36,19 @@ export class Globe {
     return [wrap(lon), lat]
   }
 
+  /** A line through some points, without the parts on the far side */
+  line(points: LonLat[]): Path2D {
+    const path = new Path2D()
+    let drawing = false
+    for (const at of points) {
+      const [x, y, z] = this.project(...at)
+      if (z > 0 && drawing) path.lineTo(x, y)
+      else if (z > 0) path.moveTo(x, y)
+      drawing = z > 0
+    }
+    return path
+  }
+
   /**
    * Add a shape's edge to the path. Points on the far side slide out to the rim, so a country
    * going over the horizon is cut off there. Returns false if none of it faces us.
@@ -146,6 +159,18 @@ export function between(from: LonLat, to: LonLat, steps = 48): LonLat[] {
   })
 }
 
+/** Points along a way through several places. There are more on a longer part of it */
+export function along(places: LonLat[], steps = 48): LonLat[] {
+  const parts = places.slice(1).map((to, i) => ({ from: places[i] as LonLat, to }))
+  const whole = kmAlong(places) || 1
+  return [
+    ...places.slice(0, 1),
+    ...parts.flatMap(({ from, to }) =>
+      between(from, to, Math.max(1, Math.round((steps * kmBetween(from, to)) / whole))).slice(1),
+    ),
+  ]
+}
+
 /** As much of a way as they've come, from 0 to 1, ending exactly where they are. */
 export function soFar(way: LonLat[], part: number): LonLat[] {
   const at = Math.max(0, Math.min(1, part)) * (way.length - 1)
@@ -169,6 +194,10 @@ export function midst(places: LonLat[]): LonLat {
   }
   return [Math.atan2(y, x) / RAD, Math.atan2(z, Math.hypot(x, y)) / RAD]
 }
+
+/** How far it is through several places, in kilometres */
+export const kmAlong = (places: LonLat[]): number =>
+  places.slice(1).reduce((sum, to, i) => sum + kmBetween(places[i] as LonLat, to), 0)
 
 /** How far it is between two places, in kilometres */
 export function kmBetween([lon, lat]: LonLat, [toLon, toLat]: LonLat): number {

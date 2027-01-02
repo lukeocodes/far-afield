@@ -31,6 +31,7 @@ import type {
   SeaSeed,
   Shape,
   Side,
+  Stop,
   StreetThing,
   Topology,
   TownLook,
@@ -107,6 +108,7 @@ export function readSeeds(folder = BASE) {
     towns: all('towns'),
     townSea: all('town_sea'),
     routes: all('routes'),
+    routeStops: all('route_stops'),
     animals: all('animals'),
     animalGroups: all('animal_groups'),
     animalWords: all('animal_words'),
@@ -208,6 +210,16 @@ function countOf(seeds: Seeds, id = '') {
   return file.open ? { animals: file.animals.length } : {}
 }
 
+/** Where a route lands on the way. Its towns may be in places that aren't open yet */
+const stopsOn = (seeds: Seeds, route: string): Stop[] =>
+  seeds.routeStops
+    .filter((stop) => stop.route === route)
+    .toSorted((a, b) => Number(a.n) - Number(b.n))
+    .map(({ town }) => {
+      const { name = '', lon, lat } = seeds.towns.find(({ id }) => id === town) ?? {}
+      return { name, at: [Number(lon), Number(lat)] }
+    })
+
 /** What the globe needs. It names every place, but says nothing about the maps of locked ones. */
 export function worldFile(seeds: Seeds): WorldFile {
   const open = released(seeds)
@@ -262,7 +274,10 @@ export function worldFile(seeds: Seeds): WorldFile {
     words: wordsOf(seeds, open),
     routes: seeds.routes
       .filter((route) => open.has(placeOf(route.from)) && open.has(placeOf(route.to)))
-      .map(({ from = '', to = '', kind }) => ({ from, to, kind: kind as RouteSeed['kind'] })),
+      .map(({ id = '', from = '', to = '', kind }) => {
+        const via = stopsOn(seeds, id)
+        return { from, to, kind: kind as RouteSeed['kind'], ...(via.length && { via }) }
+      }),
     seas: seeds.sea
       .filter((sea) => open.has(placeOf(sea.town)))
       .map((sea) => ({

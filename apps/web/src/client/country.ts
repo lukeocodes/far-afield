@@ -89,26 +89,25 @@ export class CountryView {
     if (!file.open) return
 
     const towns = new Map(this.world.towns.map((town) => [town.id, town]))
-    const join = (a: LonLat, b: LonLat) => {
+    const join = (...places: { at: LonLat }[]) => {
       const path = new Path2D()
-      path.moveTo(...this.flat.project(...a))
-      path.lineTo(...this.flat.project(...b))
+      for (const { at } of places) path.lineTo(...this.flat.project(...at))
       return path
     }
     // Thin lines for the ways there are, and thick ones on top for those they've taken
     context.lineWidth = 1.2
-    for (const { from, to, kind } of this.world.routes) {
+    for (const { from, via = [], to, kind } of this.world.routes) {
       const a = towns.get(from)
       const b = towns.get(to)
       if (!a || !b || !from.startsWith(this.place.id) || !to.startsWith(this.place.id)) continue
       context.strokeStyle = colours[kind === 'flight' ? 'by-air' : 'by-land']
-      context.stroke(join(a.at, b.at))
+      context.stroke(join(a, ...via, b))
     }
     const seas = new Map(this.world.seas.map((sea) => [sea.id, sea.town]))
     const isHere = ({ id }: { id: string }) => (seas.get(id) ?? id).startsWith(this.place.id)
     const lines = this.travels?.lines.filter(({ from, to }) => isHere(from) && isHere(to)) ?? []
     surface.lines(
-      lines.map(({ from, to, by, dotted }) => ({ path: join(from.at, to.at), by, dotted })),
+      lines.map(({ from, via, to, by, dotted }) => ({ path: join(from, ...via, to), by, dotted })),
       3,
     )
     const dots = new Map(this.travels?.dots.filter(isHere).map((dot) => [dot.id, dot]))

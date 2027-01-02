@@ -1,29 +1,23 @@
+import { viaOn } from '@far-afield/game/data'
 import { el } from '@far-afield/ui/dom'
 import type { Context } from './context.ts'
+import { flightGlobe } from './flight-globe.ts'
 import { meter } from './loading.ts'
-import { flightMap } from './stores/route-map.ts'
 
 /** Long enough to watch them get there, however fast it comes */
 const LEAST = 2200
 
 /**
  * The flight to a country they haven't been to before. What's in that country comes to the device
- * on the way, and a dot goes as far along the map as there is of it.
+ * on the way, and they get as far round the globe as there is of it.
  */
 export function flightTo({ guide, me, outlines }: Context, to: string) {
   const there = guide.towns.get(to)
   const from = guide.towns.get(me.place)
   if (!from || !there) throw new Error(`There are no flights from ${me.place} to ${to}`)
   const words = el('p', { textContent: 'Flight in progress (0%)' })
-  const { map, fly } = flightMap(
-    { guide, outlines },
-    {
-      from,
-      to: [{ ...there, chosen: true }],
-      by: 'a',
-      words: `A map of the flight from ${from.name} to ${there.name}`,
-    },
-  )
+  const via = viaOn(guide.world.routes, me.place, to, 'flight')
+  const { map, fly } = flightGlobe({ guide, outlines }, [from, ...via, there])
   const bar = el('div', { className: 'way' }, map, words)
   bar.setAttribute('role', 'progressbar')
   bar.setAttribute('aria-label', 'Flight in progress')
