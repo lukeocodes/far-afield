@@ -1,0 +1,8 @@
+id,breath,around,rough,rough_hz,push,start,stop
+ocarina,0.11,2.5,,,,0.05,0.09
+cupped-hands,0.07,4,,,,0.06,0.12
+cuckoo-pipe,0.035,5,,,,0.02,0.05
+high-oboe,0.06,4,0.16,60,1.3,0.012,0.05
+tin-whistle,0.08,6,,,,0.008,0.02
+recorder,0.05,6,0.08,70,,0.025,0.06
+cuica,0.08,4,0.16,41,,0.12,0.05

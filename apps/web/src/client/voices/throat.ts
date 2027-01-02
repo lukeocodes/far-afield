@@ -1,28 +1,11 @@
-import { laidOut, pitchAt, pitchesOf, type Score } from './perform.ts'
+import type { Score, Throat } from '@far-afield/world-data/types'
+import { laidOut, pitchAt, pitchesOf } from './perform.ts'
 
 /**
  * A voice made the way an animal makes one: puffs of air from the vocal folds, sent down a tube the
  * length of its throat and out of a mouth that opens and shuts. The tube is Kelly and Lochbaum's
  * (1962) and the puffs are like Klatt's (1990). It's for voices too rough for an instrument.
  */
-export type Throat = {
-  /** From the vocal folds to the lips, in centimetres */
-  long: number
-  /** How much air leaks past the folds */
-  breath: number
-  /** How irregular the puffs get at full effort, from 0 to 1 */
-  rough: number
-  /** How much weaker every other puff is at full effort, which sounds an octave lower */
-  double: number
-  /** How much of the roughness there is, from the start of each syllable to its end */
-  tear: number[]
-  /** How hard it's pushed. Above about 0.5, the loudest parts start to distort */
-  push: number
-  /** How dull the voice is, from 0 to 1 */
-  dull: number
-  /** How far the mouth opens through each syllable, from 0 to 1. The last is for all the rest */
-  mouths: number[][]
-}
 
 export const THROAT_RATE = 24_000
 const RATE = THROAT_RATE

@@ -103,6 +103,12 @@ test.each([
     'sound_notes',
     { animal: 'lion', n: '99', pitches: 'high', ms: '9', gap: '0' },
   ],
+  ['a note that isn’t one', 'call_notes', { animal: 'lion', n: '99', pitches: 'H4', beats: '1' }],
+  [
+    'a call on a missing instrument',
+    'calls',
+    { animal: 'red-fox', instrument: 'kazoo', tempo: '60' },
+  ],
   ['an animal with no id', 'animals', { ...fox, ...rest, id: '' }],
   ['a rarity it doesn’t know', 'animals', { ...fox, ...rest, rarity: 'Quite rare' }],
   ['points that aren’t a number', 'animals', { ...fox, ...rest, points: 'lots' }],

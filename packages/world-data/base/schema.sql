@@ -701,3 +701,87 @@ CREATE TABLE sound_notes (
   flutter INTEGER CHECK (flutter > 0),
   PRIMARY KEY (animal, n)
 ) STRICT;
+
+-- What a tuned call is played on
+CREATE TABLE instruments (
+  id TEXT PRIMARY KEY,
+  -- Air you can hear around the note, and how narrow it is
+  breath REAL NOT NULL CHECK (breath BETWEEN 0 AND 1),
+  around REAL NOT NULL CHECK (around > 0),
+  -- How rough it is, and how many times a second it shakes
+  rough REAL CHECK (rough BETWEEN 0 AND 1),
+  rough_hz REAL CHECK (rough_hz > 0),
+  -- Pushes it until it distorts, as lungs do
+  push REAL CHECK (push > 0),
+  -- Seconds to start and to stop
+  start REAL NOT NULL CHECK (start > 0),
+  stop REAL NOT NULL CHECK (stop > 0),
+  CHECK ((rough IS NULL) = (rough_hz IS NULL))
+) STRICT;
+
+-- How loud each harmonic is, from the lowest
+CREATE TABLE instrument_tones (
+  instrument TEXT NOT NULL REFERENCES instruments,
+  n INTEGER NOT NULL CHECK (n > 0),
+  loud REAL NOT NULL CHECK (loud BETWEEN 0 AND 1),
+  PRIMARY KEY (instrument, n)
+) STRICT;
+
+-- Animals tuned by ear against recordings of real ones. These win over `sounds`
+CREATE TABLE calls (
+  animal TEXT PRIMARY KEY REFERENCES animals,
+  instrument TEXT NOT NULL REFERENCES instruments,
+  -- Beats in a minute
+  tempo INTEGER NOT NULL CHECK (tempo > 0),
+  times INTEGER CHECK (times > 1),
+  -- Beats between each time
+  gap REAL CHECK (gap >= 0)
+) STRICT;
+
+CREATE TABLE call_notes (
+  animal TEXT NOT NULL REFERENCES calls,
+  n INTEGER NOT NULL CHECK (n > 0),
+  -- What it slides through, such as `D4 F#4`
+  pitches TEXT NOT NULL CHECK (pitches GLOB '[A-G]*[0-9]' AND pitches NOT GLOB '*[^A-G#b0-9 ]*'),
+  beats REAL NOT NULL CHECK (beats > 0),
+  rest REAL CHECK (rest >= 0),
+  loud REAL CHECK (loud BETWEEN 0 AND 1),
+  shape TEXT CHECK (shape IN ('swell', 'hold', 'punch', 'fade', 'rise')),
+  -- How many times a second it flutters and wavers, and how much
+  flutter REAL CHECK (flutter > 0),
+  flutter_depth REAL CHECK (flutter_depth BETWEEN 0 AND 1),
+  vibrato REAL CHECK (vibrato > 0),
+  vibrato_semitones REAL CHECK (vibrato_semitones > 0),
+  PRIMARY KEY (animal, n),
+  CHECK ((flutter IS NULL) = (flutter_depth IS NULL)),
+  CHECK ((vibrato IS NULL) = (vibrato_semitones IS NULL))
+) STRICT;
+
+-- For a voice too rough for an instrument. What each column does is in `Throat` in types.ts
+CREATE TABLE throats (
+  animal TEXT PRIMARY KEY REFERENCES calls,
+  -- From the vocal folds to the lips, in centimetres
+  long REAL NOT NULL CHECK (long > 0),
+  breath REAL NOT NULL CHECK (breath >= 0),
+  rough REAL NOT NULL CHECK (rough BETWEEN 0 AND 1),
+  double REAL NOT NULL CHECK (double BETWEEN 0 AND 1),
+  dull REAL NOT NULL CHECK (dull BETWEEN 0 AND 1),
+  push REAL NOT NULL CHECK (push > 0)
+) STRICT;
+
+-- How much of the roughness there is, from the start of each syllable to its end
+CREATE TABLE throat_tears (
+  animal TEXT NOT NULL REFERENCES throats,
+  n INTEGER NOT NULL CHECK (n > 0),
+  much REAL NOT NULL CHECK (much BETWEEN 0 AND 1),
+  PRIMARY KEY (animal, n)
+) STRICT;
+
+-- How far the mouth opens through each syllable. The last syllable is for all the rest
+CREATE TABLE throat_mouths (
+  animal TEXT NOT NULL REFERENCES throats,
+  syllable INTEGER NOT NULL CHECK (syllable > 0),
+  n INTEGER NOT NULL CHECK (n > 0),
+  open REAL NOT NULL CHECK (open BETWEEN 0 AND 1),
+  PRIMARY KEY (animal, syllable, n)
+) STRICT;
