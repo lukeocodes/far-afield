@@ -6,6 +6,8 @@ import { cutOut } from './cut-out.ts'
 import { icon } from './icons.ts'
 import { keyed } from './reach.ts'
 
+/** How long getting a town can take before they're told about it, in milliseconds */
+const SLOW = 400
 /** The dark of an animal nobody's photographed yet */
 const SHAPE = '#1c2a22'
 
@@ -106,10 +108,15 @@ export function startPicker(
     if (!now || busy) return
     busy = true
     for (const each of [before, after, start]) each.disabled = true
-    problem.textContent = `Loading ${guide.say.place(now.town.name)}…`
+    // It's usually here already, and then there's no time to read this
+    const slow = setTimeout(() => {
+      problem.textContent = `Loading ${guide.say.place(now.town.name)}…`
+    }, SLOW)
     try {
       await choose(now.town.id)
+      clearTimeout(slow)
     } catch (error) {
+      clearTimeout(slow)
       problem.textContent = problemOf(error)
       for (const each of [before, after, start]) each.disabled = false
       start.focus()

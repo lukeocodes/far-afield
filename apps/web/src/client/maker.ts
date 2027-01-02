@@ -4,13 +4,13 @@ import { FACINGS, type Facing, person } from '@far-afield/drawing/person'
 import { startersIn } from '@far-afield/game/clothes'
 import { button, el } from '@far-afield/ui/dom'
 import type { KitSeed, People } from '@far-afield/world-data/types'
+import type { TownBehind } from './behind.ts'
 import type { Context } from './context.ts'
 import { type IconName, icon } from './icons.ts'
-import { isCalm } from './settings.ts'
 
 /** What to look at, in the units people are drawn in: the middle's height, and how much shows */
 type Shot = { up: number; tall: number; facing: Facing; across?: number }
-const WHOLE: Shot = { up: 66, tall: 185, facing: 'SE' }
+const WHOLE: Shot = { up: 62, tall: 162, facing: 'SE' }
 const HEAD: Shot = { up: 95, tall: 82, facing: 'SE' }
 /** How much has to fit across, so a narrow screen shows more above and below */
 const ACROSS = 68
@@ -64,25 +64,13 @@ const matters = (people: People, looks: Looks, part: string): boolean =>
   part !== 'scarfColour' || chosen(people, looks, 'hair')?.scarf === true
 
 /** Draw someone so that a shot fills the height of a canvas. */
-function take(
-  people: People,
-  canvas: HTMLCanvasElement,
-  looks: Looks,
-  { up, tall, facing }: Shot,
-  shadow = false,
-) {
+function take(people: People, canvas: HTMLCanvasElement, looks: Looks, { up, tall, facing }: Shot) {
   const brush = canvas.getContext('2d') as CanvasRenderingContext2D
   const { marks, palette } = person(people, looks, { facing })
   const k = canvas.height / tall
   brush.setTransform(1, 0, 0, 1, 0, 0)
   brush.clearRect(0, 0, canvas.width, canvas.height)
   brush.setTransform(k, 0, 0, k, canvas.width / 2, canvas.height / 2 + up * k)
-  if (shadow) {
-    brush.fillStyle = 'rgb(30 45 25 / 0.3)'
-    brush.beginPath()
-    brush.ellipse(0, 0, 24, 7, 0, 0, Math.PI * 2)
-    brush.fill()
-  }
   paint(brush, marks, palette)
 }
 
@@ -102,75 +90,36 @@ const follow = (people: People, shot: Shot, looks: Looks): Shot =>
     ? { ...shot }
     : { ...shot, up: (shot.up - (shot.up > 50 ? sunkBy(looks) : 0)) * sizeOf(people, looks) }
 
-/** Themselves, in front of the town, who moves closer to whatever's being chosen and turns when dragged. */
-export function stage(context: Pick<Context, 'guide' | 'who'>, looks: Looks, tools: Node[] = []) {
-  const { name } = context.who
-  const figure = el('canvas', { className: 'figure' })
+/** The part of the screen with them in it, close up, who moves closer to whatever's being chosen and turns when dragged. */
+function stage(
+  { guide, who }: Pick<Context, 'guide' | 'who'>,
+  behind: TownBehind,
+  looks: Looks,
+  tools: Node[],
+) {
+  const { people } = guide.world
+  const figure = el('div', { className: 'figure' })
   figure.setAttribute('role', 'img')
   figure.setAttribute('aria-label', 'You, as you look now')
   const element = el(
     'section',
     { className: 'stage', ariaLabel: 'How you look' },
     figure,
-    name && el('p', { className: 'name', textContent: name }),
-    tools.length > 0 && el('div', { className: 'tools' }, ...tools),
+    who.name && el('p', { className: 'name', textContent: who.name }),
+    el('div', { className: 'tools' }, ...tools),
   )
-  let shot = WHOLE
-  let now = { up: WHOLE.up, tall: WHOLE.tall }
-  let turned = FACINGS.indexOf(WHOLE.facing)
-  /** Nobody can see their hair through a hat */
-  let hatless = false
-  let frame = 0
-
-  const draw = () => {
-    if (!figure.height) return
-    const worn = hatless ? { ...looks, hat: 'none' } : looks
-    take(
-      context.guide.world.people,
-      figure,
-      worn,
-      { ...now, facing: FACINGS[turned] as Facing },
-      true,
+  let tab = TABS[0] as Tab
+  let turned = 0
+  const go = () =>
+    behind.near(
+      { shot: { across: ACROSS, ...follow(people, tab.shot, looks) }, stage: figure },
+      // Nobody can see their hair through a hat
+      { facing: FACINGS[turned] as Facing, hatless: tab.name === 'Hair' },
     )
-  }
-  const go = () => {
-    cancelAnimationFrame(frame)
-    const to = follow(context.guide.world.people, shot, looks)
-    to.tall = Math.min(
-      WHOLE.tall,
-      Math.max(
-        to.tall,
-        ((shot.across ?? ACROSS) * element.clientHeight) / (element.clientWidth || 1),
-      ),
-    )
-    const from = now
-    const began = performance.now()
-    const still = isCalm() || (from.up === to.up && from.tall === to.tall)
-    const next = (time: number) => {
-      const part = still ? 1 : Math.min(1, Math.max(0, (time - began) / 320))
-      const eased = 1 - (1 - part) ** 3
-      now = {
-        up: from.up + (to.up - from.up) * eased,
-        tall: from.tall + (to.tall - from.tall) * eased,
-      }
-      draw()
-      if (part < 1 && element.isConnected) frame = requestAnimationFrame(next)
-    }
-    next(began)
-  }
   const turn = (by: number) => {
     turned = (turned + by + FACINGS.length) % FACINGS.length
-    draw()
+    behind.changed(FACINGS[turned])
   }
-
-  new ResizeObserver(() => {
-    const dots = Math.min(2, devicePixelRatio || 1)
-    const { clientWidth, clientHeight } = element
-    if (!clientWidth || !clientHeight) return
-    figure.width = clientWidth * dots
-    figure.height = clientHeight * dots
-    go()
-  }).observe(element)
 
   // An eighth of a turn for about a thumb's width
   let held: number | undefined
@@ -193,10 +142,9 @@ export function stage(context: Pick<Context, 'guide' | 'who'>, looks: Looks, too
     element,
     turn,
     changed: go,
-    look(tab: Tab) {
-      shot = tab.shot
-      hatless = tab.name === 'Hair'
-      turned = FACINGS.indexOf(shot.facing)
+    look(next: Tab) {
+      tab = next
+      turned = FACINGS.indexOf(tab.shot.facing)
       go()
     },
   }
@@ -229,6 +177,7 @@ export function surprise(people: People, starters: KitSeed[]): Looks {
  */
 export function maker(
   context: Pick<Context, 'guide' | 'who'>,
+  behind: TownBehind,
   looks: Looks,
   foot: Node[],
 ): HTMLElement {
@@ -269,7 +218,11 @@ export function maker(
   undo.disabled = true
   const lucky = button('', () => change(surprise(people, starters)), 'lucky')
   lucky.append(icon('dice'), 'Surprise me')
-  const view = stage(context, looks, [tool('Turn round', 'spin', () => view.turn(1)), undo, lucky])
+  const view = stage(context, behind, looks, [
+    tool('Turn round', 'spin', () => view.turn(1)),
+    undo,
+    lucky,
+  ])
 
   /** One thing to choose, as a picture of them with it or as a dab of colour */
   function field(part: string): HTMLElement {

@@ -1,7 +1,7 @@
 ---
 
-title: Make your character in town
+title: Sign up on the map
 date: 2027-01-02
 ---
 
-New games now open in the middle of London. You stand in front of Big Ben while you choose your name, your looks and your clothes, and then look round the other towns to pick where to start.
+New games now open on the map, with you standing by Big Ben. The view moves in close while you choose your looks, and back out while you pick a town. Press Start and you're playing, right where you're standing.

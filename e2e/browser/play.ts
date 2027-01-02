@@ -10,6 +10,7 @@ import { mkdirSync } from 'node:fs'
 import { pretendLife } from '@far-afield/dev/pretend-life'
 import { baseFiles } from '@far-afield/drawing/files'
 import { dataOf, FORMAT, hashOf, openBase } from '@far-afield/game/base'
+import { beginsAt } from '@far-afield/game/beginning'
 import { livingAt } from '@far-afield/game/chapters'
 import { guideTo, landAt, type Where, whereIs } from '@far-afield/game/data'
 import { createNature } from '@far-afield/game/nature'
@@ -151,13 +152,16 @@ const game = page.frameLocator('iframe')
 const view = game.locator('#view')
 const sheet = game.locator('.sheet')
 const place = game.locator('.where h2')
-/** The picture of the town behind each step of starting */
-const town = async () => {
-  const canvas = sheet.locator('.view canvas')
-  await canvas.waitFor()
-  return canvas.evaluate((each: HTMLCanvasElement) => each.toDataURL())
-}
-let behind = ''
+/** How much of the map's canvas has something other than one colour on it, from 0 to 1 */
+const drawn = () =>
+  game.locator('#view canvas').evaluate((each: HTMLCanvasElement) => {
+    const small = document.createElement('canvas')
+    small.width = small.height = 32
+    const brush = small.getContext('2d')
+    brush?.drawImage(each, 0, 0, 32, 32)
+    const dots = new Uint32Array(brush?.getImageData(0, 0, 32, 32).data.buffer ?? [])
+    return new Set(dots).size / dots.length
+  })
 const picture = (name: string) => page.screenshot({ path: `${pictures}/${name}.png` })
 const press = (name: string | RegExp) => game.getByRole('button', { name }).first().click()
 /** Press a key and let go, long enough for the game to see it */
@@ -373,7 +377,7 @@ try {
     await sheet.getByText('Welcome to Far Afield').waitFor()
     // Life says who they are, so there's no profile to make
     await sheet.getByText(/^Hello, \S/).waitFor()
-    behind = await town()
+    assert((await drawn()) > 0.2, 'The town’s behind it, on the same map as the game')
     assert.equal(await sheet.getByRole('button', { name: 'Make your profile' }).count(), 0)
   })
 
@@ -406,10 +410,8 @@ try {
     assert(wide <= 0, 'Making a character fits across a phone')
     await page.setViewportSize({ width: 1200, height: 860 })
     await page.waitForTimeout(400)
-    assert.equal(await town(), behind, 'The town behind is the same while they make a character')
     await press('Choose where to start')
     await sheet.getByRole('button', { name: 'Start in London' }).waitFor()
-    assert.equal(await town(), behind, 'and it’s the first one they can start in')
     await picture('3-towns')
     /** Whether all of it's on show, with none of it under the heading */
     const clear = async () => {
@@ -455,8 +457,18 @@ try {
     }
     await page.setViewportSize({ width: 1200, height: 860 })
     await press('Next country')
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
     await press('Start in London')
+    await sheet.waitFor({ state: 'hidden' })
+    // The camera's on its way in, and they can play already
+    await tap('Escape')
+    await sheet.getByRole('heading', { name: 'Menu' }).waitFor()
+    await tap('Escape')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await place.getByText('London').waitFor()
+    const { land } = nature.placeOf('GB-ENG-T1')
+    const [x, y] = (await saved()).spot
+    assert.deepEqual({ x, y }, beginsAt(land), 'They begin where they’ve been standing')
     await page.setViewportSize({ width: 390, height: 780 })
     await page.waitForTimeout(400)
     await picture('4-town-phone')

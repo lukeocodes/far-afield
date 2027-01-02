@@ -2774,7 +2774,18 @@ canvas.portrait {
   height: 12rem;
 }
 
-/* Each step of starting: a town that stays as it is behind them, with everything else over that */
+/* What's over the map comes in with the camera, once they've just begun */
+.hud.arriving {
+  animation: arrive 0.6s 0.7s ease-out backwards;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Each step of starting: everything's over the map, which is drawn underneath as it is in the game */
 .sheet:has(.starting) {
   position: fixed;
   width: 100vw;
@@ -2784,7 +2795,11 @@ canvas.portrait {
   margin: 0;
   border: 0;
   border-radius: 0;
-  background: var(--canvas);
+  background: none;
+}
+
+.sheet:has(.starting)::backdrop {
+  background: none;
 }
 
 .sheet:has(.starting) header {
@@ -2821,23 +2836,22 @@ canvas.portrait {
   --edge: var(--canvas-high);
 
   position: relative;
+  height: 100%;
   overflow: hidden;
   touch-action: pan-y;
 }
 
-/* Its edges are what the heading and the panel for picking a town cover, so its landmark keeps clear */
+/* Its edges are what the heading and the panel cover, so that the landmark keeps clear of them */
 .starting .view {
   position: absolute;
   inset: 0;
   padding: calc(4.2rem + var(--safe-top)) 0 calc(10.5rem + var(--safe-bottom));
-  overflow: hidden;
+  visibility: hidden;
 }
 
-.starting .view canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.starting:has(.set-up) .view {
+  padding-bottom: 3rem;
+  padding-left: calc(39rem + var(--safe-left));
 }
 
 .panel-over {
@@ -3116,7 +3130,7 @@ canvas.portrait {
   }
 }
 
-/* Them on one side, and on the other a panel with what there is to read or choose */
+/* A panel with what there is to read or choose on one side, and them in the town on the other */
 .set-up {
   /* Close up, they go past the bottom of the screen, and the panel doesn't */
   --under: calc(1.5rem + var(--safe-bottom));
@@ -3125,13 +3139,14 @@ canvas.portrait {
   inset: calc(5.6rem + var(--safe-top)) calc(1.5rem + var(--safe-right)) 0
     calc(1.5rem + var(--safe-left));
   display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 36rem);
+  grid-template: minmax(0, 1fr) / minmax(0, 36rem) minmax(0, 1fr);
   align-items: end;
   gap: 1.5rem;
 }
 
 .step {
   display: grid;
+  grid-area: 1 / 1;
   gap: 0.9rem;
   max-height: calc(100% - var(--under));
   margin-bottom: var(--under);
@@ -3159,15 +3174,15 @@ canvas.portrait {
 
 .stage {
   position: relative;
+  grid-area: 1 / 2;
   align-self: stretch;
   min-height: 0;
 }
 
 .stage .figure {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  /* As far down as the buttons, which would hide their feet */
+  inset: 0 0 calc(3.6rem + var(--under));
   cursor: grab;
   touch-action: none;
 }
@@ -3386,6 +3401,11 @@ button.pick {
 
 /* Them above the panel, which is across the bottom of a phone */
 @media (max-width: 68rem) and (max-aspect-ratio: 1) {
+  .starting:has(.set-up) .view {
+    padding-bottom: calc(24.5rem + var(--safe-bottom));
+    padding-left: 0;
+  }
+
   .set-up {
     --under: 0rem;
 
@@ -3404,6 +3424,7 @@ button.pick {
 
   .step {
     min-height: 0;
+    margin-top: auto;
   }
 
   .maker .stage {
@@ -3415,6 +3436,7 @@ button.pick {
   }
 
   .step:not(.choosing) {
+    max-height: calc(100% - 3rem);
     padding: 1.1rem calc(1rem + var(--safe-right)) calc(1rem + var(--safe-bottom))
       calc(1rem + var(--safe-left));
   }
@@ -3462,14 +3484,25 @@ button.pick {
   }
 }
 
+@media (max-width: 68rem) and (max-height: 42rem) and (max-aspect-ratio: 1) {
+  .starting:has(.set-up) .view {
+    padding-bottom: calc(22.6rem + var(--safe-bottom));
+  }
+}
+
 /* A phone on its side, or a small tablet */
 @media (max-width: 68rem) and (min-aspect-ratio: 1) {
+  .starting:has(.set-up) .view {
+    padding-bottom: 1rem;
+    padding-left: calc(60vw + var(--safe-left));
+  }
+
   .set-up {
     --under: calc(0.6rem + var(--safe-bottom));
 
     inset: calc(4.4rem + var(--safe-top)) calc(0.6rem + var(--safe-right)) 0
       calc(0.6rem + var(--safe-left));
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     gap: 0.6rem;
   }
 }

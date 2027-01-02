@@ -15,6 +15,7 @@ import { browserDisk, type Disk, memoryDisk } from '../device/disk.ts'
 import { createApi, problemOf } from './api.ts'
 import { createAtlas } from './atlas.ts'
 import { badge } from './badge.ts'
+import type { Beginning } from './behind.ts'
 import { Surface } from './canvas.ts'
 import type { Context } from './context.ts'
 import { travel } from './crossing.ts'
@@ -468,16 +469,18 @@ async function run() {
       close: () => game?.resume(),
     })
 
+    let beginning: Beginning | undefined
     if (first.me) context.me = first.me
     else {
-      const begun = await begin(context, sheet, hasOthers)
+      const begun = await begin(context, sheet, surface, hasOthers)
       context.me = begun.me
+      beginning = begun.beginning
     }
     const atlas = () => {
       game?.pause()
       showAtlas()
     }
-    game = new Game(context, surface, view, sheet, atlas, standing)
+    game = new Game(context, surface, view, sheet, atlas, standing, beginning)
     void home.moveIn(context.me.place)
   }
 }

@@ -1,5 +1,6 @@
 import type { Looks } from '@far-afield/drawing/person'
 import type { GameData } from '@far-afield/world-data/types'
+import { beginsAt } from './beginning.ts'
 import { livingIn, zonesBeside } from './chapters.ts'
 import { startersIn } from './clothes.ts'
 import { timesFor, wantsAt } from './desk.ts'
@@ -78,6 +79,8 @@ const AREA = 1000
 const FISH_REST = 2
 /** The hour a new player's first day begins */
 const MORNING = 9
+/** The latest it can be when someone begins, if they've watched the day go by until then */
+const AFTERNOON = 16
 
 export type Playing = ReturnType<typeof createPlay>
 
@@ -640,9 +643,16 @@ export function createPlay(data: GameData) {
       if (outfit) save.kit.push(outfit.id)
       const wear = { ...asked, hat: 'none', ...outfit?.wear }
       save.looks = wardrobe.looksFrom(wear, clothesOf(save))
-      // Everyone begins on a bright morning
-      const { hour } = momentOf(now, save, placeOf(town).where)
-      save.waited = Math.round(((MORNING - hour + 24) % 24) * 100) / 100
+      // Everyone begins by the town's landmark, in daylight. The day's gone on behind them since the
+      // morning while they made someone, so it carries on from there unless it's late
+      const { where, land } = placeOf(town)
+      const { x, y } = beginsAt(land)
+      save.spot = [x, y, now]
+      const seen = body.waited
+      const isSeen = typeof seen === 'number' && seen >= 0 && seen < 48
+      if (isSeen) save.waited = seen
+      const { hour } = momentOf(now, save, where)
+      if (!isSeen || hour < MORNING - 0.1 || hour > AFTERNOON) save.waited += untilMorning(hour)
       save.quest.now = opening(asking(save, player))
       return save
     },
@@ -685,6 +695,9 @@ function numberIn(value: unknown, least: number, most: number): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) throw new Refusal(400, 'bad_request')
   return Math.max(least, Math.min(most, value))
 }
+
+/** How many hours to wait for the next morning */
+export const untilMorning = (hour: number) => Math.round(((MORNING - hour + 24) % 24) * 100) / 100
 
 /** Where the camera was, as far as it could have been. */
 export function aimFrom(asked: Record<string, unknown>, isHeld: boolean): Aim {

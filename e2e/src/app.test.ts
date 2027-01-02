@@ -1005,6 +1005,20 @@ describe('a zone', () => {
     expect(one.asked).toEqual([])
   })
 
+  it('can be made ready before they begin there, in any town with a start', async () => {
+    const one = await playingOn(memoryDisk(), makeKey())
+    const towns = nature.guide.starts.map(({ town }) => town.id)
+    one.asked.length = 0
+    await one.home.ready(towns)
+    const needed = [...new Set(towns.flatMap(living))]
+    asksFor(one.asked, ['place-GB', 'place-KE', ...needed.map((id) => `drawing-${id}`)])
+    // On the device, and not in the game until they're there
+    expect(one.home.canDraw(living('KE-T1'))).toBe(false)
+    one.online.is = false
+    await one.home.begin({ town: 'KE-T1', looks: {} })
+    expect(one.home.canDraw(living('KE-T1'))).toBe(true)
+  })
+
   it('can’t be reached for the first time without a connection, and nobody moves', async () => {
     const one = await begun()
     one.online.is = false

@@ -3,9 +3,10 @@ import { startersIn } from '@far-afield/game/clothes'
 import { button, el } from '@far-afield/ui/dom'
 import type { Acted } from '../device/saves.ts'
 import { problemOf } from './api.ts'
-import { townBehind } from './behind.ts'
+import { type Beginning, townBehind } from './behind.ts'
+import type { Surface } from './canvas.ts'
 import type { Context } from './context.ts'
-import { maker, stage, startIn } from './maker.ts'
+import { maker, startIn } from './maker.ts'
 import { profileForm } from './profile.ts'
 import { moveTo } from './providers/direct.ts'
 import type { Sheet } from './sheet.ts'
@@ -15,12 +16,15 @@ import { startPicker } from './starts.ts'
 export function begin(
   context: Omit<Context, 'me'>,
   sheet: Sheet,
+  surface: Surface,
   /** They have other games, so they might change their mind about a new one */
   hasOthers: boolean,
-): Promise<Acted> {
+): Promise<Acted & { beginning: Beginning }> {
   const { api, home, guide, who } = context
   const looks: Looks = startIn(startersIn(guide.world.kit)[0])
-  const behind = townBehind(guide)
+  const behind = townBehind(context, surface, looks)
+  // So that they can begin in any of them at once. If it can't, it comes when they do
+  void home.ready(guide.starts.map(({ town }) => town.id)).catch(() => {})
   const over = (...panels: Node[]) =>
     el('div', { className: 'starting' }, behind.element, ...panels)
   return new Promise((resolve) => {
@@ -29,15 +33,15 @@ export function begin(
       // There's no game behind this yet, so it comes straight back
       if (!started) queueMicrotask(welcome)
     }
-    /** Them in the town, with the words and buttons in a panel */
+    /** The town with them in it, and the words and buttons in a panel */
     const open = (title: string, children: (Node | false)[], back?: () => void) => {
       const step = el('div', { className: 'step' }, ...children)
-      const them = stage(context, looks)
-      sheet.open(title, [over(el('div', { className: 'set-up' }, them.element, step))], {
+      sheet.open(title, [over(el('div', { className: 'set-up' }, step))], {
         back,
         closed,
         wide: true,
       })
+      behind.far()
     }
 
     function welcome() {
@@ -109,7 +113,7 @@ export function begin(
     function character() {
       sheet.open(
         'Make your character',
-        [over(maker(context, looks, [button('Choose where to start', town, 'main')]))],
+        [over(maker(context, behind, looks, [button('Choose where to start', town, 'main')]))],
         { back: who.own ? naming : welcome, closed, wide: true },
       )
     }
@@ -119,10 +123,10 @@ export function begin(
         context,
         behind,
         async (id) => {
-          const answer = await home.begin({ town: id, looks })
+          const answer = await home.begin({ town: id, looks, waited: behind.begin().waited })
           started = true
           sheet.close()
-          resolve(answer)
+          resolve({ ...answer, beginning: behind.begin() })
         },
         problemOf,
       )
@@ -132,6 +136,7 @@ export function begin(
         wide: true,
         onAction: picker.onAction,
       })
+      behind.far()
     }
 
     welcome()

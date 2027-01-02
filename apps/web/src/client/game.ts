@@ -14,13 +14,14 @@ import type { Season } from '@far-afield/world/season'
 import { landmarkSize } from '@far-afield/world/town'
 import { flashAt, type Weather, weatherAt, weatherWords } from '@far-afield/world/weather'
 import type { KitEffect, Side } from '@far-afield/world-data/types'
+import type { Beginning } from './behind.ts'
 import { type Caller, callers } from './calls.ts'
+import { between, gameView } from './camera.ts'
 import type { Surface } from './canvas.ts'
 import type { Context } from './context.ts'
 import { Field, type Group, nameOf, type Signs, wayOf } from './field.ts'
 import { Finder, type Held, type Taken, type Tool } from './finder.ts'
 import { Fishing } from './fishing.ts'
-import { follow } from './follow.ts'
 import type { Answer } from './home.ts'
 import { type IconName, icon, thingIcon, vane } from './icons.ts'
 import { coins, createPanels, type Panels } from './panels.ts'
@@ -129,6 +130,8 @@ const every = (pictures: number) => 1000 / pictures - 4
 const CLEAR = 20
 /** How long it takes to read a change of words, in milliseconds */
 const READING = 350
+/** How long the camera takes to come in to them when they begin, in milliseconds */
+const ARRIVE = 1500
 
 /** The game itself: someone walking about, and everything they can do. */
 export class Game {
@@ -168,6 +171,8 @@ export class Game {
   private waited = 0
   private waiting: { from: number; to: number; began: number } | undefined
   private going = false
+  /** They've just begun, and the camera's still on its way in from where it was. They can play already */
+  private arriving: { from: View; began: number | undefined } | undefined
   private finder: Finder | undefined
   private fishing: Fishing | undefined
   /** What's in reach to use, and what the mouse is over */
@@ -229,6 +234,7 @@ export class Game {
     sheet: Sheet,
     atlas: () => void,
     standing?: Standing,
+    beginning?: Beginning,
   ) {
     this.context = context
     this.surface = surface
@@ -326,6 +332,16 @@ export class Game {
       Object.assign(this.me, { x, y, facing })
       this.wet = wet
       this.wetness = levelOf(wet, 0)
+    }
+    if (beginning) {
+      const { view, waited } = beginning
+      if (!isCalm()) this.arriving = { from: view, began: undefined }
+      // If the day was nearly over when they began, they see the night go by
+      if (waited < this.waited && !isCalm()) {
+        this.waiting = { from: waited, to: this.waited, began: performance.now() }
+        this.waited = waited
+      }
+      this.hud.classList.add('arriving')
     }
     this.resume()
   }
@@ -1255,19 +1271,18 @@ export class Game {
 
   /** The part of the map that's in view. */
   private frame(): View & { zoom: number } {
-    const { width, height } = this.surface
-    const long = this.land.size * TILE
-    // Wide enough to see about, and never wider than the map
-    const wide = Math.min(1080, Math.max(560, width * 0.86), long, (long * width) / height)
-    const zoom = width / wide
-    const tall = height / zoom
-    return {
-      x: follow(this.me.x, wide, long),
-      y: follow(this.me.y - 30, tall, long),
-      wide,
-      tall,
-      zoom,
-    }
+    const { land, me, surface, arriving } = this
+    let view = gameView(land, me, surface)
+    if (arriving) view = between(arriving.from, view, this.arrived())
+    return { ...view, zoom: surface.width / view.wide }
+  }
+
+  /** How far the camera's come since they began, from 0 to 1 */
+  private arrived(): number {
+    const { arriving } = this
+    if (!arriving) return 1
+    const { began } = arriving
+    return began === undefined ? 0 : Math.min(1, (performance.now() - began) / ARRIVE)
   }
 
   /** Measure the panels over the map. That's slow, so it's only when one changes size. */
@@ -1362,6 +1377,7 @@ export class Game {
       this.stick.push ||
       this.held.size ||
       waiting ||
+      this.arriving ||
       fishing ||
       finder?.moving ||
       field.groups.some(({ fled }) => fled)
@@ -1418,8 +1434,12 @@ export class Game {
     const { surface, scene, field, me } = this
     const { context, canvas } = surface
     this.look()
-    const { target, over } = this
-    const busy = this.fishing || this.sheet.isOpen
+    const { target, over, arriving } = this
+    // Making everything for the game takes a moment, and it only sets off once that's done
+    if (arriving) arriving.began ??= now
+    const arrived = this.arrived()
+    if (arrived === 1) this.arriving = undefined
+    const busy = this.fishing || this.sheet.isOpen || arriving
     const frame = this.frame()
     const dots = (canvas.width / surface.width) * frame.zoom
     context.save()
@@ -1438,6 +1458,7 @@ export class Game {
         beyond: true,
         shakes: field.shakes(now),
         quality: quality(),
+        sharp: arriving && canvas.width / gameView(this.land, me, surface).wide,
         under: () => {
           field.drawFlat(context, scene, now)
           drawWading(context, scene, me, isCalm() ? 0 : me.stride + now / 90)
@@ -1458,8 +1479,11 @@ export class Game {
     field.drawWind(context, frame, now)
     this.fishing?.draw(context, now, me.facing.includes('W'))
     context.restore()
+    context.save()
+    context.globalAlpha = arrived ** 3
     this.drawNames(frame)
     this.drawHint(frame)
+    context.restore()
     this.uncover(frame)
     this.tell()
   }
