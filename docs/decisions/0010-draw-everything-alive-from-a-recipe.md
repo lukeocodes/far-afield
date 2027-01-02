@@ -34,7 +34,7 @@ There are 676 animals in the open places alone, and hundreds of trees, flowers a
 
 Chosen option: "A base for each real kind of animal, with any coat on any body". Luke: horse, zebra, mustang and unicorn are one base, and "I never intended '4 leg base' to be a base" (2027-01-01).
 
-- An animal is a line in [`wild.csv`](../../packages/world-data/base/wild.csv) with a body, some features and colours. `lioness pattern=rosettes` is a leopard.
+- An animal is a body in [`wild.csv`](../../packages/world-data/base/wild.csv), with features in `wild-looks.csv` and colours in `wild-colours.csv`. The game puts them together as a recipe. `lioness pattern=rosettes` is a leopard.
 - [`packages/drawing/src/patterns.ts`](../../packages/drawing/src/patterns.ts) has the coats, and [`packages/drawing/src/shapes.ts`](../../packages/drawing/src/shapes.ts) lists every base and every choice it has.
 - Any species can have males and females drawn. See [0036](0036-official-animals-and-both-sexes.md).
 - Marks and sizes vary a little for each one, by chance that always comes out the same.

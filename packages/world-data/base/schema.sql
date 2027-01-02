@@ -60,7 +60,7 @@ CREATE TABLE animal_best_known_in (
   PRIMARY KEY (animal, place)
 ) STRICT;
 
--- An animal in an open place. Its looks and maps still hold lists
+-- An animal in an open place
 CREATE TABLE wild (
   id TEXT NOT NULL REFERENCES animals,
   place TEXT NOT NULL REFERENCES places,
@@ -71,10 +71,29 @@ CREATE TABLE wild (
   fight INTEGER,
   shy REAL,
   cm REAL NOT NULL CHECK (cm > 0),
-  look TEXT NOT NULL,
-  colours TEXT,
-  maps TEXT,
+  -- What it's drawn from, such as `fox`. `packages/drawing` has them all
+  shape TEXT NOT NULL,
   PRIMARY KEY (id, place)
+) STRICT;
+
+-- What's different about its shape. Some features have a value, and others are only there
+CREATE TABLE wild_looks (
+  animal TEXT NOT NULL,
+  place TEXT NOT NULL,
+  feature TEXT NOT NULL,
+  value TEXT,
+  PRIMARY KEY (animal, place, feature),
+  FOREIGN KEY (animal, place) REFERENCES wild
+) STRICT;
+
+-- In its shape's own order
+CREATE TABLE wild_colours (
+  animal TEXT NOT NULL,
+  place TEXT NOT NULL,
+  n INTEGER NOT NULL CHECK (n > 0),
+  colour TEXT NOT NULL CHECK (colour GLOB '#*' AND length(colour) IN (4, 7)),
+  PRIMARY KEY (animal, place, n),
+  FOREIGN KEY (animal, place) REFERENCES wild
 ) STRICT;
 
 -- A landscape, or the coast of any, or a town in any
@@ -189,6 +208,20 @@ CREATE TABLE towns (
   landmark TEXT
 ) STRICT;
 
+-- The only maps, nations and towns it's in, or the ones it isn't. Without any, it's wherever
+-- suits it. Each line names one of the three
+CREATE TABLE wild_maps (
+  animal TEXT NOT NULL,
+  place TEXT NOT NULL,
+  map TEXT REFERENCES maps,
+  nation TEXT REFERENCES nations,
+  town TEXT REFERENCES towns,
+  lives TEXT NOT NULL CHECK (lives IN ('yes', 'no')),
+  FOREIGN KEY (animal, place) REFERENCES wild,
+  CHECK ((map IS NOT NULL) + (nation IS NOT NULL) + (town IS NOT NULL) = 1)
+) STRICT;
+CREATE UNIQUE INDEX wild_maps_once ON wild_maps (animal, place, coalesce(map, nation, town));
+
 CREATE TABLE routes (
   id TEXT PRIMARY KEY,
   "from" TEXT NOT NULL REFERENCES towns,
@@ -209,17 +242,32 @@ CREATE TABLE sea (
   boat INTEGER NOT NULL CHECK (boat > 0)
 ) STRICT;
 
--- `look` holds a whole recipe, and `colours` a list. So do an animal's, in `wild`
 CREATE TABLE plants (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   scientific TEXT NOT NULL,
   -- Its id at GBIF, which has records of where it grows
   gbif INTEGER NOT NULL,
-  look TEXT NOT NULL,
-  colours TEXT NOT NULL,
+  -- What it's drawn from
+  shape TEXT NOT NULL CHECK (shape IN ('tree', 'bush', 'grass', 'flower')),
   -- How many there are, next to the others
   many INTEGER NOT NULL CHECK (many > 0)
+) STRICT;
+
+-- What's different about its shape
+CREATE TABLE plant_looks (
+  plant TEXT NOT NULL REFERENCES plants,
+  feature TEXT NOT NULL,
+  value TEXT NOT NULL,
+  PRIMARY KEY (plant, feature)
+) STRICT;
+
+-- For its bark, leaves, blossom, fruit and autumn
+CREATE TABLE plant_colours (
+  plant TEXT NOT NULL REFERENCES plants,
+  n INTEGER NOT NULL CHECK (n BETWEEN 1 AND 5),
+  colour TEXT NOT NULL CHECK (colour GLOB '#*' AND length(colour) IN (4, 7)),
+  PRIMARY KEY (plant, n)
 ) STRICT;
 
 CREATE TABLE plant_places (

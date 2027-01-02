@@ -7,8 +7,8 @@ Files are in [`packages/world-data/base`](../../packages/world-data/base), and [
 ## An animal
 
 1. **Say what it is** with a row in `animals.csv`. Most are there already, so look first. Say where it lives with a row in `animal-places.csv` for each country, and one in `animal-biomes.csv` for each landscape.
-2. **Put it in a country** with a row in `wild.csv`. This says how it's seen, how long it is and how shy. Then give it rows in `wild-land.csv` for its landscapes, `wild-homes.csv` for the kinds of spot it uses, and `wild-active.csv` for the times it's about. If it lives in two open countries, it needs a row for each.
-3. **Say how it looks** in the same row. `look` is a base and some features, and `colours` are in the base's own order. These show what you can choose:
+2. **Put it in a country** with a row in `wild.csv`. This says how it's seen, how long it is and how shy. Then give it rows in `wild-land.csv` for its landscapes, `wild-homes.csv` for the kinds of spot it uses, and `wild-active.csv` for the times it's about. If it's only in some areas, list them in `wild-maps.csv`. If it lives in two open countries, it needs a row for each.
+3. **Say how it looks.** `shape` in the same row is the base. Its features go in `wild-looks.csv`, one to a line, and its colours in `wild-colours.csv`, in the base's own order. These show what you can choose:
 
    ```sh
    pnpm draw --shapes        # Every base
@@ -26,7 +26,7 @@ Files are in [`packages/world-data/base`](../../packages/world-data/base), and [
 
 ## A plant
 
-Add a row to `plants.csv`, which says how the plant looks and how common it is. Then give it rows in `plant-places.csv` for its countries, `plant-biomes.csv` for its landscapes, and `plant-spots.csv` for whether it grows in the wild, in towns or by water. If it only grows in some areas, list them in `plant-maps.csv`. `pnpm draw` works for plants too, and shows every season:
+Add a row to `plants.csv`, which says what kind of plant it is and how common. Then give it rows in `plant-looks.csv` and `plant-colours.csv` for how it looks, `plant-places.csv` for its countries, `plant-biomes.csv` for its landscapes, and `plant-spots.csv` for whether it grows in the wild, in towns or by water. If it only grows in some areas, list them in `plant-maps.csv`. `pnpm draw` works for plants too, and shows every season:
 
 ```sh
 pnpm draw english-oak --png

@@ -6,6 +6,7 @@ import { readSchema, readTable } from './read.ts'
 const withMore = (table: string, ...more: Record<string, string>[]) =>
   createDatabase(readSchema(), (name) => [...readTable(name), ...(name === table ? more : [])])
 
+const lion = { animal: 'lion', place: 'KE' }
 const fox = { id: 'moon-fox', name: 'Moon fox', scientific_name: '', group: 'Mammal' }
 const rest = { kind: 'Legendary', rarity: 'Rare', points: '100', shore: '', lives_in: '' }
 
@@ -61,6 +62,14 @@ test.each([
     'view_animals',
     { view: 'KE-T1', animal: 'x', x: '1', y: '1' },
   ],
+  [
+    'an animal kept to a map that isn’t there',
+    'wild_maps',
+    { ...lion, map: 'KE-99', lives: 'yes' },
+  ],
+  ['a line with two maps', 'wild_maps', { ...lion, map: 'KE-01', town: 'KE-T1', lives: 'yes' }],
+  ['a colour that isn’t one', 'wild_colours', { ...lion, n: '9', colour: 'golden' }],
+  ['the same feature twice', 'plant_looks', { plant: 'ash', feature: 'trunk', value: 'twisted' }],
   ['an animal with no id', 'animals', { ...fox, ...rest, id: '' }],
   ['a rarity it doesn’t know', 'animals', { ...fox, ...rest, rarity: 'Quite rare' }],
   ['points that aren’t a number', 'animals', { ...fox, ...rest, points: 'lots' }],
