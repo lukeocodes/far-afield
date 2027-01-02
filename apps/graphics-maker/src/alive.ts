@@ -50,8 +50,15 @@ export function everythingAlive(seeds: Seeds): Alive[] {
       recipe: `${look} ${colours}`.trim(),
     }),
   )
-  const outfits = seeds.kit.filter(({ wear = '' }) => /\btop=.*\blegs=/.test(wear))
-  const people = outfits.map(({ name = '', wear = '' }, i): Alive => {
+  const wearOf = (kit?: string) =>
+    seeds.kitWear
+      .filter((row) => row.kit === kit)
+      .map(({ part, value }) => `${part}=${value}`)
+      .join(' ')
+  const outfits = seeds.kit
+    .map(({ id, name = '' }) => ({ name, wear: wearOf(id) }))
+    .filter(({ wear }) => /\btop=.*\blegs=/.test(wear))
+  const people = outfits.map(({ name, wear }, i): Alive => {
     // Someone with no hat in their outfit has none on
     const worn = [...(wear.includes('hat=') ? [] : ['hat=none']), wear]
     return {

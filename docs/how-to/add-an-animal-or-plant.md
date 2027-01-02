@@ -26,7 +26,7 @@ Files are in [`packages/world-data/base`](../../packages/world-data/base), and [
 
 ## A plant
 
-Add one row to `plants.csv`. It says how the plant looks, which landscapes and countries it grows in, whether it grows in the wild or in towns, and how common it is. `pnpm draw` works for plants too, and shows every season:
+Add a row to `plants.csv`, which says how the plant looks and how common it is. Then give it rows in `plant-places.csv` for its countries, `plant-biomes.csv` for its landscapes, and `plant-spots.csv` for whether it grows in the wild, in towns or by water. If it only grows in some areas, list them in `plant-maps.csv`. `pnpm draw` works for plants too, and shows every season:
 
 ```sh
 pnpm draw english-oak --png

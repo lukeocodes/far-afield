@@ -52,14 +52,20 @@ export function readSeeds(folder = BASE) {
     wildHomes: all('wild_homes'),
     wildActive: all('wild_active'),
     sounds: csv('sounds'),
-    plants: csv('plants'),
-    kit: csv('kit'),
-    prices: csv('prices'),
-    jobs: csv('jobs'),
-    achievements: csv('achievements'),
+    plants: all('plants'),
+    plantPlaces: all('plant_places'),
+    plantBiomes: all('plant_biomes'),
+    plantMaps: all('plant_maps'),
+    plantSpots: all('plant_spots'),
+    kit: all('kit'),
+    kitWear: all('kit_wear'),
+    prices: all('prices'),
+    jobs: all('jobs'),
+    achievements: all('achievements'),
     sea: all('sea'),
-    views: csv('views'),
-    articles: csv('articles'),
+    views: all('views'),
+    viewAnimals: all('view_animals'),
+    articles: all('articles'),
     settings: json('settings') as { minutesPerGameDay: number },
     world: json('world') as Topology,
     outlines: Object.fromEntries(
@@ -83,6 +89,8 @@ const placeOf = (id = '') => id.slice(0, 2)
 /** What the globe needs. It names every place, but says nothing about the maps of locked ones. */
 export function worldFile(seeds: Seeds): WorldFile {
   const open = released(seeds)
+  const wear = rowsBy(seeds.kitWear, 'kit')
+  const inView = rowsBy(seeds.viewAnimals, 'view')
   const maps = new Map<string | undefined, number>()
   for (const { place } of seeds.maps) maps.set(place, (maps.get(place) ?? 0) + 1)
   return {
@@ -118,7 +126,7 @@ export function worldFile(seeds: Seeds): WorldFile {
       .filter(({ id, map }) =>
         open.has(placeOf(seeds.sea.find((sea) => sea.id === id)?.town ?? map)),
       )
-      .map(viewOf),
+      .map((row) => viewOf(row, inView(row.id))),
     kit: seeds.kit.map((row) => ({
       id: row.id ?? '',
       shop: row.shop ?? '',
@@ -128,7 +136,7 @@ export function worldFile(seeds: Seeds): WorldFile {
       about: row.about ?? '',
       mm: [Number(row.from_mm), Number(row.to_mm)],
       strength: Number(row.strength),
-      wear: Object.fromEntries(words(row.wear).map((each) => each.split('='))),
+      wear: Object.fromEntries(wear(row.id).map(({ part, value }) => [part, value])),
     })),
     prices: Object.fromEntries(seeds.prices.map((row) => [row.id, Number(row.coins)])),
     jobs: seeds.jobs.map(({ id = '', text = '', rule = '', pay }) => ({
@@ -198,20 +206,25 @@ export function gameData(seeds: Seeds): GameData {
 const words = (text = '') => text.split(' ').filter(Boolean)
 
 /** The trees and bushes of one place */
-const plantsOf = (seeds: Seeds, place: string): PlantSeed[] =>
-  seeds.plants
-    .filter((row) => words(row.places).includes(place))
+function plantsOf(seeds: Seeds, place: string): PlantSeed[] {
+  const places = linksOf(seeds.plantPlaces, 'plant', 'place')
+  const biomes = linksOf(seeds.plantBiomes, 'plant', 'biome')
+  const spots = linksOf(seeds.plantSpots, 'plant', 'spot')
+  const maps = rowsBy(seeds.plantMaps, 'plant')
+  return seeds.plants
+    .filter((row) => places(row.id).includes(place))
     .map((row) => ({
       id: row.id ?? '',
       name: row.name ?? '',
       scientific: row.scientific ?? '',
       look: row.look ?? '',
       colours: words(row.colours),
-      biomes: words(row.biomes),
-      maps: words(row.maps),
-      where: words(row.where),
+      biomes: biomes(row.id),
+      maps: maps(row.id).map(({ map, grows }) => `${grows === 'no' ? '!' : ''}${map}`),
+      where: spots(row.id),
       many: Number(row.many),
     }))
+}
 
 /**
  * What to read about each habitat, each area, and each animal in an open place. Animals are looked up by
@@ -234,25 +247,31 @@ export function articlesFile(seeds: Seeds): Record<string, Article> {
   return articles
 }
 
-/** What a link table joins each animal of one place to */
-function linksOf(rows: Record<string, string>[], place: string, to: string) {
-  const own = new Map<string | undefined, string[]>()
+/** The rows of a link table that are about each thing, by the column that names it */
+function rowsBy(rows: Record<string, string>[], column: string) {
+  const own = new Map<string | undefined, Record<string, string>[]>()
   for (const row of rows) {
-    if (row.place !== place) continue
-    const found = own.get(row.animal) ?? []
-    own.set(row.animal, found)
-    found.push(row[to] ?? '')
+    const found = own.get(row[column]) ?? []
+    own.set(row[column], found)
+    found.push(row)
   }
-  return (animal?: string) => own.get(animal) ?? []
+  return (id?: string) => own.get(id) ?? []
+}
+
+/** What a link table joins each thing to */
+function linksOf(rows: Record<string, string>[], from: string, to: string) {
+  const own = rowsBy(rows, from)
+  return (id?: string) => own(id).map((row) => row[to] ?? '')
 }
 
 /** The wild animals of one place, with what the big list says about each. */
 function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
   const all = new Map(seeds.animals.map((animal) => [animal.id, animal]))
   const sounds = new Map(seeds.sounds.map((row) => [row.id, soundOf(row)]))
-  const lands = linksOf(seeds.wildLand, place, 'land')
-  const homes = linksOf(seeds.wildHomes, place, 'home')
-  const times = linksOf(seeds.wildActive, place, 'time')
+  const here = (rows: Record<string, string>[]) => rows.filter((row) => row.place === place)
+  const lands = linksOf(here(seeds.wildLand), 'animal', 'land')
+  const homes = linksOf(here(seeds.wildHomes), 'animal', 'home')
+  const times = linksOf(here(seeds.wildActive), 'animal', 'time')
   return seeds.wild
     .filter((row) => row.place === place)
     .map((row) => {
@@ -295,19 +314,19 @@ const soundOf = (row: Record<string, string>): SoundSeed => ({
   ...(row.far && { far: Number(row.far) }),
 })
 
-/** `red-deer@60:-24:W` is a red deer to the right of the middle and a little up, facing west. */
-const viewOf = (row: Record<string, string>): ViewSeed => ({
+const viewOf = (row: Record<string, string>, animals: Record<string, string>[]): ViewSeed => ({
   id: row.id ?? '',
   map: row.map ?? '',
   day: Number(row.day),
   hour: Number(row.hour),
   wide: Number(row.wide),
   tall: Number(row.tall),
-  animals: words(row.animals).map((each) => {
-    const [id = '', where = ''] = each.split('@')
-    const [x, y, facing] = where.split(':')
-    return { id, x: Number(x), y: Number(y), flip: facing === 'W' }
-  }),
+  animals: animals.map(({ animal = '', x, y, facing }) => ({
+    id: animal,
+    x: Number(x),
+    y: Number(y),
+    flip: facing === 'W',
+  })),
   about: row.about ?? '',
 })
 

@@ -18,7 +18,7 @@ test('gives back what’s in the files, in the same order', () => {
         Object.fromEntries(
           Object.entries(row).map(([name, value]) => [
             name,
-            /^(lon|lat|shy|cm)$/.test(name) && value ? Number(value) : value,
+            /^(lon|lat|shy|cm|hour)$/.test(name) && value ? Number(value) : value,
           ]),
         ),
       )
@@ -52,6 +52,14 @@ test.each([
     'a flight to nowhere',
     'routes',
     { id: 'x', from: 'KE-T1', to: 'KE-T99', kind: 'flight', checked: 'no' },
+  ],
+  ['a plant on a map that isn’t there', 'plant_maps', { plant: 'ash', map: 'GB-99', grows: 'yes' }],
+  ['two hats at once', 'kit_wear', { kit: 'safari', part: 'hat', value: 'cap' }],
+  ['a price below nothing', 'prices', { id: 'x', coins: '-1', about: 'Free money' }],
+  [
+    'a picture of an unknown animal',
+    'view_animals',
+    { view: 'KE-T1', animal: 'x', x: '1', y: '1' },
   ],
   ['an animal with no id', 'animals', { ...fox, ...rest, id: '' }],
   ['a rarity it doesn’t know', 'animals', { ...fox, ...rest, rarity: 'Quite rare' }],

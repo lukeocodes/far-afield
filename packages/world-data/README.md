@@ -20,9 +20,12 @@ Everything Far Afield knows about the world, as plain text you can read and corr
 | `base/wild.csv`         | Each animal in an open place: how it's seen, how shy it is, how long it is and how to draw it                                                                                               |
 | `base/wild-*.csv`       | The landscapes, kinds of spot and times of day each of those is found in                                                                                                                    |
 | `base/sounds.csv`       | What each animal sounds like, for the game to play. [How to add one](tools/sounds/README.md)                                                                                                |
-| `base/plants.csv`       | Trees, bushes, grasses, reeds, ferns and flowers: how to draw each, the landscapes and maps it grows on, whether it likes water or towns, and how common it is                              |
+| `base/plants.csv`       | Trees, bushes, grasses, reeds, ferns and flowers: how to draw each, and how common it is                                                                                                    |
+| `base/plant-*.csv`      | The countries, landscapes and maps each plant grows in, and whether it likes water or towns                                                                                                 |
 | `base/drawings.json`    | Animals drawn by hand. The rest are drawn from `wild.csv`                                                                                                                                   |
 | `base/kit.csv`          | Cameras, lenses, outdoor kit and boats                                                                                                                                                      |
+| `base/kit-wear.csv`     | What someone looks like in each thing they can wear, one part to a line                                                                                                                     |
+| `base/views.csv`        | A picture of each open town's countryside and each sea, with its animals in `view-animals.csv`                                                                                              |
 | `base/prices.csv`       | What travel costs                                                                                                                                                                           |
 | `base/jobs.csv`         | Jobs, which are three each day, and what they pay                                                                                                                                           |
 | `base/achievements.csv` | Achievements, and how to earn them                                                                                                                                                          |
@@ -62,7 +65,7 @@ Unzip [Ecoregions2017](https://storage.googleapis.com/teow2016/Ecoregions2017.zi
 2. Run `python areas.py .cache GB`. If the country's already open, add `--released`, so that old maps go into `maps-before.csv` and `map-ways-before.csv`, and old photos still look as they did.
 3. Keep an area's id if it's the same place, even if its name or its edges change. New ones get new ids.
 4. If there's a new landscape, give it a row in `biomes.csv`, a way to grow in `packages/world/src/biomes.ts` and colours in `packages/drawing/src/palette.ts`. Landscapes belong to no country, so the next one can use them too.
-5. Say what lives there in `wild.csv` and `wild-*.csv` and what grows there in `plants.csv`, and give each new area and landscape a line in `articles.csv`.
+5. Say what lives there in `wild.csv` and `wild-*.csv` and what grows there in `plants.csv` and `plant-*.csv`, and give each new area and landscape a line in `articles.csv`.
 
 The tests say if anything's missing, such as a kind of spot with no animals.
 
