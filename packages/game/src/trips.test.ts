@@ -1,9 +1,11 @@
 import { gameData, readSeeds } from '@far-afield/world-data/read'
 import { expect, test } from 'vitest'
+import { guideTo } from './data.ts'
 import { newSave } from './save.ts'
 import { drawnFrom, newTrips, travelled } from './trips.ts'
 
-const { world } = gameData(readSeeds())
+const guide = guideTo(gameData(readSeeds()))
+const { world } = guide
 const [LONDON, EDINBURGH, NAIROBI, MOMBASA] = ['GB-ENG-T1', 'GB-SCT-T1', 'KE-T1', 'KE-T2'] as const
 
 test('a line is kept once, however often anyone goes back and forth', () => {
@@ -61,5 +63,5 @@ test('going everywhere takes little room', () => {
     travelled(trips, id, 'boat')
   }
   expect(JSON.stringify(trips).length).toBeLessThan(700)
-  expect(newSave({}, LONDON, 0).trips).toEqual(newTrips(LONDON))
+  expect(newSave({}, LONDON, 0, guide.startKit).trips).toEqual(newTrips(LONDON))
 })

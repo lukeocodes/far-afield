@@ -28,7 +28,7 @@ const START = Date.UTC(2026, 5, 1)
 
 /** Play a line of quests to the end, doing each step as it asks and spending nothing. */
 function playOut(player: string, town: string, many: number, choose: (from: Quest[]) => number) {
-  const save: Save = newSave({}, town, START)
+  const save: Save = newSave({}, town, START, guide.startKit)
   const asking: Asking = { guide, save, player, kindsOn }
   save.quest.now = opening(asking)
   const been: string[] = []
@@ -136,7 +136,7 @@ it('takes anyone who says yes to it round every open country, and home again', (
 })
 
 it('offers different leads after some are turned down', () => {
-  const save = newSave({}, 'KE-T1', START)
+  const save = newSave({}, 'KE-T1', START, guide.startKit)
   const asking = { guide, save, player: 'x', kindsOn }
   const first = leadsFor(asking).map(({ title }) => title)
   save.quest.tries++
@@ -152,7 +152,7 @@ it('says how to get anywhere', () => {
 })
 
 it('knows when a quest was for an animal that has moved away', () => {
-  const save = newSave({}, 'GB-ENG-T1', START)
+  const save = newSave({}, 'GB-ENG-T1', START, guide.startKit)
   const asking: Asking = { guide, save, player: 'one', kindsOn }
   const quest = opening(asking)
   expect(canFinish(asking, quest)).toBe(true)

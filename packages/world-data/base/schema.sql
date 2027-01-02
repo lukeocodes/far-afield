@@ -628,6 +628,48 @@ CREATE TABLE kit_wear (
   PRIMARY KEY (kit, part)
 ) STRICT;
 
+-- What everybody has when they begin. They carry the camera
+CREATE TABLE start_kit (
+  kit TEXT PRIMARY KEY REFERENCES kit
+) STRICT;
+
+-- The shelves in the outdoor shop, from the top. Anything without one goes on a shelf at the bottom
+CREATE TABLE shelves (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE shelf_kit (
+  kit TEXT PRIMARY KEY REFERENCES kit,
+  shelf TEXT NOT NULL REFERENCES shelves
+) STRICT;
+
+-- The lines a camera shows over the photo before it's taken, in the order they're drawn
+CREATE TABLE viewfinder_marks (
+  camera TEXT NOT NULL REFERENCES kit,
+  n INTEGER NOT NULL CHECK (n > 0),
+  kind TEXT NOT NULL CHECK (kind IN (
+    'frame', 'corners', 'thirds', 'box', 'cross', 'ring', 'split'
+  )),
+  -- How far a box is from the middle, from -1 to 1. The rest are in the middle, or round the edge
+  x REAL CHECK (x BETWEEN -1 AND 1 AND (x IS NULL) = (kind <> 'box')),
+  y REAL CHECK (y BETWEEN -1 AND 1 AND (y IS NULL) = (kind <> 'box')),
+  -- From its middle to its edge, or how long each side of a corner is
+  size REAL CHECK (size > 0 AND (size IS NULL) = (kind IN ('frame', 'thirds'))),
+  colour TEXT NOT NULL CHECK (colour GLOB '#*' AND length(colour) = 7),
+  alpha REAL NOT NULL CHECK (alpha BETWEEN 0 AND 1),
+  width REAL NOT NULL CHECK (width > 0),
+  PRIMARY KEY (camera, n)
+) STRICT;
+
+-- The pictures of one deer in the camera shop, to show what a zoom does
+CREATE TABLE zoom_pictures (
+  kit TEXT PRIMARY KEY REFERENCES kit,
+  -- Its shortest zoom, or its longest
+  zoom TEXT NOT NULL CHECK (zoom IN ('from', 'to')),
+  words TEXT NOT NULL
+) STRICT;
+
 -- What owning a thing does. The game decides how much it helps
 CREATE TABLE kit_effects (
   kit TEXT NOT NULL REFERENCES kit,

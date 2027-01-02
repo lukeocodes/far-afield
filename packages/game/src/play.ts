@@ -28,6 +28,7 @@ import { Refusal } from './refusal.ts'
 import {
   againOf,
   award,
+  cameraIn,
   dayOf,
   giveGift,
   migrate,
@@ -420,7 +421,7 @@ export function createPlay(data: GameData) {
         save.slots = save.slots.map((id) => (id === item.id ? '' : id))
         save.looks = looksFrom(save.looks, clothesOf(save))
       }
-      if (save.camera === item.id) save.camera = 'first-camera'
+      if (save.camera === item.id) save.camera = cameraIn(guide.startKit)
       if (save.lens === item.id) save.lens = ''
       return {}
     },
@@ -599,7 +600,7 @@ export function createPlay(data: GameData) {
     begin(body: Record<string, unknown>, player: string, now: number): Save {
       const town = String(body.town)
       if (!guide.towns.has(town)) throw new Refusal(400, 'bad_request')
-      const save = newSave({}, town, now)
+      const save = newSave({}, town, now, guide.startKit)
       const asked = (body.looks && typeof body.looks === 'object' ? body.looks : {}) as Looks
       // They keep the outfit they chose, or else the first
       const starters = startersIn(world.kit)

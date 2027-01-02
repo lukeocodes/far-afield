@@ -2,21 +2,16 @@ import type { KitSeed } from '@far-afield/world-data/types'
 import { forSale, openStore, type Shop } from './pieces.ts'
 import { shelf, till } from './shelves.ts'
 
-const SHELVES: [string, string[]][] = [
-  ['Get closer', ['quiet-boots', 'camouflage', 'hide']],
-  ['Stay dry', ['rain-jacket', 'rainy-day', 'waders']],
-  ['Look and get about', ['binoculars', 'red-torch', 'bicycle']],
-  ['Go fishing', ['first-rod', 'strong-rod', 'lures']],
-]
-
 export function openOutdoor(shop: Shop, chosen?: string) {
-  const { kit } = shop.context.me
+  const { guide, me } = shop.context
+  const { kit } = me
+  const named = guide.world.shelves
   const items = forSale(shop, 'outdoor')
   const item = items.find(({ id }) => id === chosen) ?? items.find(({ id }) => !kit.includes(id))
   const shown = item ?? items[0]
-  const known = new Set(SHELVES.flatMap(([, ids]) => ids))
+  const known = new Set(named.flatMap((each) => each.kit))
   const shelves: [string, KitSeed[]][] = [
-    ...SHELVES.map(([name, ids]): [string, KitSeed[]] => [
+    ...named.map(({ name, kit: ids }): [string, KitSeed[]] => [
       name,
       items.filter(({ id }) => ids.includes(id)),
     ]),

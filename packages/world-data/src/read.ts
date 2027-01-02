@@ -27,6 +27,7 @@ import type {
   TownLook,
   TownSeed,
   Tradition,
+  ViewfinderMark,
   ViewSeed,
   Wall,
   WearEffect,
@@ -126,6 +127,11 @@ export function readSeeds(folder = BASE) {
     kit: all('kit'),
     kitWear: all('kit_wear'),
     kitEffects: all('kit_effects'),
+    startKit: all('start_kit'),
+    shelves: all('shelves'),
+    shelfKit: all('shelf_kit'),
+    viewfinderMarks: all('viewfinder_marks'),
+    zoomPictures: all('zoom_pictures'),
     wearEffects: all('wear_effects'),
     prices: all('prices'),
     jobs: all('jobs'),
@@ -224,6 +230,17 @@ export function worldFile(seeds: Seeds): WorldFile {
       mm: [Number(row.from_mm), Number(row.to_mm)],
       strength: Number(row.strength),
       wear: Object.fromEntries(wear(row.id).map(({ part, value }) => [part, value])),
+    })),
+    startKit: seeds.startKit.map(({ kit = '' }) => kit),
+    shelves: seeds.shelves.map(({ id, name = '' }) => ({
+      name,
+      kit: seeds.shelfKit.flatMap(({ kit = '', shelf }) => (shelf === id ? [kit] : [])),
+    })),
+    viewfinders: viewfindersOf(seeds),
+    zoomPictures: seeds.zoomPictures.map(({ kit = '', zoom, words = '' }) => ({
+      kit,
+      zoom: zoom as 'from' | 'to',
+      words,
     })),
     kitEffects: seeds.kitEffects.map(({ kit = '', effect }) => ({
       kit,
@@ -672,6 +689,24 @@ function wordsOf(seeds: Seeds, open: Set<string | undefined>): Words {
     proper: seeds.properWords.map(({ word = '' }) => word),
     the: seeds.theNames.map(({ name = '' }) => name),
   }
+}
+
+/** What each camera shows over the photo */
+function viewfindersOf(seeds: Seeds): Record<string, ViewfinderMark[]> {
+  const marks = rowsBy(seeds.viewfinderMarks, 'camera')
+  return Object.fromEntries(
+    [...new Set(seeds.viewfinderMarks.map(({ camera = '' }) => camera))].map((camera) => [
+      camera,
+      marks(camera).map(({ kind, x, y, size, colour = '', alpha, width }) => ({
+        kind: kind as ViewfinderMark['kind'],
+        at: [Number(x), Number(y)],
+        size: Number(size),
+        colour,
+        alpha: Number(alpha),
+        width: Number(width),
+      })),
+    ]),
+  )
 }
 
 /** How the towns with these plans look */

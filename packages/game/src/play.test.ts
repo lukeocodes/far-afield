@@ -258,7 +258,7 @@ describe('jobs and achievements', () => {
       'stamps',
       'clothes',
     ]
-    const save = newSave({}, 'GB-ENG-T1', 0)
+    const save = newSave({}, 'GB-ENG-T1', 0, guide.startKit)
     for (const { id, rule } of [...guide.world.jobs, ...guide.world.achievements]) {
       const parsed = ruleFrom(rule)
       expect(known, id).toContain(parsed.what)
@@ -360,7 +360,7 @@ describe('taking the same animals again', () => {
   const facts = { seen: [], when: 'day' as const, home: '', season: '', place: '' }
   /** Take some photos, each of some animals worth 100, and sell them all. */
   function earn(...photos: string[]) {
-    const save = newSave({}, 'GB-ENG-T1', 0)
+    const save = newSave({}, 'GB-ENG-T1', 0, guide.startKit)
     photos.forEach((who, i) => {
       const seen = [...new Set(who.split('+').map((each) => each.replace(/\d/, '')))].map((id) => ({
         id,
@@ -387,7 +387,7 @@ describe('taking the same animals again', () => {
   })
 
   it('pays more for what the picture desk wants, on top of the same ordinary value', () => {
-    const save = newSave({}, 'GB-ENG-T1', 0)
+    const save = newSave({}, 'GB-ENG-T1', 0, guide.startKit)
     save.unsold = [
       { n: 1, seen: [['fox', 100, 1]], bonus: 0 },
       { n: 2, seen: [['owl', 100, 0]], bonus: 0 },
@@ -445,7 +445,7 @@ describe('what the picture desk wants', () => {
 
 it('sends nobody after an animal that’s moved away, and lets them keep their tickets', () => {
   const play = createPlay(data)
-  const save = newSave({}, 'GB-ENG-T1', 0)
+  const save = newSave({}, 'GB-ENG-T1', 0, guide.startKit)
   play.ready(save, 'one', 1000)
   const quest = save.quest.now as NonNullable<typeof save.quest.now>
   play.ready(save, 'one', 2000)
