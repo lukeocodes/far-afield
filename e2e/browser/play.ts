@@ -754,6 +754,9 @@ try {
     let quiet = false
     let loud: [spot: number, away: number] | undefined
     const { where, spots } = mapOf('GB-ENG-07')
+    // Fish move somewhere else every few minutes, so don't start if they're about to
+    const left = nature.movesOn(Date.now()) - Date.now()
+    if (left < 120_000) await page.waitForTimeout(left + 1000)
     const live = await nature.rising(YOU, where, Date.now())
     const rivers = spots.filter(({ i, kind }) => kind === 'river' && live.has(i))
     for (const [each, away] of [110, 80, 140, 60, 165].flatMap((far) =>
