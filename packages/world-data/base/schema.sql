@@ -115,7 +115,7 @@ CREATE TABLE proper_words (
   word TEXT PRIMARY KEY
 ) STRICT;
 
--- Names of maps and seas that have `the` before them in a sentence, if it isn't in the name
+-- Names of countries, maps and seas that have `the` before them in a sentence, if it isn't in the name
 CREATE TABLE the_names (
   name TEXT PRIMARY KEY CHECK (name NOT LIKE 'the %')
 ) STRICT;
@@ -744,6 +744,29 @@ CREATE TABLE wear_effects (
   )),
   PRIMARY KEY (part, value, effect),
   FOREIGN KEY (part, value) REFERENCES look_options
+) STRICT;
+
+-- What quests say. The game fills in words in brackets, such as {animal}, and `quests.ts` has the
+-- ones there are for each. {Country} is {country} at the start of a sentence
+CREATE TABLE quest_stories (
+  id TEXT PRIMARY KEY,
+  story TEXT NOT NULL
+) STRICT;
+
+-- Each quest gets one of these, by chance
+CREATE TABLE quest_titles (
+  story TEXT NOT NULL REFERENCES quest_stories,
+  n INTEGER NOT NULL CHECK (n > 0),
+  title TEXT NOT NULL,
+  PRIMARY KEY (story, n)
+) STRICT;
+
+-- What to do, in order. How many there are, and what finishes each, is in `quests.ts`
+CREATE TABLE quest_steps (
+  story TEXT NOT NULL REFERENCES quest_stories,
+  n INTEGER NOT NULL CHECK (n > 0),
+  words TEXT NOT NULL,
+  PRIMARY KEY (story, n)
 ) STRICT;
 
 CREATE TABLE prices (

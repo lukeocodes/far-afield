@@ -1,0 +1,27 @@
+story,n,title
+opening,1,Your first picture
+dark,1,The night shift
+dark,2,After the last bus
+dark,3,Lights out
+dawn,1,First light
+dawn,2,The golden hour
+dawn,3,Long shadows
+rumour,1,Nobody believes them
+rumour,2,A blurry photograph
+rumour,3,What was that?
+family,1,Meet the {relatives}
+portrait,1,Portrait of {animal}
+ground,1,Off the page
+ground,2,A blank on the map
+ground,3,New ground
+trail,1,The road to {other place}
+wings,1,A song with no singer
+wings,2,"Heard, not seen"
+wings,3,Up there somewhere
+line,1,Under the surface
+line,2,Something in the water
+line,3,A patient morning
+sea,1,Out past {town} harbour
+abroad,1,A long way from home
+abroad,2,One ticket
+abroad-relative,1,"Another {kind}, another country"

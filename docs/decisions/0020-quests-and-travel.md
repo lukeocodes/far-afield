@@ -33,7 +33,7 @@ No other option was written down for either.
 
 Chosen options: "Written for each player" and "Real flights, trains and boats".
 
-- [`packages/game/src/quests.ts`](../../packages/game/src/quests.ts) makes them. They're never a delivery and never ten of anything. When one ends, people choose from three more.
+- [`packages/game/src/quests.ts`](../../packages/game/src/quests.ts) makes them, with words from [`quest-stories.csv`](../../packages/world-data/base/quest-stories.csv). They're never a delivery and never ten of anything. When one ends, people choose from three more.
 - **Any fare a quest needs is paid, and the animal it's about will be there.**
 - **Each mythical official animal gets a quest of its own** (Luke, 2027-01-01), because ordinary quests leave out anything that rare ([0036](0036-official-animals-and-both-sexes.md)). It isn't built yet.
 - Walking goes from one map to the next where they really meet. Flights and trains are in [`routes.csv`](../../packages/world-data/base/routes.csv), with a source where we have one, and each trip costs what [`prices.csv`](../../packages/world-data/base/prices.csv) says.

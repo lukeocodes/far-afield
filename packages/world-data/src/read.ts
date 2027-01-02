@@ -20,6 +20,7 @@ import type {
   PlaceFile,
   Plan,
   PlantSeed,
+  QuestWords,
   Rarity,
   RouteSeed,
   SeaSeed,
@@ -139,6 +140,9 @@ export function readSeeds(folder = BASE) {
     viewfinderMarks: all('viewfinder_marks'),
     zoomPictures: all('zoom_pictures'),
     wearEffects: all('wear_effects'),
+    questStories: all('quest_stories'),
+    questTitles: all('quest_titles'),
+    questSteps: all('quest_steps'),
     prices: all('prices'),
     jobs: all('jobs'),
     jobNeeds: all('job_needs'),
@@ -258,6 +262,7 @@ export function worldFile(seeds: Seeds): WorldFile {
       value,
       effect: effect as WearEffect,
     })),
+    quests: questsOf(seeds),
     prices: Object.fromEntries(seeds.prices.map((row) => [row.id, Number(row.coins)])),
     jobs: seeds.jobs.map((row) => ({
       id: row.id ?? '',
@@ -696,6 +701,18 @@ function wordsOf(seeds: Seeds, open: Set<string | undefined>): Words {
     proper: seeds.properWords.map(({ word = '' }) => word),
     the: seeds.theNames.map(({ name = '' }) => name),
   }
+}
+
+/** What quests say */
+function questsOf(seeds: Seeds): Record<string, QuestWords> {
+  const titles = linksOf(seeds.questTitles, 'title', 'story')
+  const steps = linksOf(seeds.questSteps, 'words', 'story')
+  return Object.fromEntries(
+    seeds.questStories.map(({ id = '', story = '' }) => [
+      id,
+      { titles: titles(id), story, steps: steps(id) },
+    ]),
+  )
 }
 
 /** Every way that someone can look */

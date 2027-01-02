@@ -54,11 +54,12 @@ it('knows which places are called the something', () => {
   expect(say.place('White Cliffs of Dover')).toBe('the White Cliffs of Dover')
   expect(say.place('The Weald')).toBe('the Weald')
   expect(say.place('Cornwall')).toBe('Cornwall')
+  expect(say.place('United Kingdom')).toBe('the United Kingdom')
 })
 
 it('only lists names that a place has', () => {
-  const { maps, before, sea, theNames } = readSeeds()
-  const names = new Set([...maps, ...before, ...sea].map(({ name }) => name))
+  const { places, maps, before, sea, theNames } = readSeeds()
+  const names = new Set([...places, ...maps, ...before, ...sea].map(({ name }) => name))
   for (const { name } of theNames) expect(names, name).toContain(name)
 })
 
