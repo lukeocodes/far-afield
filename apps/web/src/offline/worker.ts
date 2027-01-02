@@ -16,7 +16,11 @@ export type Kept = {
 }
 
 /** TypeScript can't describe a page and a worker in the same project, so this is as much as it needs */
-type Waiting = Event & { waitUntil: (until: Promise<unknown>) => void }
+type Route = { condition: { urlPattern: string }; source: 'network' }
+type Waiting = Event & {
+  waitUntil: (until: Promise<unknown>) => void
+  addRoutes?: (route: Route) => Promise<void>
+}
 type Asking = Event & { request: Request; respondWith: (answer: Promise<Response>) => void }
 export type Worker = {
   addEventListener(name: 'install' | 'activate', run: (event: Waiting) => void): void
@@ -97,6 +101,11 @@ export function startWorker(
   }
 
   sw.addEventListener('install', (event) => {
+    // Chrome can hold a new version back after a lot of requests go past the one before it, which
+    // happens as zones are saved. So where a browser can, it sends those straight to the server
+    void event
+      .addRoutes?.({ condition: { urlPattern: '/api/*' }, source: 'network' })
+      .catch(() => {})
     event.waitUntil(fill().then(() => sw.skipWaiting()))
   })
   sw.addEventListener('activate', (event) => {
