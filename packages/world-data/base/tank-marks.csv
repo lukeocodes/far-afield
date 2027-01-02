@@ -1,0 +1,4 @@
+tank,n,d,fill
+black-plastic,1,M-68 -22h32q6 0 6 6v28q0 6 -6 6h-32q-6 0 -6 -6v-28q0 -6 6 -6z,#2c3238
+black-plastic,2,M-74 -26h44q4 0 4 4v1q0 4 -4 4h-44q-4 0 -4 -4v-1q0 -4 4 -4z,#3c444b
+black-plastic,3,M-74 -6h44v4h-44z,#4a535b
