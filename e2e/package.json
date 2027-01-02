@@ -13,6 +13,7 @@
     "@far-afield/api": "workspace:*",
     "@far-afield/api-spec": "workspace:*",
     "@far-afield/dev": "workspace:*",
+    "@far-afield/drawing": "workspace:*",
     "@far-afield/game": "workspace:*",
     "@far-afield/life": "workspace:*",
     "@far-afield/web": "workspace:*",

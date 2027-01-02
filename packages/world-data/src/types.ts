@@ -230,7 +230,7 @@ export type MapSeed = {
 }
 
 /** An animal in one place: what it is, and how to find it there */
-export type AnimalSeed = {
+export type AnimalFacts = {
   id: string
   place: string
   name: string
@@ -265,6 +265,14 @@ export type AnimalSeed = {
   far?: number
   /** How it calls from far off, if people know a place by it or it only calls at some times */
   habit?: Habit
+}
+/** Left, top, right and bottom */
+type Box = [number, number, number, number]
+/** An animal, with how much room its drawing takes up */
+export type AnimalSeed = AnimalFacts & {
+  box: Box
+  /** How the rest of a group look, if it isn't the same */
+  partner?: { look: string; box: Box }
 }
 export type Habit = {
   /** How often it's picked, next to the others */
@@ -611,23 +619,25 @@ export type WorldFile = {
   minutesPerGameDay: number
 }
 
-export type OpenPlace = {
+export type OpenPlace<Animal = AnimalSeed> = {
   open: true
   outline: Topology
   nations: { id: string; name: string }[]
   maps: MapSeed[]
   /** Maps as they were before they were redrawn, for the photos that were taken on them */
   before?: MapSeed[]
-  animals: AnimalSeed[]
+  animals: Animal[]
   plants: PlantSeed[]
 }
-export type PlaceFile = OpenPlace | { open: false; outline: Topology }
+export type PlaceFile<Animal = AnimalSeed> = OpenPlace<Animal> | { open: false; outline: Topology }
 
 /** The seeds that both the page and the server play by. */
-export type GameData = {
+export type GameData<Animal = AnimalSeed> = {
   world: Omit<WorldFile, 'outline'>
   places: Record<
     string,
-    { maps: MapSeed[]; before?: MapSeed[]; animals: AnimalSeed[]; plants: PlantSeed[] }
+    { maps: MapSeed[]; before?: MapSeed[]; animals: Animal[]; plants: PlantSeed[] }
   >
 }
+/** The same, before the animals are drawn */
+export type GameFacts = GameData<AnimalFacts>

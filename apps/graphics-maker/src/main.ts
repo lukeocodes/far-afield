@@ -1,7 +1,7 @@
 import '@fontsource-variable/national-park/index.css'
 import '@far-afield/ui/styles.css'
 import './maker.css'
-import type { Drawings } from '@far-afield/drawing/beasts'
+import type { HandDrawn } from '@far-afield/drawing/beasts'
 import type { Part } from '@far-afield/drawing/shapes'
 import { button, el } from '@far-afield/ui/dom'
 import type { People } from '@far-afield/world-data/types'
@@ -22,7 +22,7 @@ async function start() {
     return response.json()
   }
   const [drawings, people, alive] = await Promise.all([
-    get<Drawings>('drawings'),
+    get<HandDrawn>('drawings'),
     get<People>('people'),
     get<Alive[]>('alive'),
   ])

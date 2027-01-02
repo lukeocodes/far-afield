@@ -1,6 +1,7 @@
-import { drawLiving } from '@far-afield/drawing/living'
+import { gameData } from '@far-afield/drawing/files'
+import { plantPicture } from '@far-afield/drawing/living'
 import { SHAPES } from '@far-afield/drawing/shapes'
-import { gameData, readSeeds } from '@far-afield/world-data/read'
+import { readSeeds } from '@far-afield/world-data/read'
 import { describe, expect, it } from 'vitest'
 import { guideTo, landAt, whereIs } from './data'
 
@@ -39,7 +40,7 @@ describe('every plant', () => {
   it('draws the same thing for the same words, and stands on the ground', () => {
     for (const { id, look, colours } of plants)
       for (const season of [undefined, 'spring', 'winter', 'dry'] as const) {
-        const draw = () => drawLiving(look, colours, { ...(season ? { season } : {}), seed: 3 })
+        const draw = () => plantPicture(look, colours, { ...(season ? { season } : {}), seed: 3 })
         const { marks, box, palette } = draw()
         expect(draw(), id).toEqual({ marks, box, palette })
         expect(box.every(Number.isFinite), id).toBe(true)
@@ -82,7 +83,7 @@ it('has something to hide in everywhere, whatever the time of year', () => {
       for (const kind of ['grass', 'flower'] as const) {
         const plant = low?.(kind, 'clump', 9, 9, season)
         expect(plant, `${id} ${kind} ${season}`).toBeDefined()
-        const { marks } = drawLiving(plant?.look ?? '', plant?.colours ?? [], { season })
+        const { marks } = plantPicture(plant?.look ?? '', plant?.colours ?? [], { season })
         expect(marks.length, `${id} ${plant?.id} ${season}`).toBeGreaterThan(0)
       }
   }

@@ -1,5 +1,6 @@
+import { gameData } from '@far-afield/drawing/files'
 import { guideTo, habitatOf } from '@far-afield/game/data'
-import { articlesFile, gameData, readSeeds } from '@far-afield/world-data/read'
+import { articlesFile, readSeeds } from '@far-afield/world-data/read'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createLibrary, type Kept, readArticle, tidy } from './library'
 

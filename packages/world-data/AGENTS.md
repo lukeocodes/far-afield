@@ -10,7 +10,7 @@ Ask whether a place, an animal or a thing could have a different one. If it coul
 | ------------------------------------------------------------------ | ---------------------------------------------- |
 | London's streets, and where Big Ben stands                         | Drawing a street from a list of corners        |
 | Big Ben's shape: every outline, colour and clock hand              | Drawing any list of outlines and colours       |
-| The outline of a fox, its coat and its colours                     | Filling an outline with a coat                 |
+| The outline of a fox, its coat and its colours                     | Filling an outline with a colour               |
 | Which trees grow on a moor, and how thickly                        | Scattering trees by how thickly they grow      |
 | A moor's colours, and how often it rains there                     | Drawing rain                                   |
 | A map's outline, size, neighbours and coast                        | Working out where the sun is                   |
@@ -24,7 +24,7 @@ Ask whether a place, an animal or a thing could have a different one. If it coul
 
 Code never names one place, animal or thing. `if (town === 'london')` means something is missing from the data: add a column for it. The same goes for kit, so waders have a row that says they keep water out, and code reads the row.
 
-The build stops if the page has the name of an animal, a plant, a landscape or anywhere on the map in quotes, or a map's id. Read it from the guide instead.
+The build stops if the page has the name of an animal, a plant, a landscape or anywhere on the map in quotes, or the id of an animal or a map. Read it from the guide instead.
 
 A table in code with a row for each country, town, landscape, animal, plant or piece of kit is data in the wrong place.
 
@@ -46,6 +46,8 @@ Everything has a table in `base/schema.sql`, and the build fails if a row breaks
 
 ## Still to move
 
-Plenty is still in code: most shapes and colours, such as those of animals, plants and people. Correct those where they are, and put anything new in the data if the game can already read it from there. The PR that moves one of these takes it out of this section.
+The shapes of plants and people are still in code. Correct those where they are, and put anything new in the data if the game can already read it from there. The PR that moves one of these takes it out of this section.
+
+An animal's shapes are made when the game is built, from its line in `wild.csv` and the bases in [`packages/drawing`](../drawing/src). Change those, and never the finished shapes.
 
 `settings.json`, `drawings.json`, `world.json` and the outlines have no tables yet, so edit those files.

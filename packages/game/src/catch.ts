@@ -1,9 +1,8 @@
-import { boxFor } from '@far-afield/drawing/beasts'
 import type { AnimalSeed } from '@far-afield/world-data/types'
 import { type Frame, fishPoints, fullShare, type Seen } from './score.ts'
 
 type Box = readonly [left: number, top: number, right: number, bottom: number]
-type Fish = Pick<AnimalSeed, 'look' | 'colours'>
+type Fish = Pick<AnimalSeed, 'box'>
 
 /** From this long, a fish hangs beside whoever caught it instead of lying in their hands. */
 const HUNG = 150
@@ -23,7 +22,7 @@ export type Pose = {
 
 /** Where everything is when someone at a point holds up a fish. The page draws it, and the server judges it. */
 export function poseOf(fish: Fish, cm: number, x: number, y: number): Pose {
-  const [left, top, right, bottom] = boxFor(fish.look, fish.colours)
+  const [left, top, right, bottom] = fish.box
   const [long, high] = [right - left, bottom - top]
   const scale = Math.max(9, cm * UNITS) / Math.max(long, high)
   const hung = cm >= HUNG

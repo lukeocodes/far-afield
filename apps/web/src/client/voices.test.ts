@@ -2,8 +2,9 @@ import { longOf } from '@far-afield/callnote/perform'
 import { problems } from '@far-afield/callnote/problems'
 import { THROAT_RATE, voice } from '@far-afield/callnote/throat'
 import { middleOf, ready } from '@far-afield/callnote/voice'
+import { gameData } from '@far-afield/drawing/files'
 import { isSong } from '@far-afield/game/spots'
-import { callsOf, gameData, readSeeds } from '@far-afield/world-data/read'
+import { callsOf, readSeeds } from '@far-afield/world-data/read'
 import { expect, test } from 'vitest'
 
 const seeds = readSeeds()

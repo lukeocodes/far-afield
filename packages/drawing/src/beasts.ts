@@ -20,10 +20,12 @@ import * as giants from './giants.ts'
 import { antelope, cow, goat, pig, sheep, wildebeest } from './hoofed.ts'
 import { INSECTS } from './insects.ts'
 import { falcon, groundHornbill, guineafowl, sandgrouse, vulture } from './landbirds.ts'
+import { type Growing, isPlant, plantPicture } from './living.ts'
 import { type Look, readLook } from './look.ts'
 import { aardvark, bat, hippo, horns, monkey, rabbit, rhino, seal } from './mammals.ts'
 import { hornsOn, patterned } from './patterns.ts'
-import { fill, line, type Mark, type Palette, shade } from './pen.ts'
+import { fill, line, type Mark, shade } from './pen.ts'
+import type { Picture } from './picture.ts'
 import { REPTILES } from './reptiles.ts'
 import * as seabirds from './seabirds.ts'
 import {
@@ -48,7 +50,7 @@ import * as treebirds from './treebirds.ts'
 import * as waterbirds from './waterbirds.ts'
 
 /** Hand-drawn animals, which load as a file. Long paths used more than once are in `parts`. */
-export type Drawings = { parts: Record<string, string>; drawings: Record<string, Mark[]> }
+export type HandDrawn = { parts: Record<string, string>; drawings: Record<string, Mark[]> }
 
 /** The box round each hand-drawn animal */
 const DRAWN: Record<string, Box> = {
@@ -259,8 +261,6 @@ const SHAPES: Record<string, (look: Look, colours: string[]) => Mark[]> = {
   dragon: (_, colours) => dragon(colours),
 }
 
-export type Picture = { marks: Mark[]; box: Box; palette: Palette }
-
 /** The word for a drawing that a seed's look asks for: `hind spots` is the spotted one. */
 const drawnAs = ({ shape, has }: Look) =>
   has('spots') && (shape === 'hind' || shape === 'deer') ? 'spotted' : shape
@@ -298,7 +298,7 @@ const INK = '#241f2b'
 const CHANGED = ['horns', 'width', 'height']
 
 /** Everything needed to draw one animal. */
-export function drawAnimal(text: string, colours: string[], all: Drawings): Picture {
+export function drawAnimal(text: string, colours: string[], all: HandDrawn): Picture {
   const look = readLook(text)
   const { marks, palette } = marksOf(look, colours, all)
   const [wide, high] = [look.size('width', 1), look.size('height', 1)]
@@ -312,7 +312,7 @@ export function drawAnimal(text: string, colours: string[], all: Drawings): Pict
 function marksOf(
   look: Look,
   colours: string[],
-  { parts, drawings }: Drawings,
+  { parts, drawings }: HandDrawn,
 ): Omit<Picture, 'box'> {
   const whole = (marks: Mark[]): Mark[] =>
     marks.map((mark) => ({
@@ -379,11 +379,14 @@ function special({ shape, has }: Look, marks: Mark[]): Mark[] {
   return marks
 }
 
-/** How big an animal is on the map. Small ones are drawn bigger than life, so they can be seen. */
-export const reachOf = (cm: number) => Math.max(9, 84 * (cm / 175) ** 0.6)
-
-/** How many times bigger than its drawing an animal is on the map. */
-export function scaleOf(look: string, colours: string[], cm: number): number {
-  const [left, top, right, bottom] = boxFor(look, colours)
-  return reachOf(cm) / Math.max(right - left, bottom - top)
+/** Draw anything alive from its line of text, as it's written in the seeds. */
+export function drawLiving(
+  look: string,
+  colours: string[],
+  {
+    drawings = { parts: {}, drawings: {} },
+    ...when
+  }: Growing & { drawings?: HandDrawn | undefined } = {},
+): Picture {
+  return isPlant(look) ? plantPicture(look, colours, when) : drawAnimal(look, colours, drawings)
 }

@@ -1,6 +1,7 @@
+import { gameData } from '@far-afield/drawing/files'
 import { startersIn } from '@far-afield/game/clothes'
 import { guideTo, landAt, type Where, whereIs } from '@far-afield/game/data'
-import { gameData, readSeeds } from '@far-afield/world-data/read'
+import { readSeeds } from '@far-afield/world-data/read'
 import { describe, expect, it } from 'vitest'
 import { clearing } from './backdrop.ts'
 import { surprise } from './maker.ts'

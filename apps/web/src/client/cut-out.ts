@@ -1,5 +1,5 @@
-import type { Drawings } from '@far-afield/drawing/beasts'
 import { paint } from '@far-afield/drawing/pen'
+import type { Drawings } from '@far-afield/drawing/picture'
 import type { AnimalSeed } from '@far-afield/world-data/types'
 import { pictureOf } from './scene.ts'
 

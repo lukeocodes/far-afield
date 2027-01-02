@@ -1,4 +1,4 @@
-import { boxFor, reachOf, scaleOf } from '@far-afield/drawing/beasts'
+import { reachOf, scaleOf } from '@far-afield/drawing/picture'
 import { lightAt, type Moment } from '@far-afield/world/clock'
 import { type Land, TILE } from '@far-afield/world/land'
 import { roll } from '@far-afield/world/random'
@@ -117,8 +117,7 @@ export const isBusy = (n: number, kind: SpotKind) =>
   kind === 'pen' || n % 100 < (isSong(kind) || kind === 'pet' ? SINGING : BUSY)
 
 /** One animal of a group: where its feet are, and how it stands */
-export type Member = {
-  look: string
+export type Member = Pick<AnimalSeed, 'look' | 'box'> & {
   x: number
   y: number
   /** How far off the ground it is, such as in a tree */
@@ -135,7 +134,8 @@ export function membersOf(
   land: Pick<Land, 'size' | 'solid' | 'things' | 'pens'>,
 ): Member[] {
   const many = animal.herd > 1 ? 1 + roll(seed, 1, 0, animal.herd) : 1
-  const scale = scaleOf(animal.look, animal.colours, animal.cm)
+  const scale = scaleOf(animal.box, animal.cm)
+  const lead = { look: animal.look, box: animal.box }
   const reach = reachOf(animal.cm)
   const members: Member[] = []
   const inTree = spot.kind === 'song'
@@ -181,7 +181,7 @@ export function membersOf(
     if (i > 0 && spot.kind === 'town' && land.things.some((each) => hides(each, x, y - 12, y)))
       continue
     members.push({
-      look: members.length ? partnerOf(animal.look) : animal.look,
+      ...(members.length ? partnerOf(animal) : lead),
       x,
       y,
       up: inTree ? perch[0] + roll(seed, i, 4, Math.max(1, perch[1] - perch[0])) : 0,
@@ -194,7 +194,7 @@ export function membersOf(
 
 /** Spread along a field, each in its own part of it so that none is hidden by another */
 function grazing(
-  { look, cm }: AnimalSeed,
+  animal: AnimalSeed,
   spot: { x: number; y: number },
   seed: number,
   many: number,
@@ -202,12 +202,12 @@ function grazing(
   [x0, y0, x1, y1] = [spot.x / TILE - 5, spot.y / TILE - 2, spot.x / TILE + 4, spot.y / TILE + 2],
 ): Member[] {
   // Room for half of one at each end, and for the fence in front
-  const half = Math.min(90, reachOf(cm) / 2 + 12)
+  const half = Math.min(90, reachOf(animal.cm) / 2 + 12)
   const [left, wide] = [x0 * TILE + half, (x1 + 1 - x0) * TILE - 2 * half]
   const [top, tall] = [(y0 + 1) * TILE, (y1 - y0 - 1) * TILE]
   const share = wide / many
   return Array.from({ length: many }, (_, i) => ({
-    look: i ? partnerOf(look) : look,
+    ...(i ? partnerOf(animal) : { look: animal.look, box: animal.box }),
     x: Math.round(left + share * (i + 0.5) + (roll(seed, i, 3, 100) / 100 - 0.5) * share * 0.5),
     // By turns further up and further down
     y: Math.round(top + (((i + seed) % 2) * 0.55 + roll(seed, i, 7, 45) / 100) * tall),
@@ -218,12 +218,11 @@ function grazing(
 }
 
 /** A stag keeps company with hinds, and a lion with lionesses. */
-export const partnerOf = (look: string) =>
-  look === 'lion' ? 'lioness' : look.startsWith('deer') ? look.replace('deer', 'hind') : look
+export const partnerOf = ({ look, box, partner }: AnimalSeed) => partner ?? { look, box }
 
 /** The box round an animal on the map: left, top, right and bottom. */
-export function boxAt({ look, x, y, up, scale }: Member, colours: string[]) {
-  const [left, top, right, bottom] = boxFor(look, colours)
+export function boxAt({ box, x, y, up, scale }: Member) {
+  const [left, top, right, bottom] = box
   const half = ((right - left) / 2) * scale
   // Its middle is over its spot and its feet are on the ground, whichever way it faces
   return [x - half, y - up - (bottom - top) * scale, x + half, y - up] as const

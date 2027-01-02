@@ -1,4 +1,5 @@
-import { gameData, readSeeds } from '@far-afield/world-data/read'
+import { gameData } from '@far-afield/drawing/files'
+import { readSeeds } from '@far-afield/world-data/read'
 import type { Tradition } from '@far-afield/world-data/types'
 import { expect, test } from 'vitest'
 import { pluck } from './band.ts'

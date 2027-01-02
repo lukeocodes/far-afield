@@ -4,12 +4,12 @@ import type { Callnote, Instrument, Note, Throat } from '@far-afield/callnote/ty
 import { parseCsv } from './csv.ts'
 import { createDatabase } from './database.ts'
 import type {
-  AnimalSeed,
+  AnimalFacts,
   Article,
   Build,
   Building,
   Fence,
-  GameData,
+  GameFacts,
   Growth,
   Habit,
   KitEffect,
@@ -346,7 +346,7 @@ export function worldFile(seeds: Seeds): WorldFile {
  * One place's maps. A locked place only gets its outline, so there's nothing in the page or on
  * the server for anyone to open early.
  */
-export function placeFile(seeds: Seeds, id: string): PlaceFile {
+export function placeFile(seeds: Seeds, id: string): PlaceFile<AnimalFacts> {
   const outline = seeds.outlines[id]
   if (!outline) throw new Error(`No outline for ${id}`)
   if (!released(seeds).has(id)) return { open: false, outline }
@@ -374,9 +374,9 @@ export function placeFile(seeds: Seeds, id: string): PlaceFile {
 }
 
 /** Everything the rules need, without the outlines. */
-export function gameData(seeds: Seeds): GameData {
+export function gameFacts(seeds: Seeds): GameFacts {
   const { outline: _, ...world } = worldFile(seeds)
-  const places: GameData['places'] = {}
+  const places: GameFacts['places'] = {}
   for (const id of released(seeds)) {
     const file = placeFile(seeds, id ?? '')
     if (file.open)
@@ -416,7 +416,7 @@ function plantsOf(seeds: Seeds, place: string): PlantSeed[] {
  * scientific name, unless `articles.csv` knows a better title.
  */
 export function articlesFile(seeds: Seeds): Record<string, Article> {
-  const { places } = gameData(seeds)
+  const { places } = gameFacts(seeds)
   const chosen = new Map(seeds.articles.map((row) => [`${row.kind}/${row.id}`, row.title ?? '']))
   const wild = new Set(seeds.animals.filter(({ kind }) => kind === 'Wild').map(({ id }) => id))
   const articles: Record<string, Article> = {}
@@ -492,7 +492,7 @@ export const wildLooks = (seeds: Seeds) =>
 export const plantLooks = (seeds: Seeds) => looksOf(seeds.plantLooks, seeds.plantColours, 'plant')
 
 /** The wild animals of one place, with what the big list says about each. */
-function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
+function animalsOf(seeds: Seeds, place: string): AnimalFacts[] {
   const all = new Map(seeds.animals.map((animal) => [animal.id, animal]))
   const far = new Map(seeds.sounds.map((row) => [row.id, Number(row.far)]))
   const calls = callsOf(seeds)

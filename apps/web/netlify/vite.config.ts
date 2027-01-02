@@ -1,7 +1,7 @@
 import { inviteParts } from '@far-afield/api/invite/plugin'
 import { buildName } from '@far-afield/api-spec/build-name'
 import { blobsFor, isLive } from '@far-afield/api-spec/where'
-import { seedData } from '@far-afield/world-data/plugin'
+import { seedData } from '@far-afield/drawing/files'
 import { defineConfig, loadEnv } from 'vite'
 
 const root = `${import.meta.dirname}/..`

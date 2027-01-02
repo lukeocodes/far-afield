@@ -913,7 +913,7 @@ export class Game {
     }
     for (const group of field.groups) {
       if (group.fled) continue
-      const boxes = group.members.map((each) => boxAt(each, group.animal.colours))
+      const boxes = group.members.map(boxAt)
       const edge = (i: number, pick: (...all: number[]) => number) =>
         pick(...boxes.map((box) => box[i] ?? 0))
       list.push({

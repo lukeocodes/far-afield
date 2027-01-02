@@ -1,5 +1,5 @@
-import type { Drawings } from '@far-afield/drawing/beasts'
-import { drawLiving } from '@far-afield/drawing/living'
+import { plantPicture } from '@far-afield/drawing/living'
+import { type Drawings, drawnAs, type Picture } from '@far-afield/drawing/picture'
 import { recoloured, writeMarks } from '@far-afield/drawing/svg'
 import { caughtWords, type Invite } from '@far-afield/game/invites'
 import { partnerOf } from '@far-afield/game/meet'
@@ -238,8 +238,7 @@ export function drawInvite(
 ): string {
   let drawn = 0
   /** Anything alive, with its colours written in */
-  function draw(look: string, colours: string[]): Drawn {
-    const { marks, palette, box } = drawLiving(look, colours, { drawings })
+  function draw({ marks, palette, box }: Picture): Drawn {
     const solid = recoloured(marks, (colour) => palette[colour] ?? colour)
     return { inside: writeMarks(solid, `art-${++drawn}`), box }
   }
@@ -249,7 +248,7 @@ export function drawInvite(
   const tree = (id: string, x: number, y: number, high: number) => {
     const plant = plants.find((each) => each.id === id)
     if (!plant) return ''
-    const it = draw(plant.look, plant.colours)
+    const it = draw(plantPicture(plant.look, plant.colours))
     return stand(it, x, y, high / (it.box[3] - it.box[1]))
   }
   const grass = (colour: string, top: number, many: number, k: number) =>
@@ -269,14 +268,15 @@ export function drawInvite(
   // The animal, or several of them, inside the frame
   const frame = { left: 690, top: 78, right: 1140, bottom: 528 }
   const middle = (frame.left + frame.right) / 2
-  const lead = draw(animal.look, animal.colours)
+  const beast = (look: string) => draw(drawings[drawnAs(look, animal.colours)] as Picture)
+  const lead = beast(animal.look)
   const [wide, high] = [lead.box[2] - lead.box[0], lead.box[3] - lead.box[1]]
   const alone = how === 'one'
   // Several have to leave each other some room
   const k = Math.min((alone ? 400 : 320) / wide, (alone ? 350 : 250) / high)
   // Anything long and low is on a rock, or it's lost in the grass
   const low = !swims && setting !== 'afloat' && high * k < 125
-  const friend = alone ? lead : draw(partnerOf(animal.look), animal.colours)
+  const friend = alone ? lead : beast(partnerOf(animal).look)
   // Near enough to overlap, and never out of the picture
   const gap = Math.min(150, Math.max(70, wide * k * 0.42), 210 - wide * k * 0.34)
   const rise = swims ? Math.min(90, Math.max(70, high * k * 0.62)) : low ? 0 : 46

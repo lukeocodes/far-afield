@@ -1,5 +1,6 @@
 import { middleOf } from '@far-afield/callnote/voice'
-import { gameData, readSeeds } from '@far-afield/world-data/read'
+import { gameData } from '@far-afield/drawing/files'
+import { readSeeds } from '@far-afield/world-data/read'
 import type { MapSeed } from '@far-afield/world-data/types'
 import { expect, test } from 'vitest'
 import { type Caller, callers, nextCaller } from './calls.ts'

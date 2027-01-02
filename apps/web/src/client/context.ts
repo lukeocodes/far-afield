@@ -1,4 +1,4 @@
-import type { Drawings } from '@far-afield/drawing/beasts'
+import type { Drawings } from '@far-afield/drawing/picture'
 import type { Guide } from '@far-afield/game/data'
 import type { Me } from '@far-afield/game/play'
 import { button, el } from '@far-afield/ui/dom'

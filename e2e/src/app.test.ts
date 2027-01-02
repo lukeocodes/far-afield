@@ -1,9 +1,10 @@
+import { baseFiles } from '@far-afield/drawing/files'
 // @vitest-environment node
 
 import { readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 import { createApp } from '@far-afield/api/app'
-import { addRelease, bundledBases, postgresBases } from '@far-afield/api/bases'
+import { addRelease, bundledBases, completed, postgresBases } from '@far-afield/api/bases'
 import { createPostgresStore, makingTables, type Query } from '@far-afield/api/postgres'
 import { createMemoryStore, type Store } from '@far-afield/api/store'
 import * as spec from '@far-afield/api-spec/generated/zod.gen'
@@ -21,8 +22,8 @@ import { type Arrival, createHome, type Which } from '@far-afield/web/client/hom
 import { latestBase } from '@far-afield/web/device/base'
 import { type Disk, memoryDisk } from '@far-afield/web/device/disk'
 import type { Files } from '@far-afield/world-data/files'
-import { baseFiles } from '@far-afield/world-data/plugin'
 import { readSeeds } from '@far-afield/world-data/read'
+import type { AnimalSeed } from '@far-afield/world-data/types'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import * as z from 'zod'
 
@@ -181,7 +182,7 @@ async function shoot({ home, id }: Pick<Playing, 'home' | 'id'>, place: string, 
     const animal = nature.guide.animals.get(found.animal)
     const member = animal && membersOf(animal, spot, found.seed, land)[0]
     if (!member) continue
-    const [left, top, right, bottom] = boxAt(member, animal.colours)
+    const [left, top, right, bottom] = boxAt(member)
     const aim = { x, y: spot.y, away: 60, mm: 50, cx: (left + right) / 2, cy: (top + bottom) / 2 }
     later(1000)
     const { photo } = await home.act('photo', { ...aim, portrait: false, notes: [found.note] })
@@ -859,6 +860,18 @@ describe('with data from before town plans were in it', () => {
       townsBefore,
     })
     await db.close()
+  })
+
+  it('fills in how much room each animal takes up', async () => {
+    const without = (name: string) => {
+      const place = JSON.parse(files[name] ?? '')
+      const animals = place.animals.map(({ box, partner, ...animal }: AnimalSeed) => animal)
+      return JSON.stringify({ ...place, animals })
+    }
+    const bare = { ...older, 'place-GB': without('place-GB'), 'place-KE': without('place-KE') }
+    const whole = completed(bare, files)
+    for (const name of ['place-GB', 'place-KE'])
+      expect(JSON.parse(whole[name] ?? '')).toEqual(JSON.parse(files[name] ?? ''))
   })
 
   it('gets new data before it plays, and only the files that are different', async () => {

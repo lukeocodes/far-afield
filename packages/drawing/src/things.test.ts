@@ -1,5 +1,6 @@
-import { gameData, readSeeds } from '@far-afield/world-data/read'
+import { readSeeds } from '@far-afield/world-data/read'
 import { expect, it } from 'vitest'
+import { gameData } from './files.ts'
 import type { Mark } from './pen.ts'
 import { kitPicture, wearPicture } from './things.ts'
 

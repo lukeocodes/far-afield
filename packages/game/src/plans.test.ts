@@ -1,6 +1,7 @@
+import { gameData } from '@far-afield/drawing/files'
 import { TILE } from '@far-afield/world/land'
 import { hashOf } from '@far-afield/world/random'
-import { articlesFile, gameData, readSeeds } from '@far-afield/world-data/read'
+import { articlesFile, readSeeds } from '@far-afield/world-data/read'
 import { expect, it } from 'vitest'
 import { guideTo, landAt, whereIs } from './data'
 import { livesAt, membersOf } from './meet'

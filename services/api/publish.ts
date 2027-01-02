@@ -5,8 +5,8 @@
  * its own the first time, so this is also how to go back to data from before.
  */
 import { readFileSync } from 'node:fs'
+import { baseFiles } from '@far-afield/drawing/files'
 import { releaseOf } from '@far-afield/game/base'
-import { baseFiles } from '@far-afield/world-data/plugin'
 import { readSeeds } from '@far-afield/world-data/read'
 import { neon } from '@neondatabase/serverless'
 import { addRelease } from './src/bases.ts'

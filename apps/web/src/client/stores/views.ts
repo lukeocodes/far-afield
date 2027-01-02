@@ -1,7 +1,7 @@
-import type { Drawings } from '@far-afield/drawing/beasts'
 import { townReach, townThing } from '@far-afield/drawing/buildings'
 import { type Mark, type Palette, paint } from '@far-afield/drawing/pen'
 import { boat, person } from '@far-afield/drawing/person'
+import type { Drawings } from '@far-afield/drawing/picture'
 import { kitPicture, wearPicture } from '@far-afield/drawing/things'
 import type { Photo } from '@far-afield/game/save'
 import { el } from '@far-afield/ui/dom'
