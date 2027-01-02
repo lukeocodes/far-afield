@@ -32,7 +32,7 @@ export function begin(
       open('Welcome to Far Afield', [
         el('div', { className: 'mirror' }, portrait(guide.world.people, looks)),
         el('p', {
-          textContent: `${who.own ? '' : `Hello, ${who.name}. `}You’re a wildlife photographer with a simple camera, a hundred coins and a lot of ground to cover. Find animals in the UK and Kenya, photograph them, and sell your pictures to pay for better kit and longer journeys.`,
+          textContent: `${who.own ? '' : `Hello, ${who.name}. `}You’re a wildlife photographer with a simple camera, ${guide.world.rewards.start} coins and a lot of ground to cover. Find animals in the UK and Kenya, photograph them, and sell your pictures to pay for better kit and longer journeys.`,
         }),
         el('p', {
           textContent: 'It’s free, there’s nothing to buy with real money, and it saves as you go.',

@@ -40,7 +40,7 @@ export type Quest = {
   passport?: boolean
 }
 
-type Draft = Pick<Quest, 'title' | 'story' | 'steps'> & { bonus?: number }
+type Draft = Pick<Quest, 'title' | 'story' | 'steps'> & { bonus: number }
 export type Asking = {
   guide: Guide
   save: Save
@@ -110,8 +110,8 @@ function tell(
   id: string,
   about: Record<string, string>,
   roll: (limit: number) => number = () => 0,
-): { title: string; story: string; steps: string[] } {
-  const { titles = [], story = '', steps = [] } = guide.world.quests[id] ?? {}
+): { title: string; story: string; steps: string[]; bonus: number } {
+  const { titles = [], story = '', steps = [], bonus = 0 } = guide.world.quests[id] ?? {}
   const fill = (text = '') =>
     text.replace(/\{([^}]+)\}/g, (whole, name: string) => {
       const said = about[name]
@@ -121,7 +121,7 @@ function tell(
       return inside ? inside.charAt(0).toUpperCase() + inside.slice(1) : whole
     })
   const title = titles[titles.length > 1 ? roll(titles.length) : 0]
-  return { title: fill(title), story: fill(story), steps: steps.map(fill) }
+  return { title: fill(title), story: fill(story), steps: steps.map(fill), bonus }
 }
 
 const BONUS: Record<string, number> = { Uncommon: 40, Rare: 120 }
@@ -150,7 +150,7 @@ const THEMES: Record<string, Theme> = {
     return {
       ...told,
       steps: [go(place, steps[0]), find(animal, place, steps[1], ' when=night')],
-      bonus: BONUS[animal.rarity] ?? 0,
+      bonus: told.bonus + (BONUS[animal.rarity] ?? 0),
     }
   },
 
@@ -169,7 +169,7 @@ const THEMES: Record<string, Theme> = {
     return {
       ...told,
       steps: [go(place, steps[0]), find(animal, place, steps[1], ' when=dusk')],
-      bonus: BONUS[animal.rarity] ?? 0,
+      bonus: told.bonus + (BONUS[animal.rarity] ?? 0),
     }
   },
 
@@ -194,7 +194,7 @@ const THEMES: Record<string, Theme> = {
     return {
       ...told,
       steps: [go(place, steps[0]), find(animal, place, steps[1])],
-      bonus: BONUS[animal.rarity] ?? 0,
+      bonus: told.bonus + (BONUS[animal.rarity] ?? 0),
     }
   },
 
@@ -219,7 +219,7 @@ const THEMES: Record<string, Theme> = {
         'other animal': guide.say.aNamed(b.name),
         relatives: guide.say.many(last(a.name)),
       })
-      return { ...told, steps: [find(a, place, steps[0]), find(b, id, steps[1])], bonus: 40 }
+      return { ...told, steps: [find(a, place, steps[0]), find(b, id, steps[1])] }
     }
     return
   },
@@ -242,7 +242,7 @@ const THEMES: Record<string, Theme> = {
       stars: stars === 2 ? 'one star' : 'two stars',
       'more stars': stars === 2 ? 'two stars' : 'three stars',
     })
-    return { ...told, steps: [find(animal, place, steps[0], ` stars=${stars}`)], bonus: 30 }
+    return { ...told, steps: [find(animal, place, steps[0], ` stars=${stars}`)] }
   },
 
   /** A map they've never set foot on */
@@ -271,7 +271,6 @@ const THEMES: Record<string, Theme> = {
         { rule: `photo new=1 at=${place}`, words: steps[1] ?? '', place },
         find(animal, place, steps[2]),
       ],
-      bonus: 40,
     }
   },
 
@@ -302,7 +301,6 @@ const THEMES: Record<string, Theme> = {
         go(to, steps[2]),
         find(b, to, steps[3]),
       ],
-      bonus: 50,
     }
   },
 
@@ -319,7 +317,7 @@ const THEMES: Record<string, Theme> = {
     return {
       ...told,
       steps: [go(place, steps[0]), find(animal, place, steps[1])],
-      bonus: 30 + (BONUS[animal.rarity] ?? 0),
+      bonus: told.bonus + (BONUS[animal.rarity] ?? 0),
     }
   },
 
@@ -344,7 +342,7 @@ const THEMES: Record<string, Theme> = {
     return {
       ...told,
       steps: [go(place, steps[0]), find(animal, place, steps[1])],
-      bonus: 30 + (BONUS[animal.rarity] ?? 0),
+      bonus: told.bonus + (BONUS[animal.rarity] ?? 0),
     }
   },
 
@@ -365,7 +363,7 @@ const THEMES: Record<string, Theme> = {
     return {
       ...told,
       steps: [go(sea.id, steps[0]), find(animal, sea.id, steps[1])],
-      bonus: 60 + (BONUS[animal.rarity] ?? 0),
+      bonus: told.bonus + (BONUS[animal.rarity] ?? 0),
     }
   },
 
@@ -401,7 +399,6 @@ const THEMES: Record<string, Theme> = {
     return {
       ...told,
       steps: [go(place, steps[0]), find(animal, place, steps[1])],
-      bonus: 150,
     }
   },
 }
@@ -414,7 +411,7 @@ export function opening({ guide, save }: Asking): Quest {
   const town = guide.towns.get(save.place) ?? guide.towns.get(save.home)
   const map = town?.map ?? save.place
   const place = town?.id ?? map
-  const { steps, ...told } = tell(guide, 'opening', {
+  const { steps, title, story } = tell(guide, 'opening', {
     town: nameOf(guide, place),
     kind: town?.kind ?? 'town',
     place: nameOf(guide, map),
@@ -422,7 +419,8 @@ export function opening({ guide, save }: Asking): Quest {
   return {
     id: 'opening',
     theme: 'opening',
-    ...told,
+    title,
+    story,
     steps: [
       { rule: 'photo', words: steps[0] ?? '', place },
       { rule: 'sell', words: steps[1] ?? '', place },
@@ -430,7 +428,7 @@ export function opening({ guide, save }: Asking): Quest {
       { rule: `photo new=1 at=${map}`, words: steps[3] ?? '', place: map },
     ],
     step: 0,
-    pay: 100,
+    pay: guide.world.rewards['first-quest'],
     tickets: [],
   }
 }
@@ -507,7 +505,8 @@ function finish({ guide, save, ways }: Making, theme: string, draft: Draft, id: 
       from = to
     }
   }
-  const { bonus = 0, ...rest } = draft
+  const { bonus, ...rest } = draft
+  const { rewards } = guide.world
   const passport = draft.steps.some(
     ({ place }) => guide.placeOf(place) !== guide.placeOf(save.place),
   )
@@ -516,7 +515,11 @@ function finish({ guide, save, ways }: Making, theme: string, draft: Draft, id: 
     theme,
     ...rest,
     step: 0,
-    pay: 60 + 15 * draft.steps.length + 15 * Math.min(6, longest) + bonus,
+    pay:
+      rewards.quest +
+      rewards['quest-step'] * draft.steps.length +
+      rewards['quest-leg'] * Math.min(6, longest) +
+      bonus,
     tickets: [...tickets],
     ...(passport && !canDo(guide.kit, save.kit, 'abroad') ? { passport } : {}),
   }

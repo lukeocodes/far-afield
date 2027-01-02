@@ -1,4 +1,4 @@
-import { GROUP_TIMES, SPECIES_TIMES, timesFor, wantsAt } from '@far-afield/game/desk'
+import { timesFor, wantsAt } from '@far-afield/game/desk'
 import { jobsOn, type Photo, progressOfJob, worthOf } from '@far-afield/game/save'
 import { button, count, el } from '@far-afield/ui/dom'
 import type { AnimalSeed } from '@far-afield/world-data/types'
@@ -33,7 +33,8 @@ export function openDesk(shop: Desk, sort: keyof typeof SORTS = 'best') {
   const place = guide.placeOf(me.place)
   const here = guide.animalsIn(place)
   const wants = wantsAt(context.now(), guide.world.minutesPerGameDay, place, here)
-  const times = (id: string) => timesFor(wants, guide.animals.get(id))
+  const { rewards } = guide.world
+  const times = (id: string) => timesFor(wants, guide.animals.get(id), rewards)
   const sell = async (n?: number) => {
     const sold = await context.act('sell', { n, list: wants.list })
     if (sold) {
@@ -65,10 +66,10 @@ export function openDesk(shop: Desk, sort: keyof typeof SORTS = 'best') {
       ...wants.species
         .map((id) => guide.animals.get(id))
         .filter((each): each is AnimalSeed => Boolean(each))
-        .map((each) => pinned(each.name, SPECIES_TIMES, animal(each, drawings))),
+        .map((each) => pinned(each.name, rewards['wanted-species'], animal(each, drawings))),
       pinned(
         `Any ${wants.group.toLowerCase()}`,
-        GROUP_TIMES,
+        rewards['wanted-group'],
         one && animal(one, drawings, '#8d3a28'),
       ),
     ),
@@ -98,7 +99,7 @@ export function openDesk(shop: Desk, sort: keyof typeof SORTS = 'best') {
   // Each is priced as if it's the only one they sell
   const photos = me.unsold.map((photo) => ({
     photo,
-    paid: worthOf({ unsold: [photo], today: me.today }, times).prices[0],
+    paid: worthOf({ unsold: [photo], today: me.today }, rewards, times).prices[0],
   }))
   if (sort === 'best') photos.sort((a, b) => (b.paid?.coins ?? 0) - (a.paid?.coins ?? 0))
   else photos.sort((a, b) => b.photo.n - a.photo.n)
@@ -177,7 +178,7 @@ export function openDesk(shop: Desk, sort: keyof typeof SORTS = 'best') {
           ),
           keep(
             button(
-              `Sell ${each} for ${coins(worthOf(me, times).total)}`,
+              `Sell ${each} for ${coins(worthOf(me, rewards, times).total)}`,
               () => void sell(),
               'main',
             ),

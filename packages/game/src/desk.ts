@@ -1,5 +1,5 @@
 import { at, hashOf } from '@far-afield/world/random'
-import type { AnimalSeed } from '@far-afield/world-data/types'
+import type { AnimalSeed, Rewards } from '@far-afield/world-data/types'
 
 /** What a picture desk pays extra for at the moment. Everything else earns its ordinary value. */
 export type Wants = {
@@ -11,10 +11,7 @@ export type Wants = {
   group: string
 }
 
-/** How many times its ordinary value a photo earns when its species is on the list */
-export const SPECIES_TIMES = 3
-/** The same for the group that's on it, such as birds */
-export const GROUP_TIMES = 1.5
+/** How many species are on it */
 const MANY = 3
 
 /**
@@ -59,11 +56,15 @@ export function wantsAt(
 }
 
 /** How many times its ordinary value an animal earns */
-export const timesFor = (wants: Wants, animal: Pick<AnimalSeed, 'id' | 'group'> | undefined) =>
+export const timesFor = (
+  wants: Wants,
+  animal: Pick<AnimalSeed, 'id' | 'group'> | undefined,
+  rewards: Rewards,
+) =>
   !animal
     ? 1
     : wants.species.includes(animal.id)
-      ? SPECIES_TIMES
+      ? rewards['wanted-species']
       : animal.group === wants.group
-        ? GROUP_TIMES
+        ? rewards['wanted-group']
         : 1

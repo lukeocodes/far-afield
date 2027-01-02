@@ -750,6 +750,8 @@ CREATE TABLE wear_effects (
 -- ones there are for each. {Country} is {country} at the start of a sentence
 CREATE TABLE quest_stories (
   id TEXT PRIMARY KEY,
+  -- Coins on top of what every quest pays
+  bonus INTEGER NOT NULL CHECK (bonus >= 0),
   story TEXT NOT NULL
 ) STRICT;
 
@@ -772,6 +774,18 @@ CREATE TABLE quest_steps (
 CREATE TABLE prices (
   id TEXT PRIMARY KEY,
   coins INTEGER NOT NULL CHECK (coins >= 0),
+  about TEXT NOT NULL
+) STRICT;
+
+-- What people earn. `about` says whether each is coins, a share, or how many times as much
+CREATE TABLE rewards (
+  id TEXT PRIMARY KEY CHECK (
+    id IN (
+      'start', 'new-species', 'tenth-species', 'again', 'wanted-species', 'wanted-group',
+      'first-quest', 'quest', 'quest-step', 'quest-leg'
+    )
+  ),
+  amount REAL NOT NULL CHECK (amount >= 0),
   about TEXT NOT NULL
 ) STRICT;
 

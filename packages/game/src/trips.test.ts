@@ -63,5 +63,5 @@ test('going everywhere takes little room', () => {
     travelled(trips, id, 'boat')
   }
   expect(JSON.stringify(trips).length).toBeLessThan(700)
-  expect(newSave({}, LONDON, 0, guide.startKit).trips).toEqual(newTrips(LONDON))
+  expect(newSave({}, LONDON, 0, guide.start).trips).toEqual(newTrips(LONDON))
 })

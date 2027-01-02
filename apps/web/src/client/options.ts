@@ -1,4 +1,3 @@
-import { SPECIES_TIMES } from '@far-afield/game/desk'
 import { button, el } from '@far-afield/ui/dom'
 import { MADE_WITH_AI, PROMISE, SOURCES, type Source } from '../credits/sources.ts'
 import { dayOf, readNews } from '../news/read.ts'
@@ -297,7 +296,7 @@ export function createOptions(context: Context, sheet: Sheet) {
         ),
         ...part(
           'Selling photos',
-          `Every picture desk has a list of what it wants, which pays up to ${SPECIES_TIMES} times as much. There’s a new one every game day, and each country has its own, so it can pay to wait or to travel.`,
+          `Every picture desk has a list of what it wants, which pays up to ${context.guide.world.rewards['wanted-species']} times as much. There’s a new one every game day, and each country has its own, so it can pay to wait or to travel.`,
         ),
         ...part(
           'Birds and fish',

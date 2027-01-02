@@ -91,6 +91,7 @@ export function createPlay(data: GameData) {
     animals: guide.animals,
     kit: guide.kit,
     wardrobe,
+    rewards: world.rewards,
   }
   const clothesOf = (save: Save) => wardrobe.piecesOf(save)
 
@@ -422,7 +423,7 @@ export function createPlay(data: GameData) {
         save.slots = save.slots.map((id) => (id === item.id ? '' : id))
         save.looks = wardrobe.looksFrom(save.looks, clothesOf(save))
       }
-      if (save.camera === item.id) save.camera = cameraIn(guide.startKit)
+      if (save.camera === item.id) save.camera = cameraIn(guide.start.kit)
       if (save.lens === item.id) save.lens = ''
       return {}
     },
@@ -467,8 +468,8 @@ export function createPlay(data: GameData) {
       if (!unsold.length) throw new Refusal(400, 'nothing_to_sell')
       // The list may have changed while they were looking at the prices
       if (body.list !== undefined && body.list !== wants.list) throw new Refusal(409, 'new_list')
-      const { total, sold } = worthOf({ unsold, today: save.today }, (id) =>
-        timesFor(wants, guide.animals.get(id)),
+      const { total, sold } = worthOf({ unsold, today: save.today }, world.rewards, (id) =>
+        timesFor(wants, guide.animals.get(id), world.rewards),
       )
       const photos = unsold.length
       pay(save, total)
@@ -601,7 +602,7 @@ export function createPlay(data: GameData) {
     begin(body: Record<string, unknown>, player: string, now: number): Save {
       const town = String(body.town)
       if (!guide.towns.has(town)) throw new Refusal(400, 'bad_request')
-      const save = newSave({}, town, now, guide.startKit)
+      const save = newSave({}, town, now, guide.start)
       const asked = (body.looks && typeof body.looks === 'object' ? body.looks : {}) as Looks
       // They keep the outfit they chose, or else the first
       const starters = startersIn(world.kit)

@@ -1,0 +1,11 @@
+id,amount,about
+start,100,Coins that people begin with
+new-species,10,Coins for the first photo of a species
+tenth-species,100,Coins at every tenth species
+again,0.3,Share of its points that a photo earns when its species has been photographed before
+wanted-species,3,Times as much for a species that the picture desk wants
+wanted-group,1.5,Times as much for a kind of animal that the picture desk wants
+first-quest,100,Coins for the quest that everyone starts with
+quest,60,Coins for any other quest
+quest-step,15,Coins on top for each step in it
+quest-leg,15,Coins on top for each leg of its longest journey

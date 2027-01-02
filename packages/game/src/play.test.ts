@@ -13,6 +13,7 @@ import { isWater, type SpotKind, spotsOn, walkable } from './spots'
 
 const data = gameData(readSeeds())
 const guide = guideTo(data)
+const { rewards } = guide.world
 const everywhere = [...guide.maps.keys(), ...guide.towns.keys()].flatMap((id) => {
   const where = whereIs(guide, id)
   return where ? [where] : []
@@ -258,7 +259,7 @@ describe('jobs and achievements', () => {
       'stamps',
       'clothes',
     ]
-    const save = newSave({}, 'GB-ENG-T1', 0, guide.startKit)
+    const save = newSave({}, 'GB-ENG-T1', 0, guide.start)
     for (const { id, rule } of [...guide.world.jobs, ...guide.world.achievements]) {
       const parsed = ruleFrom(rule)
       expect(known, id).toContain(parsed.what)
@@ -362,11 +363,12 @@ describe('taking the same animals again', () => {
     animals: guide.animals,
     kit: guide.kit,
     wardrobe: guide.wardrobe,
+    rewards,
   }
   const facts = { seen: [], when: 'day' as const, home: '', season: '', place: '' }
   /** Take some photos, each of some animals worth 100, and sell them all. */
   function earn(...photos: string[]) {
-    const save = newSave({}, 'GB-ENG-T1', 0, guide.startKit)
+    const save = newSave({}, 'GB-ENG-T1', 0, guide.start)
     photos.forEach((who, i) => {
       const seen = [...new Set(who.split('+').map((each) => each.replace(/\d/, '')))].map((id) => ({
         id,
@@ -380,7 +382,7 @@ describe('taking the same animals again', () => {
       const at = { at: 0, map: '', day: 1, hour: 9, x: 0, y: 0, w: 1, camera: '', film: false }
       record(save, { ...at, n: i + 1, who, seen, points }, facts, rules)
     })
-    return save.earned + worthOf(save).total
+    return save.earned + worthOf(save, rewards).total
   }
 
   it('pays a bonus for the first, less for others, and nothing for the very same', () => {
@@ -393,12 +395,12 @@ describe('taking the same animals again', () => {
   })
 
   it('pays more for what the picture desk wants, on top of the same ordinary value', () => {
-    const save = newSave({}, 'GB-ENG-T1', 0, guide.startKit)
+    const save = newSave({}, 'GB-ENG-T1', 0, guide.start)
     save.unsold = [
       { n: 1, seen: [['fox', 100, 1]], bonus: 0 },
       { n: 2, seen: [['owl', 100, 0]], bonus: 0 },
     ]
-    const wanted = worthOf(save, (id) => (id === 'fox' ? 3 : 1))
+    const wanted = worthOf(save, rewards, (id) => (id === 'fox' ? 3 : 1))
     expect(wanted.prices).toEqual([
       { coins: 310, base: 100, first: 10 },
       { coins: 30, base: 30, first: 0 },
@@ -410,6 +412,22 @@ describe('taking the same animals again', () => {
     expect(earn('fox1', 'owl1', 'fox1+owl1')).toBeGreaterThan(earn('fox1+owl1', 'fox1', 'owl1'))
     expect(earn('fox1+owl1')).toBeGreaterThan(earn('fox1'))
   })
+})
+
+it('has an amount for everything that people earn', () => {
+  expect(rewards).toEqual({
+    start: 100,
+    'new-species': 10,
+    'tenth-species': 100,
+    again: 0.3,
+    'wanted-species': 3,
+    'wanted-group': 1.5,
+    'first-quest': 100,
+    quest: 60,
+    'quest-step': 15,
+    'quest-leg': 15,
+  })
+  expect(newSave({}, 'GB-ENG-T1', 0, guide.start).coins).toBe(rewards.start)
 })
 
 describe('what the picture desk wants', () => {
@@ -443,15 +461,15 @@ describe('what the picture desk wants', () => {
 
   it('pays most for a species on the list, then its group, then everything else', () => {
     const wants = { list: 0, until: 0, species: ['red-fox'], group: 'Bird' }
-    expect(timesFor(wants, { id: 'red-fox', group: 'Mammal' })).toBe(3)
-    expect(timesFor(wants, { id: 'robin', group: 'Bird' })).toBe(1.5)
-    expect(timesFor(wants, { id: 'badger', group: 'Mammal' })).toBe(1)
+    expect(timesFor(wants, { id: 'red-fox', group: 'Mammal' }, rewards)).toBe(3)
+    expect(timesFor(wants, { id: 'robin', group: 'Bird' }, rewards)).toBe(1.5)
+    expect(timesFor(wants, { id: 'badger', group: 'Mammal' }, rewards)).toBe(1)
   })
 })
 
 it('sends nobody after an animal that’s moved away, and lets them keep their tickets', () => {
   const play = createPlay(data)
-  const save = newSave({}, 'GB-ENG-T1', 0, guide.startKit)
+  const save = newSave({}, 'GB-ENG-T1', 0, guide.start)
   play.ready(save, 'one', 1000)
   const quest = save.quest.now as NonNullable<typeof save.quest.now>
   play.ready(save, 'one', 2000)

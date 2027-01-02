@@ -38,7 +38,7 @@ export function guideTo({ world, places }: GameData) {
       },
     ]),
   )
-  const startKit = world.startKit.flatMap((id) => kit.get(id) ?? [])
+  const kitAtStart = world.startKit.flatMap((id) => kit.get(id) ?? [])
   const animals = new Map<string, AnimalSeed>()
   for (const place of Object.values(places))
     for (const animal of place.animals) if (!animals.has(animal.id)) animals.set(animal.id, animal)
@@ -59,7 +59,7 @@ export function guideTo({ world, places }: GameData) {
     /** How to say animals' names */
     say,
     /** What everybody has when they begin */
-    startKit,
+    start: { kit: kitAtStart, coins: world.rewards.start },
     /** Every species once, however many places it's in */
     animals,
     animalsIn: (place: string) => places[place]?.animals ?? [],
