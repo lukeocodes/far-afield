@@ -198,9 +198,9 @@ def main():
     hubs = shapely.get_coordinates(airports.geometry.values)
     provinces = read("ne_10m_admin_1_states_provinces")
     region_shapes = defaultdict(list)
+    parts = rows(os.path.join(SEEDS, "region-parts.csv"))
     for r in rows(os.path.join(SEEDS, "regions.csv")):
-        for rule in r["made_of"].split("|"):
-            field, value = rule.split("=")
+        for field, value in ((p["field"], p["value"]) for p in parts if p["region"] == r["id"]):
             region_shapes[r["place"]].append((r["id"], light(shapely.union_all(shapes_of(provinces, r["place"], field, value) if field != "area" else [crimea()]))))
 
     maps = []

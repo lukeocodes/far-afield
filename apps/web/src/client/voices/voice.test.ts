@@ -1,5 +1,5 @@
 import { isSong } from '@far-afield/game/spots'
-import { gameData, readSeeds } from '@far-afield/world-data/read'
+import { gameData, readSeeds, soundsOf } from '@far-afield/world-data/read'
 import { expect, test } from 'vitest'
 import { longOf, pitchesOf } from './perform.ts'
 import { THROAT_RATE, voice } from './throat.ts'
@@ -25,18 +25,12 @@ test('notes turn into syllables', () => {
   expect(() => phraseOf('300:400')).toThrow('isn’t a note')
 })
 
-test('everything in sounds.csv is a real animal, and can be played', () => {
-  const known = new Set(seeds.animals.map(({ id }) => id))
-  expect(new Set(seeds.sounds.map(({ id }) => id)).size).toBe(seeds.sounds.length)
-  expect(seeds.sounds.length).toBeGreaterThan(1300)
-  for (const row of seeds.sounds) {
-    const { id = '' } = row
-    expect(known.has(id), id).toBe(true)
-    const sound = { ...row, notes: row.notes ?? '' }
-    for (const each of ['base', 'times', 'rest', 'pure', 'rough'] as const)
-      expect(row[each], `${id} ${each}`).toMatch(/^[\d.]+$/)
-    for (const each of ['pure', 'rough'] as const) expect(Number(row[each]), id).toBeLessThan(1.01)
-    const syllables = phraseOf(sound.notes)
+test('everything in sounds.csv can be played', () => {
+  const sounds = soundsOf(seeds)
+  expect(sounds.size).toBeGreaterThan(1300)
+  for (const [id, { notes }] of sounds) {
+    const syllables = phraseOf(notes)
+    expect(syllables.length, id).toBeGreaterThan(0)
     for (const hz of syllables.flatMap(pitchesOf)) {
       expect(hz, id).toBeGreaterThan(10)
       expect(hz, id).toBeLessThan(14_001)

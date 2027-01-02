@@ -11,10 +11,10 @@ It needs two files for the place, such as `areas/GB.csv` and `areas/GB.json`.
   bridge joins them. `apart` ones only touch over an estuary or at a corner. `sea` is the sides that
   are sea, where the outline alone gets it wrong.
 
-It rewrites the place's rows of `maps.csv` and `map-ways.csv`, and its outline, and leaves every other place alone. Saved
+It rewrites the place's rows of `maps.csv`, `map-ways.csv` and `map-sea.csv`, and its outline, and leaves every other place alone. Saved
 photos point at a map's id, so never give an id to somewhere else. If people have already played on
 the maps that are there now, pass `--released`: any that change keep their old rows in
-`maps-before.csv` and `map-ways-before.csv`, and photos from before are drawn with it.
+`maps-before.csv`, `map-ways-before.csv` and `map-sea-before.csv`, and photos from before are drawn with it.
 """
 
 import json, math, os, sys

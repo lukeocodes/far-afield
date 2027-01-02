@@ -32,19 +32,21 @@ export const readSchema = (folder = BASE) => readFileSync(`${folder}/schema.sql`
 
 export function readSeeds(folder = BASE) {
   const { all } = createDatabase(readSchema(folder), (name) => readTable(name, folder))
-  const csv = (name: string) => readTable(name, folder)
   const json = (name: string) => JSON.parse(readFileSync(`${folder}/${name}.json`, 'utf8'))
   return {
     places: all('places'),
     nations: all('nations'),
     regions: all('regions'),
-    decisions: csv('decisions'),
+    decisions: all('decisions'),
     biomes: all('biomes'),
     maps: all('maps'),
+    mapSea: all('map_sea'),
     ways: all('map_ways'),
     before: all('maps_before'),
+    seaBefore: all('map_sea_before'),
     waysBefore: all('map_ways_before'),
     towns: all('towns'),
+    townSea: all('town_sea'),
     routes: all('routes'),
     animals: all('animals'),
     wild: all('wild'),
@@ -54,7 +56,8 @@ export function readSeeds(folder = BASE) {
     wildMaps: all('wild_maps'),
     wildLooks: all('wild_looks'),
     wildColours: all('wild_colours'),
-    sounds: csv('sounds'),
+    sounds: all('sounds'),
+    soundNotes: all('sound_notes'),
     plants: all('plants'),
     plantPlaces: all('plant_places'),
     plantBiomes: all('plant_biomes'),
@@ -66,7 +69,10 @@ export function readSeeds(folder = BASE) {
     kitWear: all('kit_wear'),
     prices: all('prices'),
     jobs: all('jobs'),
+    jobNeeds: all('job_needs'),
     achievements: all('achievements'),
+    achievementNeeds: all('achievement_needs'),
+    achievementAnimals: all('achievement_animals'),
     sea: all('sea'),
     views: all('views'),
     viewAnimals: all('view_animals'),
@@ -95,6 +101,9 @@ const placeOf = (id = '') => id.slice(0, 2)
 export function worldFile(seeds: Seeds): WorldFile {
   const open = released(seeds)
   const wear = rowsBy(seeds.kitWear, 'kit')
+  const townSea = linksOf(seeds.townSea, 'side', 'town')
+  const jobRule = rulesOf(seeds.jobNeeds, [], 'job')
+  const achievementRule = rulesOf(seeds.achievementNeeds, seeds.achievementAnimals, 'achievement')
   const inView = rowsBy(seeds.viewAnimals, 'view')
   const maps = new Map<string | undefined, number>()
   for (const { place } of seeds.maps) maps.set(place, (maps.get(place) ?? 0) + 1)
@@ -112,7 +121,7 @@ export function worldFile(seeds: Seeds): WorldFile {
     biomes: seeds.biomes.map(({ id = '', name = '', colour = '' }) => ({ id, name, colour })),
     towns: seeds.towns
       .filter((town) => open.has(placeOf(town.id)))
-      .map((town) => townOf(seeds, town)),
+      .map((town) => townOf(seeds, town, townSea(town.id))),
     routes: seeds.routes
       .filter((route) => open.has(placeOf(route.from)) && open.has(placeOf(route.to)))
       .map(({ from = '', to = '', kind }) => ({ from, to, kind: kind as RouteSeed['kind'] })),
@@ -144,21 +153,19 @@ export function worldFile(seeds: Seeds): WorldFile {
       wear: Object.fromEntries(wear(row.id).map(({ part, value }) => [part, value])),
     })),
     prices: Object.fromEntries(seeds.prices.map((row) => [row.id, Number(row.coins)])),
-    jobs: seeds.jobs.map(({ id = '', text = '', rule = '', pay }) => ({
-      id,
-      text,
-      rule,
-      pay: Number(pay),
+    jobs: seeds.jobs.map((row) => ({
+      id: row.id ?? '',
+      text: row.text ?? '',
+      rule: jobRule(row),
+      pay: Number(row.pay),
     })),
-    achievements: seeds.achievements.map(
-      ({ id = '', name = '', about = '', rule = '', gift = '' }) => ({
-        id,
-        name,
-        about,
-        rule,
-        gift,
-      }),
-    ),
+    achievements: seeds.achievements.map((row) => ({
+      id: row.id ?? '',
+      name: row.name ?? '',
+      about: row.about ?? '',
+      rule: achievementRule(row),
+      gift: row.gift ?? '',
+    })),
     outline: seeds.world,
     minutesPerGameDay: seeds.settings.minutesPerGameDay,
   }
@@ -174,6 +181,8 @@ export function placeFile(seeds: Seeds, id: string): PlaceFile {
   if (!released(seeds).has(id)) return { open: false, outline }
   const ways = waysFrom(seeds.ways)
   const waysBefore = waysFrom(seeds.waysBefore)
+  const sea = linksOf(seeds.mapSea, 'side', 'map')
+  const seaBefore = linksOf(seeds.seaBefore, 'side', 'edition', 'map')
   return {
     open: true,
     outline,
@@ -182,10 +191,12 @@ export function placeFile(seeds: Seeds, id: string): PlaceFile {
       .map(({ id = '', name = '' }) => ({ id, name })),
     maps: seeds.maps
       .filter((map) => map.place === id)
-      .map((row) => mapOf(row, editionOf(seeds, row), ways(row))),
+      .map((row) => mapOf(row, editionOf(seeds, row), ways(row), sea(row.id))),
     before: seeds.before
       .filter((map) => map.place === id)
-      .map((row) => mapOf(row, Number(row.edition), waysBefore(row))),
+      .map((row) =>
+        mapOf(row, Number(row.edition), waysBefore(row), seaBefore(row.edition, row.id)),
+      ),
     animals: animalsOf(seeds, id),
     plants: plantsOf(seeds, id),
   }
@@ -268,6 +279,27 @@ function linksOf(rows: Record<string, string>[], to: string, ...columns: string[
   return (...ids: (string | undefined)[]) => own(...ids).map((row) => row[to] ?? '')
 }
 
+/** Rules as the game reads them: `photo group=Bird stars=3 times=10` */
+function rulesOf(
+  needs: Record<string, string>[],
+  animals: Record<string, string>[],
+  column: string,
+) {
+  const needsOf = rowsBy(needs, column)
+  const each = linksOf(animals, 'animal', column)
+  return ({ id, what = '', times }: Record<string, string>) => {
+    const either = new Map<string, string[]>()
+    for (const { need = '', value = '' } of needsOf(id))
+      either.set(need, [...(either.get(need) ?? []), value.replaceAll(' ', '-')])
+    return [
+      what,
+      ...each(id),
+      ...[...either].map(([need, values]) => `${need}=${values.join('|')}`),
+      ...(times ? [`times=${times}`] : []),
+    ].join(' ')
+  }
+}
+
 /** What each thing is drawn from, as the drawing code reads it: `cat leg=.85 rings tip` */
 function looksOf(
   looks: Record<string, string>[],
@@ -291,7 +323,7 @@ export const plantLooks = (seeds: Seeds) => looksOf(seeds.plantLooks, seeds.plan
 /** The wild animals of one place, with what the big list says about each. */
 function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
   const all = new Map(seeds.animals.map((animal) => [animal.id, animal]))
-  const sounds = new Map(seeds.sounds.map((row) => [row.id, soundOf(row)]))
+  const sounds = soundsOf(seeds)
   const lands = linksOf(seeds.wildLand, 'land', 'animal', 'place')
   const homes = linksOf(seeds.wildHomes, 'home', 'animal', 'place')
   const times = linksOf(seeds.wildActive, 'time', 'animal', 'place')
@@ -329,16 +361,30 @@ function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
     })
 }
 
-const soundOf = (row: Record<string, string>): SoundSeed => ({
-  notes: row.notes ?? '',
-  base: Number(row.base),
-  times: Number(row.times),
-  rest: Number(row.rest),
-  pure: Number(row.pure),
-  rough: Number(row.rough),
-  ...(row.varies && { varies: true }),
-  ...(row.far && { far: Number(row.far) }),
-})
+/** What each animal sounds like, with its notes as the game reads them: `300-340:400+100x2*0.5~25` */
+export function soundsOf(seeds: Seeds): Map<string | undefined, SoundSeed> {
+  const notes = rowsBy(seeds.soundNotes, 'animal')
+  return new Map(
+    seeds.sounds.map((row) => [
+      row.id,
+      {
+        notes: notes(row.id)
+          .map(
+            ({ pitches, ms, gap, times, loud, flutter }) =>
+              `${pitches}:${ms}+${gap}${times && `x${times}`}${loud && `*${loud}`}${flutter && `~${flutter}`}`,
+          )
+          .join(' '),
+        base: Number(row.base),
+        times: Number(row.times),
+        rest: Number(row.rest),
+        pure: Number(row.pure),
+        rough: Number(row.rough),
+        ...(row.varies && { varies: true }),
+        ...(row.far && { far: Number(row.far) }),
+      },
+    ]),
+  )
+}
 
 const viewOf = (row: Record<string, string>, animals: Record<string, string>[]): ViewSeed => ({
   id: row.id ?? '',
@@ -356,7 +402,7 @@ const viewOf = (row: Record<string, string>, animals: Record<string, string>[]):
   about: row.about ?? '',
 })
 
-const townOf = (seeds: Seeds, row: Record<string, string>): TownSeed => ({
+const townOf = (seeds: Seeds, row: Record<string, string>, sea: string[]): TownSeed => ({
   id: row.id ?? '',
   map: row.map ?? '',
   name: row.name ?? '',
@@ -365,7 +411,7 @@ const townOf = (seeds: Seeds, row: Record<string, string>): TownSeed => ({
   at: [Number(row.lon), Number(row.lat)],
   ...(row.plan && { plan: row.plan }),
   ...(row.landmark && { landmark: row.landmark }),
-  ...(row.sea && { sea: row.sea }),
+  ...(sea.length && { sea: sea.join('') }),
   ...(row.grows && { grows: row.grows }),
 })
 
@@ -389,12 +435,13 @@ const mapOf = (
   row: Record<string, string>,
   edition: number,
   nextTo: MapSeed['nextTo'],
+  sea: string[],
 ): MapSeed => ({
   id: row.id ?? '',
   part: row.part ?? '',
   name: row.name ?? '',
   biome: row.biome ?? '',
-  sea: row.sea ?? '',
+  sea: sea.join(''),
   size: row.size as MapSeed['size'],
   at: [Number(row.lon), Number(row.lat)],
   nextTo,

@@ -76,8 +76,9 @@ def load():
     shapes = dict(zip(countries.ISO_A2_EH, countries.geometry))
     disputed = read("ne_10m_admin_0_disputed_areas")
     areas = {}
+    pieces = rows(os.path.join(SEEDS, "decision-shapes.csv"))
     for decision in rows(os.path.join(SEEDS, "decisions.csv")):
-        found = disputed[disputed.BRK_NAME.str.strip("\ufeff").isin([n for n in decision["shapes"].split("; ") if n])]
+        found = disputed[disputed.BRK_NAME.str.strip("\ufeff").isin([p["shape"] for p in pieces if p["decision"] == decision["id"]])]
         if not len(found):
             continue
         shape = shapely.union_all(found.geometry.values)
