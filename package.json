@@ -18,7 +18,6 @@
     "spec:lint": "pnpm --filter @far-afield/api-spec lint",
     "spec:generate": "pnpm --filter @far-afield/api-spec generate",
     "draw": "node apps/graphics-maker/draw.ts",
-    "world-data": "node packages/world-data/tools/change.ts",
     "credits": "node apps/web/credits.ts",
     "check": "pnpm lint && pnpm spec:lint && pnpm typecheck && pnpm test && pnpm build"
   },

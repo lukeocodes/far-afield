@@ -1,6 +1,6 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { parseCsv } from './csv.ts'
-import { createDatabase, type Migration } from './database.ts'
+import { createDatabase } from './database.ts'
 import type {
   AnimalSeed,
   Article,
@@ -20,7 +20,7 @@ import type {
   WorldFile,
 } from './types.ts'
 
-/** The seeds with every migration, one list of rows for each table. */
+/** The seeds as written, one list of rows for each file. */
 export type Seeds = ReturnType<typeof readSeeds>
 
 export const BASE = `${import.meta.dirname}/../base`
@@ -31,23 +31,8 @@ export const readTable = (name: string, folder = BASE) =>
   parseCsv(readFileSync(`${folder}/${name.replaceAll('_', '-')}.csv`, 'utf8').replaceAll("'", '’'))
 export const readSchema = (folder = BASE) => readFileSync(`${folder}/schema.sql`, 'utf8')
 
-/** Every change to the seeds since they were last flattened, oldest first */
-export function readMigrations(folder = BASE): Migration[] {
-  if (!existsSync(`${folder}/migrations`)) return []
-  return readdirSync(`${folder}/migrations`)
-    .sort()
-    .map((name) => {
-      if (!/^\d{4}-[a-z0-9-]+\.sql$/.test(name))
-        throw new Error(`Call the migration ${name} something like 0001-add-otters.sql`)
-      return { name, sql: readFileSync(`${folder}/migrations/${name}`, 'utf8') }
-    })
-}
-
-export const readDatabase = (folder = BASE, migrations = readMigrations(folder)) =>
-  createDatabase(readSchema(folder), (name) => readTable(name, folder), migrations)
-
 export function readSeeds(folder = BASE) {
-  const { all } = readDatabase(folder)
+  const { all } = createDatabase(readSchema(folder), (name) => readTable(name, folder))
   const json = (name: string) => JSON.parse(readFileSync(`${folder}/${name}.json`, 'utf8'))
   return {
     places: all('places'),

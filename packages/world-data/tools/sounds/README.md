@@ -37,13 +37,11 @@ python measure.py measured.json recordings
 ## 3. Add them
 
 ```sh
-pnpm world-data edit
 node add.ts described.json measured.json
-pnpm world-data save add-calls
 ```
 
 It moves the pitch to where the recordings have it. If the two are more than an octave apart, or half an octave when the description was sure, they're probably of different calls. It leaves those as described, and puts `check` under `pitch`. **Those need someone to listen.**
 
-To change one by hand, [make a migration](../../README.md#change-something) for its row in `sounds.csv`, or its notes in [`sound-notes.csv`](../../base/sound-notes.csv), which has one to a line. `300-340-320,400,100,2,0.5,25` goes through 300, 340 and 320 Hz in 400 milliseconds, rests for 100, does it twice, at half the loudness, and flutters 25 times a second. The last three are optional.
+To change one by hand, edit its row in `sounds.csv`, or its notes in [`sound-notes.csv`](../../base/sound-notes.csv), which has one to a line. `300-340-320,400,100,2,0.5,25` goes through 300, 340 and 320 Hz in 400 milliseconds, rests for 100, does it twice, at half the loudness, and flutters 25 times a second. The last three are optional.
 
 A few that people know best are tuned by ear in [`tuned.ts`](../../../../apps/web/src/client/voices/tuned.ts), and it wins over `sounds.csv`. The lion is there too. It has a [throat](../../../../apps/web/src/client/voices/throat.ts) of its own, because no instrument roars.

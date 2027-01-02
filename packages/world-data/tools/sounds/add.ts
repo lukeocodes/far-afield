@@ -1,13 +1,11 @@
 /**
- * Puts descriptions of animals' calls into `edit/sounds.csv` and `edit/sound-notes.csv`, with
- * their pitch corrected from recordings where there are clear ones. See README.md, which is beside this.
+ * Puts descriptions of animals' calls into `base/sounds.csv` and `base/sound-notes.csv`, with their pitch corrected from
+ * recordings where there are clear ones. See README.md, which is beside this.
  *
- *     pnpm world-data edit
  *     node add.ts described.json [measured.json]
- *     pnpm world-data save add-calls
  */
 import { readFileSync, writeFileSync } from 'node:fs'
-import { parseCsv, writeCsv } from '../../src/csv.ts'
+import { parseCsv } from '../../src/csv.ts'
 
 /** What someone, or an AI, writes for an animal */
 type Described = {
@@ -37,11 +35,11 @@ type Measured = { hz: number; clear: number; n: number }
 const [described = '', measured] = process.argv.slice(2)
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
 const real: Record<string, Measured> = measured ? read(measured) : {}
-const EDIT = `${import.meta.dirname}/../../edit`
+const BASE = `${import.meta.dirname}/../../base`
 const COLUMNS = 'id,call,base,times,rest,pure,rough,varies,far,pitch'.split(',')
 const NOTES = 'animal,n,pitches,ms,gap,times,loud,flutter'.split(',')
 type Row = Record<string, string>
-const load = (name: string) => parseCsv(readFileSync(`${EDIT}/${name}.csv`, 'utf8'))
+const load = (name: string) => parseCsv(readFileSync(`${BASE}/${name}.csv`, 'utf8'))
 const rows = new Map(load('sounds').map((row) => [row.id ?? '', row]))
 const notes = new Map<string, Row[]>()
 for (const note of load('sound-notes'))
@@ -109,8 +107,12 @@ for (const one of read(described) as Described[]) {
     pitch,
   })
 }
+const cell = (text = '') => (/[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text)
 const save = (name: string, columns: string[], lines: Row[]) =>
-  writeFileSync(`${EDIT}/${name}.csv`, writeCsv(columns, lines))
+  writeFileSync(
+    `${BASE}/${name}.csv`,
+    `${[columns, ...lines.map((row) => columns.map((column) => cell(row[column])))].map((line) => line.join(',')).join('\n')}\n`,
+  )
 const ids = [...rows.keys()].sort((a, b) => (a < b ? -1 : 1))
 save(
   'sounds',

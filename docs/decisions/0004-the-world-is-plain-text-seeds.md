@@ -28,7 +28,6 @@ No other option was written down.
 Chosen option: "CSV and JSON files in the repository", which is what Luke asked for: all the world data stored as seeds, since the game is open source, with separate test data for development (Luke, 2026-12-30).
 
 - [`packages/world-data/base`](../../packages/world-data/base) is the world, and [its README](../../packages/world-data/README.md) says what's in each file. [`sample-players`](../../apps/web/sample-players) is made up, and never used in production.
-- **The seeds are where the data starts, and migrations change it** ([0014](0014-world-data-comes-in-data-releases.md)). A migration is plain text too, in SQL.
 - One line is one thing: an animal, a plant, a map, a coat or a price. Adding one seldom needs any code. A list of things is a file of its own, with one to a line ([0014](0014-world-data-comes-in-data-releases.md)).
 - **What people read about an animal or a place isn't in the seeds.** It's loaded from Wikipedia when they open the page (Luke, 2027-01-01). See [0028](0028-look-facts-up-in-the-players-browser.md). The seeds hold what the game needs to run: where an animal lives, when it's about, how big and how shy it is.
 - A row marked `draft` was named by a script.
@@ -38,18 +37,18 @@ Chosen option: "CSV and JSON files in the repository", which is what Luke asked 
 - **We keep one list of the sources we use, and no record of which facts are right or wrong** (Luke, 2027-01-01). The skill [`firm-up`](../../.agents/skills/firm-up/SKILL.md) has the list, and says how to make the data more accurate from it. A wrong fact is simply corrected.
 - **Nothing is ever removed. It's only updated or fixed** (Luke, 2027-01-01). When a fact is corrected, people keep the photos and points they have.
 - **Data that's only free for non-commercial use stays out of the repository** (Luke, 2027-01-01). Anyone may sell what's in here, so the game can link to such data or load it live, and never copy it in.
-- Players' devices get world data, made from the seeds and migrations, in data releases, which needn't wait for a build ([0014](0014-world-data-comes-in-data-releases.md)).
+- Players' devices get world data, made from the seeds, in data releases, which needn't wait for a build ([0014](0014-world-data-comes-in-data-releases.md)).
 
 ### Consequences
 
 - Good, because a mistake about an animal is a one-line change that anyone can suggest.
 - Good, because the game runs from a fresh clone without a database.
-- Bad, because seeing a fact as it is now means reading its seed and then the migrations, until they're flattened.
-- Neutral, because the live game does read its data from a database, but that's made from these files.
+- Bad, because files refer to each other by id, and only the build notices when one is missing.
+- Neutral, because the live game does read its data from a database, but that's made from the seeds.
 
 ### Confirmation
 
-[`packages/game/src/seeds.test.ts`](../../packages/game/src/seeds.test.ts) checks that nothing open is missing a piece. The tables refuse an id that's used twice or doesn't exist, and a migration that takes one away.
+[`packages/game/src/seeds.test.ts`](../../packages/game/src/seeds.test.ts) checks that nothing open is missing a piece. The tables refuse an id that's used twice or doesn't exist, and [`ids.test.ts`](../../packages/world-data/src/ids.test.ts) notices when one has been taken away.
 
 ## Still open
 

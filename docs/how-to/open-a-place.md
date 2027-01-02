@@ -12,7 +12,7 @@ Before a place opens it needs:
 
 [Record 0006](../decisions/0006-places-open-one-at-a-time.md) says why. The UK is the one to copy.
 
-Change the files below with [`pnpm world-data edit`](../../packages/world-data/README.md#change-something), which makes a migration. Send each step as its own PR. An agent can use the [`firm-up`](../../.agents/skills/firm-up/SKILL.md) skill, which has the sources and what to look for.
+Send each step as its own PR. An agent can use the [`firm-up`](../../.agents/skills/firm-up/SKILL.md) skill, which has the sources and what to look for.
 
 1. **Landscapes.** If the country has one the game doesn't, add it to `biomes.csv`, say how it grows in [`biomes.ts`](../../packages/world/src/biomes.ts) and give it colours in [`palette.ts`](../../packages/drawing/src/palette.ts).
 2. **Areas.** Choose real ones that people there would name, and make their maps with [the steps in the seeds' README](../../packages/world-data/README.md#more-areas-in-a-country).

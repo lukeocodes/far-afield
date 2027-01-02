@@ -3,7 +3,7 @@
 You can do this on GitHub, without installing anything.
 
 1. **Find a source.** A page that someone else can open and check is enough for one fact.
-2. **Find the row.** They're all in [`packages/world-data/base`](../../packages/world-data/base):
+2. **Find the file.** They're all in [`packages/world-data/base`](../../packages/world-data/base):
 
    | What's wrong                                         | File                                                                                |
    | ---------------------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -23,16 +23,7 @@ You can do this on GitHub, without installing anything.
    | The page opens the wrong Wikipedia article           | `articles.csv`                                                                      |
    | A border, or what a country is called                | [Open an issue](https://github.com/lukeocodes/far-afield/issues/new/choose) instead |
 
-   The first line of the file names each column, and [`types.ts`](../../packages/world-data/src/types.ts) explains them. If you can't find what you're looking for, a [migration](../../packages/world-data/README.md#change-something) may have added it since.
-
-3. **Say what to change.** Leave the row as it is, and add a file to `packages/world-data/base/migrations`. Give it the next number and a short name, such as `0007-hedgehogs-are-smaller.sql`. This one changes how long a hedgehog is in the UK:
-
-   ```sql
-   UPDATE wild SET cm = 24 WHERE id = 'european-hedgehog' AND place = 'GB';
-   ```
-
-   `wild` is the file's name, with `_` for any `-`. Never change an `id`, even if it's spelt wrong, because people's photos point at it.
-
+3. **Change the row.** The first line of the file names each column, and [`types.ts`](../../packages/world-data/src/types.ts) explains them. Leave the `id` as it is, even if it's spelt wrong, because people's photos point at it.
 4. **Send a PR** with a title such as `fix: say that hedgehogs sleep through winter`. Put your source in it.
 
 The checks tell you if the game can't read your change, or if somewhere has been left with no animals.
