@@ -506,7 +506,7 @@ export class Game {
         const name = guide.kit.get(id)?.name
         const key = keyFor(`slot${i + 1}`)
         const slot = button('', () => this.useSlot(i), 'slot-button')
-        if (id) slot.append(thingIcon(id))
+        if (id) slot.append(thingIcon(guide.world, id))
         slot.append(el('kbd', { textContent: key }))
         slot.title = name ? `${name} (${key})` : 'Empty. Put something here from your kit'
         slot.setAttribute('aria-label', name ? `Slot ${i + 1}: ${name}` : `Slot ${i + 1}, empty`)

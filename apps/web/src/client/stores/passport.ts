@@ -110,7 +110,7 @@ export function openPassport(shop: Shop) {
         el(
           'div',
           { className: 'words' },
-          el('div', { className: 'shown-off' }, goods(item.id)),
+          el('div', { className: 'shown-off' }, goods(context, item.id)),
           el('div', {}, heading('Passport'), own ? yours() : price(item.price)),
           text(
             own

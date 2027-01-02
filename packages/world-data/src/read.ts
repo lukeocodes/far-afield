@@ -90,6 +90,9 @@ export function readSeeds(folder = BASE) {
     streetColours: all('street_colours'),
     streetMarks: all('street_marks'),
     planPens: all('plan_pens'),
+    pictures: all('pictures'),
+    pictureMarks: all('picture_marks'),
+    dyes: all('dyes'),
     towns: all('towns'),
     townSea: all('town_sea'),
     routes: all('routes'),
@@ -244,6 +247,8 @@ export function worldFile(seeds: Seeds): WorldFile {
       )
       .map((row) => viewOf(row, inView(row.id))),
     people: peopleOf(seeds),
+    pictures: picturesOf(seeds),
+    dyes: Object.fromEntries(seeds.dyes.map(({ id, darker }) => [id, Number(darker)])),
     kit: seeds.kit.map((row) => ({
       id: row.id ?? '',
       shop: row.shop ?? '',
@@ -254,6 +259,7 @@ export function worldFile(seeds: Seeds): WorldFile {
       mm: [Number(row.from_mm), Number(row.to_mm)],
       strength: Number(row.strength),
       wear: Object.fromEntries(wear(row.id).map(({ part, value }) => [part, value])),
+      ...(row.picture && { picture: row.picture }),
     })),
     startKit: seeds.startKit.map(({ kit = '' }) => kit),
     shelves: seeds.shelves.map(({ id, name = '' }) => ({
@@ -755,19 +761,44 @@ export function peopleOf(seeds: Seeds): People {
         kind: kind as LookPart['kind'],
         ...(many && { many: true }),
         ...(dye && { dye }),
-        options: options(part).map(({ id = '', cloth, own_colour: own, patch_size, ...row }) => {
-          const { name = '', colour } = cloths.get(cloth) ?? row
-          const colours = patches(part, id)
-          return {
-            id,
-            name,
-            ...(colour && { colour }),
-            ...(own && { own }),
-            ...(colours.length && { patches: { colours, size: Number(patch_size || 1) } }),
-          }
-        }),
+        options: options(part).map(
+          ({ id = '', cloth, own_colour: own, patch_size, picture, ...row }) => {
+            const { name = '', colour } = cloths.get(cloth) ?? row
+            const colours = patches(part, id)
+            return {
+              id,
+              name,
+              ...(colour && { colour }),
+              ...(own && { own }),
+              ...(colours.length && { patches: { colours, size: Number(patch_size || 1) } }),
+              ...(picture && { picture }),
+            }
+          },
+        ),
       },
     ]),
+  )
+}
+
+/** What things look like by themselves */
+function picturesOf(seeds: Seeds): Record<string, Shape[]> {
+  const marks = rowsBy(seeds.pictureMarks, 'picture')
+  return Object.fromEntries(
+    seeds.pictures.map(({ id = '' }) => {
+      const shapes: Shape[] = []
+      for (const row of marks(id)) {
+        const shape = shapeOf(row)
+        if (!row.inside) {
+          shapes.push(shape)
+          continue
+        }
+        const edge = shapes.at(-1)
+        if (!edge || !('body' in edge))
+          throw new Error(`${id} has nothing for ${row.n} to be inside`)
+        edge.over = [...(edge.over ?? []), shape]
+      }
+      return [id, shapes]
+    }),
   )
 }
 

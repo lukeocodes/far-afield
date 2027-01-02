@@ -171,7 +171,7 @@ export class Finder {
               const choose = button('', () => void context.act('use', { lens: id }), 'hud-tile')
               choose.title = name
               choose.setAttribute('aria-label', name)
-              choose.append(id ? thingIcon(id) : 'No lens')
+              choose.append(id ? thingIcon(context.guide.world, id) : 'No lens')
               choose.setAttribute('aria-pressed', String(id === lens))
               return choose
             }),

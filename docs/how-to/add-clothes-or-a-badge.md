@@ -22,7 +22,7 @@ If it's a new shape:
 
 1. Add it to the end of its part in `look-options.csv`. If it only comes in one colour, put that in `own_colour`.
 2. Draw it in [`person.ts`](../../packages/drawing/src/person.ts). Each part says how near it is from every side, and the nearest is drawn last. Give yours a depth too.
-3. Draw how it looks in a shop, in `WEAR` in [`things.ts`](../../packages/drawing/src/things.ts).
+3. Draw how it looks in a shop. Add its picture to `pictures.csv`, and its shapes to `picture-marks.csv`, from the back to the front, in a square 64 across. Where a shape has the colour of the cloth, write `dye`, or one of the darker ones in `dyes.csv`. Then put the picture's name in `picture` in `look-options.csv`.
 4. Look at it from all eight sides, and on someone in a wheelchair.
 
 ## A badge

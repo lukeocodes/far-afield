@@ -27,7 +27,7 @@ export function openCamera(shop: Shop, kind: keyof typeof KINDS = 'all') {
     return el(
       'li',
       {},
-      el('div', { className: 'shown-off' }, goods(item.id)),
+      el('div', { className: 'shown-off' }, goods(context, item.id)),
       el(
         'div',
         { className: 'about' },

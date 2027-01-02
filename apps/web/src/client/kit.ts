@@ -35,10 +35,7 @@ const BODY: [part: string, name: string][] = [
  */
 export function createKit(context: Context, sheet: Sheet) {
   const { guide } = context
-  const {
-    wardrobe,
-    world: { people },
-  } = guide
+  const { wardrobe, world } = guide
   let tab: 'kit' | 'clothes' = 'kit'
   let picked: Held | undefined
   let back: (() => void) | undefined
@@ -231,12 +228,12 @@ export function createKit(context: Context, sheet: Sheet) {
     const { me } = context
     if (part === 'camera' || part === 'lens') {
       const id = me[part]
-      return id ? { held: { from: 'kit', id }, picture: thingIcon(id) } : undefined
+      return id ? { held: { from: 'kit', id }, picture: thingIcon(world, id) } : undefined
     }
     const piece =
       wardrobe.piecesOf(me).find((each) => each.part === part && isOn(each, me.looks)) ??
       wardrobe.piecesIn(me.looks).find((each) => each.part === part)
-    return piece && { held: wearing(piece), picture: wearIcon(people, piece) }
+    return piece && { held: wearing(piece), picture: wearIcon(world, piece) }
   }
 
   function bodySlot([part, name]: [string, string]): HTMLElement {
@@ -256,7 +253,7 @@ export function createKit(context: Context, sheet: Sheet) {
       'div',
       { className: 'slot' },
       id
-        ? tile({ from: 'slot', slot: i, id }, thingIcon(id))
+        ? tile({ from: 'slot', slot: i, id }, thingIcon(world, id))
         : el('span', { className: 'tile empty' }),
       el('kbd', { textContent: keyFor(`slot${i + 1}`) }),
     )
@@ -362,14 +359,14 @@ export function createKit(context: Context, sheet: Sheet) {
               const on = me.camera === id || me.lens === id
               return tile(
                 { from: 'kit', id },
-                thingIcon(id),
+                thingIcon(world, id),
                 on ? 'in use' : me.off.includes(id) ? 'off' : '',
               )
             })
         : wardrobe
             .piecesOf(me)
             .map((piece) =>
-              tile(wearing(piece), wearIcon(people, piece), isOn(piece, me.looks) ? 'on' : ''),
+              tile(wearing(piece), wearIcon(world, piece), isOn(piece, me.looks) ? 'on' : ''),
             )
     const grid = el('div', { className: 'bag' }, ...things)
     grid.dataset.bag = ''
@@ -399,7 +396,7 @@ export function createKit(context: Context, sheet: Sheet) {
           el(
             'section',
             { className: 'doll', ariaLabel: 'What you’re wearing' },
-            portrait(people, me.looks, { size: 300, facing: 'S' }),
+            portrait(world.people, me.looks, { size: 300, facing: 'S' }),
             ...BODY.map(bodySlot),
           ),
           el(

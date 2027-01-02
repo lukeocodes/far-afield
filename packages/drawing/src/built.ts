@@ -23,12 +23,20 @@ export const put = (marks: Mark[], x: number, y: number, k = 1): Mark => ({
   marks,
 })
 /** Shapes with the colours filled in, for those that only name a part */
-export const painted = (marks: Shape[], colours: Record<string, string>): Mark[] =>
-  marks.map((each) =>
-    'stroke' in each
-      ? { ...each, stroke: colours[each.stroke] ?? each.stroke }
-      : { ...each, fill: colours[each.fill] ?? each.fill },
-  )
+export function painted(marks: Shape[], colours: Record<string, string>): Mark[] {
+  const colour = (name: string) => colours[name] ?? name
+  return marks.map((each): Mark => {
+    if ('stroke' in each) return { ...each, stroke: colour(each.stroke) }
+    if (!('body' in each)) return { ...each, fill: colour(each.fill) }
+    const { over, ...shape } = each
+    return {
+      ...shape,
+      fill: colour(each.fill),
+      shade: colour(each.shade),
+      ...(over && { over: painted(over, colours) }),
+    }
+  })
+}
 
 /** What a town's buildings have in common, whatever they're for */
 export type Local = {
