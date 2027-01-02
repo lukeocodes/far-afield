@@ -7,15 +7,13 @@ import { execFileSync } from 'node:child_process'
 const WEB = 'apps/web/'
 const NEWS = `${WEB}whats-new/`
 /** What's in the website's folder and never reaches a player's screen */
-const UNSEEN = [
-  /^(browser|netlify|src\/server)\//,
-  /\.test\.ts$/,
-  /\.md$/,
-  /^[^/]+\.(json|toml|ts)$/,
-]
-/** Shared code and data that the game is made of. `life` and `dev` only talk to Life */
+const UNSEEN = [/^netlify\//, /\.test\.ts$/, /\.md$/, /^[^/]+\.(json|toml|ts)$/]
+/**
+ * Code and data outside that folder which the game is made of, with the pictures of shared links.
+ * `life` and `dev` only talk to Life
+ */
 const SHARED =
-  /^packages\/(world-data\/(base|src)|(world|drawing|game|ui)\/src)\/.*(?<!\.test\.ts)$/
+  /^packages\/(world-data\/(base|src)|(world|drawing|game|ui)\/src)\/.*(?<!\.test\.ts)$|^services\/api\/src\/invite\/(?!LICENSE$)/
 
 const isNews = (file: string) => file.startsWith(NEWS) && !file.endsWith('AGENTS.md')
 

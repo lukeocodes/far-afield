@@ -53,7 +53,7 @@ After every merge to `main`, [`play-through.yml`](../../.github/workflows/play-t
 
 ### Confirmation
 
-The rules on `main` say which checks have to pass. [`pull-request.yml`](../../.github/workflows/pull-request.yml) checks the title and the protected folders. The browser checks are in [`browser`](../../apps/web/browser).
+The rules on `main` say which checks have to pass. [`pull-request.yml`](../../.github/workflows/pull-request.yml) checks the title and the protected folders. The browser checks are in [`e2e/browser`](../../e2e/browser).
 
 ## Pros and Cons of the Options
 

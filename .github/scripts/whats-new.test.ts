@@ -8,6 +8,7 @@ test.each([
   'packages/world-data/base/animals.csv',
   'packages/drawing/src/birds.ts',
   'packages/game/src/score.ts',
+  'services/api/src/invite/picture.ts',
   'apps/web/index.html',
 ])('wants news when %s changes', (file) => {
   expect(lacksNews({ changed: [file], added: [] })).toBe(true)
@@ -15,7 +16,8 @@ test.each([
 })
 
 test.each([
-  'apps/web/src/server/app.ts',
+  'apps/web/netlify/functions/game.ts',
+  'services/api/src/cloud.ts',
   'apps/web/src/client/home.test.ts',
   'apps/web/package.json',
   'apps/web/CHANGELOG.md',

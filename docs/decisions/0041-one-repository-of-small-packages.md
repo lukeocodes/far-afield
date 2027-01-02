@@ -51,7 +51,7 @@ Chosen options: "Apps, services and packages, as in Life" and "Move the code fir
 
 - Names start with `@far-afield/`. Every package is private, so nothing goes to npm.
 - **It's `game`, not "rules" or "engine"** (Luke, 2027-01-01). It has all the game logic, and nothing in it is meant for other games.
-- Everything's in its place but `apps/mobile`, which hasn't been started, and the browser checks, which are still in `apps/web/browser`.
+- Everything's in its place but `apps/mobile`, which hasn't been started.
 - **Nothing in the page uses the server.** `apps/web` only names `services/api` to run it beside the page in development, and to build the two together for Netlify.
 - One `pnpm dev` at the top starts everything.
 - **The repository uses SHA-256**, as life-games does (Luke, 2027-01-01). GitHub can't change that later. A clone picks it up by itself, and some older tools can't read it.
@@ -77,7 +77,3 @@ Chosen options: "Apps, services and packages, as in Life" and "Move the code fir
 ### Split it before it moves
 
 - Bad, because if something broke, nobody could tell whether the move or the split had done it.
-
-## Still open
-
-- **Move the browser checks to `e2e`.** What runs them is in `.github`, so Luke has to agree to it first.

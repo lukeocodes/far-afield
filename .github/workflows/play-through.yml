@@ -31,13 +31,13 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @far-afield/web exec playwright install --with-deps chromium
-      - run: pnpm --filter @far-afield/web test:browser
+      - run: pnpm --filter @far-afield/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @far-afield/e2e test:browser
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: play-pictures
-          path: apps/web/test-results
+          path: e2e/test-results
 
   keys:
     if: *when
@@ -51,13 +51,13 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @far-afield/web exec playwright install --with-deps chromium
-      - run: pnpm --filter @far-afield/web test:keys
+      - run: pnpm --filter @far-afield/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @far-afield/e2e test:keys
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: keys-pictures
-          path: apps/web/test-results
+          path: e2e/test-results
 
   # One issue for as long as main is broken
   report:

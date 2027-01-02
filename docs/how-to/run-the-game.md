@@ -45,14 +45,14 @@ Saves are in your browser, with a copy in `apps/web/.saves`. To start again, del
 | `pnpm format`                                   | Style. It fixes what it can              |
 | `pnpm typecheck`                                | Types                                    |
 | `pnpm test`                                     | The rules, the world data and the server |
-| `pnpm --filter @far-afield/web test:onboarding` | Starting a new game, in real browsers    |
-| `pnpm --filter @far-afield/web test:keys`       | Playing with only a keyboard             |
-| `pnpm --filter @far-afield/web test:browser`    | Nearly everything in the game            |
+| `pnpm --filter @far-afield/e2e test:onboarding` | Starting a new game, in real browsers    |
+| `pnpm --filter @far-afield/e2e test:keys`       | Playing with only a keyboard             |
+| `pnpm --filter @far-afield/e2e test:browser`    | Nearly everything in the game            |
 
 The last three build the game first, and need Playwright's browsers:
 
 ```sh
-pnpm --filter @far-afield/web exec playwright install chromium webkit
+pnpm --filter @far-afield/e2e exec playwright install chromium webkit
 ```
 
 Two things only work in a finished build: playing offline, and the links people share after a catch.
