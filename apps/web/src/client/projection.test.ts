@@ -1,7 +1,8 @@
 import { readSeeds, worldFile } from '@far-afield/world-data/read'
 import type { LonLat } from '@far-afield/world-data/types'
-import { expect, it } from 'vitest'
-import { between, Globe, kmBetween, midst, shortWay, soFar } from './projection'
+import { describe, expect, it } from 'vitest'
+import { fitting, sizeAt } from './flight-globe'
+import { along, between, Globe, kmAlong, kmBetween, midst, shortWay, soFar } from './projection'
 import { contains, shapesOf } from './shapes'
 
 const shapes = shapesOf(worldFile(readSeeds()).outline)
@@ -88,4 +89,63 @@ it.each([
     expect(far - Math.max(0, before)).toBeLessThan(40)
     before = far
   }
+})
+
+it('goes through each stop, with as many points as there are miles', () => {
+  const places: LonLat[] = [
+    [0, 51],
+    [55, 25],
+    [37, -1],
+  ]
+  const way = along(places)
+  const stop = way.findIndex(([lon, lat]) => Math.hypot(lon - 55, lat - 25) < 0.001)
+  const [first, second] = [kmAlong(places.slice(0, 2)), kmAlong(places.slice(1))]
+  expect(stop / (way.length - 1)).toBeCloseTo(first / (first + second), 1)
+  expect(way.at(-1)?.[0]).toBeCloseTo(37)
+  expect(kmAlong(places)).toBeGreaterThan(kmBetween([0, 51], [37, -1]))
+  expect(along(places.slice(0, 1))).toEqual([[0, 51]])
+})
+
+const [LONDON, NAIROBI, DUBAI, ADDIS]: LonLat[] = [
+  [-0.1, 51.5],
+  [36.8, -1.3],
+  [55.3, 25.2],
+  [38.8, 9],
+]
+
+describe.each([
+  ['a wide window', 1200, 800],
+  ['a phone', 390, 800],
+])('on %s', (_, width, height) => {
+  it.each([
+    ['London to Nairobi', LONDON, NAIROBI],
+    ['London to Rome', LONDON, [12.5, 41.9]],
+    ['Tokyo to Los Angeles', [139.7, 35.7], [-118.2, 34.1]],
+  ] as [string, LonLat, LonLat][])('fills the window with %s', (_, from, to) => {
+    const way = along([from, to])
+    const globe = new Globe()
+    globe.radius = fitting(way, width, height)
+    globe.middle = [width / 2, height / 2]
+    globe.centre = midst([from, to])
+    const points = way.map((at) => globe.project(...at))
+    const room = points.map(([x, y]) => Math.min(x, width - x, y, height - y))
+    // All of it's there, and it goes right up to the room for words
+    expect(Math.min(...room)).toBeGreaterThan(50)
+    expect(Math.min(...room)).toBeLessThan(140)
+    // While they fly, the world covers the window however far it is
+    expect(sizeAt(0.5, [from, to], width, height)).toBeGreaterThanOrEqual(
+      Math.hypot(width, height) / 2 - 0.001,
+    )
+  })
+
+  it('goes closer for a shorter leg, without a jump', () => {
+    const stops = [LONDON, DUBAI, ADDIS] as LonLat[]
+    const sizes = Array.from({ length: 101 }, (_, i) => sizeAt(i / 100, stops, width, height))
+    expect(sizes[0]).toBeCloseTo(sizeAt(0, stops.slice(0, 2), width, height))
+    expect(sizes[100]).toBeCloseTo(sizeAt(1, stops.slice(1), width, height))
+    expect(sizes[100]).toBeGreaterThan(sizes[0] as number)
+    sizes.slice(1).forEach((size, i) => {
+      expect(Math.abs(Math.log(size / (sizes[i] as number)))).toBeLessThan(0.1)
+    })
+  })
 })

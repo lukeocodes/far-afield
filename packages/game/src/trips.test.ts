@@ -66,3 +66,24 @@ test('going everywhere takes little room', () => {
   expect(JSON.stringify(trips).length).toBeLessThan(700)
   expect(newSave({}, LONDON, 0, guide.start).trips).toEqual(newTrips(LONDON))
 })
+
+test('a flight goes by way of wherever it lands, whichever way they go', () => {
+  const seeds = readSeeds()
+  const stop = (n: string, town: string) => ({ route: 'fly-london-nairobi', n, town })
+  // Written out of order, in countries that aren’t open
+  seeds.routeStops = [stop('2', 'ET-T1'), stop('1', 'AE-T1')]
+  const made = guideTo(gameData(seeds))
+  const names = (stops: { name: string }[] = []) => stops.map(({ name }) => name)
+  const via = (from: string, to: string) =>
+    names(made.routesFrom(from).find((route) => route.to.id === to)?.via)
+  expect(via(LONDON, NAIROBI)).toEqual(['Abu Dhabi', 'Addis Ababa'])
+  expect(via(NAIROBI, LONDON)).toEqual(['Addis Ababa', 'Abu Dhabi'])
+  expect(via(LONDON, EDINBURGH)).toEqual([])
+
+  // It's still one flight, and the line on the world map goes the same way
+  const trips = newTrips(NAIROBI)
+  travelled(trips, LONDON, 'flight')
+  expect(trips.dots).toEqual([NAIROBI, LONDON])
+  const [line] = drawnFrom(made.world, trips, [LONDON, NAIROBI]).lines
+  expect(names(line?.via)).toEqual(['Addis Ababa', 'Abu Dhabi'])
+})

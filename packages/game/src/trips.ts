@@ -1,4 +1,5 @@
 import type { WorldFile } from '@far-afield/world-data/types'
+import { viaOn } from './data.ts'
 import type { Leg } from './ways.ts'
 
 /** By air, by land or by sea */
@@ -45,7 +46,11 @@ export function travelled(trips: Trips, to: string, by: Leg['by']) {
 type Dot = { id: string; name: string; at: [number, number]; stopped: boolean }
 
 /** The lines and dots to draw. A line is dotted until they've stopped at both of its ends. */
-export function drawnFrom(world: Pick<WorldFile, 'towns' | 'seas'>, trips: Trips, towns: string[]) {
+export function drawnFrom(
+  world: Pick<WorldFile, 'towns' | 'seas' | 'routes'>,
+  trips: Trips,
+  towns: string[],
+) {
   const places = new Map([...world.towns, ...world.seas].map((each) => [each.id, each]))
   const seas = new Set(world.seas.map(({ id }) => id))
   const dots = trips.dots.map((id): Dot | undefined => {
@@ -57,7 +62,10 @@ export function drawnFrom(world: Pick<WorldFile, 'towns' | 'seas'>, trips: Trips
     dots: dots.filter((dot) => dot !== undefined),
     lines: trips.lines.flatMap(([a, b, by]) => {
       const [from, to] = [dots[a], dots[b]]
-      return from && to ? [{ from, to, by, dotted: !from.stopped || !to.stopped }] : []
+      if (!from || !to) return []
+      // Flights go by way of wherever they land
+      const via = by === 'a' ? viaOn(world.routes, from.id, to.id, 'flight') : []
+      return [{ from, to, via, by, dotted: !from.stopped || !to.stopped }]
     }),
   }
 }

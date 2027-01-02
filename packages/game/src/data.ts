@@ -9,6 +9,7 @@ import type {
   PlantSeed,
   RouteSeed,
   SeaSeed,
+  Stop,
   WorldFile,
 } from '@far-afield/world-data/types'
 import { wardrobeOf } from './clothes.ts'
@@ -100,9 +101,27 @@ export function guideTo({ world, places }: GameData) {
       world.routes.flatMap((route) => {
         const to = route.from === town ? route.to : route.to === town ? route.from : ''
         const there = towns.get(to)
-        return there ? [{ to: there, kind: route.kind, price: fare(world, town, route, to) }] : []
+        const via = viaOn(world.routes, town, to, route.kind)
+        return there
+          ? [{ to: there, kind: route.kind, price: fare(world, town, route, to), via }]
+          : []
       }),
   }
+}
+
+/** Where a flight or train between two towns lands on the way, in the order they get to them */
+export function viaOn(
+  routes: RouteSeed[],
+  from: string,
+  to: string,
+  kind: RouteSeed['kind'],
+): Stop[] {
+  for (const route of routes) {
+    if (route.kind !== kind) continue
+    if (route.from === from && route.to === to) return route.via ?? []
+    if (route.from === to && route.to === from) return route.via?.toReversed() ?? []
+  }
+  return []
 }
 
 function fare(world: GameData['world'], from: string, { kind }: RouteSeed, to: string): number {

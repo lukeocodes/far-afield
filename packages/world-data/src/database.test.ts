@@ -61,6 +61,11 @@ test.each([
   ['a way to itself', 'map_ways', { map: 'KE-01', to: 'KE-01', side: 'N', along: '50' }],
   ['a way out at a corner', 'map_ways', { map: 'KE-01', to: 'GB-ENG-01', side: 'N', along: '95' }],
   ['a flight to nowhere', 'routes', { id: 'x', from: 'KE-T1', to: 'KE-T99', kind: 'flight' }],
+  [
+    'a stop in a town that isn’t there',
+    'route_stops',
+    { route: 'fly-london-nairobi', n: '1', town: 'AE-T99' },
+  ],
   ['a plant on a map that isn’t there', 'plant_maps', { plant: 'ash', map: 'GB-99', grows: 'yes' }],
   [
     'a shape that’s filled and a line',

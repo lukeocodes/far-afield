@@ -175,7 +175,15 @@ export type TownSeed = {
   sea?: string
   grows?: string
 }
-export type RouteSeed = { from: string; to: string; kind: 'flight' | 'train' }
+/** Somewhere a route lands on the way */
+export type Stop = { name: string; at: LonLat }
+export type RouteSeed = {
+  from: string
+  to: string
+  kind: 'flight' | 'train'
+  /** In order, from `from` to `to`. It isn't there if it goes straight there */
+  via?: Stop[]
+}
 export type BiomeSeed = { id: string; name: string; colour: string }
 /** What a landscape or a kind of sea is like */
 export type Landscape = {

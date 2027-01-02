@@ -855,6 +855,8 @@ try {
       .getByRole('button', { name: /^See the way/ })
       .click()
     await sheet.getByRole('img', { name: /flight from London to Edinburgh/ }).waitFor()
+    // The globe only turns for people who haven't asked for less movement
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
     await sheet.locator('li', { hasText: 'Nairobi' }).getByRole('button', { name: /^Fly/ }).click()
     // Kenya comes to the device on the way
     const flight = game.getByRole('dialog', { name: 'Flying to Nairobi' })
@@ -862,6 +864,7 @@ try {
     await page.waitForTimeout(900)
     await picture('17-flight')
     await flight.waitFor({ state: 'hidden' })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await place.getByText('Nairobi').waitFor()
     await press('Menu')
     await sheet.getByRole('button', { name: /^Wait/ }).click()

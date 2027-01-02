@@ -1,7 +1,7 @@
 import type { Drawn } from '@far-afield/game/trips'
 import type { LonLat, PlaceSeed, WorldFile } from '@far-afield/world-data/types'
 import type { Surface } from './canvas.ts'
-import { between, Globe, type Point, wrap } from './projection.ts'
+import { along, Globe, type Point, wrap } from './projection.ts'
 import { towards, type Way } from './reach.ts'
 import { contains, type Shape } from './shapes.ts'
 
@@ -20,23 +20,33 @@ export class GlobeView {
   /** Where they've been, once they're playing */
   travels: Travels | undefined
   private readonly surface: Surface
-  private readonly world: WorldFile
+  private readonly world: Omit<WorldFile, 'outline'>
   private readonly shapes: Shape[]
   private readonly places: Map<string, PlaceSeed>
   private turning = 0
 
-  constructor(surface: Surface, world: WorldFile, shapes: Shape[]) {
+  constructor(surface: Surface, world: Omit<WorldFile, 'outline'>, shapes: Shape[]) {
     this.surface = surface
     this.world = world
     this.shapes = shapes
     this.places = new Map(world.places.map((place) => [place.id, place]))
   }
 
+  /** How big the globe is when all of it's on the screen */
+  private whole() {
+    return Math.min(this.surface.width, this.surface.height) / 2 - 14
+  }
+
+  /** Go as close as it takes to make the globe this big */
+  fit(radius: number) {
+    this.zoom = radius / this.whole()
+  }
+
   draw = () => {
     const { surface, globe } = this
     const { context, colours, width, height } = surface
     globe.middle = [width / 2, height / 2]
-    globe.radius = (Math.min(width, height) / 2 - 14) * this.zoom
+    globe.radius = this.whole() * this.zoom
     context.beginPath()
     context.arc(...globe.middle, globe.radius, 0, 2 * Math.PI)
     context.fillStyle = colours.sea
@@ -94,18 +104,13 @@ export class GlobeView {
       if (z > 0) surface.dot(x, y, 2, surface.colours['locked-line'])
     }
     if (!travels) return
-    const lines = travels.lines.map(({ from, to, by, dotted }) => {
-      const path = new Path2D()
-      let drawing = false
-      for (const at of between(from.at, to.at)) {
-        const [x, y, z] = globe.project(...at)
-        if (z > 0 && drawing) path.lineTo(x, y)
-        else if (z > 0) path.moveTo(x, y)
-        drawing = z > 0
-      }
-      return { path, by, dotted }
-    })
-    surface.lines(lines)
+    surface.lines(
+      travels.lines.map(({ from, via, to, by, dotted }) => ({
+        path: globe.line(along([from, ...via, to].map(({ at }) => at))),
+        by,
+        dotted,
+      })),
+    )
     for (const { id, at, stopped } of travels.dots) {
       const [x, y, z] = globe.project(...at)
       if (z > 0) surface.stop(x, y, id === travels.here ? 5 : 3.2, stopped)

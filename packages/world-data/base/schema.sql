@@ -775,6 +775,15 @@ CREATE TABLE routes (
   source TEXT
 ) STRICT;
 
+-- Where a route lands on the way, in order. Going back, it's the other way round
+CREATE TABLE route_stops (
+  route TEXT NOT NULL REFERENCES routes,
+  n INTEGER NOT NULL CHECK (n > 0),
+  town TEXT NOT NULL REFERENCES towns,
+  PRIMARY KEY (route, n),
+  UNIQUE (route, town)
+) STRICT;
+
 CREATE TABLE sea (
   id TEXT PRIMARY KEY,
   town TEXT NOT NULL REFERENCES towns,
