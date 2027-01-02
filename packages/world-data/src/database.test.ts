@@ -56,6 +56,11 @@ test.each([
     'landmark_marks',
     { landmark: 'broch', n: '99', d: 'M0 0', fill: '#000000', stroke: '#000000', width: '1' },
   ],
+  [
+    'a wall of bricks with no size',
+    'walls',
+    { id: 'x', kind: 'courses', dark: '#000', alpha: '1' },
+  ],
   ['two hats at once', 'kit_wear', { kit: 'safari', part: 'hat', value: 'cap' }],
   ['a price below nothing', 'prices', { id: 'x', coins: '-1', about: 'Free money' }],
   [

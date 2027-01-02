@@ -1,8 +1,9 @@
+import type { Land } from '@far-afield/world/land'
 import { GATE_LOOK, GOING_AWAY } from '@far-afield/world/town'
-import { box, building, CREAM, door, GLASS, INK, type Local, oval, put, small } from './built.ts'
+import { box, building, CREAM, GLASS, INK, type Local, oval, put } from './built.ts'
 import { dice, fill, line, type Mark, shade } from './pen.ts'
 
-/** What makes one town look different from another: its walls, its roofs, its houses and its streets. */
+/** Drawing whatever makes one town look different from another. What those things are is world data. */
 
 /** Courses of bricks or blocks, as thin lines of mortar */
 const courses =
@@ -49,348 +50,69 @@ const chimneys =
     ...(w > 260 ? chimney(w - 62, -h - deep + 12, brick, pots) : []),
   ]
 
-/** A tall sash window */
-const sash = (x: number, y: number, w: number, h: number, frame = CREAM): Mark[] => [
-  box(x - 4, y - 4, w + 8, h + 8, frame),
-  box(x, y, w, h, GLASS),
-  box(x, y + h / 2 - 2, w, 4, frame),
-  box(x + w / 2 - 1.5, y, 3, h, frame),
-  box(x - 7, y + h + 3, w + 14, 6, frame),
+/** A tank on the roof, for when the water's off */
+const tank = (w: number, h: number, deep: number): Mark[] => [
+  box(w - 74, -h - deep - 22, 44, 40, '#2c3238', 6),
+  box(w - 78, -h - deep - 26, 52, 9, '#3c444b', 4),
+  box(w - 74, -h - deep - 6, 44, 4, '#4a535b'),
 ]
-/** The same window in rows, from the left of each and the top of each row */
-const windows = (xs: number[], ys: number[], w: number, h: number, frame?: string): Mark[] =>
-  ys.flatMap((y) => xs.flatMap((x) => sash(x, y, w, h, frame)))
-/** A door with a round top, and light over it */
-const arched = (x: number, w: number, h: number, paint: string, frame: string): Mark[] => [
-  fill(`M${x - 7} 0V${-h}a${w / 2 + 7} ${w / 2 + 7} 0 0 1 ${w + 14} 0V0z`, frame),
-  fill(`M${x} ${-h}a${w / 2} ${w / 2} 0 0 1 ${w} 0z`, GLASS),
-  box(x, -h + 3, w, h - 3, paint),
-  box(x + 7, -h + 12, w - 14, h * 0.32, shade(paint, -0.2), 2),
-  box(x + 7, -h * 0.5, w - 14, h * 0.34, shade(paint, -0.2), 2),
-  oval(x + w - 9, -h * 0.46, 3.5, 3.5, '#f3c66b'),
-  box(x - 10, -5, w + 20, 9, '#b9a58c', 2),
-]
-const one = <T>(from: readonly T[], look: number): T => from[look % from.length] as T
-
-type Style = Local & {
-  house: (look: number) => Mark[]
-  /** What's round its fields */
-  fence: 'rail' | 'stone' | 'poles'
-  flag?: Mark[]
-}
-
-const DOORS = ['#1f4a63', '#8f2f2a', '#2f6a4a', '#33303a'] as const
-
-const LONDON: Style = {
-  home: ['#b9744f', '#8f5538'],
-  roof: ['#5f6570', '#4b505a'],
-  wall: courses(9, 24, '#3a2018', 0.13),
-  top: chimneys('#a5603f'),
-  fence: 'rail',
-  // A terrace: yellow or red brick over white plaster, with a fanlight and railings
-  house: (look) => {
-    const brick = one(['#c9a671', '#b06a4c', '#bf9560', '#a45a42'], look)
-    return building({
-      local: LONDON,
-      w: 200,
-      h: 206,
-      wall: brick,
-      shade: shade(brick, -0.22),
-      rd: 52,
-      front: [
-        box(0, -92, 200, 92, '#f3ecdc'),
-        box(0, -98, 200, 9, '#ded3bc'),
-        box(-4, -206, 208, 12, '#ded3bc'),
-        ...windows([24, 86, 148], [-184, -142 + 6], 28, 32),
-        ...arched(28, 44, 62, one(DOORS, look + 3), '#ded3bc'),
-        ...windows([112, 156], [-76], 26, 46, '#ffffff'),
-        line(
-          'M92 -24H200M98 -24V0M110 -24V0M122 -24V0M134 -24V0M146 -24V0M158 -24V0M170 -24V0M182 -24V0M194 -24V0',
-          INK,
-          3,
-        ),
-      ],
-    })
-  },
-}
-
-const GREY = blocks(17, 40, '#e2d5bd', '#6f6354')
-const EDINBURGH: Style = {
-  home: ['#cbb890', '#9f8d69'],
-  roof: ['#59616c', '#464d57'],
-  wall: blocks(17, 40, '#f4ead4', '#5f5548'),
-  top: chimneys('#a0937c', 4),
-  fence: 'stone',
-  flag: [box(0, 0, 60, 38, '#2a5fa8'), line('M2 2L58 36M58 2L2 36', '#ffffff', 7)],
-  // A tall tenement, with a stepped gable in the middle of its roof
-  house: (look) => {
-    const stone = one(['#b3a68e', '#a89a84', '#bdae92', '#9f9586'], look)
-    const dark = shade(stone, -0.24)
-    const steps = 'M52 -208V-226H62V-240H72V-254H82V-268H118V-254H128V-240H138V-226H148V-208z'
-    return [
-      ...building({
-        local: { ...EDINBURGH, wall: GREY },
-        w: 200,
-        h: 212,
-        wall: stone,
-        shade: dark,
-        rd: 48,
-        front: [
-          ...windows([22, 86, 150], [-192, -140], 28, 36, '#e9e2d2'),
-          ...windows([92], [-88 + 4], 0.1, 0.1, stone),
-          ...arched(24, 42, 58, one(['#7a2230', '#1f4a63', '#2b4a3a', '#3a3346'], look), dark),
-          ...windows([96, 148], [-78], 30, 46, '#e9e2d2'),
-          box(0, -98, 200, 6, dark),
-        ],
-      }),
-      fill(steps, stone),
-      fill('M118 -208V-268H118V-254H128V-240H138V-226H148V-208z', dark),
-      ...sash(88, -244, 24, 30, '#e9e2d2'),
-    ]
-  },
-}
-
-const LERWICK: Style = {
-  home: ['#f3ecdc', '#cdc3ab'],
-  roof: ['#69707a', '#535a64'],
-  wall: blocks(14, 30, '#e6e0d2', '#5b5750'),
-  top: chimneys('#98918a', 2),
-  fence: 'stone',
-  flag: [box(0, 0, 60, 38, '#2b74b8'), box(18, 0, 8, 38, '#ffffff'), box(0, 15, 60, 8, '#ffffff')],
-  // Low and thick-walled, with small windows and a chimney at each end
-  house: (look) => {
-    const wash = one(['#f1ece0', '#a9a399', '#e9dfc6', '#b4aca0'], look)
-    const bare = look % 2 === 1
-    return building({
-      local: { ...LERWICK, ...(bare ? {} : { wall: () => [] }) },
-      w: 200,
-      h: 124,
-      wall: wash,
-      shade: shade(wash, -0.2),
-      rd: 70,
-      front: [
-        ...sash(20, -92, 26, 34, '#ffffff'),
-        ...sash(154, -92, 26, 34, '#ffffff'),
-        ...door(80, 78, 42, one(['#2b6f9c', '#c8402f', '#2f7a58', '#e0a92e'], look)),
-        ...chimney(158, -182, shade(wash, -0.14), 2),
-        // Dormers, to get a bedroom under the roof
-        ...[34, 120].flatMap((x) => [
-          fill(`M${x - 5} -132V-158L${x + 20} -178L${x + 45} -158V-132z`, shade(wash, -0.08)),
-          line(`M${x - 9} -155L${x + 20} -179L${x + 49} -155`, '#4b525c', 7),
-          box(x + 6, -158, 28, 24, '#ffffff'),
-          box(x + 9, -155, 22, 18, GLASS),
-        ]),
-      ],
-    })
-  },
-}
-
-const CARDIFF: Style = {
-  home: ['#b9a79b', '#8f7e74'],
-  roof: ['#6b6475', '#554f60'],
-  wall: blocks(13, 26, '#eadcc8', '#5d4a44'),
-  top: chimneys('#b06a4e', 3),
-  fence: 'rail',
-  flag: [
-    box(0, 0, 60, 19, '#ffffff'),
-    box(0, 19, 60, 19, '#2f8a4a'),
-    fill(
-      'M9 22l6 -7l-3 -6l8 3l5 -7l4 8l12 -3l-3 6l9 5l7 -5l-3 8l-8 3l2 7l-6 -5l-9 0l-1 6l-5 -5l-7 1z',
-      '#c8322b',
-    ),
-  ],
-  // A terrace in grey stone, with brick corners and a painted bay window
-  house: (look) => {
-    const stone = one(['#a89c94', '#b5a596', '#9c9592', '#ad9d8d'], look)
-    const paint = one(['#f0c54e', '#7fb8c9', '#e88f86', '#8fbf8a'], look)
-    const brick = '#e3c07a'
-    return building({
-      local: CARDIFF,
-      w: 200,
-      h: 164,
-      wall: stone,
-      shade: shade(stone, -0.22),
-      rd: 72,
-      front: [
-        ...[0, 188].map((x) => box(x, -164, 12, 164, brick)),
-        box(0, -164, 200, 9, brick),
-        ...[28, 118].flatMap((x) => [
-          box(x - 11, -146, 50, 56, brick),
-          ...sash(x, -140, 28, 40, '#ffffff'),
-        ]),
-        ...arched(24, 42, 58, paint, brick),
-        // The bay, with its own little roof
-        fill('M88 0V-74H178V0z', shade(paint, 0.35)),
-        fill('M178 0V-74L190 -66V0z', shade(paint, -0.1)),
-        fill('M82 -74L94 -90H176L194 -68H82z', '#6b6475'),
-        ...[98, 140].flatMap((x) => sash(x, -62, 28, 36, '#ffffff')),
-        box(88, -14, 90, 14, stone),
-      ],
-    })
-  },
-}
-
-const BELFAST: Style = {
-  home: ['#b55a41', '#8a402e'],
-  roof: ['#57525d', '#45414b'],
-  wall: courses(9, 24, '#431a12', 0.2),
-  top: chimneys('#9c4a36'),
-  fence: 'rail',
-  // Red brick with cream bands, like the streets by the shipyard
-  house: (look) => {
-    const brick = one(['#a84b36', '#b55a41', '#9c4433', '#ad5340'], look)
-    const band = '#ead9b4'
-    return building({
-      local: BELFAST,
-      w: 200,
-      h: 172,
-      wall: brick,
-      shade: shade(brick, -0.24),
-      rd: 66,
-      front: [
-        box(0, -172, 200, 8, band),
-        box(0, -92, 200, 7, band),
-        box(0, -62, 200, 4, band),
-        ...[30, 132].flatMap((x) => [
-          box(x - 9, -154, 50, 10, band),
-          ...sash(x, -142, 32, 40, '#f6f1e4'),
-        ]),
-        ...arched(34, 44, 58, one(['#22578a', '#2f7a4a', '#f0b93a', '#1f2a3a'], look), band),
-        box(116, -84, 66, 10, band),
-        ...sash(124, -72, 50, 44, '#f6f1e4'),
-        ...[126, 142, 158, 172].map((x, i) => oval(x, -22, 9, 7, i % 2 ? '#e86f83' : '#5f8f45')),
-      ],
-    })
-  },
-}
-
-const NAIROBI: Style = {
-  home: ['#f0c987', '#cb9a56'],
-  roof: ['#b9543a', '#98422d'],
-  top: (w, h, deep) =>
-    w < 300
-      ? []
-      : [
-          // A tank on the roof, for when the water's off
-          box(w - 74, -h - deep - 22, 44, 40, '#2c3238', 6),
-          box(w - 78, -h - deep - 26, 52, 9, '#3c444b', 4),
-          box(w - 74, -h - deep - 6, 44, 4, '#4a535b'),
-        ],
-  fence: 'poles',
-  flag: [
-    box(0, 0, 60, 38, '#1f1c1f'),
-    box(0, 11, 60, 16, '#ffffff'),
-    box(0, 13, 60, 12, '#b5322c'),
-    box(0, 27, 60, 11, '#2c7a45'),
-    oval(30, 19, 6, 13, '#8f2420'),
-    line('M30 7V31', '#ffffff', 2),
-  ],
-  // Flats with a balcony each, and washing out to dry
-  house: (look) => {
-    const wall = one(['#efc27a', '#e7a07c', '#d8dccb', '#f0dba4'], look)
-    const rail = one(['#2f7a86', '#a8452f', '#4f7a3a', '#7a4a8a'], look)
-    const flat = (y: number, i: number): Mark[] => [
-      box(20, y, 72, 44, shade(wall, -0.3)),
-      box(28, y + 6, 24, 38, GLASS),
-      box(58, y + 6, 28, 24, GLASS),
-      box(14, y + 30, 84, 20, rail, 2),
-      box(14, y + 48, 84, 6, shade(rail, -0.3)),
-      ...['#f6f1e6', '#e2634a', '#f3c145'].map((each, n) =>
-        box(24 + ((n * 22 + i * 9) % 60), y + 20, 13, 17, each),
-      ),
-      ...small(124, y + 4, CREAM),
-    ]
-    return building({
-      w: 200,
-      h: 214,
-      wall,
-      shade: shade(wall, -0.2),
-      roof: 'flat',
-      rc: shade(wall, -0.12),
-      rd: 46,
-      front: [
-        ...flat(-198, 0),
-        ...flat(-134, 1),
-        box(0, -72, 200, 7, shade(wall, -0.25)),
-        ...door(34, 60, 44, rail),
-        box(108, -58, 74, 58, '#8a8f92'),
-        line('M108 -46h74M108 -34h74M108 -22h74M108 -10h74', '#6f7477', 3),
-        box(134, -266, 40, 34, '#2c3238', 6),
-        box(130, -270, 48, 8, '#3c444b', 4),
-      ],
-    })
-  },
-}
-
-const MOMBASA: Style = {
-  home: ['#f6efdf', '#cdbf9f'],
-  roof: ['#c9a56a', '#a88449'],
-  wall: (w, h, seed) => {
-    // Coral stone shows where the plaster's thin
+/** What's under the plaster shows where it's thin */
+const patches =
+  (colour: string, alpha: number) =>
+  (w: number, h: number, seed: number): Mark[] => {
     const roll = dice(seed)
     const d = Array.from({ length: 9 }, () => {
       const [x, y] = [roll() * (w - 34), -20 - roll() * (h - 40)]
       return `M${x} ${y}h${12 + roll() * 20}v5h${-10 - roll() * 9}z`
     })
-    return [{ fill: '#8a7152', d: d.join(''), alpha: 0.22 }]
-  },
-  fence: 'poles',
-  flag: NAIROBI.flag as Mark[],
-  // White walls, a carved door with brass studs, and a wooden balcony to catch the breeze
-  house: (look) => {
-    const wall = one(['#f6efdf', '#f2e2c4', '#e6ece6', '#f3e9d6'], look)
-    const wood = one(['#6b4026', '#7d5230', '#5a3a2a', '#2f6a72'], look)
-    const pale = shade(wood, 0.22)
-    return [
-      ...building({
-        local: MOMBASA,
-        w: 200,
-        h: 196,
-        wall,
-        shade: shade(wall, -0.18),
-        roof: 'flat',
-        rc: shade(wall, -0.1),
-        rd: 50,
-        front: [
-          // The balcony
-          box(18, -176, 164, 10, wood),
-          box(24, -166, 152, 50, shade(wood, -0.35)),
-          ...[24, 61, 98, 135, 170].map((x) => box(x, -168, 7, 54, wood)),
-          box(18, -134, 164, 24, pale),
-          line(Array.from({ length: 15 }, (_, i) => `M${26 + i * 11} -134v22`).join(''), wood, 4),
-          box(14, -112, 172, 9, wood),
-          box(20, -103, 164, 7, '#000000', 0, 0.14),
-          // The door
-          box(28, -92, 66, 92, pale, 3),
-          box(35, -85, 52, 85, wood),
-          box(59, -85, 4, 85, pale),
-          ...[-72, -52, -32, -14].flatMap((y) =>
-            [43, 52, 70, 79].map((x) => oval(x, y, 2.8, 2.8, '#e9bf62')),
-          ),
-          box(24, -5, 74, 9, '#b9a58c', 2),
-          // A window with a pointed arch
-          fill('M122 -34V-64Q124 -80 142 -88Q160 -80 162 -64V-34z', wood),
-          fill('M128 -38V-62Q130 -74 142 -80Q154 -74 156 -62V-38z', GLASS),
-          line('M142 -80V-38M128 -58H156', wood, 4),
-        ],
-      }),
-      // Battlements along the front of the roof
-      ...[4, 34, 64, 94, 124, 154, 180].map((x) => box(x, -212, 17, 16, wall, 3)),
-    ]
-  },
+    return [{ fill: colour, d: d.join(''), alpha }]
+  }
+
+type TownLook = NonNullable<Land['looks']>
+type Wall = NonNullable<TownLook['wall']>
+
+const wallOf = (wall: Wall): NonNullable<Local['wall']> =>
+  wall.kind === 'courses'
+    ? courses(wall.high, wall.wide, wall.dark, wall.alpha)
+    : wall.kind === 'blocks'
+      ? blocks(wall.high, wall.wide, wall.light, wall.dark)
+      : patches(wall.dark, wall.alpha)
+
+/** What the buildings have in common in a town that looks like this */
+export function localTo({ home, roof, chimneys: on, tank: dry, wall }: TownLook): Local {
+  const pots = on && chimneys(on.colour, on.pots)
+  return {
+    home,
+    roof,
+    ...(wall && { wall: wallOf(wall) }),
+    top: (w, h, deep) => [
+      ...(pots?.(w, h, deep) ?? []),
+      // Only a big building has one
+      ...(dry && w >= 300 ? tank(w, h, deep) : []),
+    ],
+  }
 }
 
-const STYLES: Record<string, Style> = {
-  london: LONDON,
-  edinburgh: EDINBURGH,
-  lerwick: LERWICK,
-  cardiff: CARDIFF,
-  belfast: BELFAST,
-  nairobi: NAIROBI,
-  mombasa: MOMBASA,
+/** A house nobody can go into, in one of the looks they have in this town */
+export function houseIn({ house, ...town }: TownLook, look: number): Mark[] {
+  const { colours = {}, wall } = house.looks[look % house.looks.length] ?? {}
+  const named = (colour: string) => colours[colour] ?? colour
+  const { wall: _, ...local } = localTo({ ...town, house })
+  return building({
+    local: { ...local, ...(wall && { wall: wallOf(wall) }) },
+    w: house.wide,
+    h: house.high,
+    wall: named('wall'),
+    shade: named('shade'),
+    rd: house.roof,
+    ...(house.flat && { roof: 'flat', rc: named('roof') }),
+    front: house.front.map((each) =>
+      'stroke' in each
+        ? { ...each, stroke: named(each.stroke) }
+        : { ...each, fill: named(each.fill) },
+    ),
+  })
 }
-/** How a town looks, by the name of its plan */
-export const localTo = (town: string | undefined): Style | undefined => STYLES[town ?? '']
 
 const TUFTS = (from: number, to: number): string => {
   let d = ''
@@ -399,7 +121,7 @@ const TUFTS = (from: number, to: number): string => {
 }
 
 /** A length of fence, a length that goes away from us, or an open gate. Each tile's 32 across */
-export function fence(look: number, kind: Style['fence'] = 'rail'): Mark[] {
+export function fence(look: number, kind: TownLook['fence'] = 'rail'): Mark[] {
   const wood = kind === 'poles' ? '#8a6a48' : '#94704a'
   const pale = shade(wood, 0.22)
   const post = (x: number, y: number, high = 40): Mark[] => [
@@ -447,6 +169,7 @@ export function fence(look: number, kind: Style['fence'] = 'rail'): Mark[] {
   ]
 }
 
+const one = <T>(from: readonly T[], look: number): T => from[look % from.length] as T
 const STONE = ['#a8a297', '#979186', '#b8b2a5', '#8b867c'] as const
 /** A wall with no mortar, and stones on end along its top */
 function stoneAcross(left: number, long: number): Mark[] {
@@ -480,7 +203,7 @@ function stoneAway(long: number): Mark[] {
 const wheel = (x: number): Mark[] => [oval(x, -13, 14, 14, INK), oval(x, -13, 6, 6, '#b9c0c2')]
 
 /** What's only in some streets */
-export const STREETS: Record<string, (look: number, style?: Style) => Mark[]> = {
+export const STREETS: Record<string, (look: number, town?: TownLook) => Mark[]> = {
   phone: () => [
     box(-24, -116, 48, 116, '#c42f2a', 3),
     box(-26, -124, 52, 12, '#a62420', 3),
@@ -503,22 +226,12 @@ export const STREETS: Record<string, (look: number, style?: Style) => Mark[]> = 
     box(-7, -43, 14, 14, '#fff6e0', 1),
     box(-17, -7, 34, 8, '#2a2326', 1),
   ],
-  flag: (_, style) => [
+  flag: (_, town) => [
     box(-3, -190, 6, 190, '#d9dcd8', 2),
     box(1, -190, 2, 190, '#a5aaa8'),
     oval(0, -192, 5, 5, '#e9bf62'),
     box(-9, -8, 18, 9, '#a39a8c', 2),
-    put(
-      style?.flag ?? [
-        box(0, 0, 60, 38, '#2a3f7c'),
-        line('M0 0L60 38M60 0L0 38', '#ffffff', 8),
-        line('M0 0L60 38M60 0L0 38', '#c8322b', 3),
-        line('M30 0V38M0 19H60', '#ffffff', 12),
-        line('M30 0V38M0 19H60', '#c8322b', 7),
-      ],
-      3,
-      -186,
-    ),
+    ...(town ? [put(town.flag, 3, -186)] : []),
   ],
   // A matatu, which is never plain
   minibus: () => [

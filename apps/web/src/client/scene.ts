@@ -156,7 +156,7 @@ export class Scene {
             : {
                 marks: landmark
                   ? drawLandmark(landmark)
-                  : (townThing(kind, look, where.plan) ?? thing(kind, look)),
+                  : (townThing(kind, look, land.looks) ?? thing(kind, look)),
                 palette: this.palette,
               },
         reach: plant

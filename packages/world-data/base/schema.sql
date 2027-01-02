@@ -285,6 +285,93 @@ CREATE TABLE landmark_marks (
   PRIMARY KEY (landmark, n)
 ) STRICT;
 
+-- What a wall looks like close up
+CREATE TABLE walls (
+  id TEXT PRIMARY KEY,
+  -- Lines of mortar, blocks of stone in two shades, or patches where the plaster's thin
+  kind TEXT NOT NULL CHECK (kind IN ('courses', 'blocks', 'patches')),
+  -- The size of each brick or block
+  high INTEGER CHECK ((high IS NULL) = (kind = 'patches')),
+  wide INTEGER CHECK ((wide IS NULL) = (kind = 'patches')),
+  light TEXT CHECK ((light IS NOT NULL) = (kind = 'blocks')),
+  dark TEXT NOT NULL,
+  alpha REAL CHECK (alpha BETWEEN 0 AND 1 AND (alpha IS NULL) = (kind = 'blocks'))
+) STRICT;
+
+CREATE TABLE flags (
+  id TEXT PRIMARY KEY
+) STRICT;
+
+-- The shapes a flag is made of, from the back to the front, on a cloth 60 across and 38 down
+CREATE TABLE flag_marks (
+  flag TEXT NOT NULL REFERENCES flags,
+  n INTEGER NOT NULL CHECK (n > 0),
+  d TEXT NOT NULL,
+  fill TEXT,
+  stroke TEXT CHECK ((stroke IS NULL) <> (fill IS NULL)),
+  width REAL CHECK ((width IS NULL) = (stroke IS NULL)),
+  alpha REAL CHECK (alpha BETWEEN 0 AND 1),
+  PRIMARY KEY (flag, n)
+) STRICT;
+
+-- What makes the town with each plan look different from another
+CREATE TABLE town_looks (
+  plan TEXT PRIMARY KEY REFERENCES plans,
+  -- The walls of the player's own home, lit and in shadow
+  home TEXT NOT NULL,
+  home_shade TEXT NOT NULL,
+  roof TEXT NOT NULL,
+  roof_shade TEXT NOT NULL,
+  -- What's round its fields
+  fence TEXT NOT NULL CHECK (fence IN ('rail', 'stone', 'poles')),
+  wall TEXT REFERENCES walls,
+  -- The colour of its chimneys, and how many pots are on each
+  chimney TEXT,
+  pots INTEGER CHECK (pots > 0 AND (pots IS NULL) = (chimney IS NULL)),
+  -- Big buildings have a water tank on the roof
+  tank TEXT CHECK (tank = 'yes'),
+  flag TEXT NOT NULL REFERENCES flags
+) STRICT;
+
+-- The houses nobody can go into, and how far back their roofs go
+CREATE TABLE houses (
+  plan TEXT PRIMARY KEY REFERENCES town_looks,
+  wide INTEGER NOT NULL CHECK (wide > 0),
+  high INTEGER NOT NULL CHECK (high > 0),
+  roof INTEGER NOT NULL CHECK (roof > 0),
+  flat TEXT CHECK (flat = 'yes')
+) STRICT;
+
+-- Houses in one town come in a few looks, counted from 0. Here's what shows on the walls of each
+CREATE TABLE house_walls (
+  plan TEXT NOT NULL REFERENCES houses,
+  look INTEGER NOT NULL CHECK (look >= 0),
+  wall TEXT NOT NULL REFERENCES walls,
+  PRIMARY KEY (plan, look)
+) STRICT;
+
+-- The colour each look paints each part. All of them have a `wall` and a `shade`
+CREATE TABLE house_colours (
+  plan TEXT NOT NULL REFERENCES houses,
+  look INTEGER NOT NULL CHECK (look >= 0),
+  part TEXT NOT NULL CHECK (part NOT GLOB '#*'),
+  colour TEXT NOT NULL CHECK (colour GLOB '#*' AND length(colour) IN (4, 7)),
+  PRIMARY KEY (plan, look, part)
+) STRICT;
+
+-- The shapes on the front of a house, from the back to the front. A fill or a stroke is a colour, or
+-- the name of a part in `house_colours`
+CREATE TABLE house_marks (
+  plan TEXT NOT NULL REFERENCES houses,
+  n INTEGER NOT NULL CHECK (n > 0),
+  d TEXT NOT NULL,
+  fill TEXT,
+  stroke TEXT CHECK ((stroke IS NULL) <> (fill IS NULL)),
+  width REAL CHECK ((width IS NULL) = (stroke IS NULL)),
+  alpha REAL CHECK (alpha BETWEEN 0 AND 1),
+  PRIMARY KEY (plan, n)
+) STRICT;
+
 -- Each building's left side, and the row it stands on. Its door opens on the row below
 CREATE TABLE plan_buildings (
   plan TEXT NOT NULL REFERENCES plans,

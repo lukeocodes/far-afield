@@ -17,8 +17,10 @@ import type {
   Side,
   SoundSeed,
   Topology,
+  TownLook,
   TownSeed,
   ViewSeed,
+  Wall,
   WorldFile,
 } from './types.ts'
 
@@ -51,6 +53,13 @@ export function readSeeds(folder = BASE) {
     plans: all('plans'),
     landmarks: all('landmarks'),
     landmarkMarks: all('landmark_marks'),
+    walls: all('walls'),
+    flagMarks: all('flag_marks'),
+    townLooks: all('town_looks'),
+    houses: all('houses'),
+    houseWalls: all('house_walls'),
+    houseColours: all('house_colours'),
+    houseMarks: all('house_marks'),
     planStreets: all('plan_streets'),
     planBuildings: all('plan_buildings'),
     planThings: all('plan_things'),
@@ -141,6 +150,7 @@ export function worldFile(seeds: Seeds): WorldFile {
       seeds,
       Object.values(plans).flatMap(({ buildings }) => buildings.map(([id]) => id)),
     ),
+    townLooks: townLooksOf(seeds, Object.keys(plans)),
     routes: seeds.routes
       .filter((route) => open.has(placeOf(route.from)) && open.has(placeOf(route.to)))
       .map(({ from = '', to = '', kind }) => ({ from, to, kind: kind as RouteSeed['kind'] })),
@@ -496,6 +506,62 @@ function landmarksOf(seeds: Seeds, names: string[]): Record<string, Landmark> {
         },
       ]),
   )
+}
+/** How the towns with these plans look */
+function townLooksOf(seeds: Seeds, names: string[]): Record<string, TownLook> {
+  const walls = new Map(seeds.walls.map((row) => [row.id, wallOf(row)]))
+  const wallNamed = (id?: string) => {
+    const wall = id && walls.get(id)
+    return wall ? { wall } : {}
+  }
+  const flags = rowsBy(seeds.flagMarks, 'flag')
+  const houses = new Map(seeds.houses.map((row) => [row.plan, row]))
+  const [houseWalls, colours, marks] = [
+    rowsBy(seeds.houseWalls, 'plan'),
+    rowsBy(seeds.houseColours, 'plan'),
+    rowsBy(seeds.houseMarks, 'plan'),
+  ]
+  const houseOf = (plan?: string): TownLook['house'] => {
+    const house = houses.get(plan)
+    const looks = new Map<string, Record<string, string>>()
+    for (const { look = '', part = '', colour = '' } of colours(plan))
+      looks.set(look, { ...looks.get(look), [part]: colour })
+    return {
+      wide: Number(house?.wide),
+      high: Number(house?.high),
+      roof: Number(house?.roof),
+      ...(house?.flat && { flat: true }),
+      looks: [...looks]
+        .sort(([a], [b]) => Number(a) - Number(b))
+        .map(([look, colours]) => ({
+          colours,
+          ...wallNamed(houseWalls(plan).find((each) => each.look === look)?.wall),
+        })),
+      front: marks(plan).map(shapeOf),
+    }
+  }
+  return Object.fromEntries(
+    seeds.townLooks
+      .filter(({ plan = '' }) => names.includes(plan))
+      .map((row) => [
+        row.plan,
+        {
+          home: [row.home ?? '', row.home_shade ?? ''],
+          roof: [row.roof ?? '', row.roof_shade ?? ''],
+          fence: row.fence as TownLook['fence'],
+          ...wallNamed(row.wall),
+          ...(row.chimney && { chimneys: { colour: row.chimney, pots: Number(row.pots) } }),
+          ...(row.tank && { tank: true }),
+          flag: flags(row.flag).map(shapeOf),
+          house: houseOf(row.plan),
+        },
+      ]),
+  )
+}
+function wallOf({ kind, light = '', dark = '', ...row }: Record<string, string>): Wall {
+  const [high, wide, alpha] = [Number(row.high), Number(row.wide), Number(row.alpha)]
+  if (kind === 'blocks') return { kind, high, wide, light, dark }
+  return kind === 'courses' ? { kind, high, wide, dark, alpha } : { kind: 'patches', dark, alpha }
 }
 function shapeOf(row: Record<string, string>): Shape {
   const { d = '', fill = '', stroke, shade } = row

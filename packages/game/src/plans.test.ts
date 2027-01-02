@@ -54,6 +54,22 @@ it('gives every open town its own streets, one landmark, and something to read a
     ).toBe(true)
 })
 
+it('makes every open town look like itself, with every part of its houses painted', () => {
+  for (const { id, plan = '' } of towns) {
+    const { looks } = placeOf(id).land
+    expect(looks, plan).toBeDefined()
+    expect(looks?.flag.length, plan).toBeGreaterThan(0)
+    expect(looks?.house.looks.length, plan).toBeGreaterThan(1)
+    const parts = (looks?.house.front ?? [])
+      .map((each) => ('stroke' in each ? each.stroke : each.fill))
+      .filter((colour) => !colour.startsWith('#'))
+    for (const { colours } of looks?.house.looks ?? [])
+      expect(Object.keys(colours), plan).toEqual(
+        expect.arrayContaining(['wall', 'shade', ...parts]),
+      )
+  }
+})
+
 it('has farm animals in fields, inside the fence, and pets in the streets', () => {
   for (const { id } of towns) {
     const { where, land, spots } = placeOf(id)

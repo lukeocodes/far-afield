@@ -1,0 +1,8 @@
+plan,home,home_shade,roof,roof_shade,fence,wall,chimney,pots,tank,flag
+london,#b9744f,#8f5538,#5f6570,#4b505a,rail,london-brick,#a5603f,3,,united-kingdom
+edinburgh,#cbb890,#9f8d69,#59616c,#464d57,stone,sandstone,#a0937c,4,,scotland
+lerwick,#f3ecdc,#cdc3ab,#69707a,#535a64,stone,shetland-stone,#98918a,2,,shetland
+cardiff,#b9a79b,#8f7e74,#6b6475,#554f60,rail,pennant-stone,#b06a4e,3,,wales
+belfast,#b55a41,#8a402e,#57525d,#45414b,rail,belfast-brick,#9c4a36,3,,united-kingdom
+nairobi,#f0c987,#cb9a56,#b9543a,#98422d,poles,,,,yes,kenya
+mombasa,#f6efdf,#cdbf9f,#c9a56a,#a88449,poles,coral-stone,,,,kenya

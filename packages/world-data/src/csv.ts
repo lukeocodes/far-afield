@@ -5,6 +5,6 @@ export function parseCsv(text: string): Record<string, string>[] {
     rows.at(-1)?.push(quoted?.replaceAll('""', '"') ?? plain ?? '')
     if (end !== ',') rows.push([])
   }
-  const [header = [], ...lines] = rows.filter((row) => row.length > 1)
+  const [header = [], ...lines] = rows.filter((row) => row.length > 1 || row[0])
   return lines.map((line) => Object.fromEntries(header.map((name, i) => [name, line[i] ?? ''])))
 }
