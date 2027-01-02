@@ -4,13 +4,13 @@ own. Here each map has them as `next_to`, such as `KE-05@E38 KE-06@S50`, and `se
 import csv, os
 from collections import defaultdict
 
-SEEDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../base")
+EDIT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../edit")
 HEADER = ["id", "place", "part", "name", "biome", "size", "lon", "lat", "draft"]
 SEA = ["map", "side"]
 WAY = ["map", "to", "side", "along"]
 
 
-def load(before=False, folder=SEEDS):
+def load(before=False, folder=EDIT):
     """Every map, or with `before`, the ones that were put away when they were redrawn."""
     key = (lambda r, id_: (r["edition"], r[id_])) if before else (lambda r, id_: r[id_])
     ways = defaultdict(list)
@@ -22,7 +22,7 @@ def load(before=False, folder=SEEDS):
     return [{**r, "sea": sea[key(r, "id")], "next_to": " ".join(ways[key(r, "id")])} for r in _read(folder, "maps", before)]
 
 
-def save(maps, before=False, folder=SEEDS):
+def save(maps, before=False, folder=EDIT):
     edition = ["edition"] if before else []
     _write(folder, "maps", before, edition + HEADER, maps)
     _write(folder, "map-sea", before, edition + SEA, [
@@ -32,7 +32,7 @@ def save(maps, before=False, folder=SEEDS):
         for m in maps for to, where in (way.split("@") for way in m["next_to"].split())])
 
 
-def put_away(before, made, folder=SEEDS):
+def put_away(before, made, folder=EDIT):
     """Keep the old rows of maps that have changed, each as an edition that photos can ask for."""
     kept = load(before=True, folder=folder)
     now = {m["id"]: {k: str(v) for k, v in m.items()} for m in made}

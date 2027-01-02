@@ -1,11 +1,11 @@
 # Add clothes or a badge
 
-[Open an issue](https://github.com/lukeocodes/far-afield/issues/new/choose) first. Files are in [`packages/world-data/base`](../../packages/world-data/base).
+[Open an issue](https://github.com/lukeocodes/far-afield/issues/new/choose) first. Then run `pnpm world-data edit`, which puts the files to change in `packages/world-data/edit`. When you're done, `pnpm world-data save add-a-hat` [makes a migration](../../packages/world-data/README.md#change-something) from them.
 
 ## Clothes
 
 1. Add a row to `kit.csv` with `wear` as its kind.
-2. In the last column, say what it looks like, such as `hat=cap hatColour=red`. Something with several pieces is an outfit, and each piece can be worn with anything else. The choices are in `CHOICES` in [`person.ts`](../../packages/drawing/src/person.ts).
+2. Say what it looks like in `kit-wear.csv`, one part to a line, such as `hat` and `cap`, then `hatColour` and `red`. Something with several pieces is an outfit, and each piece can be worn with anything else. The choices are in `CHOICES` in [`person.ts`](../../packages/drawing/src/person.ts).
 3. Pick its shop:
 
    | `shop`    | Where it is                                                 |
@@ -25,7 +25,7 @@ If it's a new shape, and not only a new colour:
 
 A badge is the picture for an achievement.
 
-1. Add a row to `achievements.csv`. Copy the `rule` of one that works in a similar way. If it comes with clothes, put their id in `gift`.
+1. Add a row to `achievements.csv`. Copy one that works in a similar way, with its lines in `achievement-needs.csv` and `achievement-animals.csv`. If it comes with clothes, put their id in `gift`.
 2. Add its picture to [`src/client/badges`](../../apps/web/src/client/badges), named after the achievement's id, such as `first-fish.webp`. Luke makes these in the design system, so ask for one in your issue. The tests fail until it's there.
 
 An achievement for seeing everywhere is for one country, so that opening another never undoes it.

@@ -21,7 +21,9 @@ from sklearn.cluster import KMeans
 
 warnings.filterwarnings("ignore")
 HERE = os.path.dirname(os.path.abspath(__file__))
-SEEDS = os.path.join(HERE, "../../base")
+# `pnpm world-data edit` puts the tables here, and `pnpm world-data save` makes a migration from them
+EDIT = os.path.join(HERE, "../../edit")
+BASE = os.path.join(HERE, "../../base")
 CACHE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, ".cache")
 NATURAL_EARTH = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/"
 ECOREGIONS = "https://storage.googleapis.com/teow2016/Ecoregions2017.zip"
@@ -76,8 +78,8 @@ def load():
     shapes = dict(zip(countries.ISO_A2_EH, countries.geometry))
     disputed = read("ne_10m_admin_0_disputed_areas")
     areas = {}
-    pieces = rows(os.path.join(SEEDS, "decision-shapes.csv"))
-    for decision in rows(os.path.join(SEEDS, "decisions.csv")):
+    pieces = rows(os.path.join(EDIT, "decision-shapes.csv"))
+    for decision in rows(os.path.join(EDIT, "decisions.csv")):
         found = disputed[disputed.BRK_NAME.str.strip("\ufeff").isin([p["shape"] for p in pieces if p["decision"] == decision["id"]])]
         if not len(found):
             continue

@@ -54,6 +54,7 @@ Files are in `packages/world-data/base` unless they have a path. Columns are exp
 
 ## What breaks
 
+- **The seeds don't change.** Change data with a migration, which [`pnpm world-data`](../../../packages/world-data/README.md#change-something) can write.
 - **Ids are for good.** Saved photos point at them. Correct a row, and never remove it or give its id to something else. Record [0004](../../../docs/decisions/0004-the-world-is-plain-text-seeds.md).
 - **Redrawing one area moves its neighbours' edges.** In an open place, try it in a copy, then run `areas.py` once with `--released`, so old photos keep their maps. An id left out of the CSV loses its old map. Record [0007](../../../docs/decisions/0007-grow-each-map-from-one-line.md).
 - `areas.py` needs all four keys in the JSON, even empty ones. `parts` uses Natural Earth's `SUBUNIT` names. Check small islands and estuaries, which it gets wrong, and ways in from the next country, which keep the id they had.
