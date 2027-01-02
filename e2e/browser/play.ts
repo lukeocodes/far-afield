@@ -876,6 +876,20 @@ try {
     await picture('18-nairobi-night')
   })
 
+  await step('watches a flight inside a country', async () => {
+    await goIn('KE-T1', 'airport', (save) => save.quest.tickets.push('KE-T1>KE-T2'))
+    await sheet
+      .locator('li', { hasText: 'Mombasa' })
+      .getByRole('button', { name: 'Use your ticket' })
+      .click()
+    const flight = game.getByRole('dialog', { name: 'Flying to Mombasa' })
+    await flight.waitFor()
+    await page.waitForTimeout(900)
+    await picture('17-flight-inside')
+    await flight.waitFor({ state: 'hidden' })
+    await place.getByText('Mombasa').waitFor()
+  })
+
   await step('goes to sea', async () => {
     await goIn('KE-T2', 'harbour', (save) => (save.waited += 15))
     await picture('19-harbour')

@@ -21,7 +21,6 @@ const WORDS: Record<Travel, [going: string, doing: string]> = {
  * device on the way, and they get as far as there is of it.
  */
 export function travel(context: Pick<Context, 'guide' | 'outlines'>, journey: Journey) {
-  const there = journey.places.at(-1)?.name ?? ''
   const least = LEAST + MORE * (journey.by.length - 1)
   const { map, move } = crossingGlobe(context, journey)
   const heading = el('h2')
@@ -31,16 +30,16 @@ export function travel(context: Pick<Context, 'guide' | 'outlines'>, journey: Jo
   bar.setAttribute('aria-valuemin', '0')
   bar.setAttribute('aria-valuemax', '100')
   const screen = el('dialog', { className: 'crossing' }, heading, bar)
-  let way: Travel | undefined
+  let on = -1
   const show = (part: number) => {
-    const by = move(part)
+    const leg = move(part)
     const percent = Math.floor(part * 100)
-    const [going, doing] = WORDS[by]
+    const [going, doing] = WORDS[journey.by[leg] as Travel]
     words.textContent = `${doing} (${percent}%)`
     bar.setAttribute('aria-valuenow', `${percent}`)
-    if (by === way) return
-    way = by
-    heading.textContent = `${going} ${there}`
+    if (leg === on) return
+    on = leg
+    heading.textContent = `${going} ${journey.places[leg + 1]?.name}`
     screen.setAttribute('aria-label', heading.textContent)
     bar.setAttribute('aria-label', doing)
   }

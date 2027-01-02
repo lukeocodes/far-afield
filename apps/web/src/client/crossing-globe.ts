@@ -12,8 +12,8 @@ import { midst } from './projection.ts'
 import { isCalm } from './settings.ts'
 import { shapesIn } from './shapes.ts'
 
-/** How big a vehicle is on the screen, and how big its picture is */
-const SIZE = 60
+/** How big a vehicle is on the screen from above and from the side, and how big its picture is */
+const SIZES = { up: 60, right: 84 }
 const PICTURE = 64
 
 /**
@@ -78,7 +78,7 @@ export function crossingGlobe(
     if (!marks) return surface.dot(x, y, 9, colours[wayColour(MODES[by])])
     const [ax = 0, ay = 0] = view.globe.project(...(way[0] as LonLat))
     const [bx = 0, end = 0] = view.globe.project(...(way.at(-1) as LonLat))
-    const size = (SIZE / PICTURE) * shownAt(legs, part)
+    const size = (SIZES[vehicle.faces] / PICTURE) * shownAt(legs, part)
     context.save()
     context.translate(x, y)
     if (vehicle.faces === 'up') context.rotate(Math.atan2(end - ay, bx - ax) + Math.PI / 2)
@@ -91,11 +91,11 @@ export function crossingGlobe(
 
   return {
     map,
-    /** Go as far along the way as this, from 0 to 1. Gives back how they're travelling there */
+    /** Go as far along the way as this, from 0 to 1. Gives back which leg that's on */
     move(come: number) {
       part = come
       surface.redraw(true)
-      return whereAt(legs, part).leg.by
+      return legs.indexOf(whereAt(legs, part).leg)
     },
   }
 }
