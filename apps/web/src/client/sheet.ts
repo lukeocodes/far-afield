@@ -65,6 +65,9 @@ export class Sheet {
   private ending = false
   private first: Options['onAction']
   private past: Options['past']
+  private heading = el('h2')
+  /** What's before the heading when there's no way back */
+  private badge: Node | undefined
   /** What a key does while a panel's open. Says whether it did anything */
   onAction: (action: string) => boolean = () => false
 
@@ -166,13 +169,11 @@ export class Sheet {
     label(this.dialog)
   }
 
-  private show(options: Options, heading: Node, tools: Node[], inside: Node) {
-    const back = options.back && button('', options.back, 'back')
-    back?.append(icon('back'))
-    back?.setAttribute('aria-label', 'Back')
-    if (back) keyed(back, 'back')
+  private show(options: Options, heading: HTMLHeadingElement, tools: Node[], inside: Node) {
+    this.heading = heading
+    this.badge = options.icon && icon(options.icon)
     this.dialog.replaceChildren(
-      el('header', {}, back, options.icon && !back && icon(options.icon), heading, ...tools),
+      el('header', {}, heading, ...tools),
       ...(options.tabs
         ? [
             el(
@@ -189,6 +190,28 @@ export class Sheet {
         : []),
       inside,
     )
+    this.setBack(options.back)
+  }
+
+  /** Put a way back beside the heading, or take it away. Going back again and again keeps the focus on it. */
+  setBack(go: (() => void) | undefined) {
+    const { heading, badge } = this
+    const header = heading.parentElement
+    const old = header?.querySelector<HTMLButtonElement>('.back')
+    if (old && go) {
+      old.onclick = go
+      return
+    }
+    const held = old && old === document.activeElement
+    old?.remove()
+    if (go) {
+      const back = keyed(button('', go, 'back'), 'back')
+      back.prepend(icon('back'))
+      back.setAttribute('aria-label', 'Back')
+      if (badge instanceof Element) badge.remove()
+      heading.before(back)
+    } else if (badge) heading.before(badge)
+    if (held) heading.focus({ preventScroll: true })
   }
 
   close() {

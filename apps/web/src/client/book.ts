@@ -31,13 +31,16 @@ export class Book {
   private turning: Animation | undefined
   private finish: (() => void) | undefined
   private readonly turned: (spread: Spread) => void
+  private readonly moved: () => void
 
-  constructor(turned: (spread: Spread) => void) {
+  /** `turned` is for each new spread, and `moved` is for each new page, with the other side on a phone */
+  constructor(turned: (spread: Spread) => void, moved: () => void) {
     this.turned = turned
+    this.moved = moved
     this.before.ariaLabel = 'Previous page'
     this.after.ariaLabel = 'Next page'
     // At the corners there's only room for the arrow. A phone has the words as well
-    this.before.append(icon('back'), el('span', { textContent: 'Back' }))
+    this.before.append(icon('back'), el('span', { textContent: 'Previous' }))
     this.after.append(el('span', { textContent: 'Next' }), icon('back'))
     keyed(this.before, 'pageup')
     keyed(this.after, 'pagedown')
@@ -69,6 +72,11 @@ export class Book {
     return this.spreads[this.at]
   }
 
+  /** Which of its two pages is showing on a phone. It's always the first where there's room for both */
+  get showing(): number {
+    return this.side
+  }
+
   /** Once the page has stopped moving, so that slow work doesn't make it stick */
   async still() {
     await this.turning?.finished.catch(() => {})
@@ -84,7 +92,7 @@ export class Book {
   }
 
   /** Bind it with these pages, and open it at one of them without turning anything. */
-  bind(spreads: Spread[], id: string) {
+  bind(spreads: Spread[], id: string, side = 0) {
     this.finish?.()
     this.spreads = spreads
     this.at = Math.max(
@@ -93,13 +101,19 @@ export class Book {
     )
     this.side = 0
     this.load()
+    this.side = this.sideFor(side)
     this.lay()
+    this.moved()
   }
 
   /** Turn to some pages. On a phone, `side` says which of the two */
   goTo(id: string, side = 0) {
     const to = this.spreads.findIndex((each) => each.id === id)
     if (to >= 0 && (to !== this.at || this.side !== side)) this.flip(to, side, to >= this.at)
+  }
+
+  private sideFor(side: number): number {
+    return this.narrow.matches && this.pages[side] ? side : 0
   }
 
   private turn(by: number) {
@@ -146,7 +160,8 @@ export class Book {
       this.at = to
       this.load()
     }
-    this.side = this.narrow.matches && this.pages[side] ? side : 0
+    this.side = this.sideFor(side)
+    this.moved()
     const [left, right] = this.facing
     if (this.calm.matches || !this.view.isConnected) return this.lay()
     // The page in the air has the old one on its near side and the new one on its back, or the
