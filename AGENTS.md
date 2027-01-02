@@ -22,7 +22,7 @@ A photo is a few numbers, and the game draws and scores it again each time. So t
 
 | Change                                                 | Keep the old ones right                                                                                                                          |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A map's line in the seeds                              | Put the old line in `maps-before.csv` ([0007](docs/decisions/0007-grow-each-map-from-one-line.md))                                               |
+| A map's line in the seeds, or its ways                 | Put the old line in `maps-before.csv`, and its old ways in `map-ways-before.csv` ([0007](docs/decisions/0007-grow-each-map-from-one-line.md))    |
 | A town's streets, once photos have been taken there    | Add another edition of its plan, and leave the old one alone (0007)                                                                              |
 | How land grows, in `land.ts`                           | Raise `VERSION` there (0007)                                                                                                                     |
 | The sums for weather, time, or which animals are where | Ask Luke first ([0008](docs/decisions/0008-work-out-time-and-weather.md), [0016](docs/decisions/0016-the-server-takes-the-best-photos-again.md)) |

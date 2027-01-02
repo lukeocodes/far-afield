@@ -41,6 +41,18 @@ test.each([
   ['a landscape for the wild', 'wild_land', { animal: 'lion', place: 'KE', land: 'the-moon' }],
   ['a habit in a country it isn’t in', 'wild_homes', { animal: 'lion', place: 'GB', home: 'open' }],
   ['a time it doesn’t know', 'wild_active', { animal: 'lion', place: 'KE', time: 'noon' }],
+  [
+    'a way to a map that isn’t there',
+    'map_ways',
+    { map: 'KE-01', to: 'KE-99', side: 'N', along: '50' },
+  ],
+  ['a way to itself', 'map_ways', { map: 'KE-01', to: 'KE-01', side: 'N', along: '50' }],
+  ['a way out at a corner', 'map_ways', { map: 'KE-01', to: 'GB-ENG-01', side: 'N', along: '95' }],
+  [
+    'a flight to nowhere',
+    'routes',
+    { id: 'x', from: 'KE-T1', to: 'KE-T99', kind: 'flight', checked: 'no' },
+  ],
   ['an animal with no id', 'animals', { ...fox, ...rest, id: '' }],
   ['a rarity it doesn’t know', 'animals', { ...fox, ...rest, rarity: 'Quite rare' }],
   ['points that aren’t a number', 'animals', { ...fox, ...rest, points: 'lots' }],

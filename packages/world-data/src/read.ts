@@ -36,14 +36,16 @@ export function readSeeds(folder = BASE) {
   const json = (name: string) => JSON.parse(readFileSync(`${folder}/${name}.json`, 'utf8'))
   return {
     places: all('places'),
-    nations: csv('nations'),
-    regions: csv('regions'),
+    nations: all('nations'),
+    regions: all('regions'),
     decisions: csv('decisions'),
     biomes: all('biomes'),
-    maps: csv('maps'),
-    before: csv('maps-before'),
-    towns: csv('towns'),
-    routes: csv('routes'),
+    maps: all('maps'),
+    ways: all('map_ways'),
+    before: all('maps_before'),
+    waysBefore: all('map_ways_before'),
+    towns: all('towns'),
+    routes: all('routes'),
     animals: all('animals'),
     wild: all('wild'),
     wildLand: all('wild_land'),
@@ -55,7 +57,7 @@ export function readSeeds(folder = BASE) {
     prices: csv('prices'),
     jobs: csv('jobs'),
     achievements: csv('achievements'),
-    sea: csv('sea'),
+    sea: all('sea'),
     views: csv('views'),
     articles: csv('articles'),
     settings: json('settings') as { minutesPerGameDay: number },
@@ -157,6 +159,8 @@ export function placeFile(seeds: Seeds, id: string): PlaceFile {
   const outline = seeds.outlines[id]
   if (!outline) throw new Error(`No outline for ${id}`)
   if (!released(seeds).has(id)) return { open: false, outline }
+  const ways = waysFrom(seeds.ways)
+  const waysBefore = waysFrom(seeds.waysBefore)
   return {
     open: true,
     outline,
@@ -165,10 +169,10 @@ export function placeFile(seeds: Seeds, id: string): PlaceFile {
       .map(({ id = '', name = '' }) => ({ id, name })),
     maps: seeds.maps
       .filter((map) => map.place === id)
-      .map((row) => mapOf(row, editionOf(seeds, row))),
+      .map((row) => mapOf(row, editionOf(seeds, row), ways(row))),
     before: seeds.before
       .filter((map) => map.place === id)
-      .map((row) => mapOf(row, Number(row.edition))),
+      .map((row) => mapOf(row, Number(row.edition), waysBefore(row))),
     animals: animalsOf(seeds, id),
     plants: plantsOf(seeds, id),
   }
@@ -320,21 +324,27 @@ const townOf = (seeds: Seeds, row: Record<string, string>): TownSeed => ({
   ...(row.grows && { grows: row.grows }),
 })
 
-/** `KE-05@E38` is Samburu, on the east side, 38% of the way down it. */
-export const nextTo = (text = ''): MapSeed['nextTo'] =>
-  text
-    .split(' ')
-    .filter(Boolean)
-    .map((way) => {
-      const [to = '', where = ''] = way.split('@')
-      return { to, side: where[0] as Side, along: Number(where.slice(1)) }
-    })
+/** Where you can walk from each map, for a list of ways */
+export function waysFrom(rows: Record<string, string>[]) {
+  const key = (edition = '', map = '') => `${edition}/${map}`
+  const own = new Map<string, MapSeed['nextTo']>()
+  for (const { edition, map, to = '', side, along } of rows) {
+    const found = own.get(key(edition, map)) ?? []
+    own.set(key(edition, map), found)
+    found.push({ to, side: side as Side, along: Number(along) })
+  }
+  return ({ edition, id }: Record<string, string>) => own.get(key(edition, id)) ?? []
+}
 
 /** A map's edition is one more than the last one that was put away. */
 const editionOf = ({ before }: Seeds, { id }: Record<string, string>) =>
   1 + Math.max(0, ...before.filter((row) => row.id === id).map((row) => Number(row.edition)))
 
-const mapOf = (row: Record<string, string>, edition: number): MapSeed => ({
+const mapOf = (
+  row: Record<string, string>,
+  edition: number,
+  nextTo: MapSeed['nextTo'],
+): MapSeed => ({
   id: row.id ?? '',
   part: row.part ?? '',
   name: row.name ?? '',
@@ -342,6 +352,6 @@ const mapOf = (row: Record<string, string>, edition: number): MapSeed => ({
   sea: row.sea ?? '',
   size: row.size as MapSeed['size'],
   at: [Number(row.lon), Number(row.lat)],
-  nextTo: nextTo(row.next_to),
+  nextTo,
   ...(edition > 1 && { edition }),
 })

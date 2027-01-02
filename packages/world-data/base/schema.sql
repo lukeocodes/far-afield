@@ -108,3 +108,103 @@ CREATE TABLE wild_active (
   PRIMARY KEY (animal, place, time),
   FOREIGN KEY (animal, place) REFERENCES wild
 ) STRICT;
+
+-- The parts of a country that have maps of their own are nations or regions
+CREATE TABLE nations (
+  id TEXT PRIMARY KEY,
+  place TEXT NOT NULL REFERENCES places,
+  name TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE regions (
+  id TEXT PRIMARY KEY,
+  place TEXT NOT NULL REFERENCES places,
+  name TEXT NOT NULL,
+  made_of TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE maps (
+  id TEXT PRIMARY KEY CHECK (id GLOB place || '-*'),
+  place TEXT NOT NULL REFERENCES places,
+  part TEXT CHECK (part GLOB place || '-*'),
+  name TEXT NOT NULL,
+  biome TEXT NOT NULL REFERENCES biomes,
+  size TEXT NOT NULL CHECK (size IN ('small', 'medium', 'large')),
+  lon REAL NOT NULL,
+  lat REAL NOT NULL,
+  sea TEXT CHECK (sea NOT GLOB '*[^NESW]*'),
+  draft TEXT NOT NULL CHECK (draft IN ('yes', 'no'))
+) STRICT;
+
+-- Where you can walk from a map, and how far along that side the way out is, out of 100
+CREATE TABLE map_ways (
+  map TEXT NOT NULL REFERENCES maps,
+  "to" TEXT NOT NULL REFERENCES maps,
+  side TEXT NOT NULL CHECK (side IN ('N', 'E', 'S', 'W')),
+  along INTEGER NOT NULL CHECK (along BETWEEN 10 AND 90),
+  PRIMARY KEY (map, "to"),
+  CHECK (map <> "to")
+) STRICT;
+
+-- Maps as they were before they were redrawn. Photos say which edition they were taken on
+CREATE TABLE maps_before (
+  edition INTEGER NOT NULL CHECK (edition > 0),
+  id TEXT NOT NULL REFERENCES maps,
+  place TEXT NOT NULL REFERENCES places,
+  part TEXT CHECK (part GLOB place || '-*'),
+  name TEXT NOT NULL,
+  biome TEXT NOT NULL REFERENCES biomes,
+  size TEXT NOT NULL CHECK (size IN ('small', 'medium', 'large')),
+  lon REAL NOT NULL,
+  lat REAL NOT NULL,
+  sea TEXT CHECK (sea NOT GLOB '*[^NESW]*'),
+  draft TEXT NOT NULL CHECK (draft IN ('yes', 'no')),
+  PRIMARY KEY (edition, id)
+) STRICT;
+
+CREATE TABLE map_ways_before (
+  edition INTEGER NOT NULL,
+  map TEXT NOT NULL,
+  "to" TEXT NOT NULL REFERENCES maps,
+  side TEXT NOT NULL CHECK (side IN ('N', 'E', 'S', 'W')),
+  along INTEGER NOT NULL,
+  PRIMARY KEY (edition, map, "to"),
+  FOREIGN KEY (edition, map) REFERENCES maps_before
+) STRICT;
+
+CREATE TABLE towns (
+  id TEXT PRIMARY KEY,
+  map TEXT NOT NULL REFERENCES maps,
+  name TEXT NOT NULL,
+  lon REAL NOT NULL,
+  lat REAL NOT NULL,
+  -- Nobody lives in a camp
+  kind TEXT NOT NULL CHECK (kind IN ('city', 'town', 'village', 'camp')),
+  airport TEXT CHECK (length(airport) = 3),
+  draft TEXT NOT NULL CHECK (draft IN ('yes', 'no')),
+  -- Its own sea and landscape, if they aren't its map's
+  sea TEXT CHECK (sea NOT GLOB '*[^NESW]*'),
+  grows TEXT REFERENCES biomes,
+  plan TEXT,
+  landmark TEXT
+) STRICT;
+
+CREATE TABLE routes (
+  id TEXT PRIMARY KEY,
+  "from" TEXT NOT NULL REFERENCES towns,
+  "to" TEXT NOT NULL REFERENCES towns,
+  kind TEXT NOT NULL CHECK (kind IN ('flight', 'train')),
+  source TEXT,
+  checked TEXT NOT NULL CHECK (checked IN ('yes', 'no'))
+) STRICT;
+
+CREATE TABLE sea (
+  id TEXT PRIMARY KEY,
+  town TEXT NOT NULL REFERENCES towns,
+  name TEXT NOT NULL,
+  reach TEXT NOT NULL CHECK (reach IN ('inshore', 'offshore')),
+  sea TEXT NOT NULL,
+  lon REAL NOT NULL,
+  lat REAL NOT NULL,
+  boat INTEGER NOT NULL CHECK (boat > 0)
+) STRICT;
