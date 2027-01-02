@@ -1,5 +1,6 @@
 import { painted } from '@far-afield/drawing/built'
 import { paint } from '@far-afield/drawing/pen'
+import { type Facing, person } from '@far-afield/drawing/person'
 import { MODES } from '@far-afield/game/trips'
 import type { Journey } from '@far-afield/game/ways'
 import { el } from '@far-afield/ui/dom'
@@ -15,6 +16,9 @@ import { shapesIn } from './shapes.ts'
 /** How big a vehicle is on the screen from above and from the side, and how big its picture is */
 const SIZES = { up: 60, right: 84 }
 const PICTURE = 64
+/** How big they are when they walk, and how many steps they take */
+const WALKER = 0.8
+const STEPS = 16
 
 /**
  * The world turning beneath them as they travel, with the plane, the 4x4 or the boat they're in
@@ -22,7 +26,7 @@ const PICTURE = 64
  * wants things still, the world stays put and the vehicle moves.
  */
 export function crossingGlobe(
-  { guide, outlines }: Pick<Context, 'guide' | 'outlines'>,
+  { guide, outlines, me }: Pick<Context, 'guide' | 'outlines' | 'me'>,
   to: Journey,
 ) {
   const { places } = to
@@ -69,10 +73,25 @@ export function crossingGlobe(
     for (const { name, x, y } of near) surface.label(name, x, y + 27, 16, 700)
   }
 
+  /** Them, as they look now, with their feet on the way */
+  function drawWalker(x: number, y: number, east: number, north: number) {
+    const { context } = surface
+    const facing: Facing =
+      Math.abs(east) > Math.abs(north) ? (east < 0 ? 'W' : 'E') : north > 0 ? 'N' : 'S'
+    const step = isCalm() || part >= 1 ? 0 : 1 + (Math.floor(part * STEPS) % 4)
+    const { marks, palette } = person(guide.world.people, me.looks, { facing, step })
+    context.save()
+    context.translate(x, y)
+    context.scale(WALKER, WALKER)
+    paint(context, marks, palette)
+    context.restore()
+  }
+
   function drawVehicle({ way, by }: Leg, come: LonLat[]) {
     const { context, colours } = surface
     const [x, y] = view.globe.project(...(come.at(-1) as LonLat))
     const [back, ahead] = facing(way, come)
+    if (by === 'walk') return drawWalker(x, y, ahead[0] - back[0], ahead[1] - back[1])
     const vehicle = guide.world.vehicles?.[by]
     const marks = vehicle && guide.world.pictures[vehicle.picture]
     // Older world data has no pictures of them

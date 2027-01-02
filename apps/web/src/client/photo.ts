@@ -35,6 +35,9 @@ export function sceneOf(guide: Guide, id: string, edition?: number): Scene {
   return scene
 }
 
+/** The world data has changed, so they have to grow again. */
+export const forgetScenes = () => scenes.clear()
+
 /** Draw a saved photo again. Only what was in it is saved, so the picture is made each time. */
 export function drawPhoto(
   canvas: HTMLCanvasElement,
@@ -109,7 +112,7 @@ export function drawPhoto(
   if (photo.film) warm(context, canvas.width, canvas.height)
 }
 
-/** Draw a saved photo, once what's in the country it was taken in has come. */
+/** Draw a saved photo, once the country it was taken in and the animals in it have come. */
 export function drawWhenHere(
   { home, guide, drawings }: Pick<Context, 'home' | 'guide' | 'drawings'>,
   canvas: HTMLCanvasElement,
@@ -117,11 +120,11 @@ export function drawWhenHere(
   width: number,
 ) {
   const country = guide.placeOf(photo.map)
+  const animals = photo.seen.map(({ id }) => id)
   const draw = () => drawPhoto(canvas, photo, guide, drawings, width)
-  if (home.holds(country)) draw()
+  if (home.holds(country) && home.canDraw(animals)) draw()
   else
-    home
-      .fetch(country)
+    Promise.all([home.fetch(country), home.draw(animals)])
       .then(draw)
       .catch(() => {})
 }

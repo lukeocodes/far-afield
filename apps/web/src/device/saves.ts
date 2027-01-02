@@ -55,8 +55,8 @@ export type Saves = ReturnType<typeof createSaves>
 export function createSaves(
   disk: Disk,
   play: Playing,
-  /** The release of the base data that they're playing with */
-  base: string,
+  /** The release of the base data that they're playing with now */
+  base: () => string,
   clock: () => number = Date.now,
   /** Get whatever's needed to play a save, such as the countries it's been to */
   prepare: (save: Save) => Promise<void> = async () => {},
@@ -133,7 +133,7 @@ export function createSaves(
               ...shelve(player, turn.photos, true),
               ...(await worthSending(
                 player,
-                turn.proofs.map((proof) => ({ ...proof, base })),
+                turn.proofs.map((proof) => ({ ...proof, base: base() })),
                 backed,
               )),
             },

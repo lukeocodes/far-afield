@@ -47,7 +47,7 @@ const page = (className: string, ...children: (Node | string | false | undefined
  * each kind of animal, and two about the real place. An animal has two. There's an index at the back.
  */
 export function createGuidebook(context: Context, sheet: Sheet, { picture, openPhoto }: With) {
-  const { guide, drawings, home } = context
+  const { guide, home } = context
   const { world } = guide
   let country = ''
   let looking = ''
@@ -441,7 +441,7 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
         id: `scene/${id}`,
         title: name,
         pages: () =>
-          areaScene(guide, drawings, id, specials, {
+          areaScene(context, id, specials, {
             pages: oneAtATime.matches ? 1 : 2,
             plaque: el(
               'div',

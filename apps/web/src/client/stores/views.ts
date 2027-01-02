@@ -1,14 +1,13 @@
 import { townReach, townThing } from '@far-afield/drawing/buildings'
 import { type Mark, type Palette, paint } from '@far-afield/drawing/pen'
 import { boat, person } from '@far-afield/drawing/person'
-import type { Drawings } from '@far-afield/drawing/picture'
 import { kitPicture, wearPicture } from '@far-afield/drawing/things'
 import type { Photo } from '@far-afield/game/save'
 import { el } from '@far-afield/ui/dom'
 import { type Land, TILE } from '@far-afield/world/land'
 import type { AnimalSeed, KitSeed, ViewSeed, WorldFile } from '@far-afield/world-data/types'
 import type { Context } from '../context.ts'
-import { cutOut } from '../cut-out.ts'
+import { cutOut, whenDrawn } from '../cut-out.ts'
 import { drawPhoto, posed, sceneOf } from '../photo.ts'
 import { sailorItem } from '../scene.ts'
 
@@ -31,7 +30,13 @@ function soon(act: () => void) {
 }
 
 /** A picture that fills whatever it's put in. With no words, nobody has it read out. */
-function picture(key: string, words: string, draw: Draw): HTMLCanvasElement {
+function picture(
+  key: string,
+  words: string,
+  draw: Draw,
+  /** Waits for whatever it needs, and then draws it */
+  ready: (draw: () => void) => void = (draw) => draw(),
+): HTMLCanvasElement {
   const canvas = el('canvas', { className: 'art' })
   if (words) {
     canvas.setAttribute('role', 'img')
@@ -50,7 +55,7 @@ function picture(key: string, words: string, draw: Draw): HTMLCanvasElement {
     }
     const kept = drawn.get(name)
     if (kept) return show(kept)
-    soon(() => {
+    const paint = () => {
       if (!canvas.isConnected) return
       const made = drawn.get(name) ?? el('canvas', { width: w, height: h })
       if (!drawn.has(name)) draw(made)
@@ -60,7 +65,8 @@ function picture(key: string, words: string, draw: Draw): HTMLCanvasElement {
         drawn.delete(old)
       }
       show(made)
-    })
+    }
+    ready(() => soon(paint))
   })
   sized.observe(canvas)
   return canvas
@@ -132,9 +138,12 @@ export function tried(context: Context, item: KitSeed): HTMLCanvasElement {
 export const afloat = (size: number) =>
   picture(`boat ${size}`, '', (made) => stand(made, boat(size), {}, [-160, -120, 176, 14]))
 
-export const animal = (each: AnimalSeed, drawings: Drawings, outline = '') =>
-  picture(`animal ${each.id} ${outline}`, '', (made) =>
-    cutOut(made, each, drawings, outline || undefined),
+export const animal = (each: AnimalSeed, { home, drawings }: Context, outline = '') =>
+  picture(
+    `animal ${each.id} ${outline}`,
+    '',
+    (made) => cutOut(made, each, drawings, outline || undefined),
+    (draw) => whenDrawn(home, [each.id], draw),
   )
 
 /** Their passport photo */
@@ -147,17 +156,26 @@ export const face = (context: Context) =>
 const isHere = ({ home, guide }: Context, { map }: Photo) => home.holds(guide.placeOf(map))
 /** One of their photos, all of it, on dark card if it isn't the shape of the frame */
 export const photo = (context: Context, each: Photo, words: string) =>
-  picture(`photo ${each.n} ${each.at} ${isHere(context, each)}`, words, (made) => {
-    const whole = el('canvas')
-    if (isHere(context, each))
-      drawPhoto(whole, each, context.guide, context.drawings, Math.max(made.width, made.height))
-    const k = Math.min(made.width / whole.width, made.height / whole.height)
-    const [w, h] = [whole.width * k, whole.height * k]
-    const brush = made.getContext('2d') as CanvasRenderingContext2D
-    brush.fillStyle = '#2a322d'
-    brush.fillRect(0, 0, made.width, made.height)
-    brush.drawImage(whole, (made.width - w) / 2, (made.height - h) / 2, w, h)
-  })
+  picture(
+    `photo ${each.n} ${each.at} ${isHere(context, each)}`,
+    words,
+    (made) => {
+      const whole = el('canvas')
+      if (isHere(context, each))
+        drawPhoto(whole, each, context.guide, context.drawings, Math.max(made.width, made.height))
+      const k = Math.min(made.width / whole.width, made.height / whole.height)
+      const [w, h] = [whole.width * k, whole.height * k]
+      const brush = made.getContext('2d') as CanvasRenderingContext2D
+      brush.fillStyle = '#2a322d'
+      brush.fillRect(0, 0, made.width, made.height)
+      brush.drawImage(whole, (made.width - w) / 2, (made.height - h) / 2, w, h)
+    },
+    (draw) => {
+      const animals = each.seen.map(({ id }) => id)
+      if (isHere(context, each)) whenDrawn(context.home, animals, draw)
+      else draw()
+    },
+  )
 
 /** Open ground with room all round it, and nothing tall in front */
 function openSpot(land: Land, room: number): { x: number; y: number } {

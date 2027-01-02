@@ -10,7 +10,7 @@ import { problemOf } from './api.ts'
 import { createBackups } from './backups.ts'
 import { badge } from './badge.ts'
 import type { Context } from './context.ts'
-import { cutOut } from './cut-out.ts'
+import { cutOut, whenDrawn } from './cut-out.ts'
 import { canInstall, install } from './full-screen.ts'
 import { createGuidebook } from './guidebook.ts'
 import { type IconName, icon } from './icons.ts'
@@ -51,9 +51,9 @@ export function createPanels(context: Context, sheet: Sheet, doing: Doing) {
   function animalPicture(animal: AnimalSeed, known: boolean, size = 88): HTMLCanvasElement {
     const canvas = el('canvas', { width: size * 2, height: size * 2, className: 'animal' })
     canvas.setAttribute('aria-hidden', 'true')
-    whenSeen(canvas, () =>
-      cutOut(canvas, animal, context.drawings, known ? undefined : getComputedStyle(canvas).color),
-    )
+    const draw = () =>
+      cutOut(canvas, animal, context.drawings, known ? undefined : getComputedStyle(canvas).color)
+    whenSeen(canvas, () => whenDrawn(context.home, [animal.id], draw))
     return canvas
   }
 

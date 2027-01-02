@@ -9,20 +9,23 @@ export type Leg = {
 }
 export type Way = { legs: Leg[]; price: number }
 
+/** How someone gets to the next place on a journey */
+export type Going = Travel | 'walk'
 /** The places a journey goes through, and how they travel to each one after the first */
-export type Journey = { places: Stop[]; by: Travel[] }
+export type Journey = { places: Stop[]; by: Going[] }
+
+const BY_LEG: Record<string, Going> = { walk: 'walk', bus: 'road', boat: 'ferry', port: 'ferry' }
 
 /**
- * A journey that's far enough to watch on a map: any flight or ferry, and any way into another country.
- * There's none for going round the country they're in by land.
+ * A journey to watch, which is any way from one zone to another. A town is a zone, and so is the map
+ * it's on.
  */
 export function journeyTo(guide: Guide, from: string, to: string, by: string): Journey | undefined {
   const at = (id: string) => guide.towns.get(id) ?? guide.maps.get(id)
   const [start, end] = [at(from), at(to)]
-  const abroad = guide.placeOf(from) !== guide.placeOf(to)
-  if (!start || !end || (by !== 'flight' && by !== 'ferry' && !abroad)) return
+  if (!start || !end || from === to) return
   if (by !== 'flight' && by !== 'ferry' && by !== 'train')
-    return { places: [start, end], by: ['road'] }
+    return { places: [start, end], by: [BY_LEG[by] ?? 'road'] }
   const legs = legsOn(guide.world.routes, from, to, by)
   return { places: [start, ...legs.via, end], by: legs.by }
 }

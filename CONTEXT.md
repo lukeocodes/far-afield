@@ -23,6 +23,7 @@ What we call things. Some code still uses older words, and changes when it's spl
 | Place     | One of the 249 entries in ISO 3166-1, such as Kenya. Each is open or locked |
 | Area      | A part of a place that people know by name, such as the Masai Mara          |
 | Map       | The ground someone walks on. Each area has one                              |
+| Zone      | What loads at once: a map, a town or an area of sea                         |
 | Landscape | What kind of land a map is, such as savanna. It belongs to no country       |
 | Edition   | One version of a map or a town. A photo remembers which one it was taken in |
 | Plan      | A town's streets, buildings and landmark                                    |
