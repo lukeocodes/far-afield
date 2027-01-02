@@ -61,9 +61,10 @@ Chosen option: "`main` goes to staging, and merging a release pull request puts 
 - **The graphics maker has a Netlify project of its own**, and goes live from `production` in the same way (Luke, 2027-01-01). It has no staging.
 - **To undo a release**, put the previous deploy back in Netlify, fix `main` and release again. If the world data was bad, revert it and release that ([0014](0014-world-data-comes-in-data-releases.md)). `production` never moves backwards, and a tag is never used twice.
 - **A label builds the commit that was there when it was added.** To build again, remove it and add it again. It works for anyone's pull request, forks included, once a maintainer has read the code. The code is built in a job with no secrets, and another job deploys it without running it ([`preview.yml`](../../.github/workflows/preview.yml)).
-- **A preview never gets our real values.** It has a session secret of its own, made for each pull request, and Life doesn't know it. In Netlify, the real values are only for live and for the branch `main`.
+- **A preview never gets our real values.** It has a session secret of its own, made for each pull request, and Life doesn't know it. In Netlify, each secret has one value for live and another for branch deploys. `main` is the only branch that deploys, so those are staging's. Netlify won't take a value for a branch called `main` by name.
 - A preview's saves are deleted when its pull request is merged or closed. So is the preview. A daily job catches any that were missed ([`clear-previews.yml`](../../.github/workflows/clear-previews.yml)).
 - Staging's address isn't shared, and a `noindex` header keeps crawlers away.
+- **Nobody can sign in with Life on staging**, because Life doesn't know its secret. Its saves and leaderboard are in a Neon branch called `staging`.
 - Staging and live refuse to start without a database ([0013](0013-back-games-up-to-postgres.md)).
 - The server and the page are deployed together. People update apps slowly, so **the server has to keep working with older ones**.
 - [`netlify.toml`](../../apps/web/netlify.toml) skips a deploy when nothing the game is made of has changed, because each one uses up the plan. **A new folder the game is built from has to be added there.**
