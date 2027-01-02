@@ -2,6 +2,7 @@ import type { Looks } from '@far-afield/drawing/person'
 import type { GameData } from '@far-afield/world-data/types'
 import { dressed, looksFrom, piecesOf, startersIn } from './clothes.ts'
 import { timesFor, wantsAt } from './desk.ts'
+import { canDo, does, fitsSlot, isSwitched } from './effects.ts'
 import { sightOf } from './meet.ts'
 import {
   createNature,
@@ -28,7 +29,6 @@ import {
   againOf,
   award,
   dayOf,
-  fitsSlot,
   giveGift,
   migrate,
   mustKnow,
@@ -40,7 +40,6 @@ import {
   record,
   type Save,
   SLOTS,
-  SWITCHED,
   worthOf,
 } from './save.ts'
 import { type Aim, compose, factsOf } from './shoot.ts'
@@ -209,7 +208,7 @@ export function createPlay(data: GameData) {
       const { save } = turn
       const stood = save.spot
       const { where, spot, spots, me, away } = spotFor(turn, REACH)
-      if (isSong(spot.kind) && !save.kit.includes('binoculars'))
+      if (isSong(spot.kind) && !canDo(guide.kit, save.kit, 'small-birds'))
         throw new Refusal(400, 'needs_binoculars')
       const found = await whatsAt(turn, where, spot)
       if (!found) throw new Refusal(404, 'nothing_there')
@@ -217,7 +216,7 @@ export function createPlay(data: GameData) {
       if (isSong(spot.kind) || away <= sightOf(found.animal.cm, spot.kind))
         meet(save, found.animal.id)
       else save.spot = stood
-      const birds = save.kit.includes('binoculars')
+      const birds = canDo(guide.kit, save.kit, 'small-birds')
       const others = spots.filter(
         ({ i, kind, x, y }) =>
           i !== spot.i &&
@@ -257,12 +256,12 @@ export function createPlay(data: GameData) {
       if (now - save.last < 900) throw new Refusal(429, 'too_soon')
       const { where, land } = placeOf(save.place)
       const me = standAt(turn)
-      const film = save.camera === 'film-camera'
+      const film = does(guide.kit.get(save.camera), 'film')
       if (film && !save.film.left) {
         if (!save.film.rolls) throw new Refusal(400, 'no_film')
         if (save.film.shots.length) throw new Refusal(400, 'roll_finished')
         save.film.rolls--
-        save.film.left = guide.kit.get('film-roll')?.strength ?? 24
+        save.film.left = guide.world.kit.find(({ kind }) => kind === 'film')?.strength ?? 24
       }
 
       const landed = body.catch as Landed | undefined
@@ -342,7 +341,7 @@ export function createPlay(data: GameData) {
       return {
         note,
         hooked: bite.hooked,
-        wait: save.kit.includes('lures') ? bite.lured : bite.wait,
+        wait: canDo(guide.kit, save.kit, 'bites') ? bite.lured : bite.wait,
       }
     },
 
@@ -400,7 +399,7 @@ export function createPlay(data: GameData) {
       const free = save.slots.indexOf('')
       if (fitsSlot(item) && free >= 0 && !save.slots.includes(item.id)) save.slots[free] = item.id
       if (item.kind === 'camera') save.camera = item.id
-      if (item.id === 'film-camera') save.film.rolls++
+      if (does(item, 'film')) save.film.rolls++
       if (item.kind === 'lens') save.lens = item.id
       return { news: award(save, rules, now) }
     },
@@ -411,7 +410,7 @@ export function createPlay(data: GameData) {
       const at = save.receipt.lastIndexOf(item?.id ?? '')
       if (!item || at < 0) throw new Refusal(400, 'too_late')
       // The roll that came with the camera goes back too
-      const rolls = item.kind === 'film' || item.id === 'film-camera' ? 1 : 0
+      const rolls = item.kind === 'film' || does(item, 'film') ? 1 : 0
       if (save.film.rolls < rolls) throw new Refusal(400, 'too_late')
       save.film.rolls -= rolls
       save.receipt.splice(at, 1)
@@ -450,7 +449,9 @@ export function createPlay(data: GameData) {
         save.slots = list
       }
       if (off !== undefined)
-        save.off = SWITCHED.filter((id) => Array.isArray(off) && off.includes(id))
+        save.off = [...guide.kit.values()]
+          .filter((item) => isSwitched(item) && Array.isArray(off) && off.includes(item.id))
+          .map(({ id }) => id)
       return {}
     },
 
@@ -527,7 +528,7 @@ export function createPlay(data: GameData) {
             .routesFrom(place)
             .find((each) => each.to.id === to && each.kind === body.by)
           if (!route) throw new Refusal(400, 'no_way')
-          if (guide.placeOf(to) !== guide.placeOf(place) && !save.kit.includes('passport'))
+          if (guide.placeOf(to) !== guide.placeOf(place) && !canDo(guide.kit, save.kit, 'abroad'))
             throw new Refusal(400, 'needs_passport')
           price = route.price
           if (body.by === 'flight') save.counts.flights++
@@ -572,7 +573,7 @@ export function createPlay(data: GameData) {
       const { save, player, body } = turn
       const { quest } = save
       if (typeof body.follow === 'string') {
-        if (!follow(save, body.follow)) throw new Refusal(400, 'bad_request')
+        if (!follow(save, body.follow, guide.kit)) throw new Refusal(400, 'bad_request')
         return { news: happened(turn) }
       }
       // The first one is how everybody learns to play

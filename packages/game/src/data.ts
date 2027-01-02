@@ -11,6 +11,7 @@ import type {
   SeaSeed,
   WorldFile,
 } from '@far-afield/world-data/types'
+import type { Items } from './effects.ts'
 import { wordsFrom } from './words.ts'
 
 export type Guide = ReturnType<typeof guideTo>
@@ -27,7 +28,15 @@ export function guideTo({ world, places }: GameData) {
   const towns = new Map(world.towns.map((town) => [town.id, town]))
   const seas = new Map(world.seas.map((sea) => [sea.id, sea]))
   for (const sea of world.seas) maps.set(sea.id, seaMap(sea))
-  const kit = new Map(world.kit.map((item) => [item.id, item]))
+  const kit: Items = new Map(
+    world.kit.map((item) => [
+      item.id,
+      {
+        ...item,
+        does: world.kitEffects.filter((each) => each.kit === item.id).map(({ effect }) => effect),
+      },
+    ]),
+  )
   const animals = new Map<string, AnimalSeed>()
   for (const place of Object.values(places))
     for (const animal of place.animals) if (!animals.has(animal.id)) animals.set(animal.id, animal)

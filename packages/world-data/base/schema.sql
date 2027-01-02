@@ -628,6 +628,35 @@ CREATE TABLE kit_wear (
   PRIMARY KEY (kit, part)
 ) STRICT;
 
+-- What owning a thing does. The game decides how much it helps
+CREATE TABLE kit_effects (
+  kit TEXT NOT NULL REFERENCES kit,
+  effect TEXT NOT NULL CHECK (effect IN (
+    -- Photos are on film, which has to be developed. They're better from further off, or up close
+    'film', 'far-off', 'close-up',
+    -- Small birds can be found, and fish bite sooner
+    'small-birds', 'bites',
+    -- These three go on and off. Nothing sees them, they can see at night, and they go faster
+    'hides', 'lights', 'cycles',
+    -- They can fly to another country
+    'abroad'
+  )),
+  PRIMARY KEY (kit, effect)
+) STRICT;
+
+-- What clothes do while someone has them on, whichever outfit they came in
+CREATE TABLE wear_effects (
+  part TEXT NOT NULL,
+  value TEXT NOT NULL,
+  effect TEXT NOT NULL CHECK (effect IN (
+    -- Animals don't hear them coming, or don't see them
+    'quiet', 'blends-in',
+    -- They keep the rain off, or the water out while someone wades
+    'rain', 'water'
+  )),
+  PRIMARY KEY (part, value, effect)
+) STRICT;
+
 CREATE TABLE prices (
   id TEXT PRIMARY KEY,
   coins INTEGER NOT NULL CHECK (coins >= 0),

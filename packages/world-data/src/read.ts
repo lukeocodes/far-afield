@@ -9,6 +9,7 @@ import type {
   GameData,
   Growth,
   Habit,
+  KitEffect,
   Landmark,
   Landscape,
   MapSeed,
@@ -28,6 +29,7 @@ import type {
   Tradition,
   ViewSeed,
   Wall,
+  WearEffect,
   Words,
   WorldFile,
 } from './types.ts'
@@ -123,6 +125,8 @@ export function readSeeds(folder = BASE) {
     plantSpots: all('plant_spots'),
     kit: all('kit'),
     kitWear: all('kit_wear'),
+    kitEffects: all('kit_effects'),
+    wearEffects: all('wear_effects'),
     prices: all('prices'),
     jobs: all('jobs'),
     jobNeeds: all('job_needs'),
@@ -220,6 +224,15 @@ export function worldFile(seeds: Seeds): WorldFile {
       mm: [Number(row.from_mm), Number(row.to_mm)],
       strength: Number(row.strength),
       wear: Object.fromEntries(wear(row.id).map(({ part, value }) => [part, value])),
+    })),
+    kitEffects: seeds.kitEffects.map(({ kit = '', effect }) => ({
+      kit,
+      effect: effect as KitEffect,
+    })),
+    wearEffects: seeds.wearEffects.map(({ part = '', value = '', effect }) => ({
+      part,
+      value,
+      effect: effect as WearEffect,
     })),
     prices: Object.fromEntries(seeds.prices.map((row) => [row.id, Number(row.coins)])),
     jobs: seeds.jobs.map((row) => ({

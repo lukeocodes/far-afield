@@ -11,8 +11,6 @@ export const PHOTO_SHAPE = 0.75
 export const frameFor = (long: number, portrait: boolean) =>
   portrait ? { w: long * PHOTO_SHAPE, h: long } : { w: long, h: long * PHOTO_SHAPE }
 
-export const isCloseUp = (lens: string) => lens === 'close-lens'
-
 /** How much of the map fits along the longer side of a photo, for something this far away. */
 export function widthAt(away: number, mm: number, closeUp: boolean): number {
   const wide = ((away + (closeUp ? 14 : ARM)) * 133.5) / mm

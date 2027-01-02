@@ -1,9 +1,11 @@
+import { gameData, readSeeds } from '@far-afield/world-data/read'
 import { describe, expect, it } from 'vitest'
 import { DRIES, keepsOff, levelOf, paceOf, type Underfoot, wetAfter, wetWords } from './wet'
 
-const bare = keepsOff({})
-const jacket = keepsOff({ coat: 'rain-jacket' })
-const waders = keepsOff({ feet: 'waders' })
+const clothes = gameData(readSeeds()).world.wearEffects
+const bare = keepsOff({}, clothes)
+const jacket = keepsOff({ coat: 'rain-jacket' }, clothes)
+const waders = keepsOff({ feet: 'waders' }, clothes)
 const after = (seconds: number, rain: number, dry = bare, under?: Underfoot, wet = 0) => {
   for (let t = 0; t < seconds; t += 1 / 60) wet = wetAfter(wet, 1 / 60, { under, rain, dry })
   return wet

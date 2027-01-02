@@ -1,7 +1,8 @@
 import type { Looks } from '@far-afield/drawing/person'
 import { at, hashOf } from '@far-afield/world/random'
-import type { AchievementSeed, AnimalSeed, JobSeed, KitSeed } from '@far-afield/world-data/types'
+import type { AchievementSeed, AnimalSeed, JobSeed } from '@far-afield/world-data/types'
 import { clothesBefore, countClothes } from './clothes.ts'
+import { canDo, type Items } from './effects.ts'
 import type { When } from './meet.ts'
 import type { Quest } from './quests.ts'
 import { Refusal } from './refusal.ts'
@@ -116,14 +117,6 @@ export type Quests = {
 }
 
 export const SLOTS = 8
-/** Things that go on and off, and what can go in a slot */
-export const SWITCHED = ['red-torch', 'bicycle', 'hide']
-export const fitsSlot = ({ id, kind }: { id: string; kind: string }) =>
-  kind === 'camera' ||
-  kind === 'lens' ||
-  kind === 'rod' ||
-  id === 'binoculars' ||
-  SWITCHED.includes(id)
 
 export const START_COINS = 100
 /** Paid at the picture desk for the first photo of each species */
@@ -181,7 +174,8 @@ export function mustKnow({ v }: { v: number }) {
 export function migrate(save: Save): Save {
   const old = save as Partial<Save> & { steps?: string[] }
   if (!old.slots) {
-    const own = save.kit.filter((id) => SWITCHED.includes(id) || /camera|lens|rod|binoc/.test(id))
+    // All there was to hold in those days
+    const own = save.kit.filter((id) => /camera|lens|rod|binoc|torch|bicycle|hide/.test(id))
     save.slots = Array.from({ length: SLOTS }, (_, i) => own[i] ?? '')
     // They worked without being worn before, so put them on
     if (save.kit.includes('quiet-boots')) save.looks.feet = 'quiet-boots'
@@ -214,11 +208,11 @@ export function progressOfJob(
 }
 
 /** Three jobs for a real day, the same for everybody with the kit to do them. */
-export function jobsOn(day: number, jobs: JobSeed[], kit: string[]): JobSeed[] {
+export function jobsOn(day: number, jobs: JobSeed[], kit: string[], items: Items): JobSeed[] {
   const able = jobs.filter(
     ({ rule }) =>
-      (!rule.includes('group=Fish') || kit.some((id) => id.endsWith('-rod'))) &&
-      (!rule.includes('film=') || kit.includes('film-camera')),
+      (!rule.includes('group=Fish') || kit.some((id) => items.get(id)?.kind === 'rod')) &&
+      (!rule.includes('film=') || canDo(items, kit, 'film')),
   )
   const seed = hashOf('jobs')
   return able.sort((a, b) => at(seed, day, hashOf(a.id)) - at(seed, day, hashOf(b.id))).slice(0, 3)
@@ -320,7 +314,7 @@ export type Rules = {
   jobs: JobSeed[]
   achievements: AchievementSeed[]
   animals: Map<string, AnimalSeed>
-  kit: Map<string, KitSeed>
+  kit: Items
 }
 
 export function pay(save: Save, coins: number) {
@@ -369,7 +363,7 @@ export function record(save: Save, photo: Photo, facts: Omit<Facts, 'film'>, rul
     save.taken.push([photo.who, photo.n, photo.points])
     save.taken.splice(0, save.taken.length - REMEMBERS)
   }
-  for (const job of jobsOn(save.today.day, rules.jobs, save.kit)) {
+  for (const job of jobsOn(save.today.day, rules.jobs, save.kit, rules.kit)) {
     const rule = ruleFrom(job.rule)
     const before = save.today.jobs[job.id] ?? 0
     if (before >= rule.times || !counts(rule, all)) continue

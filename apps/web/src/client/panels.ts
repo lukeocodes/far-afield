@@ -86,7 +86,7 @@ export function createPanels(context: Context, sheet: Sheet, doing: Doing) {
     const { today, kit } = context.me
     return list(
       'jobs',
-      ...jobsOn(today.day, world.jobs, kit).map(({ id, text: words, rule, pay }) => {
+      ...jobsOn(today.day, world.jobs, kit, guide.kit).map(({ id, text: words, rule, pay }) => {
         const [done, times] = progressOfJob({ id, rule }, today)
         return row(
           el('strong', { textContent: words }),

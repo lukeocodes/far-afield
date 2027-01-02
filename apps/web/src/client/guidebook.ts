@@ -1,6 +1,7 @@
 import { type Kind, kindsOf, pagesOf, specialsOf, viewOfArea } from '@far-afield/game/area'
 import { type Chapter, chaptersOf, livingAt, pageFor, placesIn } from '@far-afield/game/chapters'
 import { habitatOf, whereIs } from '@far-afield/game/data'
+import { canDo } from '@far-afield/game/effects'
 import type { Photo } from '@far-afield/game/save'
 import { type Way, waysFrom, wayWords } from '@far-afield/game/ways'
 import { sortsOf, whereWords } from '@far-afield/game/words'
@@ -105,10 +106,10 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
         guide.kit.get(id)?.kind === 'rod' ? (guide.kit.get(id)?.strength ?? 0) : 0,
       ),
     )
-    if (seen === 'binoculars' && !kit.includes('binoculars')) return 'You need binoculars'
+    if (seen === 'binoculars' && !canDo(guide.kit, kit, 'small-birds')) return 'You need binoculars'
     if (seen === 'rod' && !rod) return 'You need a rod'
     if (seen === 'rod' && rod < fight) return 'You need a stronger rod'
-    if (seen !== 'rod' && cm < 8 && !kit.includes('close-lens'))
+    if (seen !== 'rod' && cm < 8 && !canDo(guide.kit, kit, 'close-up'))
       return 'Easier with a close-up lens'
     return ''
   }

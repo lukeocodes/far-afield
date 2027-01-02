@@ -22,7 +22,7 @@ Ask whether a place, an animal or a thing could have a different one. If it coul
 | The odds of meeting a rare animal, and the coins people start with | The sums that use them                         |
 | The titles and words of quests                                     | How a quest works                              |
 
-Code never names one place, animal or thing. `if (town === 'london')` means something is missing from the data: add a column for it. The same goes for kit, so waders get a column that says they keep water out, and code reads the column.
+Code never names one place, animal or thing. `if (town === 'london')` means something is missing from the data: add a column for it. The same goes for kit, so waders have a row that says they keep water out, and code reads the row.
 
 A table in code with a row for each country, town, landscape, animal, plant or piece of kit is data in the wrong place.
 
@@ -44,6 +44,6 @@ Everything has a table in `base/schema.sql`, and the build fails if a row breaks
 
 ## Still to move
 
-Plenty is still in code: most shapes and colours, what kit does, clothes, the numbers that balance the game, and the words of quests. Correct those where they are, and put anything new in the data if the game can already read it from there. The PR that moves one of these takes it out of this section.
+Plenty is still in code: most shapes and colours, what each camera shows, the shelves in the outdoor shop, the kit people start with, clothes, the numbers that balance the game, and the words of quests. Correct those where they are, and put anything new in the data if the game can already read it from there. The PR that moves one of these takes it out of this section.
 
 `settings.json`, `drawings.json`, `world.json` and the outlines have no tables yet, so edit those files.

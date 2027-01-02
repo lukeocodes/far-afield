@@ -51,9 +51,9 @@ const HIGH: Record<SpotKind, number> = {
 export const highOf = (kind: SpotKind) => HIGH[kind]
 
 /** What someone has to own to find what's at a kind of spot, and what to say when they don't */
-export const NEEDS: Partial<Record<SpotKind, { kit: 'binoculars' | 'rod'; words: string }>> = {
-  song: { kit: 'binoculars', words: 'You need binoculars to spot this bird' },
-  shore: { kit: 'binoculars', words: 'You need binoculars to spot this bird' },
+export const NEEDS: Partial<Record<SpotKind, { kit: 'small-birds' | 'rod'; words: string }>> = {
+  song: { kit: 'small-birds', words: 'You need binoculars to spot this bird' },
+  shore: { kit: 'small-birds', words: 'You need binoculars to spot this bird' },
   river: { kit: 'rod', words: 'You need a rod to fish here' },
   surf: { kit: 'rod', words: 'You need a rod to fish here' },
   shoal: { kit: 'rod', words: 'You need a rod to fish here' },

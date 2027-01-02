@@ -76,6 +76,9 @@ test.each([
   ['a group of animals that isn’t there', 'animals', { ...fox, ...rest, group: 'Robot' }],
   ['words for an unknown animal', 'animal_words', { animal: 'x', together: 'pride' }],
   ['an animal’s words without any', 'animal_words', { animal: 'red-fox' }],
+  ['kit that flies', 'kit_effects', { kit: 'hide', effect: 'flies' }],
+  ['an effect of kit that isn’t there', 'kit_effects', { kit: 'x', effect: 'hides' }],
+  ['clothes that fly', 'wear_effects', { part: 'feet', value: 'waders', effect: 'flies' }],
   ['a price below nothing', 'prices', { id: 'x', coins: '-1', about: 'Free money' }],
   [
     'a picture of an unknown animal',

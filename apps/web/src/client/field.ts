@@ -1,4 +1,5 @@
 import type { Where } from '@far-afield/game/data'
+import { canDo, wearsFor } from '@far-afield/game/effects'
 import { fearAfter } from '@far-afield/game/fear'
 import { boxAt, FURTHEST, isTame, type Member, membersOf, sightOf } from '@far-afield/game/meet'
 import type { Note } from '@far-afield/game/nature'
@@ -6,7 +7,7 @@ import type { Subject } from '@far-afield/game/score'
 import { isSong, isWater, type Spot, type SpotKind, spotsOn } from '@far-afield/game/spots'
 import { type Land, type Thing, TILE } from '@far-afield/world/land'
 import type { Weather } from '@far-afield/world/weather'
-import type { AnimalSeed } from '@far-afield/world-data/types'
+import type { AnimalSeed, WearEffect } from '@far-afield/world-data/types'
 import type { Context } from './context.ts'
 import type { Answer } from './home.ts'
 import { animalItem, clumpItems, type Item, type Scene, type View } from './scene.ts'
@@ -156,8 +157,10 @@ export class Field {
 
   /** Whether they own what it takes to find what's at a kind of spot */
   isAble(kind: SpotKind): boolean {
+    const { guide, me } = this.context
     const needs = NEEDS[kind]?.kit
-    return !needs || this.context.me.kit.some((id) => id === needs || id.endsWith(`-${needs}`))
+    if (needs === 'rod') return me.kit.some((id) => guide.kit.get(id)?.kind === 'rod')
+    return !needs || canDo(guide.kit, me.kit, needs)
   }
 
   /** What to say about the nearest badge they can see, if they haven't the kit for it */
@@ -323,8 +326,9 @@ export class Field {
     group.away = Math.min(...group.members.map((each) => Math.hypot(each.x - me.x, each.y - me.y)))
     // Farm animals and pets know people, and a fence keeps them in
     if (isTame(group.spot.kind)) return
-    const { kit, looks, off } = this.context.me
-    const has = (id: string) => kit.includes(id) && !off.includes(id)
+    const { guide, me: mine } = this.context
+    const out = mine.kit.filter((id) => !mine.off.includes(id))
+    const wears = (effect: WearEffect) => wearsFor(mine.looks, guide.world.wearEffects, effect)
     const { animal } = group
     const { strong, rain, snow, fog } = this.weather()
     group.fear = fearAfter(group.fear, seconds, {
@@ -336,9 +340,9 @@ export class Field {
       downwind: this.downwind(group.spot, me),
       strong,
       hidden: Math.max(rain, snow, fog),
-      boots: looks.feet === 'quiet-boots',
-      camouflage: looks.coat === 'camouflage-jacket',
-      hide: has('hide'),
+      boots: wears('quiet'),
+      camouflage: wears('blends-in'),
+      hide: canDo(guide.kit, out, 'hides'),
     })
     // Nothing stays for ever
     const far = Math.max(260, sightOf(animal.cm, group.spot.kind) + 40)
