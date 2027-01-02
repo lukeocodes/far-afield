@@ -2,8 +2,8 @@ import { coverOf } from '@far-afield/drawing/living'
 import type { Thing } from '@far-afield/world/land'
 
 /** The part of a thing that can hide an animal: half its width and height, and how high up it is */
-const roundOf = ({ kind, plant }: Pick<Thing, 'kind' | 'plant'>) =>
-  plant ? coverOf(plant.look) : kind === 'rock' ? ([28, 14, 14] as const) : undefined
+const roundOf = ({ plant, scenery }: Pick<Thing, 'plant' | 'scenery'>) =>
+  plant ? coverOf(plant.look) : scenery?.cover
 
 /** How high up a bird perches in a tree, from the lowest to the highest */
 export function perchOf(tree: Thing | undefined): [number, number] {
@@ -13,7 +13,7 @@ export function perchOf(tree: Thing | undefined): [number, number] {
 /** A thing that someone could be behind, or that could hide an animal */
 export type Cover = Pick<
   Thing,
-  'kind' | 'x' | 'y' | 'scale' | 'plant' | 'landmark' | 'building' | 'piece'
+  'kind' | 'x' | 'y' | 'scale' | 'plant' | 'landmark' | 'building' | 'piece' | 'scenery'
 >
 /** How high buildings are drawn, roofs and all. Landmarks say how high they are */
 const ROOF = 300

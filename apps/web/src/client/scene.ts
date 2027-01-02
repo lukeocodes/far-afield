@@ -14,7 +14,6 @@ import {
   person,
   RIDER_REACH,
 } from '@far-afield/drawing/person'
-import { REACH, thing } from '@far-afield/drawing/scenery'
 import { poseOf } from '@far-afield/game/catch'
 import { type Cover, isOver, LEANING } from '@far-afield/game/cover'
 import type { Where } from '@far-afield/game/data'
@@ -148,7 +147,7 @@ export class Scene {
     this.where = where
     this.land = land
     this.things = land.things.map((each) => {
-      const { kind, plant, look, landmark } = each
+      const { kind, plant, look, landmark, scenery } = each
       return {
         key: `${plant?.id ?? kind}${look}`,
         drawing: () =>
@@ -157,18 +156,18 @@ export class Scene {
             : {
                 marks: landmark
                   ? drawLandmark(landmark)
-                  : (townThing(each, land.looks) ?? thing(kind, look)),
+                  : (townThing(each, land.looks) ?? scenery?.looks[scenery.turns ? 0 : look] ?? []),
                 palette: this.palette,
               },
         reach: plant
           ? plantReach(plant.look, look)
           : landmark
             ? landmarkReach(landmark)
-            : (townReach(each) ?? REACH[kind] ?? [50, 50, 50, 10]),
+            : (townReach(each) ?? scenery?.reach ?? [50, 50, 50, 10]),
         x: each.x,
         y: each.y,
         scale: each.scale / 100,
-        flip: each.kind === 'sign' && each.look === 1,
+        flip: scenery?.turns === true && look === 1,
         thing: each,
         ...(plant ? { bends: bendOf(plant.look) } : {}),
       }
@@ -199,7 +198,7 @@ export class Scene {
     const list: Item[] = []
     for (const each of this.things) {
       const { thing, x, y } = each
-      if (!thing || !(thing.plant || thing.kind === 'rock')) continue
+      if (!thing || !(thing.plant || thing.scenery?.spreads)) continue
       // Out of the wind, because each thing that bends is drawn in several pieces
       const { bends, ...still } = each
       const across = [x, ...(x < BEYOND ? [-x] : x > long - BEYOND ? [2 * long - x] : [])]

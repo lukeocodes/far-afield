@@ -96,6 +96,19 @@ export type StreetThing = Painted & {
   words?: { text: string; x: number; y: number; size: number; fill: string }
 }
 
+/** What stands on any map besides plants, such as a rock */
+export type Scenery = {
+  reach: StreetThing['reach']
+  /** The part that hides an animal: half its width and height, and how high up its middle is */
+  cover?: [across: number, down: number, up: number]
+  /** There's more of it past the edge of the map */
+  spreads?: true
+  /** Its second look is its first, pointing the other way */
+  turns?: true
+  /** The shapes of each look, in the names of colours that landscapes have */
+  looks: Shape[][]
+}
+
 /** What a wall looks like close up: lines of mortar, blocks of stone, or patches in thin plaster */
 export type Wall =
   | { kind: 'courses'; high: number; wide: number; dark: string; alpha: number }
@@ -548,6 +561,7 @@ export type WorldFile = {
   townLooks: Record<string, TownLook>
   buildings: Record<string, Building>
   street: Record<string, StreetThing>
+  scenery: Record<string, Scenery>
   music: Music
   words: Words
   routes: RouteSeed[]

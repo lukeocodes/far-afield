@@ -3,7 +3,7 @@ import { gameData, readSeeds } from '@far-afield/world-data/read'
 import { expect, it } from 'vitest'
 import { paletteFor, snowyFor } from './palette.ts'
 
-const { landscapes, towns, townLooks } = gameData(readSeeds()).world
+const { landscapes, scenery, towns, townLooks } = gameData(readSeeds()).world
 const SEASONS: Season[] = ['dry', 'rains', 'spring', 'summer', 'autumn', 'winter', 'snow']
 /** Those with a season have been painted. The rest are for places that aren't open yet */
 const painted = Object.entries(landscapes).filter(
@@ -31,6 +31,23 @@ it('gives every landscape its streets, bridges, signs and deep water, in every s
       ])
         expect(palette[part], `${id} ${season} ${part}`).toMatch(/^#[0-9a-f]{6}$/)
     }
+})
+
+it('gives every landscape the colours of rocks and signposts', () => {
+  const named = Object.values(scenery).flatMap(({ looks }) =>
+    looks
+      .flat()
+      .flatMap((each) =>
+        'stroke' in each ? [each.stroke] : 'body' in each ? [each.fill, each.shade] : [each.fill],
+      ),
+  )
+  expect(named).toContain('rock')
+  for (const [id, landscape] of painted)
+    for (const season of SEASONS)
+      for (const part of named)
+        expect(paletteFor(landscape, season)[part], `${id} ${season} ${part}`).toMatch(
+          /^#[0-9a-f]{6}$/,
+        )
 })
 
 it('turns streets white under deep snow, and leaves water alone', () => {

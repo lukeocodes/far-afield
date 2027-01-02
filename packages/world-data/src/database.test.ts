@@ -156,6 +156,11 @@ test.each([
     { plan: 'london', thing: 'x', x: '1', y: '1' },
   ],
   ['an old plan that isn’t there', 'towns_before', { edition: '2', town: 'KE-T1', plan: 'x' }],
+  [
+    'a shape on no scenery',
+    'scenery_marks',
+    { thing: 'x', look: '0', n: '1', d: 'M0 0z', fill: 'rock' },
+  ],
   ['a reward for nothing the game knows', 'rewards', { id: 'x', amount: '1', about: 'Luck' }],
   ['a price below nothing', 'prices', { id: 'x', coins: '-1', about: 'Free money' }],
   [

@@ -26,6 +26,7 @@ import type {
   Rarity,
   Rewards,
   RouteSeed,
+  Scenery,
   SeaSeed,
   Shape,
   Side,
@@ -87,6 +88,8 @@ export function readSeeds(folder = BASE) {
     houseWalls: all('house_walls'),
     houseColours: all('house_colours'),
     houseMarks: all('house_marks'),
+    scenery: all('scenery'),
+    sceneryMarks: all('scenery_marks'),
     planStreets: all('plan_streets'),
     planBuildings: all('plan_buildings'),
     planThings: all('plan_things'),
@@ -246,6 +249,7 @@ export function worldFile(seeds: Seeds): WorldFile {
     townLooks: townLooksOf(seeds, Object.keys(everyPlan)),
     buildings: buildingsOf(seeds),
     street: streetOf(seeds),
+    scenery: sceneryOf(seeds),
     music: musicOf(seeds, open),
     words: wordsOf(seeds, open),
     routes: seeds.routes
@@ -1088,6 +1092,34 @@ function buildingsOf(seeds: Seeds): Record<string, Building> {
     ]),
   )
 }
+const reachOf = (row: Record<string, string>): StreetThing['reach'] => [
+  Number(row.left_reach),
+  Number(row.up_reach),
+  Number(row.right_reach),
+  Number(row.down_reach),
+]
+function sceneryOf(seeds: Seeds): Record<string, Scenery> {
+  const marks = rowsBy(seeds.sceneryMarks, 'thing')
+  return Object.fromEntries(
+    seeds.scenery.map((row) => {
+      const looks: Shape[][] = []
+      for (const mark of marks(row.id))
+        looks[Number(mark.look)] = [...(looks[Number(mark.look)] ?? []), shapeOf(mark)]
+      return [
+        row.id,
+        {
+          reach: reachOf(row),
+          ...(row.cover_across && {
+            cover: [Number(row.cover_across), Number(row.cover_down), Number(row.cover_up)],
+          }),
+          ...(row.spreads && { spreads: true }),
+          ...(row.turns && { turns: true }),
+          looks,
+        },
+      ]
+    }),
+  )
+}
 function streetOf(seeds: Seeds): Record<string, StreetThing> {
   const looks = paintOf(seeds.streetColours, 'thing')
   const marks = rowsBy(seeds.streetMarks, 'thing')
@@ -1095,12 +1127,7 @@ function streetOf(seeds: Seeds): Record<string, StreetThing> {
     seeds.streetThings.map((row) => [
       row.id,
       {
-        reach: [
-          Number(row.left_reach),
-          Number(row.up_reach),
-          Number(row.right_reach),
-          Number(row.down_reach),
-        ],
+        reach: reachOf(row),
         beside: Number(row.beside),
         ...(row.small && { small: true }),
         ...(row.hides && { hides: true }),

@@ -190,6 +190,14 @@ export function habitatOf(guide: Guide, id: string): { id: string; name: string 
 }
 
 export function landAt(guide: Guide, where: Where): Land {
+  const land = growAt(guide, where)
+  const things = land.things.map((each) => {
+    const scenery = guide.world.scenery[each.kind]
+    return scenery ? { ...each, scenery } : each
+  })
+  return { ...land, things }
+}
+function growAt(guide: Guide, where: Where): Land {
   if (where.kind === 'sea') return growSea(where)
   const plants = guide.plantsIn(guide.placeOf(where.id))
   if (where.kind === 'map') {
