@@ -32,11 +32,12 @@ Chosen option: "A service worker of our own", because the build already knows ev
 - A new version is fetched whole in the background, only the files that changed, each checked against its hash. On the title the page moves to it by itself. During a game it offers Reload, which comes back to the same spot.
 - One earlier release is kept for pages that are still open.
 - There's no worker inside Life, where the game can't open without Life anyway, and none while developing.
-- It only goes online for new versions and data, signing in, backups, the leaderboard, and articles and photos nobody has opened yet.
+- It only goes online for new versions and data, signing in, backups, the leaderboard, a country nobody on the device has been to ([0014](0014-world-data-comes-in-data-releases.md)), and articles and photos nobody has opened yet.
 
 ### Consequences
 
 - Good, because after one visit the game opens anywhere.
+- Bad, because the first flight to a country needs a connection.
 - Good, because a new picture or font works offline without being listed.
 - Bad, because a mistake in the worker can outlast a release on someone's device.
 - Bad, because players on Life don't get it.

@@ -12,7 +12,7 @@ import { Book, oneAtATime, type Spread } from './book.ts'
 import type { Context } from './context.ts'
 import { icon } from './icons.ts'
 import { readingPage, realPhoto, whenStopped } from './learn.ts'
-import { drawPhoto } from './photo.ts'
+import { drawWhenHere } from './photo.ts'
 import { stuckIn, tuckedIn } from './polaroid.ts'
 import { shareCaught } from './share.ts'
 import type { Sheet } from './sheet.ts'
@@ -566,7 +566,7 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
     const canvas = el('canvas', { width: 600, height: 450 })
     const stuck = () => {
       if (mine) {
-        drawPhoto(canvas, mine, guide, drawings, 600)
+        drawWhenHere(context, canvas, mine, 600)
         const photo = stuckIn(id, canvas, 'Your best view', '', () => openPhoto(mine, () => show()))
         photo.querySelector('button')?.setAttribute('aria-label', `Your best view of ${name}`)
         return photo
@@ -645,7 +645,7 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
         const [photo] = await Promise.all([pressed ?? photoOf(best.n), book.still()])
         if (!photo) throw new Error('No photo')
         const canvas = el('canvas', { width: 600, height: 450 })
-        drawPhoto(canvas, photo, guide, drawings, 600)
+        drawWhenHere(context, canvas, photo, 600)
         const got = pressed?.seen.find(({ id }) => id === animal.id)?.stars ?? best.stars
         const stuck = stuckIn(animal.id, canvas, nameOf(photo.map), stars(got), () =>
           openPhoto(photo, () => show()),
@@ -883,7 +883,8 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
       past: book.past,
       tool: el('label', { className: 'look-up' }, 'Look up ', look),
       tabs: world.places
-        .filter((place) => place.open)
+        // There's a book for each country they've been to
+        .filter(({ id }) => home.holds(id))
         .map(({ id, name }) => ({
           name,
           chosen: id === country,
@@ -907,7 +908,9 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
     },
     /** Open it at the first page a photo's on, or at the first animal in it that's new to them. */
     openAt(photo: Photo, back?: () => void, isNew?: string[]) {
-      country = guide.placeOf(photo.map)
+      const taken = guide.placeOf(photo.map)
+      if (!home.holds(taken)) return openPhoto(photo, back)
+      country = taken
       looking = ''
       look.value = ''
       fetchBook()

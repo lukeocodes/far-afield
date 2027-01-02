@@ -19,8 +19,8 @@ export type Context = {
   who: Who
   guide: Guide
   drawings: Drawings
-  /** The shape of the world, then of each open place's maps */
-  outlines: Topology[]
+  /** The shape of the world, and of the maps in each country they've been to */
+  outlines: () => { world: Topology; places: Record<string, { outline: Topology }> }
   me: Me
   /** The server's clock */
   now: () => number

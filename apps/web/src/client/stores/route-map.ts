@@ -18,7 +18,7 @@ function shapesIn(outline: Topology): Shape[] {
 
 /** A piece of the world map, zoomed to fit the way somewhere. Other ways from here are fainter. */
 export function routeMap(
-  context: Context,
+  context: Pick<Context, 'guide' | 'outlines'>,
   {
     from,
     to,
@@ -70,11 +70,11 @@ function fitted(places: Place[], w: number, h: number): Globe {
 function drawLand(
   brush: CanvasRenderingContext2D,
   globe: Globe,
-  context: Context,
+  { guide, outlines }: Pick<Context, 'guide' | 'outlines'>,
   colour: (name: keyof Colours) => string,
 ) {
-  const [world, ...open] = context.outlines
-  const near = new Set(context.guide.world.places.filter((each) => each.open).map(({ id }) => id))
+  const { world, places } = outlines()
+  const open = new Set(guide.world.places.filter((each) => each.open).map(({ id }) => id))
   brush.fillStyle = colour('sea')
   brush.fillRect(0, 0, brush.canvas.width, brush.canvas.height)
   brush.lineWidth = 0.8
@@ -90,9 +90,11 @@ function drawLand(
     brush.strokeStyle = colour(area ? 'ink' : 'line')
     brush.stroke()
   }
-  for (const shape of world ? shapesIn(world) : [])
-    if (!near.has(shape.id)) draw(shape, colour('locked'))
-  for (const outline of open) for (const shape of shapesIn(outline)) draw(shape, colour('open'))
+  for (const shape of shapesIn(world))
+    if (!places[shape.id]) draw(shape, colour(open.has(shape.id) ? 'open' : 'locked'))
+  // Those they've been to have their maps marked out
+  for (const { outline } of Object.values(places))
+    for (const shape of shapesIn(outline)) draw(shape, colour('open'))
   brush.setLineDash([])
 }
 

@@ -392,7 +392,7 @@ aside > * {
   min-height: 3.3rem;
 }
 
-#loading .track {
+:is(#loading, .flight) .track {
   height: 0.9rem;
   overflow: hidden;
   border: 2px solid var(--thread);
@@ -419,6 +419,46 @@ aside > * {
 #loading p {
   color: var(--thread-soft);
   font-variant-numeric: tabular-nums;
+}
+
+/* The first flight to a country, while what's there comes to the device */
+.flight {
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem max(1.5rem, env(safe-area-inset-bottom));
+  border: 0;
+  background: var(--canvas);
+  color: var(--thread);
+}
+
+.flight[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 1.2rem;
+  justify-items: center;
+}
+
+.flight .chart {
+  box-sizing: border-box;
+  width: min(52rem, 100%);
+  height: 100%;
+}
+
+.flight [role="progressbar"] {
+  display: grid;
+  gap: 0.45rem;
+  width: min(20rem, 80vw);
+  text-align: center;
+}
+
+.flight .fill {
+  height: 100%;
+  background: var(--brass);
+  transform-origin: left;
+  transition: scale 0.25s ease-out;
 }
 
 /* When they've played on two devices */

@@ -1,10 +1,11 @@
 import { BUILD } from '@far-afield/api-spec/build'
 import type { CloudGame, Restored, SignedIn } from '@far-afield/api-spec/types'
-import { dataOf, openBase } from '@far-afield/game/base'
+import { type Base, dataOf, openBase, openPlaces, wildOf } from '@far-afield/game/base'
 import { NUMBERS, saveIdOf } from '@far-afield/game/games'
 import { createPlay, type Me, type Playing } from '@far-afield/game/play'
 import { Refusal } from '@far-afield/game/refusal'
-import type { Files } from '@far-afield/world-data/files'
+import type { Save } from '@far-afield/game/save'
+import type { Latest, Watch } from '../device/base.ts'
 import type { Disk } from '../device/disk.ts'
 import { type Acted, createSaves } from '../device/saves.ts'
 import type { Api } from './api.ts'
@@ -57,11 +58,15 @@ const aboutOf = (me: Me) => ({
   at: lastPlayed(me),
 })
 
-type Options = {
+export type Options = {
   provider: Omit<Partial<Provider>, 'signIn'>
   api: Pick<Api, 'signIn' | 'call'>
   disk: Disk
-  base: { name: string; files: Files }
+  base: Pick<Latest, 'name' | 'files' | 'more'>
+  /** A country is on its way, for someone who's going there or a game that's been there */
+  onGetting?: (going?: string) => Watch & { done: (worked: boolean) => Promise<void> | void }
+  /** There's another country to play in */
+  onCountry?: (more: Pick<Base, 'places' | 'drawings'>) => void
   /** The cloud has a newer build or newer base data than this page */
   onNewer?: () => void
   /** Another device has taken over, so copies have stopped */
@@ -71,12 +76,64 @@ type Options = {
 export type Home = Awaited<ReturnType<typeof createHome>>
 
 /** Someone's game on this device, and the copy of it in the cloud. */
-export async function createHome({ provider, api, disk, base, onNewer, onClash }: Options) {
+export async function createHome(options: Options) {
+  const { provider, api, disk, base, onGetting, onCountry, onNewer, onClash } = options
   // How far our server's clock is from this one's, from the last time we heard
   let ahead = (await disk.get<number>(CLOCK)) ?? 0
   const now = () => Date.now() + ahead
-  const play = createPlay(dataOf(openBase(base.files)))
-  const saves = createSaves(disk, play, base.name, now)
+  const whole = openBase(base.files)
+  const play = createPlay(dataOf(whole))
+  const held = new Set(Object.keys(whole.places))
+  const open = new Set(whole.world.places.flatMap((place) => (place.open ? [place.id] : [])))
+
+  const coming = new Map<string, Promise<void>>()
+  /** Get some countries, and put them in the game. Each only comes once. */
+  function bringHere(countries: string[], watch?: Watch): Promise<unknown> {
+    const fresh = countries.filter((id) => !coming.has(id))
+    if (fresh.length) {
+      const arriving = base.more(fresh, watch).then((files) => {
+        const more = openPlaces(files)
+        play.open(wildOf(more.places))
+        for (const id of fresh) held.add(id)
+        onCountry?.(more)
+      })
+      for (const id of fresh) coming.set(id, arriving)
+      const over = () => {
+        for (const id of fresh) coming.delete(id)
+      }
+      arriving.then(over, over)
+    }
+    return Promise.all(countries.map((id) => coming.get(id)))
+  }
+  const without = (countries: string[]) => countries.filter((id) => open.has(id) && !held.has(id))
+
+  /** Make sure that some countries are here, then do something that needs them. */
+  async function within<T>(countries: string[], run: () => Promise<T>, going?: string): Promise<T> {
+    const lacking = without(countries)
+    if (!lacking.length) return run()
+    const getting = onGetting?.(going)
+    let worked = false
+    try {
+      await bringHere(lacking, getting).catch(() => {
+        throw new Refusal(0, going ? 'no_country' : 'no_countries')
+      })
+      const ran = await run()
+      worked = true
+      return ran
+    } finally {
+      await getting?.done(worked)
+    }
+  }
+  let triedRest = false
+  /** Get the other countries they've been to while they play, for their album and guidebook. */
+  function getRest({ stamps }: Me) {
+    const rest = without(stamps)
+    if (triedRest || !rest.length) return
+    triedRest = true
+    bringHere(rest).catch(() => {})
+  }
+  const prepare = (save: Save) => within(play.countriesFor(save), async () => {})
+  const saves = createSaves(disk, play, base.name, now, prepare)
   let device = (await disk.get<string>(DEVICE)) ?? ''
   if (!device) {
     device = crypto.randomUUID()
@@ -152,7 +209,7 @@ export async function createHome({ provider, api, disk, base, onNewer, onClash }
   }
 
   /** Settle which of their games this is about. */
-  async function open(pick: Which, there: CloudGame[]) {
+  async function settle(pick: Which, there: CloudGame[]) {
     if (provider.games) {
       game = 1
       mine = player.id
@@ -194,13 +251,13 @@ export async function createHome({ provider, api, disk, base, onNewer, onClash }
       if (!isFresh) heard(signedIn.now)
       lately = undefined
       player = signedIn.player
-      await open(pick, signedIn.games)
+      await settle(pick, signedIn.games)
       copy = signedIn.games.find((each) => each.game === game)
     } catch (error) {
       // Nobody has to be online to play the game that's here
       if (!known || !(error instanceof Refusal)) throw error
       player = known
-      await open(pick, [])
+      await settle(pick, [])
       const here = await saves.load(mine)
       if (here?.isNew) soon(FIRST)
       return { player, me: here?.me }
@@ -215,6 +272,7 @@ export async function createHome({ provider, api, disk, base, onNewer, onClash }
     if (!here.isNew) return { player, me: await bring() }
 
     const there = await api.call('restore', { game })
+    await prepare(there.save)
     play.ready(there.save, mine, now())
     return {
       player,
@@ -281,8 +339,11 @@ export async function createHome({ provider, api, disk, base, onNewer, onClash }
   }
 
   const act = async <Name extends Action>(name: Name, body?: object): Promise<Answer<Name>> => {
-    const answer = await saves.act(mine, name, body as Record<string, unknown>)
+    const run = () => saves.act(mine, name, body as Record<string, unknown>)
+    const to = name === 'go' ? (body as { to?: string } | undefined)?.to : undefined
+    const answer = await (to ? within([to.slice(0, 2)], run, to) : run())
     soon(EVERY)
+    getRest(answer.me)
     return answer as Answer<Name>
   }
 
@@ -296,8 +357,13 @@ export async function createHome({ provider, api, disk, base, onNewer, onClash }
     id: () => mine,
     act,
     backUp,
-    async begin(body: object): Promise<Acted> {
-      const begun = await saves.begin(mine, body as Record<string, unknown>)
+    /** Whether they've got a country, which they have once they've been there */
+    holds: (country: string) => held.has(country),
+    /** Get one they've been to, if it isn't here yet */
+    fetch: async (country: string) => void (await bringHere(without([country]))),
+    async begin(body: { town: string; looks?: object }): Promise<Acted> {
+      const { town } = body
+      const begun = await within([town.slice(0, 2)], () => saves.begin(mine, body))
       await remember()
       soon(FIRST)
       return begun
@@ -311,6 +377,7 @@ export async function createHome({ provider, api, disk, base, onNewer, onClash }
     },
     /** There's a connection again, so send whatever's been waiting for one. */
     reached() {
+      triedRest = false
       if (timer) void backUp().catch(() => {})
     },
     /** When the cloud last had a copy from here, by its clock, and whether there's more since */

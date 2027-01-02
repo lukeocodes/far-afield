@@ -89,7 +89,7 @@ export function openPassport(shop: Shop) {
       el('div', {}, viewOf(context, flight.to.id)),
       heading(`It opens up ${guide.say.place(there.name)}`),
       soft(
-        `${count(guide.animalsIn(there.id).length, 'kind')} of animal live there. Fly from ${flight.id === me.place ? 'the airport' : flight.name} for ${coins(flight.price)}.`,
+        `${count(there.animals ?? 0, 'kind')} of animal live there. Fly from ${flight.id === me.place ? 'the airport' : flight.name} for ${coins(flight.price)}.`,
       ),
     )
 

@@ -17,7 +17,7 @@ import { type IconName, icon } from './icons.ts'
 import { createKit } from './kit.ts'
 import { learnMore } from './learn.ts'
 import { createOptions } from './options.ts'
-import { drawPhoto } from './photo.ts'
+import { drawWhenHere } from './photo.ts'
 import { portrait } from './portrait.ts'
 import { profileForm } from './profile.ts'
 import { createQuests } from './quests.ts'
@@ -66,7 +66,7 @@ export function createPanels(context: Context, sheet: Sheet, doing: Doing) {
     })
     canvas.setAttribute('role', 'img')
     canvas.setAttribute('aria-label', captionOf(photo))
-    whenSeen(canvas, () => drawPhoto(canvas, photo, guide, context.drawings, width))
+    whenSeen(canvas, () => drawWhenHere(context, canvas, photo, width))
     return canvas
   }
 

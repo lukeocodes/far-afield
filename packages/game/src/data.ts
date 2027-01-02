@@ -20,13 +20,9 @@ export type RarityOf = Guide['rarityOf']
 
 /** The seeds, arranged for looking things up. */
 export function guideTo({ world, places }: GameData) {
+  const held = new Map<string, GameData['places'][string]>()
   const maps = new Map<string, MapSeed>()
-  for (const place of Object.values(places)) for (const map of place.maps) maps.set(map.id, map)
-  const before = new Map(
-    Object.values(places)
-      .flatMap((place) => place.before ?? [])
-      .map((map) => [`${map.id}@${map.edition ?? 1}`, map]),
-  )
+  const before = new Map<string, MapSeed>()
   const towns = new Map(world.towns.map((town) => [town.id, town]))
   const seas = new Map(world.seas.map((sea) => [sea.id, sea]))
   for (const sea of world.seas) maps.set(sea.id, seaMap(sea))
@@ -41,14 +37,22 @@ export function guideTo({ world, places }: GameData) {
   )
   const kitAtStart = world.startKit.flatMap((id) => kit.get(id) ?? [])
   const animals = new Map<string, AnimalSeed>()
-  for (const place of Object.values(places))
+  let over = new Map<string, number>()
+  function add(id: string, place: GameData['places'][string]) {
+    held.set(id, place)
+    for (const map of place.maps) maps.set(map.id, map)
+    for (const map of place.before ?? []) before.set(`${map.id}@${map.edition ?? 1}`, map)
     for (const animal of place.animals) if (!animals.has(animal.id)) animals.set(animal.id, animal)
-  const over = shores(maps)
+    over = shores(maps)
+  }
+  for (const [id, place] of Object.entries(places)) add(id, place)
   const say = wordsFrom(world.words)
   const rarities = new Map(world.rarities.map((each) => [each.id, each]))
 
   return {
     world,
+    /** Put in the rest of a country, in place of the glimpse of it */
+    add,
     maps,
     /** A map as it was in another edition, if it's been redrawn since */
     mapBefore: (id: string, edition: number) =>
@@ -77,8 +81,8 @@ export function guideTo({ world, places }: GameData) {
       if (!found) throw new Error(`Nothing says how rare ${rarity} is`)
       return found
     },
-    animalsIn: (place: string) => places[place]?.animals ?? [],
-    plantsIn: (place: string) => places[place]?.plants ?? [],
+    animalsIn: (place: string) => held.get(place)?.animals ?? [],
+    plantsIn: (place: string) => held.get(place)?.plants ?? [],
     /** The place a map or a town is in: `KE` for `KE-05`, and for the sea off Mombasa */
     placeOf: (id: string) => (seas.get(id)?.town ?? id).slice(0, 2),
     /** Whether you can get from one map to another without crossing the sea */

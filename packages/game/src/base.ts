@@ -1,5 +1,12 @@
 import type { Drawings } from '@far-afield/drawing/picture'
-import { DRAWINGS, type Files, PLACE } from '@far-afield/world-data/files'
+import {
+  DRAWINGS,
+  drawingsFileName,
+  type Files,
+  GLIMPSES,
+  PLACE,
+  placeFileName,
+} from '@far-afield/world-data/files'
 import type { Article, GameData, PlaceFile, WorldFile } from '@far-afield/world-data/types'
 import { type Guide, guideTo } from './data.ts'
 
@@ -12,15 +19,17 @@ import { type Guide, guideTo } from './data.ts'
  * How the files are laid out. Raise it if older code couldn't read new files, or newer code needs
  * something that old files don't have.
  */
-export const FORMAT = 6
+export const FORMAT = 7
 
 /** What's in each file */
 export type Base = {
   world: WorldFile
-  /** Every animal in the open places, finished */
+  /** A little of every open country, for anyone who hasn't been there */
+  glimpses: GameData['places']
+  /** Every animal in those and in the glimpses, finished */
   drawings: Drawings
   articles: Record<string, Article>
-  /** The open places, by their ids */
+  /** The open places that are here, by their ids. A device gets each when someone goes there */
   places: Record<string, PlaceFile>
 }
 
@@ -54,42 +63,55 @@ export async function releaseOf(files: Files): Promise<Release> {
   }
 }
 
-export function openBase(files: Files): Base {
-  const read = (name: string) => {
-    const text = files[name]
-    if (text === undefined) throw new Error(`The base data has no ${name}`)
-    return JSON.parse(text)
-  }
-  const from = (start: string) => Object.keys(files).filter((name) => name.startsWith(start))
-  return {
-    world: read('world'),
-    drawings: Object.assign({}, ...from(DRAWINGS).map(read)),
-    articles: read('articles'),
-    places: Object.fromEntries(from(PLACE).map((name) => [name.slice(PLACE.length), read(name)])),
-  }
+function read(files: Files, name: string) {
+  const text = files[name]
+  if (text === undefined) throw new Error(`The base data has no ${name}`)
+  return JSON.parse(text)
 }
 
-/** The parts of it that the rules need */
-export function dataOf({ world, places }: Pick<Base, 'world' | 'places'>): GameData {
+export function openBase(files: Files): Base {
+  // Releases from before there were any have every country whole
+  const glimpses: Glimpses = files[GLIMPSES] ? read(files, GLIMPSES) : { places: {}, drawings: {} }
+  const { places, drawings } = openPlaces(files)
   return {
-    world,
+    world: read(files, 'world'),
+    articles: read(files, 'articles'),
+    glimpses: glimpses.places,
+    places,
+    drawings: { ...glimpses.drawings, ...drawings },
+  }
+}
+type Glimpses = { places: GameData['places']; drawings: Drawings }
+
+/** Only the countries in some files */
+export function openPlaces(files: Files): Pick<Base, 'places' | 'drawings'> {
+  const from = (start: string) => Object.keys(files).filter((name) => name.startsWith(start))
+  return {
+    drawings: Object.assign({}, ...from(DRAWINGS).map((name) => read(files, name))),
     places: Object.fromEntries(
-      Object.entries(places).flatMap(([id, file]) =>
-        file.open
-          ? [
-              [
-                id,
-                {
-                  maps: file.maps,
-                  before: file.before ?? [],
-                  animals: file.animals,
-                  plants: file.plants,
-                },
-              ] as const,
-            ]
-          : [],
-      ),
+      from(PLACE).map((name) => [name.slice(PLACE.length), read(files, name)]),
     ),
   }
 }
-export const guideOf = (base: Pick<Base, 'world' | 'places'>): Guide => guideTo(dataOf(base))
+
+/** The open places that a release has */
+export const countriesIn = (files: Record<string, unknown>): string[] =>
+  Object.keys(files).flatMap((name) => (name.startsWith(PLACE) ? [name.slice(PLACE.length)] : []))
+/** The files that are only about one country */
+export const filesOf = (country: string) => [placeFileName(country), drawingsFileName(country)]
+
+/** What the rules need of each country */
+export const wildOf = (places: Base['places']): GameData['places'] =>
+  Object.fromEntries(
+    Object.entries(places).flatMap(([id, file]) => {
+      if (!file.open) return []
+      const { maps, before = [], animals, plants } = file
+      return [[id, { maps, before, animals, plants }]]
+    }),
+  )
+/** The parts of it that the rules need */
+export const dataOf = ({ world, glimpses, places }: Base): GameData => ({
+  world,
+  places: { ...glimpses, ...wildOf(places) },
+})
+export const guideOf = (base: Base): Guide => guideTo(dataOf(base))

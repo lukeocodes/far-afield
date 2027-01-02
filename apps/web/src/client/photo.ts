@@ -7,6 +7,7 @@ import type { Photo } from '@far-afield/game/save'
 import type { SpotKind } from '@far-afield/game/spots'
 import type { Land } from '@far-afield/world/land'
 import type { ViewSeed } from '@far-afield/world-data/types'
+import type { Context } from './context.ts'
 import { animalItem, catchItems, clumpItems, type Item, personItem, Scene } from './scene.ts'
 
 /** How faintly a photo shows whatever the person taking it was under or behind */
@@ -106,6 +107,23 @@ export function drawPhoto(
   })
   context.setTransform(1, 0, 0, 1, 0, 0)
   if (photo.film) warm(context, canvas.width, canvas.height)
+}
+
+/** Draw a saved photo, once what's in the country it was taken in has come. */
+export function drawWhenHere(
+  { home, guide, drawings }: Pick<Context, 'home' | 'guide' | 'drawings'>,
+  canvas: HTMLCanvasElement,
+  photo: Photo,
+  width: number,
+) {
+  const country = guide.placeOf(photo.map)
+  const draw = () => drawPhoto(canvas, photo, guide, drawings, width)
+  if (home.holds(country)) draw()
+  else
+    home
+      .fetch(country)
+      .then(draw)
+      .catch(() => {})
 }
 
 /** The colours of film: warmer, with darker corners */

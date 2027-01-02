@@ -316,7 +316,7 @@ try {
     // Hold one file back to see the bar part full, then lose it, and try again
     let lost = false
     const { files } = await (await fetch(`${GAME}/api/base?format=${FORMAT}`)).json()
-    await page.route(`**/api/base/${files['place-KE'].hash}`, async (route) => {
+    await page.route(`**/api/base/${files.glimpses.hash}`, async (route) => {
       if (lost) return route.continue()
       lost = true
       await page.waitForTimeout(900)
@@ -856,6 +856,12 @@ try {
       .click()
     await sheet.getByRole('img', { name: /flight from London to Edinburgh/ }).waitFor()
     await sheet.locator('li', { hasText: 'Nairobi' }).getByRole('button', { name: /^Fly/ }).click()
+    // Kenya comes to the device on the way
+    const flight = game.getByRole('dialog', { name: 'Flying to Nairobi' })
+    await flight.getByRole('progressbar', { name: 'Getting Kenya ready' }).waitFor()
+    await page.waitForTimeout(600)
+    await picture('17-flight')
+    await flight.waitFor({ state: 'hidden' })
     await place.getByText('Nairobi').waitFor()
     await press('Menu')
     await sheet.getByRole('button', { name: /^Wait/ }).click()
@@ -2015,8 +2021,6 @@ try {
     await app.goto(GAME)
     await kept(nameIn(worker))
 
-    await installed.setOffline(true)
-    await app.reload()
     await atTitle()
     await app.getByRole('button', { name: 'Play', exact: true }).click()
     await app.getByRole('button', { name: 'Make your profile' }).click()
@@ -2024,6 +2028,12 @@ try {
     await app.getByLabel('Your name').press('Enter')
     await app.getByRole('button', { name: 'Choose where to start' }).click()
     await app.getByRole('button', { name: 'Start in Nairobi' }).click()
+    await app.locator('.where h2', { hasText: 'Nairobi' }).waitFor()
+    // Kenya's here now, so it all works with no connection
+    await installed.setOffline(true)
+    await app.reload()
+    await atTitle()
+    await app.getByRole('button', { name: 'Play', exact: true }).click()
     await app.locator('.where h2', { hasText: 'Nairobi' }).waitFor()
     // Fonts, and the outline of somewhere that isn't open, are part of it
     const has = await app.evaluate(async () => {

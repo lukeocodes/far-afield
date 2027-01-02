@@ -108,6 +108,7 @@ export function begin(
       const choose = async (id: string) => {
         for (const each of document.querySelectorAll<HTMLButtonElement>('.sheet .routes button'))
           each.disabled = true
+        problem.textContent = `Getting ${guide.say.place(guide.towns.get(id)?.name ?? '')} ready…`
         try {
           const answer = await home.begin({ town: id, looks })
           started = true
