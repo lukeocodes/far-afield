@@ -210,6 +210,12 @@ try {
     await picture('camera')
     await tap(' ')
     await page.locator('.shown p').first().waitFor()
+    // The guidebook opens by itself if they've photographed something new
+    if (await page.locator('.shown .tag').count()) {
+      await titled('Guidebook')
+      await tap('Escape')
+      await sheet.waitFor({ state: 'hidden' })
+    }
     await tap('Escape')
     await page.locator('.finder').waitFor({ state: 'hidden' })
   })

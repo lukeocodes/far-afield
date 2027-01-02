@@ -898,13 +898,13 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
       from = undefined
       show()
     },
-    /** Open it at the first page a photo's on. */
-    openAt(photo: Photo, back?: () => void) {
+    /** Open it at the first page a photo's on, or at the first animal in it that's new to them. */
+    openAt(photo: Photo, back?: () => void, isNew?: string[]) {
       country = guide.placeOf(photo.map)
       looking = ''
       look.value = ''
       fetchBook()
-      const id = pageFor(chapters, photo, context.me.best)
+      const id = pageFor(chapters, photo, context.me.best, isNew)
       if (!id) return openPhoto(photo, back)
       from = { photo, id, back }
       photos.set(photo.n, Promise.resolve(photo))
