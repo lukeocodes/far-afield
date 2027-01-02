@@ -175,7 +175,10 @@ it('has nothing in a town that the island it’s on hasn’t got', () => {
 
 it('makes most animals common, and a few very rare', () => {
   const many: Record<string, number> = {}
-  for (let n = 0; n < 10_000; n++) many[tierOf(n)] = (many[tierOf(n)] ?? 0) + 1
+  for (let n = 0; n < 10_000; n++) {
+    const { id } = tierOf(guide.world.rarities, n) ?? { id: 'nothing' }
+    many[id] = (many[id] ?? 0) + 1
+  }
   expect(many).toEqual({
     'Once in a lifetime': 15,
     'Very rare': 260,
@@ -434,10 +437,10 @@ describe('what the picture desk wants', () => {
   const day = 24 * 60_000
   const british = guide.animalsIn('GB')
   const on = (list: number, place = 'GB') =>
-    wantsAt(list * day + 5, 24, place, guide.animalsIn(place))
+    wantsAt(list * day + 5, 24, place, guide.animalsIn(place), guide.rarityOf)
 
   it('keeps to one list all day, then has another', () => {
-    expect(wantsAt(100 * day, 24, 'GB', british)).toEqual(wantsAt(101 * day - 1, 24, 'GB', british))
+    expect(wantsAt(101 * day - 1, 24, 'GB', british, guide.rarityOf)).toEqual(on(100))
     expect(on(100).until).toBe(101 * day)
     expect(on(101).species).not.toEqual(on(100).species)
     expect(on(100, 'KE').species).not.toEqual(on(100).species)

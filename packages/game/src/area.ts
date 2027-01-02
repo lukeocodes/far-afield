@@ -1,5 +1,6 @@
 import { hashOf } from '@far-afield/world/random'
-import type { AnimalSeed, Rarity } from '@far-afield/world-data/types'
+import type { AnimalSeed } from '@far-afield/world-data/types'
+import type { RarityOf } from './data.ts'
 import type { Photo } from './save.ts'
 
 /** How many animals are in the view of an area. Any more and it's a sheet of stickers */
@@ -10,13 +11,6 @@ const HEADING = 5
 
 /** How much of the choice is luck, next to up to 3 for having few homes */
 const LUCK = 1.5
-const RARE: Record<Rarity, number> = {
-  Common: 0,
-  Uncommon: 0.5,
-  Rare: 1,
-  'Very rare': 1.5,
-  'Once in a lifetime': 9,
-}
 
 /**
  * What an area's known for: what lives in few other places, then whatever's rare or big, and not
@@ -28,13 +22,14 @@ export function specialsOf(
   animals: AnimalSeed[],
   /** How much of its country each lives in, from 0 to 1 */
   spread: (id: string) => number,
+  rarityOf: RarityOf,
 ): AnimalSeed[] {
   if (animals.length <= IN_VIEW) return animals
   const left = animals.map((animal) => ({
     animal,
     worth:
       3 * (1 - spread(animal.id)) ** 2 +
-      RARE[animal.rarity] +
+      rarityOf(animal).knownFor +
       Math.min(1, animal.cm / 200) +
       LUCK * (hashOf(`${area}/${animal.id}`) / 2 ** 32),
   }))

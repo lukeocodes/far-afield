@@ -92,9 +92,11 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
 
   // What they know, and what they can do
 
-  const isSecret = ({ rarity, id }: AnimalSeed) =>
+  const isSecret = (animal: AnimalSeed) =>
     // A legend stays a secret until someone's found it
-    rarity === 'Once in a lifetime' && !context.me.best[id] && !context.me.met.includes(id)
+    guide.rarityOf(animal).secret &&
+    !context.me.best[animal.id] &&
+    !context.me.met.includes(animal.id)
   const known = (id: string) => (context.me.best[id] ? 2 : context.me.met.includes(id) ? 1 : 0)
 
   /** What they'd have to buy before they could photograph it */
@@ -380,7 +382,12 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
     const here = living.get(id) ?? []
     const everywhere = placesIn(guide, country).length
     const { landmark } = guide.towns.get(id) ?? {}
-    const specials = specialsOf(id, here, (each) => (homes.get(each)?.length ?? 0) / everywhere)
+    const specials = specialsOf(
+      id,
+      here,
+      (each) => (homes.get(each)?.length ?? 0) / everywhere,
+      guide.rarityOf,
+    )
     const isAll = specials.length === here.length
     const kinds = isAll ? [] : pagesOf(kindsOf(here))
     const leave = (spread: string, side: number, scroll: number) => (animal: AnimalSeed) => {

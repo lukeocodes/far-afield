@@ -1,6 +1,8 @@
 import { at, hashOf } from '@far-afield/world/random'
 import type { AnimalSeed, Rewards } from '@far-afield/world-data/types'
 
+import type { RarityOf } from './data.ts'
+
 /** What a picture desk pays extra for at the moment. Everything else earns its ordinary value. */
 export type Wants = {
   /** Which list this is, counting from the first there ever was */
@@ -23,6 +25,7 @@ export function wantsAt(
   minutesPerGameDay: number,
   place: string,
   animals: AnimalSeed[],
+  rarityOf: RarityOf,
 ): Wants {
   const long = minutesPerGameDay * 60_000
   const list = Math.floor(now / long)
@@ -33,13 +36,11 @@ export function wantsAt(
       .sort((a, b) => a.by - b.by)
       .map(({ each }) => each)
   const possible = shuffled(
-    animals.filter(({ rarity, group }) => rarity !== 'Once in a lifetime' && group !== 'Legendary'),
+    animals.filter((each) => !rarityOf(each).secret && each.group !== 'Legendary'),
     ({ id }) => id,
   )
   // One that anybody could go out and find
-  const easy = possible.find(
-    ({ seen, rarity }) => seen === 'walk' && (rarity === 'Common' || rarity === 'Uncommon'),
-  )
+  const easy = possible.find((each) => each.seen === 'walk' && rarityOf(each).everyday)
   const others = possible.filter((each) => each !== easy)
   const many = new Map<string, number>()
   for (const { group } of possible) many.set(group, (many.get(group) ?? 0) + 1)

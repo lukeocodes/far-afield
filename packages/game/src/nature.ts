@@ -1,7 +1,7 @@
 import { momentAt } from '@far-afield/world/clock'
 import type { Land } from '@far-afield/world/land'
 import type { AnimalSeed, GameData, Rarity } from '@far-afield/world-data/types'
-import { guideTo, landAt, type Where, whereIs } from './data.ts'
+import { guideTo, landAt, type RarityOf, type Where, whereIs } from './data.ts'
 import { isBusy, livesAt, livesOn, pickOne, STAY, tierOf, whenAt } from './meet.ts'
 import { Refusal } from './refusal.ts'
 import { isWater, type Spot, type SpotKind, spotsOn } from './spots.ts'
@@ -47,17 +47,6 @@ const FIRST_FIND = 28
 const RISING = 3
 /** How many can be caught at a spot before there are none left: this many, and up to two more */
 const STOCK = 2
-/**
- * How each rarity bites: how many out of 100 of its bites are hooked, the soonest that it bites in
- * seconds, and how many more it might take
- */
-const BITES: Record<Rarity, [hooked: number, soonest: number, more: number]> = {
-  Common: [70, 5, 13],
-  Uncommon: [62, 8, 17],
-  Rare: [54, 12, 21],
-  'Very rare': [46, 16, 26],
-  'Once in a lifetime': [40, 22, 30],
-}
 /** How long they wait before it's clear that nothing will bite, in seconds, and how many more */
 const NOTHING = [14, 18] as const
 /** How much sooner fish bite with better lures */
@@ -66,14 +55,15 @@ const LURES = 2
 const REMEMBERED = 8
 
 /** Whether a quest can be about it: nothing so rare, or that might have left for the season. */
-export const isQuarry = ({ season, rarity }: AnimalSeed) =>
-  !season.length && rarity !== 'Once in a lifetime' && rarity !== 'Very rare'
+export const isQuarry = (animal: AnimalSeed, rarityOf: RarityOf) =>
+  !animal.season.length && rarityOf(animal).inQuests
 
 export type Nature = ReturnType<typeof createNature>
 
 export function createNature(data: GameData) {
   const guide = guideTo(data)
   const { world } = guide
+  const { rarities } = world
 
   const grown = new Map<string, { where: Where; land: Land; spots: Spot[] }>()
   function placeOf(id: string) {
@@ -123,7 +113,9 @@ export function createNature(data: GameData) {
   const lured = (where: Where, { lure }: Note, { kind }: Spot) =>
     lure === undefined
       ? undefined
-      : livesOn(nativesOf(where), where, [kind]).find((each) => each.id === lure && isQuarry(each))
+      : livesOn(nativesOf(where), where, [kind]).find(
+          (each) => each.id === lure && isQuarry(each, guide.rarityOf),
+        )
 
   /** What was at a spot at a time, if there was anything */
   async function whatsAt(player: string, where: Where, note: Note): Promise<Found | undefined> {
@@ -154,7 +146,7 @@ export function createNature(data: GameData) {
     const easy = spot.i === 0 ? animals.filter(({ seen }) => seen === 'walk') : []
     const big = easy.filter(({ cm }) => cm >= FIRST_FIND)
     const pick = big.length ? big : animals
-    const animal = pickOne(pick, tierOf((luck[1] ?? 0) % 10_000), luck[2] ?? 0)
+    const animal = pickOne(pick, rarities, tierOf(rarities, (luck[1] ?? 0) % 10_000), luck[2] ?? 0)
     return animal && { note, spot, animal, seed }
   }
 
@@ -205,7 +197,8 @@ export function createNature(data: GameData) {
       livesAt(nativesOf(where), where, spot.kind, when, moment.day).filter(
         ({ fight }) => fight <= rod,
       ),
-      tierOf((luck[1] ?? 0) % 10_000),
+      rarities,
+      tierOf(rarities, (luck[1] ?? 0) % 10_000),
       luck[2] ?? 0,
     )
     const wanted = lured(where, note, spot)
@@ -213,7 +206,7 @@ export function createNature(data: GameData) {
     if (!animal) return
     // Most are ordinary, and a few are huge
     const size = 55 + ((luck[3] ?? 0) % 46) + ((luck[4] ?? 0) % 7 ? 0 : (luck[5] ?? 0) % 35)
-    const [often, soonest, more] = BITES[animal.rarity]
+    const [often, soonest, more] = guide.rarityOf(animal).bites
     const later = await chance(player, 'bite', cast, Math.floor(at / 1000))
     const hooked = !patient || (later[0] ?? 0) % 100 < often
     const [least, most] = hooked ? [soonest, more] : NOTHING

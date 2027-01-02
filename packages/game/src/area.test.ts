@@ -1,13 +1,15 @@
 import { gameData, readSeeds } from '@far-afield/world-data/read'
 import type { AnimalSeed } from '@far-afield/world-data/types'
 import { describe, expect, it } from 'vitest'
-import { IN_VIEW, kindsOf, ON_PAGE, pagesOf, specialsOf, viewOfArea } from './area'
+import { IN_VIEW, kindsOf, ON_PAGE, pagesOf, specialsOf as specials, viewOfArea } from './area'
 import { livingAt } from './chapters'
 import { guideTo } from './data'
 import type { Photo } from './save'
 
 const guide = guideTo(gameData(readSeeds()))
 const living = (country: string, id: string) => livingAt(guide, id, guide.animalsIn(country))
+const specialsOf = (area: string, animals: AnimalSeed[], spread: (id: string) => number) =>
+  specials(area, animals, spread, guide.rarityOf)
 const names = (animals: AnimalSeed[]) => animals.map(({ id }) => id).sort()
 const weald = living('GB', 'GB-ENG-07')
 
