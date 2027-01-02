@@ -1,6 +1,5 @@
-import type { Journey } from '@far-afield/game/ways'
+import type { Going, Journey } from '@far-afield/game/ways'
 import { el } from '@far-afield/ui/dom'
-import type { Travel } from '@far-afield/world-data/types'
 import type { Context } from './context.ts'
 import { crossingGlobe } from './crossing-globe.ts'
 import type { Leg } from './legs.ts'
@@ -9,20 +8,25 @@ import { meter } from './loading.ts'
 /** Long enough to watch them get there, however fast it comes, and a bit more for each change */
 const LEAST = 2200
 const MORE = 1100
+/** For going next door, which people do a lot */
+const SHORT = 1500
 
-const WORDS: Record<Travel, [going: string, doing: string]> = {
+const WORDS: Record<Going, [going: string, doing: string]> = {
   flight: ['Flying to', 'Flight in progress'],
   train: ['Taking the train to', 'Train journey in progress'],
   road: ['Driving to', 'Drive in progress'],
   ferry: ['Sailing to', 'Crossing in progress'],
+  walk: ['Walking to', 'Walk in progress'],
 }
 
 /**
  * A journey on the map. If they're going somewhere new, what's in that country comes to the
  * device on the way, and they get as far as there is of it.
  */
-export function travel(context: Pick<Context, 'guide' | 'outlines'>, journey: Journey) {
-  const least = LEAST + MORE * journey.places.slice(1, -1).filter(({ name }) => name).length
+export function travel(context: Pick<Context, 'guide' | 'outlines' | 'me'>, journey: Journey) {
+  const isFar = journey.by.some((by) => by === 'flight' || by === 'train')
+  const least =
+    (isFar ? LEAST : SHORT) + MORE * journey.places.slice(1, -1).filter(({ name }) => name).length
   const { map, move } = crossingGlobe(context, journey)
   const heading = el('h2')
   const words = el('p')

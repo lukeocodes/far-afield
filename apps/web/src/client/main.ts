@@ -34,7 +34,7 @@ import { loadingBar, meter } from './loading.ts'
 import { Log } from './log.ts'
 import { keepHere } from './offline.ts'
 import { coins } from './panels.ts'
-import { drawPoster } from './photo.ts'
+import { drawPoster, forgetScenes } from './photo.ts'
 import { profile, whoIs } from './profile.ts'
 import { providerHere } from './providers/here.ts'
 import { keyed, label, reach } from './reach.ts'
@@ -64,6 +64,9 @@ window.addEventListener('keydown', ({ code, target }) => {
   if (code && !(target as HTMLElement).closest?.('input')) document.body.classList.add('typed')
 })
 void run()
+
+/** How long to wait on the way for news of the world data. They're watching themselves get there */
+const LOOKING = 1400
 
 async function run() {
   const provider = providerHere()
@@ -231,10 +234,13 @@ async function run() {
       disk,
       base: latest,
       onGetting: (going) => getting(going),
-      onCountry(more) {
+      onMore(more) {
         Object.assign(base.places, more.places)
         Object.assign(base.drawings, more.drawings)
         arrived(wildOf(more.places))
+      },
+      onLess(gone) {
+        for (const key of gone) delete base.drawings[key]
       },
       onNewer: () => newer(),
       onClash: () => clash(),
@@ -409,16 +415,38 @@ async function run() {
       if (document.visibilityState === 'hidden') home.leaving()
     })
     addEventListener('online', () => home.reached())
+    /** The world data changed while they played, so everything that holds some gets the new one. */
+    const renew = (now: Base) => {
+      Object.assign(world, now.world)
+      Object.assign(base.places, now.places)
+      Object.assign(drawings, now.drawings)
+      base.glimpses = now.glimpses
+      Object.assign(guide, guideOf(base))
+      forgetScenes()
+      readAbout(now.articles)
+    }
     context.act = async (name, body, quiet = []) => {
       const { to, by } = (body ?? {}) as { to?: string; by?: string }
       journey = name === 'go' && to && by ? journeyTo(guide, context.me.place, to, by) : undefined
+      const isLeaving = Boolean(journey)
+      const looked = isLeaving ? home.look() : undefined
       try {
         const answer = await home.act(name, body)
         // If nothing had to come to the device, they haven't watched it yet
-        if (journey) await watch(journey).done(true)
+        const trip = journey && watch(journey)
+        if (isLeaving) {
+          // If it's slow, whatever's new goes in the next time they change zone
+          const patience = new Promise((done) => setTimeout(done, trip ? LOOKING : 0))
+          await Promise.race([looked, patience])
+          const now = await home.renew(answer.me.place)
+          if (now) renew(now)
+        }
+        await trip?.done(true)
         context.me = answer.me
         for (const each of (answer as { news?: News[] }).news ?? []) announce(each)
         game?.refresh()
+        // Once the game has drawn where they are now
+        if (isLeaving) setTimeout(() => void home.moveIn(answer.me.place))
         return answer
       } catch (error) {
         const code = error instanceof Refusal ? error.code : ''
@@ -450,5 +478,6 @@ async function run() {
       showAtlas()
     }
     game = new Game(context, surface, view, sheet, atlas, standing)
+    void home.moveIn(context.me.place)
   }
 }

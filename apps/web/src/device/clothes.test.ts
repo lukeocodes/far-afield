@@ -22,7 +22,12 @@ const YOU = 'guest-you'
 async function playing(looks: Looks = {}, change: (save: Save) => void = () => {}) {
   const disk = memoryDisk()
   let now = NOW
-  const saves = createSaves(disk, play, 'a-release', () => (now += 1000))
+  const saves = createSaves(
+    disk,
+    play,
+    () => 'a-release',
+    () => (now += 1000),
+  )
   await saves.begin(YOU, { town: 'GB-ENG-T1', looks })
   const name = `save/${YOU}`
   const edit = async (act: (save: Save) => void) => {

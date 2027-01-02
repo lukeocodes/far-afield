@@ -5,6 +5,8 @@
  */
 export type Disk = {
   get<T>(name: string): Promise<T | undefined>
+  /** Whether something's there, without reading it */
+  has(name: string): Promise<boolean>
   /** Everything from one name to another, both included, from the last back if it's asked to */
   list<T>(from: string, to: string, most?: number, backwards?: boolean): Promise<[string, T][]>
   /**
@@ -27,6 +29,7 @@ export function memoryDisk(): Disk {
   }
   return {
     get: async (name) => read(name),
+    has: async (name) => kept.has(name),
     async list(from, to, most = Number.POSITIVE_INFINITY, backwards = false) {
       const names = [...kept.keys()].filter((name) => name >= from && name <= to).sort()
       if (backwards) names.reverse()
@@ -58,6 +61,7 @@ export async function browserDisk(name = 'far-afield'): Promise<Disk> {
   const shelf = () => database.transaction(SHELF).objectStore(SHELF)
   return {
     get: (key) => answerTo(shelf().get(key)),
+    has: async (key) => (await answerTo(shelf().count(key))) > 0,
     list<T>(from: string, to: string, most = Number.POSITIVE_INFINITY, backwards = false) {
       return new Promise<[string, T][]>((resolve, reject) => {
         const found: [string, T][] = []

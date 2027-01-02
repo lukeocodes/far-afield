@@ -9,7 +9,8 @@ import { createPostgresStore, makingTables, type Query } from '@far-afield/api/p
 import { createMemoryStore, type Store } from '@far-afield/api/store'
 import * as spec from '@far-afield/api-spec/generated/zod.gen'
 import { pretendLife } from '@far-afield/dev/pretend-life'
-import { dataOf, FORMAT, openBase, releaseOf } from '@far-afield/game/base'
+import { dataOf, FORMAT, isDrawing, openBase, releaseOf } from '@far-afield/game/base'
+import { livingIn, zonesBeside } from '@far-afield/game/chapters'
 import { idOf, makeKey } from '@far-afield/game/key'
 import { boxAt, membersOf } from '@far-afield/game/meet'
 import { createNature } from '@far-afield/game/nature'
@@ -24,7 +25,7 @@ import { type Disk, memoryDisk } from '@far-afield/web/device/disk'
 import type { Files } from '@far-afield/world-data/files'
 import { readSeeds } from '@far-afield/world-data/read'
 import type { AnimalSeed } from '@far-afield/world-data/types'
-import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import * as z from 'zod'
 
 const SETTINGS = {
@@ -36,6 +37,8 @@ const SETTINGS = {
 const VERIFIER = 'a-verifier-that-is-long-enough-for-the-standard'
 const MINE = '7KQ2M-XW4RT-9BHCE-0ZNVA'
 const files = baseFiles(readSeeds())
+/** Drawings only come when they're needed, so this is what there is to play with without any */
+const undrawn = Object.fromEntries(Object.entries(files).filter(([name]) => !isDrawing(name)))
 const nature = createNature(dataOf(openBase(files)))
 const START = Date.UTC(2026, 5, 1, 12)
 
@@ -96,7 +99,7 @@ const SPEC: Record<string, { body?: z.ZodType; answer: z.ZodType }> = {
 /** Every answer in these tests has to be what the spec says, with nothing that it doesn't mention */
 async function fitsSpec(path: string, response: Response) {
   const says = SPEC[path]?.answer
-  if (!says) return
+  if (!says || response.status === 304) return
   const answer = await response.json()
   if (!response.ok) spec.zProblem.parse(answer)
   else (says instanceof z.ZodObject ? z.strictObject(says.shape) : says).parse(answer)
@@ -147,9 +150,11 @@ async function playingOn(
   id = 'direct',
   which?: Which,
 ) {
+  const asked: string[] = []
   const ask: typeof fetch = async (what, init) => {
     if (!online.is) throw new TypeError('Offline')
     const request = new Request(what, init)
+    if (request.url.includes('/api/base')) asked.push(request.url)
     await asksAsSpec(request.clone())
     return send(request)
   }
@@ -164,7 +169,7 @@ async function playingOn(
   const clash = vi.fn()
   const home = await createHome({ provider, api, disk, base, onClash: clash })
   const arrival = await home.arrive(which)
-  return { home, api, arrival, online, clash, disk, id: home.id() }
+  return { home, api, arrival, online, asked, clash, disk, id: home.id() }
 }
 type Playing = Awaited<ReturnType<typeof playingOn>>
 
@@ -302,6 +307,7 @@ describe('copies in the cloud', () => {
     const key = makeKey()
     const one = await playingOn(disk, key, online)
     await one.home.begin({ town: 'GB-ENG-T1', looks: {} })
+    await one.home.moveIn('GB-ENG-T1')
     online.is = false
     await one.home.act('go', { by: 'walk', to: 'GB-ENG-07' })
     const taken = await shoot(one, 'GB-ENG-07')
@@ -813,7 +819,7 @@ describe('in Postgres', () => {
 
     // Every animal in the UK goes, so none of those photos could be taken now
     const place = JSON.parse(files['place-GB'] ?? '')
-    const { 'place-KE': _maps, 'drawings-KE': _animals, ...home } = files
+    const { 'place-KE': _maps, ...home } = undrawn
     const changed: Files = {
       ...files,
       'place-GB': JSON.stringify({ ...place, animals: place.animals.slice(0, 1) }),
@@ -837,7 +843,7 @@ describe('in Postgres', () => {
     // Going back to what there was before only happens if it's asked for
     expect(await addRelease(query, files)).toBe(false)
     expect(await addRelease(query, files, true)).toBe(true)
-    const { 'place-GB': _uk, 'drawings-GB': _foxes, ...common } = home
+    const { 'place-GB': _uk, ...common } = home
     const fresh = await latestBase(memoryDisk(), { start, came: () => {} }, ask)
     expect(fresh.files).toEqual(common)
     expect(await addRelease(query, changed, true)).toBe(true)
@@ -858,7 +864,7 @@ describe('in Postgres', () => {
 })
 
 describe('a country', () => {
-  const inKenya = ['place-KE', 'drawings-KE']
+  const inKenya = ['place-KE']
   /** Someone at the airport in London, with a passport and the money for it */
   async function atTheAirport(online = { is: true }) {
     const disk = memoryDisk()
@@ -903,7 +909,7 @@ describe('a country', () => {
   it('needs a connection the first time, and costs nothing without one', async () => {
     const one = await atTheAirport()
     one.online.is = false
-    await expect(one.home.act('go', fly)).rejects.toThrow('no_country')
+    await expect(one.home.act('go', fly)).rejects.toThrow('no_zone')
     const { me } = await one.home.act('signs')
     expect([me.place, me.coins]).toEqual(['GB-ENG-T1', 5000])
     one.online.is = true
@@ -920,6 +926,133 @@ describe('a country', () => {
     await home.act('signs')
     await home.fetch('GB')
     expect(home.holds('GB')).toBe(true)
+  })
+})
+
+describe('a zone', () => {
+  const [LONDON, WEALD, DOWNS] = ['GB-ENG-T1', 'GB-ENG-07', 'GB-ENG-11']
+  const living = (place: string) => livingIn(nature.guide, place)
+  const asksFor = (asked: string[], names: string[]) => {
+    const hashes = new Map(Object.entries(listed).map(([name, { hash }]) => [hash, name]))
+    expect(asked.map((url) => hashes.get(url.split('/').at(-1) ?? '')).toSorted()).toEqual(
+      names.toSorted(),
+    )
+  }
+  let listed: Awaited<ReturnType<typeof releaseOf>>['files']
+  beforeAll(async () => {
+    listed = (await releaseOf(files)).files
+  })
+
+  it('brings only the animals that live there, and only the first time', async () => {
+    const one = await begun()
+    expect(one.home.canDraw(living(WEALD))).toBe(true)
+    const before = [...living(LONDON), ...living(WEALD)]
+    const fresh = living(DOWNS).filter((id) => !before.includes(id))
+    expect(fresh.length).toBeGreaterThan(0)
+    expect(one.home.canDraw(fresh.slice(0, 1))).toBe(false)
+
+    one.asked.length = 0
+    await one.home.act('go', { by: 'walk', to: DOWNS })
+    asksFor(
+      one.asked,
+      fresh.map((id) => `drawing-${id}`),
+    )
+    expect(one.home.canDraw(living(DOWNS))).toBe(true)
+    one.asked.length = 0
+    await one.home.act('go', { by: 'walk', to: WEALD })
+    expect(one.asked).toEqual([])
+
+    // The next time it's all on the device, with no connection
+    one.online.is = false
+    const again = await playingOn(one.disk, one.key, one.online)
+    expect(again.home.canDraw(living(WEALD))).toBe(true)
+    await again.home.act('go', { by: 'walk', to: DOWNS })
+    expect(again.home.canDraw(living(DOWNS))).toBe(true)
+  })
+
+  it('is a town or a map, and only has its own animals loaded once they’re there', async () => {
+    const one = await playingOn(memoryDisk(), makeKey())
+    await one.home.begin({ town: LONDON, looks: { hair: 'curly' } })
+    const wild = living(WEALD).filter((id) => !living(LONDON).includes(id))
+    const town = living(LONDON).filter((id) => !living(WEALD).includes(id))
+    expect(Math.min(wild.length, town.length)).toBeGreaterThan(0)
+    expect(one.home.canDraw(living(LONDON))).toBe(true)
+    expect(wild.some((id) => one.home.canDraw([id]))).toBe(false)
+
+    // The zones beside it come to the device, and not into the game
+    await one.home.moveIn(LONDON)
+    expect(wild.some((id) => one.home.canDraw([id]))).toBe(false)
+    one.asked.length = 0
+    one.online.is = false
+    await one.home.act('go', { by: 'walk', to: WEALD })
+    expect(one.home.canDraw(living(WEALD))).toBe(true)
+    await one.home.moveIn(WEALD)
+    expect(town.some((id) => one.home.canDraw([id]))).toBe(false)
+    expect(one.home.canDraw(living(WEALD))).toBe(true)
+
+    // What they left is still on the device
+    await one.home.act('go', { by: 'walk', to: LONDON })
+    expect(one.home.canDraw(living(LONDON))).toBe(true)
+    expect(one.asked).toEqual([])
+
+    one.online.is = true
+    await one.home.moveIn(WEALD)
+    const beside = zonesBeside(nature.guide, WEALD)
+    expect(beside).toEqual(expect.arrayContaining([LONDON, DOWNS]))
+    expect(one.asked.length).toBeGreaterThan(0)
+    one.asked.length = 0
+    await one.home.moveIn(WEALD)
+    expect(one.asked).toEqual([])
+  })
+
+  it('can’t be reached for the first time without a connection, and nobody moves', async () => {
+    const one = await begun()
+    one.online.is = false
+    await expect(one.home.act('go', { by: 'walk', to: DOWNS })).rejects.toThrow('no_zone')
+    expect((await one.home.act('signs')).me.place).toBe(WEALD)
+    await expect(one.home.draw(['lion'])).rejects.toThrow()
+    one.online.is = true
+    await one.home.draw(['lion'])
+    expect(one.home.canDraw(['lion'])).toBe(true)
+  })
+
+  it('moves to new world data while they play, and only gets what changed', async () => {
+    const db = new PGlite()
+    const query = on(db)
+    store = createPostgresStore(query)
+    app = appWith(store, postgresBases(query, files))
+    const one = await begun()
+    const [changed = '', gone = ''] = living(WEALD)
+    await one.home.look()
+    expect(await one.home.renew(WEALD)).toBeUndefined()
+
+    const place = JSON.parse(files['place-GB'] ?? '')
+    const animals = place.animals.filter(({ id }: AnimalSeed) => id !== gone)
+    const newer: Files = {
+      ...files,
+      'place-GB': JSON.stringify({ ...place, animals }),
+      [`drawing-${changed}`]: `${files[`drawing-${changed}`]} `,
+    }
+    await addRelease(query, newer)
+    listed = (await releaseOf(newer)).files
+    one.asked.length = 0
+    await one.home.look()
+    const now = await one.home.renew(WEALD)
+    expect(now?.places.GB?.open && now.places.GB.animals).toEqual(animals)
+    asksFor(
+      one.asked.filter((url) => !url.includes('?')),
+      ['place-GB', `drawing-${changed}`],
+    )
+    // Photos from here on are checked against the new one
+    await shoot(one, WEALD)
+    await one.home.backUp()
+    expect((await store.standing(one.id))?.score).toBe((await one.home.act('signs')).me.score)
+
+    // Without a connection, they play with what they have
+    one.online.is = false
+    await one.home.look()
+    expect(await one.home.renew(WEALD)).toBeUndefined()
+    await db.close()
   })
 })
 
@@ -959,7 +1092,7 @@ describe('with data from before town plans were in it', () => {
     const disk = memoryDisk()
     const release = await releaseOf(older)
     await disk.write({
-      base: release,
+      base: { ...release, countries: ['GB', 'KE'] },
       ...Object.fromEntries(
         Object.entries(release.files).map(([name, { hash }]) => [`file/${hash}`, older[name]]),
       ),
@@ -967,11 +1100,11 @@ describe('with data from before town plans were in it', () => {
     const start = vi.fn()
     const watch = { start, came: () => {} }
     await expect(latestBase(disk, watch, () => Promise.reject(new TypeError()))).rejects.toThrow()
-    expect((await latestBase(disk, watch, send)).files).toEqual(files)
+    expect((await latestBase(disk, watch, send)).files).toEqual(undrawn)
     expect(start).toHaveBeenCalledWith(Buffer.byteLength(files.world ?? ''), false)
     // Now it can play without a connection
     const offline = await latestBase(disk, watch, () => Promise.reject(new TypeError()))
-    expect(offline.files).toEqual(files)
+    expect(offline.files).toEqual(undrawn)
   })
 })
 
@@ -979,6 +1112,8 @@ it('hands out base data that can be kept, and only in a layout the page can read
   const latest = await send(`/api/base?format=${FORMAT}`)
   expect(latest.headers.get('netlify-cdn-cache-control')).toContain('durable')
   const release = await latest.json()
+  const headers = { 'if-none-match': latest.headers.get('etag') ?? '' }
+  expect((await send(`/api/base?format=${FORMAT}`, { headers })).status).toBe(304)
   const file = await send(`/api/base/${release.files.world.hash}`)
   expect(file.headers.get('cache-control')).toContain('immutable')
   expect(await file.text()).toBe(files.world)

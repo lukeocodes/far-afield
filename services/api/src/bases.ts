@@ -99,6 +99,22 @@ export function completed(old: Files, bundled: Files): Files {
   }
 }
 
+/** There are hundreds of small files, and asking the database about each one takes too long */
+const BATCH = 500_000
+function batchesOf(files: (readonly [hash: string, text: string])[]) {
+  const batches: (typeof files)[] = []
+  let size = Number.POSITIVE_INFINITY
+  for (const file of files) {
+    if (size + file[1].length > BATCH) {
+      batches.push([])
+      size = 0
+    }
+    batches.at(-1)?.push(file)
+    size += file[1].length
+  }
+  return batches
+}
+
 /**
  * Add a release, unless it's been added before. With `again`, one from before becomes the latest
  * once more. Says whether anything changed.
@@ -117,12 +133,16 @@ export async function addRelease(query: Query, files: Files, again = false): Pro
     [JSON.stringify(release.files)],
   )
   // The files go first, so that a release never names one that isn't there
-  for (const [name, { hash }] of Object.entries(release.files))
-    if (!had.some((row) => row.hash === hash))
-      await query('insert into base_files (hash, body) values ($1, $2) on conflict do nothing', [
-        hash,
-        files[name],
-      ])
+  const there = new Set(had.map(({ hash }) => hash))
+  const fresh = Object.entries(release.files).flatMap(([name, { hash }]) =>
+    there.has(hash) ? [] : [[hash, files[name] ?? ''] as const],
+  )
+  for (const batch of batchesOf(fresh))
+    await query(
+      `insert into base_files (hash, body)
+       select key, value from json_each_text($1::json) on conflict do nothing`,
+      [JSON.stringify(Object.fromEntries(batch))],
+    )
   if (known) await query('delete from base_releases where name = $1', [release.name])
   const added = await query(
     `insert into base_releases (name, format, files) values ($1, $2, $3::json)

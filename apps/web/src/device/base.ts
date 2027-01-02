@@ -1,13 +1,14 @@
 import { type Client, createClient } from '@far-afield/api-spec/generated/client/index'
 import { getDataFile, getLatestData } from '@far-afield/api-spec/generated/sdk.gen'
-import { countriesIn, FORMAT, filesOf, hashOf, type Release } from '@far-afield/game/base'
-import type { Files } from '@far-afield/world-data/files'
+import { countriesIn, FORMAT, hashOf, isDrawing, type Release } from '@far-afield/game/base'
+import { type Files, placeFileName } from '@far-afield/world-data/files'
 import type { Disk } from './disk.ts'
 
 /**
  * The base data on this device. Each time the game loads it asks which release is the latest, gets
  * only the files that have changed, and moves to them all at once. Without a connection it plays
- * with what it has. A country's own files come the first time someone goes there, and stay.
+ * with what it has. A country's own file comes the first time someone goes there, and the drawing
+ * of an animal the first time they're in a zone with it. Both stay.
  */
 
 const KEPT = 'base'
@@ -24,14 +25,16 @@ const heldIn = ({ countries, files }: Kept, release: Release = { name: '', files
   const held = countries ?? countriesIn(files)
   return countriesIn(release.files).filter((id) => held.includes(id))
 }
-/** Every file of a release but those of the countries that aren't here */
+/** What to play with: every file but drawings, and the countries that aren't here */
 function wantedOf({ files }: Release, held: string[]): Release['files'] {
   const not = new Set(
     countriesIn(files)
       .filter((id) => !held.includes(id))
-      .flatMap(filesOf),
+      .map(placeFileName),
   )
-  return Object.fromEntries(Object.entries(files).filter(([name]) => !not.has(name)))
+  return Object.fromEntries(
+    Object.entries(files).filter(([name]) => !not.has(name) && !isDrawing(name)),
+  )
 }
 const fileName = (hash: string) => `file/${hash}`
 /** How long to wait to hear about a new release, if there's one here to play with already */
@@ -46,17 +49,23 @@ export type Watch = {
 /** The base data to play with */
 export type Latest = {
   name: string
-  /** What's here, which is everything but the countries nobody's been to */
+  /** What's here, which is everything but drawings and the countries nobody's been to */
   files: Files
-  /** Get the files of some more countries, and keep them */
-  more: (countries: string[], watch?: Partial<Watch>) => Promise<Files>
+  /** Which edition of a file this has, if it has one */
+  edition: (file: string) => string | undefined
+  /** Get some more files and keep them. Only those that aren't on this device are asked for */
+  more: (names: string[], watch?: Partial<Watch>) => Promise<Files>
+  /** Keep some more files for later, without reading them. Nobody's waiting for them */
+  save: (names: string[]) => Promise<void>
   /** Have a look at one file of a country, without keeping it */
   look: (file: string) => Promise<string>
+  /** The newest release, if there's been one since this, with what's changed in what's here */
+  next: () => Promise<Latest | undefined>
 }
 
 export async function latestBase(
   disk: Disk,
-  { start, came }: Watch,
+  watch: Watch,
   get: typeof fetch = (...args) => fetch(...args),
 ): Promise<Latest> {
   const client = createClient({ baseUrl: '/api', fetch: get })
@@ -65,95 +74,162 @@ export async function latestBase(
   // This page can't play with files that are laid out for another, but most of them may be the same
   const old = here && here.format === FORMAT ? kept : undefined
   try {
-    const signal = old ? AbortSignal.timeout(PATIENCE) : null
-    const query = { format: FORMAT }
-    const { data: release } = await getLatestData({ client, query, signal, parseAs: 'json' })
-    if (!release) throw new Error('No base data')
+    const release = await ask(client, Boolean(old))
     if (here && old && here.name === release.name) return playWith(disk, client, here, old)
-
-    const countries = here ? heldIn(here, release) : []
-    const wanted = wantedOf(release, countries)
-    const had = new Map(
-      Object.entries(kept ?? {}).map(([name, text]) => [here?.files[name]?.hash ?? '', text]),
-    )
-    const lacking = Object.values(wanted).filter(({ hash }) => !had.has(hash))
-    start(
-      lacking.reduce((sum, { bytes }) => sum + bytes, 0),
-      !kept,
-    )
-    await Promise.all(
-      lacking.map(async ({ hash }) => had.set(hash, await getFile(client, hash, came))),
-    )
-    const now = new Set(Object.values(wanted).map(({ hash }) => hash))
-    await disk
-      .write(
-        {
-          [KEPT]: {
-            ...release,
-            format: FORMAT,
-            countries,
-            version: (here?.version ?? 0) + 1,
-          } satisfies Kept,
-          ...Object.fromEntries(lacking.map(({ hash }) => [fileName(hash), had.get(hash)])),
-        },
-        Object.values(here?.files ?? {}).flatMap(({ hash }) =>
-          now.has(hash) ? [] : [fileName(hash)],
-        ),
-      )
-      // There's no room for it, so it's only for this time
-      .catch(() => {})
-    const files = Object.entries(wanted).map(([name, { hash }]) => [name, had.get(hash)])
-    return playWith(disk, client, release, Object.fromEntries(files))
+    return playWith(disk, client, release, await moveTo(disk, client, release, here, kept, watch))
   } catch (error) {
     if (!here || !old) throw error
     return playWith(disk, client, here, old)
   }
 }
 
+/** Ask which release is the latest, and not for long if there's one here to play with. */
+async function ask(client: Client, hasOne: boolean): Promise<Release> {
+  const signal = hasOne ? AbortSignal.timeout(PATIENCE) : null
+  const query = { format: FORMAT }
+  const { data: release } = await getLatestData({ client, query, signal, parseAs: 'json' })
+  if (!release) throw new Error('No base data')
+  return release
+}
+
+/** Get what's changed since the release that's here, and keep the new one in place of it. */
+async function moveTo(
+  disk: Disk,
+  client: Client,
+  release: Release,
+  here: Kept | undefined,
+  kept: Files | undefined,
+  { start, came }: Watch,
+): Promise<Files> {
+  const countries = here ? heldIn(here, release) : []
+  const wanted = wantedOf(release, countries)
+  const had = new Map(
+    Object.entries(kept ?? {}).map(([name, text]) => [here?.files[name]?.hash ?? '', text]),
+  )
+  const lacking = Object.values(wanted).filter(({ hash }) => !had.has(hash))
+  start(
+    lacking.reduce((sum, { bytes }) => sum + bytes, 0),
+    !kept,
+  )
+  await Promise.all(
+    lacking.map(async ({ hash }) => had.set(hash, await getFile(client, hash, came))),
+  )
+  // A drawing that hasn't changed can stay, whether it's here or not
+  const now = new Set(Object.values(release.files).map(({ hash }) => hash))
+  await disk
+    .write(
+      {
+        [KEPT]: {
+          ...release,
+          format: FORMAT,
+          countries,
+          version: (here?.version ?? 0) + 1,
+        } satisfies Kept,
+        ...Object.fromEntries(lacking.map(({ hash }) => [fileName(hash), had.get(hash)])),
+      },
+      Object.values(here?.files ?? {}).flatMap(({ hash }) =>
+        now.has(hash) ? [] : [fileName(hash)],
+      ),
+    )
+    // There's no room for it, so it's only for this time
+    .catch(() => {})
+  return Object.fromEntries(
+    Object.entries(wanted).map(([name, { hash }]) => [name, had.get(hash) as string]),
+  )
+}
+
 /** A release, with what's here of it and a way to get the rest */
 function playWith(disk: Disk, client: Client, release: Release, files: Files): Latest {
   const { name, files: listed } = release
-  const fetched = async (file: string, came: Watch['came']) => {
+  /** What's on its way, so that nothing's asked for twice */
+  const coming = new Map<string, Promise<string>>()
+  function getOnce(hash: string, bytes: number, came: Watch['came']): Promise<string> {
+    const already = coming.get(hash)
+    if (already)
+      return already.then((text) => {
+        came(bytes)
+        return text
+      })
+    const getting = getFile(client, hash, came)
+    coming.set(hash, getting)
+    const over = () => void coming.delete(hash)
+    getting.then(over, over)
+    return getting
+  }
+  const find = (file: string) => {
     const found = listed[file]
     if (!found) throw new Error(`The base data has no ${file}`)
-    return getFile(client, found.hash, came)
+    return found
   }
   return {
     name,
     files,
-    look: (file) => fetched(file, () => {}),
-    async more(countries, { start, came = () => {} } = {}) {
-      const open = countriesIn(listed).filter((id) => countries.includes(id))
-      const names = open.flatMap(filesOf)
+    edition: (file) => listed[file]?.hash,
+    look: (file) => getFile(client, find(file).hash, () => {}),
+    async more(names, { start, came = () => {} } = {}) {
+      const all = await Promise.all(
+        names.map(async (file) => {
+          const { hash, bytes } = find(file)
+          return { file, hash, bytes, text: await disk.get<string>(fileName(hash)) }
+        }),
+      )
+      const lacking = all.filter(({ text }) => text === undefined)
       start?.(
-        names.reduce((sum, file) => sum + (listed[file]?.bytes ?? 0), 0),
+        lacking.reduce((sum, { bytes }) => sum + bytes, 0),
         true,
       )
-      const found: Files = Object.fromEntries(
-        await Promise.all(names.map(async (file) => [file, await fetched(file, came)] as const)),
+      const fresh: Files = Object.fromEntries(
+        await Promise.all(
+          lacking.map(
+            async ({ file, hash, bytes }) => [file, await getOnce(hash, bytes, came)] as const,
+          ),
+        ),
       )
+      const found: Files = {}
+      for (const { file, text } of all) found[file] = text ?? (fresh[file] as string)
       // There may be no room for it, or another tab may have moved to a newer release. Either way
       // it's here for this time
-      await keep(disk, name, open, found).catch(() => {})
+      await keep(disk, release, names, fresh).catch(() => {})
       return found
+    },
+    async save(names) {
+      const lacking: string[] = []
+      for (const file of names) if (!(await disk.has(fileName(find(file).hash)))) lacking.push(file)
+      const all = lacking.map(async (file) => {
+        const { hash, bytes } = find(file)
+        return [file, await getOnce(hash, bytes, () => {})] as const
+      })
+      await keep(disk, release, lacking, Object.fromEntries(await Promise.all(all)))
+    },
+    async next() {
+      const latest = await ask(client, true)
+      if (latest.name === name) return
+      const here = await disk.get<Kept>(KEPT)
+      const kept = here && (await readAll(disk, wantedOf(here, heldIn(here))))
+      const quietly = { start: () => {}, came: () => {} }
+      // Another tab may have moved to it already, and then there's nothing to get
+      const moved = await moveTo(disk, client, latest, here, kept, quietly)
+      return playWith(disk, client, latest, moved)
     },
   }
 }
 
-/** Keep the files of some more countries, if it's still this release that's here. */
-async function keep(disk: Disk, name: string, countries: string[], found: Files) {
+/** Keep some more files, if it's still this release that's here. */
+async function keep(disk: Disk, { name, files }: Release, names: string[], fresh: Files) {
+  const countries = countriesIn(Object.fromEntries(names.map((file) => [file, ''])))
+  const texts = Object.fromEntries(
+    Object.entries(fresh).map(([file, text]) => [fileName(files[file]?.hash ?? ''), text]),
+  )
   for (let tries = 0; tries < 3; tries++) {
     const here = await disk.get<Kept>(KEPT)
     if (here?.name !== name) return
-    const held = [...new Set([...heldIn(here), ...countries])]
-    const files = Object.entries(found).map(([file, text]) => [
-      fileName(here.files[file]?.hash ?? ''),
-      text,
-    ])
-    const version = (here.version ?? 0) + 1
-    const kept: Kept = { ...here, countries: held, version }
+    const held = heldIn(here)
     const only = { name: KEPT, version: here.version }
-    if (await disk.write({ [KEPT]: kept, ...Object.fromEntries(files) }, [], only)) return
+    const isSame = countries.every((id) => held.includes(id))
+    if (isSame && !Object.keys(texts).length) return
+    const version = (here.version ?? 0) + 1
+    const now: Kept = { ...here, countries: [...new Set([...held, ...countries])], version }
+    if (await disk.write(isSame ? texts : { [KEPT]: now, ...texts }, [], only)) return
   }
 }
 

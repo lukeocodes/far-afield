@@ -192,7 +192,11 @@ export function createApp(settings: Settings, options: Options) {
     getLatestData: api.getLatestData.handler(async ({ input: { query }, context }) => {
       const release = await bases.latest(query.format)
       if (!release) throw new Refusal(404, 'not_found')
-      context.keep = keepFor(5 * 60, `stale-while-revalidate=${HOUR / 1000}`, 0)
+      context.keep = {
+        ...keepFor(5 * 60, `stale-while-revalidate=${HOUR / 1000}`, 0),
+        // Devices ask each time someone changes zone, and it names hundreds of files
+        etag: `"${release.name}"`,
+      }
       return release
     }),
   })
@@ -235,7 +239,9 @@ export function createApp(settings: Settings, options: Options) {
       if (!response) return answer(404, { error: 'not_found' })
       const how = Object.entries((response.ok && context.keep) || NOT_KEPT)
       for (const [name, value] of how) response.headers.set(name, value)
-      return response
+      const etag = response.headers.get('etag')
+      const isSame = etag && request.headers.get('if-none-match')?.includes(etag)
+      return isSame ? new Response(null, { status: 304, headers: response.headers }) : response
     } catch (error) {
       const { status, body } = problem(error).response
       return answer(status, body)

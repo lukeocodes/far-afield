@@ -169,7 +169,7 @@ function shores(maps: Map<string, MapSeed>) {
   return over
 }
 
-/** A map, a town or a sea: anywhere someone can be */
+/** A map, a town or a sea: anywhere someone can be. Each is a zone, and loads on its own */
 export type Where = MapSeed & {
   kind: 'map' | 'town' | 'sea'
   /** The landscape its ground and trees come from */

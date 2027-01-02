@@ -1,5 +1,6 @@
 import type { Looks } from '@far-afield/drawing/person'
 import type { GameData } from '@far-afield/world-data/types'
+import { livingIn, zonesBeside } from './chapters.ts'
 import { startersIn } from './clothes.ts'
 import { timesFor, wantsAt } from './desk.ts'
 import { canDo, does, fitsSlot, isSwitched } from './effects.ts'
@@ -621,6 +622,9 @@ export function createPlay(data: GameData) {
       const all = [place, ...lead.map((step) => step.place), ...film.shots.map(({ map }) => map)]
       return [...new Set(all.map(guide.placeOf))]
     },
+
+    livingIn: (zone: string) => livingIn(guide, zone),
+    zonesBeside: (zone: string) => zonesBeside(guide, zone),
 
     begin(body: Record<string, unknown>, player: string, now: number): Save {
       const town = String(body.town)
