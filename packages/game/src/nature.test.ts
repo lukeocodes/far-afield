@@ -3,7 +3,8 @@ import { readSeeds } from '@far-afield/world-data/read'
 import { expect, it } from 'vitest'
 import { createNature, type Hooked } from './nature'
 
-const nature = createNature(gameData(readSeeds()))
+// Every fish wherever it lives, so that there are common and rare ones in one river
+const nature = createNature(gameData({ ...readSeeds(), wildMet: [] }))
 const { where } = nature.placeOf('GB-ENG-07')
 const START = Date.UTC(2026, 5, 1, 12)
 const line = (spot: number, n: number): Hooked => ({

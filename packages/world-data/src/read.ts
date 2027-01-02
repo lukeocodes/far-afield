@@ -127,6 +127,7 @@ export function readSeeds(folder = BASE) {
     wildHomes: all('wild_homes'),
     wildActive: all('wild_active'),
     wildMaps: all('wild_maps'),
+    wildMet: all('wild_met'),
     wildLooks: all('wild_looks'),
     wildColours: all('wild_colours'),
     sounds: all('sounds'),
@@ -531,6 +532,18 @@ function animalsOf(seeds: Seeds, place: string): AnimalFacts[] {
   const homes = linksOf(seeds.wildHomes, 'home', 'animal', 'place')
   const times = linksOf(seeds.wildActive, 'time', 'animal', 'place')
   const maps = rowsBy(seeds.wildMaps, 'animal', 'place')
+  const met = rowsBy(seeds.wildMet, 'animal', 'place')
+  const isSpread = seeds.wildMet.some((row) => row.place === place)
+  /** Where it's met. Without a list for the country, that's wherever it lives */
+  const mapsOf = (id: string | undefined) => {
+    if (!isSpread)
+      return maps(id, place).map(
+        ({ map, nation, town, lives }) => `${lives === 'no' ? '-' : ''}${map || nation || town}`,
+      )
+    const own = met(id, place).map(({ map, town, sea }) => map || town || sea || '')
+    if (!own.length) throw new Error(`${id} has nowhere to be met in ${place}. See wild-met.csv`)
+    return own
+  }
   const looks = wildLooks(seeds)
   return seeds.wild
     .filter((row) => row.place === place)
@@ -558,9 +571,7 @@ function animalsOf(seeds: Seeds, place: string): AnimalFacts[] {
         shy: Number(row.shy),
         cm: Number(row.cm),
         ...looks(row.shape, row.id, place),
-        maps: maps(row.id, place).map(
-          ({ map, nation, town, lives }) => `${lives === 'no' ? '-' : ''}${map || nation || town}`,
-        ),
+        maps: mapsOf(row.id),
         ...(call && { call }),
         ...(carries && { far: carries }),
         ...(habit && { habit }),

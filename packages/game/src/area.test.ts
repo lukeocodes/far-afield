@@ -7,7 +7,8 @@ import { livingAt } from './chapters'
 import { guideTo } from './data'
 import type { Photo } from './save'
 
-const guide = guideTo(gameData(readSeeds()))
+// Every animal wherever it lives, so that there are plenty to choose from
+const guide = guideTo(gameData({ ...readSeeds(), wildMet: [] }))
 const living = (country: string, id: string) => livingAt(guide, id, guide.animalsIn(country))
 const specialsOf = (area: string, animals: AnimalSeed[], spread: (id: string) => number) =>
   specials(area, animals, spread, guide.rarityOf)

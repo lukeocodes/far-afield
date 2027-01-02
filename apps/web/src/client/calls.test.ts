@@ -6,9 +6,11 @@ import { expect, test } from 'vitest'
 import { type Caller, callers, nextCaller } from './calls.ts'
 
 const { places } = gameData(readSeeds())
+/** With every animal wherever it lives, and not only where people meet it */
+const everywhere = gameData({ ...readSeeds(), wildMet: [] }).places
 const ids = (who: Caller[]) => who.map(({ animal }) => animal.id)
 const heard = (map: string, when: 'day' | 'night' | 'dusk', day: number, season: string) => {
-  const { maps, animals } = places[map.slice(0, 2)] as (typeof places)[string]
+  const { maps, animals } = everywhere[map.slice(0, 2)] as (typeof places)[string]
   const where = maps.find(({ id }) => id === map) as MapSeed
   return ids(callers(animals, where, { when, day, season: season as never }))
 }
@@ -33,7 +35,7 @@ test('only low calls come from far away, as they do outside', () => {
 })
 
 test('a bird singing close by isn’t also far away', () => {
-  const { maps, animals } = places.GB as (typeof places)[string]
+  const { maps, animals } = everywhere.GB as (typeof places)[string]
   const map = maps.find(({ id }) => id === 'GB-ENG-04') as MapSeed
   const from = (near?: string) =>
     ids(callers(animals, map, { when: 'day', day: 130, season: 'spring', near }))
@@ -55,6 +57,22 @@ test('animals only call where they live, when they’re about', () => {
   expect(heard('GB-NIR-01', 'night', 200, 'summer')).not.toContain('tawny-owl')
   expect(heard('GB-ENG-23', 'day', 130, 'spring')).toContain('common-cuckoo')
   expect(heard('GB-ENG-23', 'day', 20, 'winter')).not.toContain('common-cuckoo')
+})
+
+test('somebody calls by day and by night on every map, in any season', () => {
+  const quiet: string[] = []
+  for (const { maps, animals } of Object.values(places))
+    for (const map of maps)
+      for (const when of ['day', 'night'] as const)
+        for (const [season, day] of [
+          ['winter', 20],
+          ['spring', 130],
+          ['summer', 200],
+          ['autumn', 290],
+        ] as const)
+          if (!callers(animals, map, { when, day, season }).length)
+            quiet.push(`${map.id} ${when} ${season}`)
+  expect(quiet).toEqual([])
 })
 
 test('from a boat near the shore there are gulls and seals, and further out nobody', () => {

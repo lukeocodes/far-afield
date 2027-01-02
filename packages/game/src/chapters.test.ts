@@ -18,11 +18,11 @@ it.each(['GB', 'KE'])('has a chapter in %s for every animal and every habitat', 
   }
 })
 
-it('puts an animal in each habitat it lives in', () => {
+it('puts an animal in each habitat it’s met in', () => {
   const chapters = chaptersOf(guide, 'GB', guide.animalsIn('GB'))
   const of = (id: string) =>
     chapters.filter(({ animals }) => animals.some((each) => each.id === id)).map(({ id }) => id)
-  expect(of('red-fox')).toEqual(expect.arrayContaining(['broadleaf', 'conifer', 'town']))
+  expect(of('red-fox')).toEqual(expect.arrayContaining(['broadleaf', 'town']))
   expect(of('common-dormouse')).toEqual(['broadleaf', 'temperate-rainforest'])
   expect(of('common-bottlenose-dolphin')).toEqual(['inshore'])
 })

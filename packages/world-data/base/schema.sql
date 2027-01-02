@@ -813,6 +813,20 @@ CREATE TABLE sea (
   boat INTEGER NOT NULL CHECK (boat > 0)
 ) STRICT;
 
+-- The maps, towns and seas where people meet each animal. It really lives in more of them, which the
+-- other wild tables say. A country without any lines has its animals wherever they live. Each line
+-- names one of the three
+CREATE TABLE wild_met (
+  animal TEXT NOT NULL,
+  place TEXT NOT NULL,
+  map TEXT REFERENCES maps,
+  town TEXT REFERENCES towns,
+  sea TEXT REFERENCES sea,
+  FOREIGN KEY (animal, place) REFERENCES wild,
+  CHECK ((map IS NOT NULL) + (town IS NOT NULL) + (sea IS NOT NULL) = 1)
+) STRICT;
+CREATE UNIQUE INDEX wild_met_once ON wild_met (animal, place, coalesce(map, town, sea));
+
 CREATE TABLE plants (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
