@@ -6,7 +6,7 @@ import { isQuarry } from './nature.ts'
 import { counts, type Facts, type News, pay, ruleFrom, type Save } from './save.ts'
 import { isSong, type SpotKind } from './spots.ts'
 import { type Way, waysFrom } from './ways.ts'
-import { placeName, whereWords } from './words.ts'
+import { whereWords } from './words.ts'
 
 /**
  * Everybody's own line of quests. A quest, or a lead, is made up on the spot from where someone
@@ -58,7 +58,7 @@ export const CHOICE = 3
 /** Finished quests before a lead can take them to another country */
 const ABROAD_AFTER = 2
 
-const nameOf = (guide: Guide, id: string) => placeName(whereIs(guide, id)?.name ?? id)
+const nameOf = (guide: Guide, id: string) => guide.say.place(whereIs(guide, id)?.name ?? id)
 const strength = (guide: Guide, kit: string[], kind: string) =>
   Math.max(
     0,

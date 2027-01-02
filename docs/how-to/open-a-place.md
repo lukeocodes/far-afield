@@ -15,7 +15,7 @@ Before a place opens it needs:
 Send each step as its own PR. An agent can use the [`firm-up`](../../.agents/skills/firm-up/SKILL.md) skill, which has the sources and what to look for.
 
 1. **Landscapes.** If the country has one the game doesn't, add it to `biomes.csv`, say how often it rains there in `landscape-weather.csv` and how it grows in `biome-growth.csv`, and give it colours for each season in `landscape-colours.csv`.
-2. **Areas.** Choose real ones that people there would name, and make their maps with [the steps in the seeds' README](../../packages/world-data/README.md#more-areas-in-a-country).
+2. **Areas.** Choose real ones that people there would name, and make their maps with [the steps in the seeds' README](../../packages/world-data/README.md#more-areas-in-a-country). If one has “the” before its name in a sentence, such as the Cotswolds, add its name to `the-names.csv`.
 3. **Wildlife.** [Add its animals and plants](add-an-animal-or-plant.md), so that every area has something in every kind of spot all year. Towns need farm animals and pets.
 4. **Towns.** Each one needs:
    - A row in `towns.csv`, which names its plan and its landmark

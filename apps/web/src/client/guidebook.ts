@@ -3,7 +3,7 @@ import { type Chapter, chaptersOf, livingAt, pageFor, placesIn } from '@far-afie
 import { habitatOf, whereIs } from '@far-afield/game/data'
 import type { Photo } from '@far-afield/game/save'
 import { type Way, waysFrom, wayWords } from '@far-afield/game/ways'
-import { placeName, sortsOf, whereWords } from '@far-afield/game/words'
+import { sortsOf, whereWords } from '@far-afield/game/words'
 import { button, count, el } from '@far-afield/ui/dom'
 import type { AnimalSeed } from '@far-afield/world-data/types'
 import { problemOf } from './api.ts'
@@ -412,7 +412,7 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
         const [left, right] = [kinds[i * 2], kinds[i * 2 + 1]]
         return {
           id: spread,
-          title: `${capital(placeName(name))}: ${[left, right].flatMap((each) => each?.map((kind) => kind.name) ?? []).join(', ')}`,
+          title: `${capital(guide.say.place(name))}: ${[left, right].flatMap((each) => each?.map((kind) => kind.name) ?? []).join(', ')}`,
           pages: () => [
             kindPage(left ?? [], 0, (...at) => leave(spread, ...at), spread),
             right && kindPage(right, 1, (...at) => leave(spread, ...at), spread),
@@ -421,7 +421,7 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
       }),
       {
         id: `area/${id}`,
-        title: `About ${placeName(name)}`,
+        title: `About ${guide.say.place(name)}`,
         pages: () => [realPlace(id, name), readingPage(context, 'area', id, () => book.still())],
       },
       ...(landmark
@@ -680,7 +680,7 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
     const [nearest] = all
     if (!nearest) return 'Nobody knows'
     if (all.length > placesIn(guide, country).length * 0.6) return 'Nearly everywhere'
-    const names = all.map((each) => placeName(nameOf(each)))
+    const names = all.map((each) => guide.say.place(nameOf(each)))
     return names.length > 4
       ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more`
       : new Intl.ListFormat('en-GB').format(names)
@@ -691,7 +691,7 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
     if (!cameFrom) return
     const { area, spread, side } = cameFrom
     const back = button(
-      `Back to ${placeName(nameOf(area))}`,
+      `Back to ${guide.say.place(nameOf(area))}`,
       () => book.goTo(spread, side),
       'back-to',
     )
@@ -760,7 +760,7 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
     return [
       contents(),
       ...places.flatMap(({ id, here }) =>
-        plates(`place/${id}`, `Still to find in ${placeName(nameOf(id))}`, wayTo(id), here, {
+        plates(`place/${id}`, `Still to find in ${guide.say.place(nameOf(id))}`, wayTo(id), here, {
           choosing: false,
           note: (animal) => (homes.get(animal.id)?.length === 1 ? 'Only found here' : ''),
         }),

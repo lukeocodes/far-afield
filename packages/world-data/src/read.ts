@@ -82,6 +82,7 @@ export function readSeeds(folder = BASE) {
     animalWords: all('animal_words'),
     plurals: all('plurals'),
     properWords: all('proper_words'),
+    theNames: all('the_names'),
     wild: all('wild'),
     wildLand: all('wild_land'),
     wildHomes: all('wild_homes'),
@@ -631,6 +632,7 @@ function wordsOf(seeds: Seeds, open: Set<string | undefined>): Words {
     ),
     plurals: Object.fromEntries(seeds.plurals.map(({ word, plural = '' }) => [word, plural])),
     proper: seeds.properWords.map(({ word = '' }) => word),
+    the: seeds.theNames.map(({ name = '' }) => name),
   }
 }
 

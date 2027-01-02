@@ -355,6 +355,8 @@ export type Words = {
   plurals: Record<string, string>
   /** First words of names that keep their capital */
   proper: string[]
+  /** Names of places that have `the` before them in a sentence */
+  the: string[]
 }
 
 export type WorldFile = {
