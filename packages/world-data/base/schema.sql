@@ -15,6 +15,42 @@ CREATE TABLE biomes (
   colour TEXT NOT NULL
 ) STRICT;
 
+CREATE TABLE biome_weather (
+  biome TEXT PRIMARY KEY REFERENCES biomes,
+  -- How often it rains, from 0 to 1
+  wet REAL NOT NULL CHECK (wet BETWEEN 0 AND 1),
+  -- How many degrees colder it is for being high up
+  cooler REAL CHECK (cooler > 0),
+  fog TEXT NOT NULL CHECK (fog IN ('yes', 'no'))
+) STRICT;
+
+-- Only landscapes that are in open places. Numbers are out of 255 unless they say otherwise
+CREATE TABLE biome_growth (
+  biome TEXT PRIMARY KEY REFERENCES biomes,
+  -- Tiles between trees
+  spacing INTEGER NOT NULL CHECK (spacing > 0),
+  -- How much of the land has trees on it, and how much is lakes and ponds
+  cover INTEGER NOT NULL CHECK (cover BETWEEN 0 AND 255),
+  lakes INTEGER NOT NULL CHECK (lakes BETWEEN 0 AND 255),
+  -- How wide rivers are. 0 is none
+  river INTEGER NOT NULL CHECK (river >= 0),
+  -- Out of 1,000
+  rocks INTEGER NOT NULL CHECK (rocks BETWEEN 0 AND 1000),
+  bushes INTEGER CHECK (bushes BETWEEN 0 AND 1000),
+  -- How often there's a tree out in the open, where one could stand. Out of 100
+  lone INTEGER CHECK (lone BETWEEN 0 AND 100),
+  -- What's thick round the edge. Woods, if it doesn't say
+  edge TEXT CHECK (edge IN ('bushes', 'rocks')),
+  -- How much of the land is bare rock and boulders
+  crags INTEGER CHECK (crags BETWEEN 1 AND 255),
+  -- What the land falls into the sea over, between its coves
+  cliffs TEXT CHECK (cliffs IN ('chalk', 'rock')),
+  -- Tiles across each field. Hedges go round them, with a gap for a gate
+  fields INTEGER CHECK (fields > 9),
+  -- Whether paths cross the water to anywhere big that it cuts off
+  bridges TEXT CHECK (bridges = 'yes')
+) STRICT;
+
 CREATE TABLE animals (
   id TEXT PRIMARY KEY CHECK (id GLOB '[a-z]*' AND id NOT GLOB '*[^a-z0-9-]*'),
   name TEXT NOT NULL,

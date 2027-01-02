@@ -4,6 +4,7 @@ import { growTown } from '@far-afield/world/town'
 import type {
   AnimalSeed,
   GameData,
+  Landscape,
   MapSeed,
   PlantSeed,
   RouteSeed,
@@ -97,6 +98,8 @@ export type Where = MapSeed & {
   kind: 'map' | 'town' | 'sea'
   /** The landscape its ground and trees come from */
   grows: string
+  /** What that's like: its weather, and how it grows. The sea has none */
+  landscape: Landscape | undefined
   /** A town's own streets and looks, if it has them */
   plan?: string
 }
@@ -107,11 +110,18 @@ const PLANNED = 2
 /** Somewhere as it is now, or as it was in an older edition of its map or its streets. */
 export function whereIs(guide: Guide, id: string, edition?: number): Where | undefined {
   const map = (edition && guide.mapBefore(id, edition)) || guide.maps.get(id)
-  if (map) return { ...map, kind: guide.seas.has(id) ? 'sea' : 'map', grows: map.biome }
+  if (map)
+    return {
+      ...map,
+      kind: guide.seas.has(id) ? 'sea' : 'map',
+      grows: map.biome,
+      landscape: guide.world.landscapes[map.biome],
+    }
   const town = guide.towns.get(id)
   const wild = guide.maps.get(town?.map ?? '')
   if (!town || !wild) return
   const { part } = wild
+  const grows = town.grows ?? wild.biome
   const plan = edition && edition < PLANNED ? undefined : town.plan
   return {
     id,
@@ -123,7 +133,8 @@ export function whereIs(guide: Guide, id: string, edition?: number): Where | und
     at: town.at,
     nextTo: [{ to: wild.id, side: 'W', along: 57 }],
     kind: 'town',
-    grows: town.grows ?? wild.biome,
+    grows,
+    landscape: guide.world.landscapes[grows],
     ...(plan && { plan, edition: PLANNED }),
   }
 }
@@ -145,7 +156,11 @@ export function habitatOf(guide: Guide, id: string): { id: string; name: string 
 export function landAt(guide: Guide, where: Where): Land {
   if (where.kind === 'sea') return growSea(where)
   const plants = guide.plantsIn(guide.placeOf(where.id))
-  if (where.kind === 'map') return grow(where, plants)
+  if (where.kind === 'map') {
+    const growth = where.landscape?.growth
+    if (!growth) throw new Error(`Nothing grows in ${where.grows} yet`)
+    return grow(where, growth, plants)
+  }
   const routes = guide.routesFrom(where.id)
   const plan = where.plan && guide.world.plans[where.plan]
   const looks = where.plan && guide.world.townLooks[where.plan]

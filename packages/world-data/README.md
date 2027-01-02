@@ -19,6 +19,7 @@ Don't delete anything that has an id, or change the id, because photos and saves
 | `base/regions.csv`      | Regions that run some of their own affairs, with what they're made of in `region-parts.csv`                                                                                                                  |
 | `base/decisions.csv`    | Our own list of names and disputed places, with what we decided and why. Their outlines are named in `decision-shapes.csv`                                                                                   |
 | `base/biomes.csv`       | The 23 landscapes                                                                                                                                                                                            |
+| `base/biome-growth.csv` | How each landscape in an open place grows: its trees, lakes, rivers, rocks, fields and cliffs. `biome-weather.csv` says how often it rains in each landscape, and how cold it is                             |
 | `base/maps.csv`         | Every map: its landscape, its size and where it is                                                                                                                                                           |
 | `base/map-sea.csv`      | The sides of each map that are sea. `town-sea.csv` has the few towns that aren't like their map                                                                                                              |
 | `base/map-ways.csv`     | The maps you can walk to from each map, the side each is on, and how far along it out of 100. `KE-04,KE-05,E,58` means the way from KE-04 to KE-05 is on the east side, 58% of the way down                  |
@@ -80,7 +81,7 @@ Unzip [Ecoregions2017](https://storage.googleapis.com/teow2016/Ecoregions2017.zi
 1. List them in `tools/world/areas/GB.csv`, with a landscape, a size and a few points inside each. Everywhere goes to the nearest point. `areas/GB.json` has the country's parts and the few things a program can't see, such as ferries.
 2. Run `python areas.py .cache GB`. If the country's already open, add `--released`, so that old maps go into `maps-before.csv`, `map-ways-before.csv` and `map-sea-before.csv`, and old photos still look as they did.
 3. Keep an area's id if it's the same place, even if its name or its edges change. New ones get new ids.
-4. If there's a new landscape, give it a row in `biomes.csv`, a way to grow in `packages/world/src/biomes.ts` and colours in `packages/drawing/src/palette.ts`. Landscapes belong to no country, so the next one can use them too.
+4. If there's a new landscape, give it a row in `biomes.csv`, its weather in `biome-weather.csv`, a way to grow in `biome-growth.csv` and colours in `packages/drawing/src/palette.ts`. Landscapes belong to no country, so the next one can use them too.
 5. Say what lives there in `wild.csv` and `wild-*.csv` and what grows there in `plants.csv` and `plant-*.csv`, and give each new area and landscape a line in `articles.csv`.
 
 The tests say if anything's missing, such as a kind of spot with no animals.

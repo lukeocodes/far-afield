@@ -1,5 +1,11 @@
-import type { Landmark, MapSeed, PlantSeed, Side, TownLook } from '@far-afield/world-data/types'
-import { GROWTH } from './biomes.ts'
+import type {
+  Growth,
+  Landmark,
+  MapSeed,
+  PlantSeed,
+  Side,
+  TownLook,
+} from '@far-afield/world-data/types'
 import { growingOn, type Low, lowOn } from './plants.ts'
 import { hashOf, noise, roll } from './random.ts'
 
@@ -82,11 +88,10 @@ export type Land = {
 /** Grow a whole map from its line in the seeds. The same line always grows the same map. */
 export function grow(
   map: Pick<MapSeed, 'id' | 'biome' | 'size' | 'sea' | 'nextTo'>,
+  growth: Growth,
   plants: PlantSeed[] = [],
 ): Land {
-  const growth = GROWTH[map.biome]
   const growing = growingOn(plants, map)
-  if (!growth) throw new Error(`Nothing grows in ${map.biome} yet`)
   const seed = hashOf(`${VERSION}:${map.id}`)
   const size = ACROSS[map.size]
   const corners = size + 1

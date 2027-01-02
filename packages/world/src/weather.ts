@@ -1,4 +1,4 @@
-import type { LonLat } from '@far-afield/world-data/types'
+import type { Landscape, LonLat } from '@far-afield/world-data/types'
 import type { Moment } from './clock.ts'
 import { at as chance } from './random.ts'
 import { seasonOf } from './season.ts'
@@ -25,36 +25,16 @@ export type Weather = {
   /** In degrees Celsius */
   heat: number
 }
-export type Climate = { at: LonLat; grows: string; kind?: string }
-
-/** How often it rains, from 0 to 1 */
-const WET: Record<string, number> = {
-  rainforest: 0.5,
-  mangrove: 0.4,
-  conifer: 0.42,
-  taiga: 0.4,
-  tundra: 0.35,
-  'mountain-grassland': 0.42,
-  broadleaf: 0.38,
-  farmland: 0.34,
-  grassland: 0.38,
-  downland: 0.32,
-  heath: 0.34,
-  moorland: 0.44,
-  mountain: 0.48,
-  fen: 0.34,
-  'sea-cliff': 0.4,
-  'temperate-rainforest': 0.52,
-  'tropical-pine': 0.4,
-  'flooded-grassland': 0.35,
-  'dry-forest': 0.3,
-  savanna: 0.3,
-  steppe: 0.24,
-  mediterranean: 0.24,
-  desert: 0.06,
+export type Climate = {
+  at: LonLat
+  kind?: string
+  /** The sea has none */
+  landscape: Landscape | undefined
 }
-/** How many degrees colder it is for being high up */
-const COOLER: Record<string, number> = { 'mountain-grassland': 6, mountain: 5, moorland: 2 }
+
+/** How often it rains at sea, and anywhere else with no landscape, from 0 to 1 */
+const WET = 0.35
+/** And how much more or less in each season */
 const WETTER: Record<string, number> = {
   rains: 1.4,
   dry: 0.3,
@@ -79,11 +59,11 @@ function wander(seed: number, hours: number, every: number): number {
 const hoursOf = ({ day, hour }: Moment) => (day - 1) * 24 + hour
 
 /** What falls and how warm it is, without what builds up */
-function skyAt(hours: number, { at: [lon, lat], grows }: Climate) {
+function skyAt(hours: number, { at: [lon, lat], landscape }: Climate) {
   // Weather crosses the country, so the next map along has nearly the same
   const here = hours - lon * 0.8 - lat * 0.6
   const day = 1 + ((Math.floor(hours / 24) + 365) % 365)
-  const wet = (WET[grows] ?? 0.35) * (WETTER[seasonOf(day, lat)] ?? 1)
+  const wet = (landscape?.wet ?? WET) * (WETTER[seasonOf(day, lat)] ?? 1)
   const damp = wander(11, here, 7)
   const falling = clamp((damp - (1 - wet)) / Math.max(0.12, wet * 0.8))
   const cloud = ease((damp - (1 - wet) + 0.3) / 0.36)
@@ -93,7 +73,7 @@ function skyAt(hours: number, { at: [lon, lat], grows }: Climate) {
     27 -
     Math.max(0, north - 15) * 0.45 -
     Math.min(14, north * 0.14) * winter -
-    (COOLER[grows] ?? 0) +
+    (landscape?.cooler ?? 0) +
     3 * Math.cos(((hours - 14) / 12) * Math.PI) * (1 - cloud * 0.7) +
     (wander(23, here, 34) - 0.5) * 11
   return { here, falling, cloud, heat, cold: clamp((1.8 - heat) / 1.6) }
@@ -121,7 +101,7 @@ export function weatherAt(moment: Moment, place: Climate): Weather {
     cloud,
     rain: falling * (1 - cold),
     snow: falling * cold,
-    fog: mist * (0.25 + 0.75 * early) * (place.grows === 'desert' ? 0 : 1) * (1 - falling * 0.7),
+    fog: mist * (0.25 + 0.75 * early) * (place.landscape?.clear ? 0 : 1) * (1 - falling * 0.7),
     storm: heat > 13 ? clamp((falling - 0.5) * 2.4) * clamp((strong - 0.3) * 4) : 0,
     heat,
   }

@@ -1,9 +1,10 @@
+import type { Landscape } from '@far-afield/world-data/types'
 import { expect, test } from 'vitest'
 import { flashAt, gustAt, lyingAt, weatherAt, weatherWords } from './weather.ts'
 
-const LONDON = { at: [-0.1, 51.5] as [number, number], grows: 'broadleaf' }
-const HIGHLANDS = { at: [-4.5, 57.3] as [number, number], grows: 'conifer' }
-const SAMBURU = { at: [37.5, 1] as [number, number], grows: 'savanna' }
+const LONDON = { at: [-0.1, 51.5] as [number, number], landscape: { wet: 0.38 } }
+const HIGHLANDS = { at: [-4.5, 57.3] as [number, number], landscape: { wet: 0.42 } }
+const SAMBURU = { at: [37.5, 1] as [number, number], landscape: { wet: 0.3 } }
 /** Every half hour of a year */
 const YEAR = Array.from({ length: 365 * 48 }, (_, i) => ({
   day: 1 + Math.floor(i / 48),
@@ -74,4 +75,17 @@ test('lightning comes in storms, and never flashes more than once in a few secon
   }
   expect(many).toBeGreaterThan(5)
   expect(flashAt({ ...storm, storm: 0 })).toBe(0)
+})
+
+test('it rains more where it’s wetter, it’s colder high up, and some places never have fog', () => {
+  const like = (landscape: Landscape) => {
+    const days = YEAR.map((moment) => weatherAt(moment, { ...HIGHLANDS, landscape }))
+    const of = (what: 'rain' | 'fog' | 'heat') => days.reduce((sum, day) => sum + day[what], 0)
+    return { rain: of('rain'), fog: of('fog'), heat: of('heat') / days.length }
+  }
+  const ordinary = like({ wet: 0.3 })
+  expect(like({ wet: 0.5 }).rain).toBeGreaterThan(ordinary.rain * 1.5)
+  expect(like({ wet: 0.3, cooler: 5 }).heat).toBeCloseTo(ordinary.heat - 5)
+  expect(ordinary.fog).toBeGreaterThan(0)
+  expect(like({ wet: 0.3, clear: true }).fog).toBe(0)
 })
