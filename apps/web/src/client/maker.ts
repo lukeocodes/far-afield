@@ -4,7 +4,6 @@ import { FACINGS, type Facing, person } from '@far-afield/drawing/person'
 import { startersIn } from '@far-afield/game/clothes'
 import { button, el } from '@far-afield/ui/dom'
 import type { KitSeed, People } from '@far-afield/world-data/types'
-import { backdrop } from './backdrop.ts'
 import type { Context } from './context.ts'
 import { type IconName, icon } from './icons.ts'
 import { isCalm } from './settings.ts'
@@ -65,13 +64,25 @@ const matters = (people: People, looks: Looks, part: string): boolean =>
   part !== 'scarfColour' || chosen(people, looks, 'hair')?.scarf === true
 
 /** Draw someone so that a shot fills the height of a canvas. */
-function take(people: People, canvas: HTMLCanvasElement, looks: Looks, { up, tall, facing }: Shot) {
+function take(
+  people: People,
+  canvas: HTMLCanvasElement,
+  looks: Looks,
+  { up, tall, facing }: Shot,
+  shadow = false,
+) {
   const brush = canvas.getContext('2d') as CanvasRenderingContext2D
   const { marks, palette } = person(people, looks, { facing })
   const k = canvas.height / tall
   brush.setTransform(1, 0, 0, 1, 0, 0)
   brush.clearRect(0, 0, canvas.width, canvas.height)
   brush.setTransform(k, 0, 0, k, canvas.width / 2, canvas.height / 2 + up * k)
+  if (shadow) {
+    brush.fillStyle = 'rgb(30 45 25 / 0.3)'
+    brush.beginPath()
+    brush.ellipse(0, 0, 24, 7, 0, 0, Math.PI * 2)
+    brush.fill()
+  }
   paint(brush, marks, palette)
 }
 
@@ -91,21 +102,18 @@ const follow = (people: People, shot: Shot, looks: Looks): Shot =>
     ? { ...shot }
     : { ...shot, up: (shot.up - (shot.up > 50 ? sunkBy(looks) : 0)) * sizeOf(people, looks) }
 
-/** Themselves, out of doors, who moves closer to whatever's being chosen and turns when dragged. */
-function stage(context: Pick<Context, 'guide' | 'who'>, looks: Looks, tools: Node[]) {
+/** Themselves, in front of the town, who moves closer to whatever's being chosen and turns when dragged. */
+export function stage(context: Pick<Context, 'guide' | 'who'>, looks: Looks, tools: Node[] = []) {
   const { name } = context.who
-  const land = backdrop(context.guide)
   const figure = el('canvas', { className: 'figure' })
   figure.setAttribute('role', 'img')
   figure.setAttribute('aria-label', 'You, as you look now')
   const element = el(
     'section',
     { className: 'stage', ariaLabel: 'How you look' },
-    land.canvas,
     figure,
-    el('div', { className: 'corners' }),
     name && el('p', { className: 'name', textContent: name }),
-    el('div', { className: 'tools' }, ...tools),
+    tools.length > 0 && el('div', { className: 'tools' }, ...tools),
   )
   let shot = WHOLE
   let now = { up: WHOLE.up, tall: WHOLE.tall }
@@ -117,8 +125,13 @@ function stage(context: Pick<Context, 'guide' | 'who'>, looks: Looks, tools: Nod
   const draw = () => {
     if (!figure.height) return
     const worn = hatless ? { ...looks, hat: 'none' } : looks
-    take(context.guide.world.people, figure, worn, { ...now, facing: FACINGS[turned] as Facing })
-    land.move(now.up, WHOLE.up, WHOLE.tall / now.tall)
+    take(
+      context.guide.world.people,
+      figure,
+      worn,
+      { ...now, facing: FACINGS[turned] as Facing },
+      true,
+    )
   }
   const go = () => {
     cancelAnimationFrame(frame)
@@ -156,7 +169,6 @@ function stage(context: Pick<Context, 'guide' | 'who'>, looks: Looks, tools: Nod
     if (!clientWidth || !clientHeight) return
     figure.width = clientWidth * dots
     figure.height = clientHeight * dots
-    land.draw(figure.width, figure.height, WHOLE.up, WHOLE.tall)
     go()
   }).observe(element)
 
@@ -211,8 +223,8 @@ export function surprise(people: People, starters: KitSeed[]): Looks {
 }
 
 /**
- * Where someone chooses how they look, once, when they start: themselves on one side, and on the
- * other a tab for each part of them, with every choice drawn on them. It changes `looks` as they
+ * Where someone chooses how they look, once, when they start: themselves in the town, and a panel
+ * with a tab for each part of them, with every choice drawn on them. It changes `looks` as they
  * go. After that they can only change their clothes.
  */
 export function maker(
@@ -351,8 +363,14 @@ export function maker(
 
   return el(
     'div',
-    { className: 'maker' },
+    { className: 'maker set-up' },
     view.element,
-    el('div', { className: 'choosing' }, list, panel, el('div', { className: 'foot' }, ...foot)),
+    el(
+      'div',
+      { className: 'choosing step' },
+      list,
+      panel,
+      el('div', { className: 'foot' }, ...foot),
+    ),
   )
 }

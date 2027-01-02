@@ -151,6 +151,13 @@ const game = page.frameLocator('iframe')
 const view = game.locator('#view')
 const sheet = game.locator('.sheet')
 const place = game.locator('.where h2')
+/** The picture of the town behind each step of starting */
+const town = async () => {
+  const canvas = sheet.locator('.view canvas')
+  await canvas.waitFor()
+  return canvas.evaluate((each: HTMLCanvasElement) => each.toDataURL())
+}
+let behind = ''
 const picture = (name: string) => page.screenshot({ path: `${pictures}/${name}.png` })
 const press = (name: string | RegExp) => game.getByRole('button', { name }).first().click()
 /** Press a key and let go, long enough for the game to see it */
@@ -366,6 +373,7 @@ try {
     await sheet.getByText('Welcome to Far Afield').waitFor()
     // Life says who they are, so there's no profile to make
     await sheet.getByText(/^Hello, \S/).waitFor()
+    behind = await town()
     assert.equal(await sheet.getByRole('button', { name: 'Make your profile' }).count(), 0)
   })
 
@@ -397,8 +405,11 @@ try {
     const wide = await sheet.evaluate((each) => each.scrollWidth - each.clientWidth)
     assert(wide <= 0, 'Making a character fits across a phone')
     await page.setViewportSize({ width: 1200, height: 860 })
+    await page.waitForTimeout(400)
+    assert.equal(await town(), behind, 'The town behind is the same while they make a character')
     await press('Choose where to start')
-    await sheet.locator('.view canvas').waitFor()
+    await sheet.getByRole('button', { name: 'Start in London' }).waitFor()
+    assert.equal(await town(), behind, 'and it’s the first one they can start in')
     await picture('3-towns')
     /** Whether all of it's on show, with none of it under the heading */
     const clear = async () => {

@@ -3,9 +3,9 @@ import { startersIn } from '@far-afield/game/clothes'
 import { button, el } from '@far-afield/ui/dom'
 import type { Acted } from '../device/saves.ts'
 import { problemOf } from './api.ts'
+import { townBehind } from './behind.ts'
 import type { Context } from './context.ts'
-import { maker, startIn } from './maker.ts'
-import { portrait } from './portrait.ts'
+import { maker, stage, startIn } from './maker.ts'
 import { profileForm } from './profile.ts'
 import { moveTo } from './providers/direct.ts'
 import type { Sheet } from './sheet.ts'
@@ -20,18 +20,28 @@ export function begin(
 ): Promise<Acted> {
   const { api, home, guide, who } = context
   const looks: Looks = startIn(startersIn(guide.world.kit)[0])
+  const behind = townBehind(guide)
+  const over = (...panels: Node[]) =>
+    el('div', { className: 'starting' }, behind.element, ...panels)
   return new Promise((resolve) => {
     let started = false
     const closed = () => {
       // There's no game behind this yet, so it comes straight back
       if (!started) queueMicrotask(welcome)
     }
-    const open = (title: string, children: Parameters<Sheet['open']>[1], back?: () => void) =>
-      sheet.open(title, children, { back, closed, wide: true })
+    /** Them in the town, with the words and buttons in a panel */
+    const open = (title: string, children: (Node | false)[], back?: () => void) => {
+      const step = el('div', { className: 'step' }, ...children)
+      const them = stage(context, looks)
+      sheet.open(title, [over(el('div', { className: 'set-up' }, them.element, step))], {
+        back,
+        closed,
+        wide: true,
+      })
+    }
 
     function welcome() {
       open('Welcome to Far Afield', [
-        el('div', { className: 'mirror' }, portrait(guide.world.people, looks)),
         el('p', {
           textContent: `${who.own ? '' : `Hello, ${who.name}. `}You’re a wildlife photographer with a simple camera, ${guide.world.rewards.start} coins and a lot of ground to cover. Find animals in the UK and Kenya, photograph them, and sell your pictures to pay for better kit and longer journeys.`,
         }),
@@ -97,16 +107,17 @@ export function begin(
     }
 
     function character() {
-      open(
+      sheet.open(
         'Make your character',
-        [maker(context, looks, [button('Choose where to start', town, 'main')])],
-        who.own ? naming : welcome,
+        [over(maker(context, looks, [button('Choose where to start', town, 'main')]))],
+        { back: who.own ? naming : welcome, closed, wide: true },
       )
     }
 
     function town() {
       const picker = startPicker(
         context,
+        behind,
         async (id) => {
           const answer = await home.begin({ town: id, looks })
           started = true
