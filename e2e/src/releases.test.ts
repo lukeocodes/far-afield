@@ -16,8 +16,14 @@ test('the release settings only name folders that exist', () => {
 
 test('the menu shows the number that release-please raises', () => {
   const [folder] = Object.entries<{ component: string }>(packages).find(
-    ([, { component }]) => component === 'web',
+    ([, { component }]) => component === 'game',
   ) ?? ['']
   const { version = '' } = JSON.parse(readFileSync(`${root}/${folder}/package.json`, 'utf8'))
   expect(releaseNumber()).toBe(version)
+})
+
+// With another name here, it would find no release, and count every file since the start as new
+test("the check for what's new looks for the game's own releases", () => {
+  const check = readFileSync(`${root}/.github/scripts/whats-new.ts`, 'utf8')
+  expect(check).toContain(`'${packages['.'].component}-v*'`)
 })
