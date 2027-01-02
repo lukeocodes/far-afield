@@ -1,4 +1,4 @@
-import type { Thing } from '@far-afield/world/land'
+import type { Land, Thing } from '@far-afield/world/land'
 import { BUILDINGS } from '@far-afield/world/town'
 import {
   awning,
@@ -15,7 +15,7 @@ import {
   small,
   text,
 } from './built.ts'
-import { fence, localTo, STREETS } from './local.ts'
+import { fence, houseIn, localTo, STREETS } from './local.ts'
 import { fill, line, type Mark } from './pen.ts'
 
 /** Drawings of a town. Everything stands on 0, and most of it is centred on 0 too. */
@@ -414,15 +414,15 @@ export const landmarkReach = ({ wide, high }: Landmark): [number, number, number
   return [half, high + 20, half, 10]
 }
 
-/** Something in a town, as it's drawn in the town with that plan. Without one it's as they all were at first */
-export function townThing(kind: string, look: number, town?: string): Mark[] | undefined {
-  const local = localTo(town)
+/** Something in a town that looks like this. Without `town` it's as they all were at first */
+export function townThing(kind: string, look: number, town?: Land['looks']): Mark[] | undefined {
+  const local = town && localTo(town)
   const centred = (marks: Mark[]) => [put(marks, -(BUILDINGS[kind]?.wide ?? 0) / 2, 0)]
-  if (kind === 'house' && local) return centred(local.house(look))
+  if (kind === 'house' && town) return centred(houseIn(town, look))
   const front = FRONTS[kind]
   if (front) return centred(front(look, local))
-  if (kind === 'fence') return fence(look, local?.fence)
-  return STREETS[kind]?.(look, local) ?? STREET[kind]?.(look)
+  if (kind === 'fence') return fence(look, town?.fence)
+  return STREETS[kind]?.(look, town) ?? STREET[kind]?.(look)
 }
 
 const wide = (kind: string, up: number): [number, number, number, number] => {

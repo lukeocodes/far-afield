@@ -148,7 +148,8 @@ export function landAt(guide: Guide, where: Where): Land {
   if (where.kind === 'map') return grow(where, plants)
   const routes = guide.routesFrom(where.id)
   const plan = where.plan && guide.world.plans[where.plan]
-  return growTown(where, {
+  const looks = where.plan && guide.world.townLooks[where.plan]
+  const land = growTown(where, {
     sea: where.sea,
     trains: routes.some(({ kind }) => kind === 'train'),
     port: guide.seasFrom(where.id).length > 0,
@@ -158,4 +159,5 @@ export function landAt(guide: Guide, where: Where): Land {
     ...(plan && { plan }),
     landmarks: guide.world.landmarks,
   })
+  return looks ? { ...land, looks } : land
 }

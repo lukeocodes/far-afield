@@ -55,6 +55,37 @@ export type Landmark = {
   marks: Shape[]
 }
 
+/** What a wall looks like close up: lines of mortar, blocks of stone, or patches in thin plaster */
+export type Wall =
+  | { kind: 'courses'; high: number; wide: number; dark: string; alpha: number }
+  | { kind: 'blocks'; high: number; wide: number; light: string; dark: string }
+  | { kind: 'patches'; dark: string; alpha: number }
+/** What makes one town look different from another. Each pair of colours is lit, then in shadow */
+export type TownLook = {
+  /** The player's own home */
+  home: [string, string]
+  roof: [string, string]
+  /** What's round its fields */
+  fence: 'rail' | 'stone' | 'poles'
+  wall?: Wall
+  chimneys?: { colour: string; pots: number }
+  /** Big buildings have a water tank on the roof */
+  tank?: true
+  flag: Shape[]
+  /** The houses nobody can go into */
+  house: {
+    wide: number
+    high: number
+    /** How far back its roof goes */
+    roof: number
+    flat?: true
+    /** The colours of its parts in each look, and what shows on its walls */
+    looks: { colours: Record<string, string>; wall?: Wall }[]
+    /** Each is in a colour, or in the name of a part that has one */
+    front: Shape[]
+  }
+}
+
 export type TownSeed = {
   id: string
   map: string
@@ -221,6 +252,8 @@ export type WorldFile = {
   plans: Record<string, Plan>
   /** Each landmark, by its name in those plans */
   landmarks: Record<string, Landmark>
+  /** How each town looks, by the name of its plan */
+  townLooks: Record<string, TownLook>
   routes: RouteSeed[]
   seas: SeaSeed[]
   views: ViewSeed[]

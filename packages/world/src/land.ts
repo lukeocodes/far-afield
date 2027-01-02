@@ -1,4 +1,4 @@
-import type { Landmark, MapSeed, PlantSeed, Side } from '@far-afield/world-data/types'
+import type { Landmark, MapSeed, PlantSeed, Side, TownLook } from '@far-afield/world-data/types'
 import { GROWTH } from './biomes.ts'
 import { growingOn, type Low, lowOn } from './plants.ts'
 import { hashOf, noise, roll } from './random.ts'
@@ -54,6 +54,8 @@ export type Land = {
   trails: number[][]
   /** Which tiles are paved, in a town */
   paved?: Uint8Array
+  /** How a town looks. Without this it's as they all were at first */
+  looks?: TownLook
   /** The way into each building */
   doors?: { id: string; x: number; y: number }[]
   /** Fields with animals in, in a town, by the tiles inside their fences */

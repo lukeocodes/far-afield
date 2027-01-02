@@ -1,0 +1,8 @@
+id,kind,high,wide,light,dark,alpha
+london-brick,courses,9,24,,#3a2018,0.13
+belfast-brick,courses,9,24,,#431a12,0.2
+sandstone,blocks,17,40,#f4ead4,#5f5548,
+dark-sandstone,blocks,17,40,#e2d5bd,#6f6354,
+shetland-stone,blocks,14,30,#e6e0d2,#5b5750,
+pennant-stone,blocks,13,26,#eadcc8,#5d4a44,
+coral-stone,patches,,,,#8a7152,0.22
