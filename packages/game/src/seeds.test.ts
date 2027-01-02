@@ -9,6 +9,7 @@ import {
   worldFile,
 } from '@far-afield/world-data/read'
 import { describe, expect, it } from 'vitest'
+import { livingAt } from './chapters'
 import { guideTo, type Where, whereIs } from './data'
 import { livesOn } from './meet'
 import type { SpotKind } from './spots'
@@ -154,6 +155,49 @@ it('has a picture of every open town and sea, of animals that live there', () =>
     const here = livesOn(guide.animalsIn(guide.placeOf(map)), where as Where, KINDS)
     for (const animal of animals) expect(ids(here as never), `${id} on ${map}`).toContain(animal.id)
   }
+})
+
+describe('where animals are met', () => {
+  const cities = ['GB-ENG-T1', 'GB-NIR-T1', 'GB-SCT-T1', 'GB-WLS-T1']
+  const spotOf = ({ map, town, sea }: Record<string, string>) => map || town || sea || ''
+  const met = new Map<string, string[]>()
+  for (const row of seeds.wildMet)
+    met.set(spotOf(row), [...(met.get(spotOf(row)) ?? []), row.animal ?? ''])
+  /** How many maps someone crosses from the nearest city, which is on the first. An island that
+   * nobody can walk to is the furthest */
+  const steps = new Map<string, number>()
+  const queue = seeds.towns.filter(({ id = '' }) => cities.includes(id)).map(({ map = '' }) => map)
+  for (const id of queue) steps.set(id, 1)
+  for (const id of queue)
+    for (const next of neighbours(maps.get(id)))
+      if (next.startsWith('GB') && !steps.has(next)) {
+        steps.set(next, (steps.get(id) ?? 0) + 1)
+        queue.push(next)
+      }
+
+  it('only says so of places where each really lives', () => {
+    const everywhere = guideTo(gameData({ ...seeds, wildMet: [] }))
+    const wrong = [...met].flatMap(([id, animals]) => {
+      const lives = new Set(livingAt(everywhere, id, everywhere.animalsIn('GB')).map((a) => a.id))
+      return animals.filter((animal) => !lives.has(animal)).map((animal) => `${id} ${animal}`)
+    })
+    expect(wrong).toEqual([])
+  })
+
+  it('is somewhere for every animal in the UK, in few enough places', () => {
+    const many = new Map<string, number>()
+    for (const { animal = '' } of seeds.wildMet) many.set(animal, (many.get(animal) ?? 0) + 1)
+    const wild = seeds.wild.filter(({ place }) => place === 'GB')
+    expect([...many.keys()].toSorted()).toEqual(ids(wild).toSorted())
+    expect(Math.max(...many.values())).toBeLessThanOrEqual(20)
+  })
+
+  it('has the fewest kinds in and round a city, and more with each step away', () => {
+    const size = [12, 16, 20, 25, 30]
+    for (const city of cities) expect(met.get(city)?.length, city).toBe(12)
+    for (const { id = '' } of seeds.maps.filter(({ place }) => place === 'GB'))
+      expect(met.get(id)?.length, id).toBe(size[(steps.get(id) ?? size.length) - 1])
+  })
 })
 
 describe('what the page can see', () => {

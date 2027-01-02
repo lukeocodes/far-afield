@@ -193,6 +193,7 @@ test.each([
     { ...lion, map: 'KE-99', lives: 'yes' },
   ],
   ['a line with two maps', 'wild_maps', { ...lion, map: 'KE-01', town: 'KE-T1', lives: 'yes' }],
+  ['an animal met nowhere', 'wild_met', { ...lion }],
   ['a colour that isn’t one', 'wild_colours', { ...lion, n: '9', colour: 'golden' }],
   ['the same feature twice', 'plant_looks', { plant: 'ash', feature: 'trunk', value: 'twisted' }],
   [

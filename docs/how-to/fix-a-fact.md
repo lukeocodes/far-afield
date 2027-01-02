@@ -11,7 +11,7 @@ You can do this on GitHub, without installing anything.
    | Which countries or landscapes an animal lives in     | `animal-places.csv` or `animal-biomes.csv`                                          |
    | An animal's size, its season, or how shy it is       | `wild.csv`                                                                          |
    | How an animal looks                                  | `wild-looks.csv` or `wild-colours.csv`                                              |
-   | The areas an animal is in                            | `wild-maps.csv`                                                                     |
+   | The areas an animal is in                            | `wild-maps.csv`, and `wild-met.csv` for where people meet it                        |
    | The landscapes, spots or times an animal is found in | `wild-land.csv`, `wild-homes.csv` or `wild-active.csv`                              |
    | A plant's name, or how common it is                  | `plants.csv`                                                                        |
    | How a plant looks                                    | `plant-looks.csv` or `plant-colours.csv`                                            |

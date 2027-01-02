@@ -55,8 +55,11 @@ export function callers(
 ): Caller[] {
   // Out at sea there's nobody near enough
   if (map.biome === 'offshore') return []
+  // Nobody meets a gull or a seal from a boat here, but those on the coast can be heard from it
+  const heard =
+    map.biome === 'inshore' ? animals.map((animal) => ({ ...animal, maps: [] })) : animals
   const here = new Map(
-    SPOTS.flatMap((kind) => livesAt(animals, map, kind, when, day).map((each) => [each.id, each])),
+    SPOTS.flatMap((kind) => livesAt(heard, map, kind, when, day).map((each) => [each.id, each])),
   )
   return [...here.values()].flatMap((animal) => {
     const { often = 1, rest = 90, boat, times = [], seasons = [] } = animal.habit ?? {}

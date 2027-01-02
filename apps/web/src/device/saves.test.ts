@@ -223,6 +223,8 @@ describe('finding and photographing', () => {
 
   it('says what else is near, but nothing further off', async () => {
     const { spots } = spotsAt('GB-ENG-07')
+    // What's about changes with the hour, so look at the same one
+    now += 60_000
     const { spots: busy } = await post('signs')
     const seenFrom = (x: number, y: number, reach = 1000) =>
       spots.filter(
@@ -234,7 +236,6 @@ describe('finding and photographing', () => {
     const spot = spots
       .filter((each) => seenFrom(each.x, each.y).includes(each))
       .sort((a, b) => seenFrom(b.x, b.y).length - seenFrom(a.x, a.y).length)[0] as Spot
-    now += 60_000
     const found = await post('find', { spot: spot.i, x: spot.x, y: spot.y })
     const near = found.near as { spot: number; animal: string; note: string; seed: number }[]
     expect(near.length).toBeGreaterThan(0)
@@ -308,13 +309,19 @@ describe('finding and photographing', () => {
   it('needs binoculars for small birds', async () => {
     const { spots } = spotsAt('GB-ENG-07')
     const { spots: busy } = await post('signs')
-    const song = spots.find(({ kind, i }) => kind === 'song' && busy.includes(i)) as Spot
+    const songs = spots.filter(({ kind, i }) => kind === 'song' && busy.includes(i))
+    const by = ({ i, x, y }: Spot) => ({ spot: i, x, y: y + 100 })
     now += 60_000
-    const where = { spot: song.i, x: song.x, y: song.y + 100 }
-    expect((await post('find', where)).error).toBe('needs_binoculars')
+    expect((await post('find', by(songs[0] as Spot))).error).toBe('needs_binoculars')
     await cheat((save) => save.kit.push('binoculars'))
-    const found = await post('find', where)
-    expect(guide.animals.get(found.animal)?.seen).toBe('binoculars')
+    // Bigger birds sing too, and those don't need any
+    const seen: (string | undefined)[] = []
+    for (const song of songs) {
+      now += 10_000
+      const { error, animal } = await post('find', by(song))
+      if (!error) seen.push(guide.animals.get(animal)?.seen)
+    }
+    expect(seen).toContain('binoculars')
   })
 
   it('doesn’t make rare animals any likelier by waiting', async () => {

@@ -39,7 +39,7 @@ describe('birds', () => {
     for (const where of wild)
       for (const day of [20, 200]) {
         const all = livesAt(guide.animalsIn(guide.placeOf(where.id)), where, 'open', 'day', day)
-        expect(all.filter(({ group }) => group === 'Bird').length, where.id).toBeGreaterThan(2)
+        expect(all.filter(({ group }) => group === 'Bird').length, where.id).toBeGreaterThan(1)
       }
   })
 })

@@ -35,7 +35,6 @@ const SETTINGS = {
 }
 const VERIFIER = 'a-verifier-that-is-long-enough-for-the-standard'
 const MINE = '7KQ2M-XW4RT-9BHCE-0ZNVA'
-const THEIRS = '9KQ2M-XW4RT-9BHCE-0ZNVA'
 const files = baseFiles(readSeeds())
 const nature = createNature(dataOf(openBase(files)))
 const START = Date.UTC(2026, 5, 1, 12)
@@ -571,10 +570,21 @@ describe('the leaderboard', () => {
       expect((await post('board', {}, session)).score, what).toBe(0)
     }
     // All of it's real, but it isn't theirs, so it only counts for whatever they'd have found there
-    const other = await post('session', { provider: 'direct', key: THEIRS })
-    await scoreAfter(body, other.session)
-    const theirs = (await store.standing(other.player.id))?.checked.best ?? {}
-    expect(Object.keys(body.save.best).filter((id) => id in theirs)).toEqual([])
+    const counted: number[] = []
+    for (let n = 0; n < 8; n++) {
+      const other = await post('session', { provider: 'direct' })
+      await scoreAfter(body, other.session)
+      const theirs = (await store.standing(other.player.id))?.checked.best ?? {}
+      const found = await Promise.all(
+        body.proofs.flatMap(({ place, notes = [] }) =>
+          notes.map((note) => nature.whatsAt(other.player.id, nature.placeOf(place).where, note)),
+        ),
+      )
+      const own = new Set(found.map((each) => each?.animal.id))
+      expect(Object.keys(theirs).filter((id) => !own.has(id))).toEqual([])
+      counted.push(Object.keys(theirs).length)
+    }
+    expect(Math.min(...counted)).toBeLessThan(Object.keys(body.save.best).length)
     // Claiming more for a real photo, or that it was of something else, gets what it's really worth
     const greedy = change(({ points, notes }) => ({
       points: points.map(([id]) => [id, 1e6]),
@@ -583,17 +593,20 @@ describe('the leaderboard', () => {
     expect(await scoreAfter(greedy, session)).toBe(body.save.score)
   })
 
-  it('won’t believe more than anyone could do, or a photo slipped in from before', async () => {
+  it('won’t believe a photo slipped in from before', async () => {
     const { body, session, id } = await sending()
     const [first, ...rest] = body.proofs.toSorted((a, b) => a.at - b.at)
     if (!first) throw new Error('No photos')
     const some = await scoreAfter({ ...body, proofs: rest }, session)
     const { version = '' } = (await store.load(id)) ?? {}
     expect(await scoreAfter({ ...body, rev: version, proofs: [first] }, session)).toBe(some)
-    // All at once, instead of with time to walk between them
-    const other = await post('session', { provider: 'direct' })
-    const rushed = body.proofs.map((proof, i) => ({ ...proof, at: first.at + i }))
-    expect(await scoreAfter({ ...body, proofs: rushed }, other.session)).toBeLessThan(some)
+  })
+
+  it('won’t believe photos taken all at once, with no time to walk between them', async () => {
+    const { body, session } = await sending()
+    const start = Math.min(...body.proofs.map(({ at }) => at))
+    const rushed = body.proofs.map((proof, i) => ({ ...proof, at: start + i }))
+    expect(await scoreAfter({ ...body, proofs: rushed }, session)).toBeLessThan(body.save.score)
   })
 
   it('keeps the score of anyone from when the server ran the game', async () => {
