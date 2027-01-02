@@ -30,6 +30,8 @@ export type Plan = {
   loch?: [x: number, y: number, rx: number, ry: number]
   /** Somewhere with too much wind for many trees */
   bare?: true
+  /** Trees can grow in front of what's in its street */
+  overgrown?: true
   /** Paved from one corner to another */
   streets: [x0: number, y0: number, x1: number, y1: number][]
   /** Each building's left side, and the row it stands on. Its door opens on the row below */
@@ -144,7 +146,7 @@ export type TownSeed = {
   /** What to call it. A camp is somewhere nobody lives */
   kind: 'city' | 'town' | 'village' | 'camp'
   at: LonLat
-  /** Its streets and its looks, by the name of its plan. Without one it's as every town was at first */
+  /** Its streets and its looks, by the name of its plan */
   plan?: string
   /** What it's famous for, which its plan has a drawing of */
   landmark?: string
@@ -537,6 +539,9 @@ export type WorldFile = {
   towns: TownSeed[]
   /** The streets of towns, by the names of their plans */
   plans: Record<string, Plan>
+  /** The plans that towns had before they were laid out again, for the photos taken there */
+  plansBefore: Record<string, Plan>
+  townsBefore: { edition: number; town: string; plan: string }[]
   /** Each landmark, by its name in those plans */
   landmarks: Record<string, Landmark>
   /** How each town looks, by the name of its plan */

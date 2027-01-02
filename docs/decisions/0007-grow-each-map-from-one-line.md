@@ -35,7 +35,7 @@ Chosen option: "Grow each map from its line in `maps.csv`", because a line of te
 - Chance comes from [`packages/world/src/random.ts`](../../packages/world/src/random.ts), which uses whole numbers only, because decimals can differ between a browser and a server.
 - The sea is on the sides where it really is.
 - **Towns are the exception.** Chosen option: "A plan for each". Each open town has one in [`plans.csv`](../../packages/world-data/base/plans.csv) and the `plan-*.csv` files for its streets, buildings and landmark ([#59](https://github.com/lukeocodes/life-games/pull/59)).
-- **Maps have editions.** When a map's line changes, the old one goes in [`maps-before.csv`](../../packages/world-data/base/maps-before.csv), and its old ways and sea in [`map-ways-before.csv`](../../packages/world-data/base/map-ways-before.csv) and [`map-sea-before.csv`](../../packages/world-data/base/map-sea-before.csv). A photo says which edition it was taken in and is drawn with that. Towns have `firstPlan`, in [`plans.ts`](../../packages/world/src/plans.ts), for the same reason.
+- **Maps have editions.** When a map's line changes, the old one goes in [`maps-before.csv`](../../packages/world-data/base/maps-before.csv), and its old ways and sea in [`map-ways-before.csv`](../../packages/world-data/base/map-ways-before.csv) and [`map-sea-before.csv`](../../packages/world-data/base/map-sea-before.csv). A photo says which edition it was taken in and is drawn with that. Towns have [`towns-before.csv`](../../packages/world-data/base/towns-before.csv), which says what plan each one had in an older edition, for the same reason.
 - `VERSION` in `land.ts` has to go up if a change there would move a tree or a river. It's still 1.
 
 ### Consequences

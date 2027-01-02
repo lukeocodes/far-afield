@@ -389,6 +389,8 @@ CREATE TABLE plans (
   loch_down REAL CHECK ((loch_down IS NULL) = (loch_x IS NULL)),
   -- Somewhere with too much wind for many trees
   bare TEXT CHECK (bare = 'yes'),
+  -- Trees can grow in front of what's in its street
+  overgrown TEXT CHECK (overgrown = 'yes'),
   -- The row of the road out, which is always to the west
   out INTEGER NOT NULL,
   start_x INTEGER NOT NULL,
@@ -700,6 +702,14 @@ CREATE TABLE towns (
   grows TEXT REFERENCES biomes,
   plan TEXT REFERENCES plans,
   landmark TEXT
+) STRICT;
+
+-- The plans towns had before they were laid out again. Photos say which edition they were taken in
+CREATE TABLE towns_before (
+  edition INTEGER NOT NULL CHECK (edition > 0),
+  town TEXT NOT NULL REFERENCES towns,
+  plan TEXT NOT NULL REFERENCES plans,
+  PRIMARY KEY (edition, town)
 ) STRICT;
 
 -- The sides of a town that are sea, if they aren't its map's
