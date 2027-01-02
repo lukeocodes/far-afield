@@ -1,0 +1,33 @@
+{
+  "name": "@far-afield/api",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "publish-data": "node publish.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@far-afield/api-spec": "workspace:*",
+    "@far-afield/drawing": "workspace:*",
+    "@far-afield/game": "workspace:*",
+    "@far-afield/life": "workspace:*",
+    "@far-afield/world": "workspace:*",
+    "@far-afield/world-data": "workspace:*",
+    "@fontsource-variable/national-park": "^6.0.1",
+    "@neondatabase/serverless": "^1.2.2",
+    "@netlify/blobs": "^11.1.15",
+    "@orpc/contract": "1.17.4",
+    "@orpc/openapi": "1.17.4",
+    "@orpc/server": "1.17.4",
+    "@resvg/resvg-wasm": "^2.6.2",
+    "fontkit": "^3.1.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "vite": "8.4.4"
+  }
+}

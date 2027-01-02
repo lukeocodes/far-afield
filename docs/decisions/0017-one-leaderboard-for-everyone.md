@@ -49,7 +49,7 @@ Chosen option: "Ask for a name for this leaderboard". They pick a display name f
 
 ### Confirmation
 
-The leaderboard and several games parts of [`src/server/app.test.ts`](../../apps/web/src/server/app.test.ts).
+The leaderboard and several games parts of [`e2e/src/app.test.ts`](../../e2e/src/app.test.ts).
 
 ## Pros and Cons of the Options
 

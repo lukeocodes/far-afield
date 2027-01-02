@@ -2,6 +2,10 @@
 
 import { readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
+import { createApp } from '@far-afield/api/app'
+import { addRelease, bundledBases, postgresBases } from '@far-afield/api/bases'
+import { createPostgresStore, makingTables, type Query } from '@far-afield/api/postgres'
+import { createMemoryStore, type Store } from '@far-afield/api/store'
 import * as spec from '@far-afield/api-spec/generated/zod.gen'
 import { pretendLife } from '@far-afield/dev/pretend-life'
 import { dataOf, openBase } from '@far-afield/game/base'
@@ -12,19 +16,15 @@ import type { Proof } from '@far-afield/game/proof'
 import type { Save } from '@far-afield/game/save'
 import { challengeFor } from '@far-afield/life/frame'
 import { createSealer } from '@far-afield/life/seal'
+import { createApi } from '@far-afield/web/client/api'
+import { type Arrival, createHome, type Which } from '@far-afield/web/client/home'
+import { latestBase } from '@far-afield/web/device/base'
+import { type Disk, memoryDisk } from '@far-afield/web/device/disk'
 import type { Files } from '@far-afield/world-data/files'
 import { baseFiles } from '@far-afield/world-data/plugin'
 import { readSeeds } from '@far-afield/world-data/read'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as z from 'zod'
-import { createApi } from '../client/api.ts'
-import { type Arrival, createHome, type Which } from '../client/home.ts'
-import { latestBase } from '../device/base.ts'
-import { type Disk, memoryDisk } from '../device/disk.ts'
-import { createApp } from './app.ts'
-import { addRelease, bundledBases, postgresBases } from './bases.ts'
-import { createPostgresStore, makingTables, type Query } from './postgres.ts'
-import { createMemoryStore, type Store } from './store.ts'
 
 const SETTINGS = {
   LIFE_API: 'https://api.life.test',
@@ -640,7 +640,7 @@ describe('the leaderboard', () => {
   })
 })
 
-const schema = readFileSync(`${import.meta.dirname}/../../schema.sql`, 'utf8')
+const schema = readFileSync(`${import.meta.dirname}/../../services/api/schema.sql`, 'utf8')
 const on = (db: PGlite): Query =>
   makingTables(
     async (text, values) => (await db.query<Record<string, unknown>>(text, values)).rows,

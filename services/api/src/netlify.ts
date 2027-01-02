@@ -1,6 +1,6 @@
 import files from 'virtual:base-files'
 import { neon } from '@neondatabase/serverless'
-import schema from '../../schema.sql?raw'
+import schema from '../schema.sql?raw'
 import { createApp, type Settings } from './app.ts'
 import { bundledBases, postgresBases } from './bases.ts'
 import { createBlobStore } from './blobs.ts'

@@ -11,6 +11,9 @@
     "apps/graphics-maker": {
       "component": "graphics-maker"
     },
+    "services/api": {
+      "component": "api"
+    },
     "packages/life": {
       "component": "life"
     },

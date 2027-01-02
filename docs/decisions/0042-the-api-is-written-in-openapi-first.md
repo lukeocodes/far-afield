@@ -34,7 +34,7 @@ Chosen option: "An OpenAPI file written by hand" (Luke, 2027-01-01), because Lif
 - **What's inside a save, a photo or a proof stays out of the spec for now** (Luke, 2027-01-01). It belongs to the game's own code in `packages/game`, and a second copy could drift. [`types.ts`](../../packages/api-spec/src/types.ts) puts the two together.
 - **The page's calls are generated too**, as functions that send each request. [`api.ts`](../../apps/web/src/client/api.ts) goes around them to sign in again, pack a backup, and send a last one as the page closes. They add 4 kB to the download.
 - **The server runs on [oRPC](https://orpc.dev), from a contract that Hey API generates** (Luke, 2027-01-01). If the spec has something that the server doesn't answer, or answers wrongly, it won't compile.
-- **The server refuses anything that doesn't fit the spec**, but [`asked.ts`](../../apps/web/src/server/asked.ts) makes it more forgiving wherever one bad part shouldn't cost someone the rest: a bad photo or proof is left out, and the rest of the backup is kept.
+- **The server refuses anything that doesn't fit the spec**, but [`asked.ts`](../../services/api/src/asked.ts) makes it more forgiving wherever one bad part shouldn't cost someone the rest: a bad photo or proof is left out, and the rest of the backup is kept.
 - **Files of world data don't go through oRPC.** The page checks that it has each one exactly as it was made, so the server sends the text as it is.
 - The pages behind shared links (`/caught/`) aren't part of it, because people open them and the game doesn't ask for them.
 
@@ -48,7 +48,7 @@ Chosen option: "An OpenAPI file written by hand" (Luke, 2027-01-01), because Lif
 ### Confirmation
 
 - [`generated.test.ts`](../../packages/api-spec/src/generated.test.ts) fails if the generated code is out of date.
-- Every answer in [`app.test.ts`](../../apps/web/src/server/app.test.ts) has to match the spec, with nothing in it that the spec doesn't mention. So does everything that the real page sends there.
+- Every answer in [`app.test.ts`](../../e2e/src/app.test.ts) has to match the spec, with nothing in it that the spec doesn't mention. So does everything that the real page sends there.
 
 ## Pros and Cons of the Options
 

@@ -6,5 +6,5 @@ declare module 'virtual:base-files' {
 }
 
 declare module 'virtual:invite-parts' {
-  export const { letterings, page, wasm }: import('../invite/server.ts').InviteSettings
+  export const { letterings, page, wasm }: import('./invite/server.ts').InviteSettings
 }

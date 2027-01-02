@@ -230,46 +230,55 @@ importers:
       '@far-afield/world-data':
         specifier: workspace:*
         version: link:../../packages/world-data
-      '@neondatabase/serverless':
-        specifier: ^1.2.2
-        version: 1.2.2
-      '@netlify/blobs':
-        specifier: ^11.1.15
-        version: 11.1.15
-      '@orpc/contract':
-        specifier: 1.17.4
-        version: 1.17.4(@opentelemetry/api@1.9.1)
-      '@orpc/openapi':
-        specifier: 1.17.4
-        version: 1.17.4(@opentelemetry/api@1.9.1)
-      '@orpc/server':
-        specifier: 1.17.4
-        version: 1.17.4(@opentelemetry/api@1.9.1)
-      '@resvg/resvg-wasm':
-        specifier: ^2.6.2
-        version: 2.6.2
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
     devDependencies:
-      '@electric-sql/pglite':
-        specifier: ^0.6.4
-        version: 0.6.4
+      '@far-afield/api':
+        specifier: workspace:*
+        version: link:../../services/api
       '@far-afield/dev':
         specifier: workspace:*
         version: link:../../packages/dev
       '@fontsource-variable/national-park':
         specifier: ^6.0.1
         version: 6.0.1
-      fontkit:
-        specifier: ^3.1.1
-        version: 3.1.1
       playwright:
         specifier: 1.63.0
         version: 1.63.0
       vite:
         specifier: 8.4.4
         version: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)
+
+  e2e:
+    devDependencies:
+      '@electric-sql/pglite':
+        specifier: ^0.6.4
+        version: 0.6.4
+      '@far-afield/api':
+        specifier: workspace:*
+        version: link:../services/api
+      '@far-afield/api-spec':
+        specifier: workspace:*
+        version: link:../packages/api-spec
+      '@far-afield/dev':
+        specifier: workspace:*
+        version: link:../packages/dev
+      '@far-afield/game':
+        specifier: workspace:*
+        version: link:../packages/game
+      '@far-afield/life':
+        specifier: workspace:*
+        version: link:../packages/life
+      '@far-afield/web':
+        specifier: workspace:*
+        version: link:../apps/web
+      '@far-afield/world-data':
+        specifier: workspace:*
+        version: link:../packages/world-data
+      '@resvg/resvg-wasm':
+        specifier: ^2.6.2
+        version: 2.6.2
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   packages/api-spec:
     dependencies:
@@ -344,6 +353,61 @@ importers:
       rolldown:
         specifier: 1.5.1
         version: 1.5.1
+
+  services/api:
+    dependencies:
+      '@far-afield/api-spec':
+        specifier: workspace:*
+        version: link:../../packages/api-spec
+      '@far-afield/drawing':
+        specifier: workspace:*
+        version: link:../../packages/drawing
+      '@far-afield/game':
+        specifier: workspace:*
+        version: link:../../packages/game
+      '@far-afield/life':
+        specifier: workspace:*
+        version: link:../../packages/life
+      '@far-afield/world':
+        specifier: workspace:*
+        version: link:../../packages/world
+      '@far-afield/world-data':
+        specifier: workspace:*
+        version: link:../../packages/world-data
+      '@fontsource-variable/national-park':
+        specifier: ^6.0.1
+        version: 6.0.1
+      '@neondatabase/serverless':
+        specifier: ^1.2.2
+        version: 1.2.2
+      '@netlify/blobs':
+        specifier: ^11.1.15
+        version: 11.1.15
+      '@orpc/contract':
+        specifier: 1.17.4
+        version: 1.17.4(@opentelemetry/api@1.9.1)
+      '@orpc/openapi':
+        specifier: 1.17.4
+        version: 1.17.4(@opentelemetry/api@1.9.1)
+      '@orpc/server':
+        specifier: 1.17.4
+        version: 1.17.4(@opentelemetry/api@1.9.1)
+      '@resvg/resvg-wasm':
+        specifier: ^2.6.2
+        version: 2.6.2
+      fontkit:
+        specifier: ^3.1.1
+        version: 3.1.1
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@electric-sql/pglite':
+        specifier: ^0.6.4
+        version: 0.6.4
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)
 
 packages:
 

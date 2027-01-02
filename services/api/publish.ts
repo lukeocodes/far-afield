@@ -9,8 +9,8 @@ import { releaseOf } from '@far-afield/game/base'
 import { baseFiles } from '@far-afield/world-data/plugin'
 import { readSeeds } from '@far-afield/world-data/read'
 import { neon } from '@neondatabase/serverless'
-import { addRelease } from './src/server/bases.ts'
-import { makingTables } from './src/server/postgres.ts'
+import { addRelease } from './src/bases.ts'
+import { makingTables } from './src/postgres.ts'
 
 const address = process.env.DATABASE_URL
 if (!address) throw new Error('Set DATABASE_URL to the database to publish to')

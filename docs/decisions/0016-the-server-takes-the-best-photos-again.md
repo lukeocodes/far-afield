@@ -28,7 +28,7 @@ Games run on the player's device ([0012](0012-games-run-on-the-players-device.md
 Chosen option: "The server works out the best photos again", because the world can be worked out from a few numbers, so the server can check a claim without having watched.
 
 - What's at a spot depends on the player's id, the place and the time ([`packages/game/src/nature.ts`](../../packages/game/src/nature.ts)). Nobody can use someone else's photos.
-- Each backup says what its best photos were made from ([`packages/game/src/proof.ts`](../../packages/game/src/proof.ts)). [`src/server/check.ts`](../../apps/web/src/server/check.ts) takes them again: was that animal there, could they have got there in time, and what is it worth?
+- Each backup says what its best photos were made from ([`packages/game/src/proof.ts`](../../packages/game/src/proof.ts)). [`services/api/src/check.ts`](../../services/api/src/check.ts) takes them again: was that animal there, could they have got there in time, and what is it worth?
 - **A score is the sum of the best checked photo of each species.** Nothing else a device says about a score is believed.
 - There are limits on how soon after another a photo can be, how fast anyone travels and how many new species fit in an hour. A program that never rested found 105 in an hour, and the limit is 180.
 - `FASTEST` is 680, far above any speed today, because people could once go at 570 and those photos still count.
@@ -44,7 +44,7 @@ It stops edited saves, made-up photos, other people's photos and impossible spee
 
 ### Confirmation
 
-[`src/server/app.test.ts`](../../apps/web/src/server/app.test.ts) checks that everything an honest game scores is counted, and that changed saves, borrowed proofs and impossible paces aren't. [`packages/game/src/nature.test.ts`](../../packages/game/src/nature.test.ts) covers fish.
+[`e2e/src/app.test.ts`](../../e2e/src/app.test.ts) checks that everything an honest game scores is counted, and that changed saves, borrowed proofs and impossible paces aren't. [`packages/game/src/nature.test.ts`](../../packages/game/src/nature.test.ts) covers fish.
 
 ## Pros and Cons of the Options
 

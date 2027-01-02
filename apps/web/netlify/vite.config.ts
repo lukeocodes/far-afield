@@ -1,8 +1,8 @@
+import { inviteParts } from '@far-afield/api/invite/plugin'
 import { buildName } from '@far-afield/api-spec/build-name'
 import { blobsFor, isLive } from '@far-afield/api-spec/where'
 import { seedData } from '@far-afield/world-data/plugin'
 import { defineConfig, loadEnv } from 'vite'
-import { inviteParts } from '../src/invite/plugin.ts'
 
 const root = `${import.meta.dirname}/..`
 
@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
       ssr: true,
       outDir: 'dist/server',
       rolldownOptions: {
-        input: { app: 'src/server/netlify.ts', invites: 'src/invite/netlify.ts' },
+        input: { app: '@far-afield/api/netlify', invites: '@far-afield/api/invite/netlify' },
         output: { entryFileNames: '[name].js' },
       },
     },

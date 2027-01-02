@@ -69,7 +69,7 @@ Chosen option: "`main` goes to staging, and merging a release pull request puts 
 - [`netlify.toml`](../../apps/web/netlify.toml) skips a deploy when nothing the game is made of has changed, because each one uses up the plan. **A new folder the game is built from has to be added there.**
 - There are three functions: [`api.mjs`](../../apps/web/netlify/functions/api.mjs) for most of the server, [`games.mjs`](../../apps/web/netlify/functions/games.mjs) for signing in and backups, which has a tighter rate limit, and [`invites.mjs`](../../apps/web/netlify/functions/invites.mjs) for sharing. Invites are apart because drawing a PNG adds about 3 MB that nothing else needs ([#40](https://github.com/lukeocodes/life-games/pull/40)).
 - `GET /api/health` says whether the server can read saves, so that something outside can call it and tell Luke when it can't ([0032](0032-track-nobody-and-delete-everything.md)).
-- Everything else is written for any host. The server is one function from a web `Request` to a `Response` ([`src/server/app.ts`](../../apps/web/src/server/app.ts)), and only `netlify.ts` files know about Netlify.
+- Everything else is written for any host. The server is one function from a web `Request` to a `Response` ([`services/api/src/app.ts`](../../services/api/src/app.ts)), and only `netlify.ts` files know about Netlify.
 
 ### Consequences
 
@@ -82,7 +82,7 @@ Chosen option: "`main` goes to staging, and merging a release pull request puts 
 
 ### Confirmation
 
-Staging, before each release. [`src/server/app.test.ts`](../../apps/web/src/server/app.test.ts) runs the server without Netlify.
+Staging, before each release. [`e2e/src/app.test.ts`](../../e2e/src/app.test.ts) runs the server without Netlify.
 
 ## Pros and Cons of the Options
 

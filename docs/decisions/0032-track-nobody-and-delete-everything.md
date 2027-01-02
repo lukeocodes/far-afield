@@ -48,7 +48,7 @@ Chosen option: "No tracking and no error reports" (Luke, 2027-01-01).
 
 Chosen option: "Keep a one-way mark" (Luke, 2027-01-01). The server remembers that a game was deleted, so another device can't bring it back. The mark can't be turned back into who it was, which makes it the one small exception to "entirely".
 
-Chosen option: "Something outside calls a health address" (Luke, 2027-01-01). It calls `GET /api/health` in [`src/server/app.ts`](../../apps/web/src/server/app.ts), which says only whether saves can be read and nothing about anyone's.
+Chosen option: "Something outside calls a health address" (Luke, 2027-01-01). It calls `GET /api/health` in [`services/api/src/app.ts`](../../services/api/src/app.ts), which says only whether saves can be read and nothing about anyone's.
 
 - **A short page says what we keep, in plain words** (Luke, 2027-01-01).
 - The cloud holds a save, its photos as numbers, a score with its checks, the name picked for the leaderboard, and a made-up id for the device. There's no email address, and a save key is never stored.
@@ -66,7 +66,7 @@ Chosen option: "Something outside calls a health address" (Luke, 2027-01-01). It
 
 ### Confirmation
 
-[`src/server/app.test.ts`](../../apps/web/src/server/app.test.ts) checks that a deleted copy is gone for good. Nothing yet checks the two gaps below.
+[`e2e/src/app.test.ts`](../../e2e/src/app.test.ts) checks that a deleted copy is gone for good. Nothing yet checks the two gaps below.
 
 ## Pros and Cons of the Options
 

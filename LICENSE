@@ -32,4 +32,4 @@ cover:
 - Pictures from the graphics maker, which are free for anything under CC0, in
   apps/graphics-maker/LICENSE.
 - The drawn name, the icon and the link preview, which are all rights reserved,
-  in apps/web/public/LICENSE and apps/web/src/invite/LICENSE.
+  in apps/web/public/LICENSE and services/api/src/invite/LICENSE.

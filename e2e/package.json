@@ -1,0 +1,20 @@
+{
+  "name": "@far-afield/e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@far-afield/api": "workspace:*",
+    "@far-afield/api-spec": "workspace:*",
+    "@far-afield/dev": "workspace:*",
+    "@far-afield/game": "workspace:*",
+    "@far-afield/life": "workspace:*",
+    "@far-afield/web": "workspace:*",
+    "@far-afield/world-data": "workspace:*",
+    "@resvg/resvg-wasm": "^2.6.2",
+    "zod": "4.6.7"
+  }
+}

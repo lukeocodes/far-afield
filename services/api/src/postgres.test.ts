@@ -14,7 +14,7 @@ const save = newSave({}, 'GB-ENG-T1', 0)
 const photo = (n: number) => ({ n, map: 'KE-15' }) as Photo
 
 beforeAll(async () => {
-  const schema = readFileSync(`${import.meta.dirname}/../../schema.sql`, 'utf8')
+  const schema = readFileSync(`${import.meta.dirname}/../schema.sql`, 'utf8')
   await db.exec(schema)
   await db.exec(schema)
 })
