@@ -4,7 +4,6 @@ import { habitatOf, whereIs } from '@far-afield/game/data'
 import { canDo } from '@far-afield/game/effects'
 import type { Photo } from '@far-afield/game/save'
 import { type Way, waysFrom, wayWords } from '@far-afield/game/ways'
-import { sortsOf, whereWords } from '@far-afield/game/words'
 import { button, count, el } from '@far-afield/ui/dom'
 import type { AnimalSeed } from '@far-afield/world-data/types'
 import { problemOf } from './api.ts'
@@ -504,10 +503,10 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
     const facts: [string, string][] = [
       [
         kind ? 'Kind of place' : 'Habitat',
-        kind ? sortsOf([{ kind }]) : (habitatOf(guide, id)?.name ?? ''),
+        kind ? guide.say.sortsOf([{ kind }]) : (habitatOf(guide, id)?.name ?? ''),
       ],
       ['Famous for', landmark ?? ''],
-      [sortsOf(towns), list(towns.map((town) => town.id))],
+      [guide.say.sortsOf(towns), list(towns.map((town) => town.id))],
       [where?.kind === 'town' ? 'Round it' : 'Next to', next],
       ['Out to sea', seas],
       ['Sail from', port ? nameOf(port) : ''],
@@ -739,7 +738,7 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
             el(
               'dl',
               {},
-              fact('Look', capital(whereWords(animal))),
+              fact('Look', capital(guide.say.whereWords(animal))),
               fact('Found in', capital(livesIn(id))),
               best && fact('Size', `About ${cm.toLocaleString('en-GB')} cm`),
               fact(
@@ -791,7 +790,7 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
     const found = animals.filter((animal) => {
       const { id, name, scientific, group: kind, rarity } = animal
       const all =
-        `${name} ${scientific} ${kind} ${rarity} ${whereWords(animal)} ${has.get(id)}`.toLowerCase()
+        `${name} ${scientific} ${kind} ${rarity} ${guide.say.whereWords(animal)} ${has.get(id)}`.toLowerCase()
       return words.every((word) => all.includes(word))
     })
     const named = (animal: AnimalSeed) =>

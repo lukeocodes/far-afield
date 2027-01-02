@@ -108,6 +108,10 @@ export function readSeeds(folder = BASE) {
     plurals: all('plurals'),
     properWords: all('proper_words'),
     theNames: all('the_names'),
+    homes: all('homes'),
+    activeTimes: all('active_times'),
+    townKinds: all('town_kinds'),
+    otherHabitats: all('other_habitats'),
     wild: all('wild'),
     wildLand: all('wild_land'),
     wildHomes: all('wild_homes'),
@@ -739,6 +743,12 @@ function wordsOf(seeds: Seeds, open: Set<string | undefined>): Words {
     plurals: Object.fromEntries(seeds.plurals.map(({ word, plural = '' }) => [word, plural])),
     proper: seeds.properWords.map(({ word = '' }) => word),
     the: seeds.theNames.map(({ name = '' }) => name),
+    homes: Object.fromEntries(seeds.homes.map(({ id, words = '' }) => [id, words])),
+    times: Object.fromEntries(
+      seeds.activeTimes.flatMap(({ id, words }) => (words ? [[id, words]] : [])),
+    ),
+    towns: seeds.townKinds.map(({ id = '', several = '' }) => ({ kind: id, several })),
+    habitats: Object.fromEntries(seeds.otherHabitats.map(({ id, name = '' }) => [id, name])),
   }
 }
 

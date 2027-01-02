@@ -1,60 +1,21 @@
 import type { AnimalSeed, TownSeed, Words } from '@far-afield/world-data/types'
 
-/** Where to look for each kind of animal */
-export const HOMES: Record<string, string> = {
-  grass: 'in long grass',
-  open: 'on open ground',
-  water: 'at the water’s edge',
-  tree: 'in trees',
-  flowers: 'among flowers',
-  song: 'in treetops, with binoculars',
-  shore: 'on the shore, with binoculars',
-  river: 'in rivers and lakes, with a rod',
-  surf: 'off the beach, with a rod',
-  inshore: 'at sea near port',
-  offshore: 'in the open sea',
-  town: 'in the streets',
-  pen: 'in fields at the edge of towns',
-  pet: 'in the streets',
-}
-export const TIMES: Record<string, string> = {
-  day: 'by day',
-  night: 'at night',
-  dusk: 'at dawn or dusk',
-}
-
-const SORTS: [TownSeed['kind'], string][] = [
-  ['city', 'cities'],
-  ['town', 'towns'],
-  ['village', 'villages'],
-  ['camp', 'camps'],
-]
-/** What some places are, for a heading: `City`, `Towns`, or `Cities and towns` */
-export function sortsOf(towns: Pick<TownSeed, 'kind'>[]): string {
-  const names = SORTS.flatMap(([kind, several]) => {
-    const many = towns.filter((town) => town.kind === kind).length
-    return many ? [many > 1 || towns.length > many ? several : kind] : []
-  })
-  const all = new Intl.ListFormat('en-GB').format(names)
-  return all.charAt(0).toUpperCase() + all.slice(1)
-}
-
 const or = (words: string[]) =>
   new Intl.ListFormat('en-GB', { type: 'disjunction' }).format([...new Set(words)])
-
-/** `in long grass or in trees, at night` */
-export function whereWords({ home, active }: AnimalSeed): string {
-  const always = active.includes('any') || active.length > 2
-  const times = always ? [] : active.map((each) => TIMES[each] ?? each)
-  if (times.length > 1 && active.includes('dusk'))
-    return `${or(home.map((each) => HOMES[each] ?? each))}, ${active.includes('night') ? 'at night, dawn or dusk' : 'by day, from dawn to dusk'}`
-  return [or(home.map((each) => HOMES[each] ?? each)), or(times)].filter(Boolean).join(', ')
-}
 
 export type Say = ReturnType<typeof wordsFrom>
 
 /** How to say the names of animals and places inside a sentence, from the words in the world data. */
-export function wordsFrom({ groups, animals, plurals, proper, the }: Words) {
+export function wordsFrom({
+  groups,
+  animals,
+  plurals,
+  proper,
+  the,
+  homes,
+  times,
+  towns: kinds,
+}: Words) {
   const names = new Set(proper)
   const definite = new Set(the)
   /** `red fox`, but `European hedgehog` and `Grevy’s zebra` */
@@ -96,6 +57,24 @@ export function wordsFrom({ groups, animals, plurals, proper, the }: Words) {
       const size = cm < 8 ? 'tiny' : cm < 40 ? 'small' : cm < 130 ? 'good-sized' : 'big'
       const feels = groups[group]?.feels
       return feels ? `${size} and ${feels}` : size
+    },
+    /** `in long grass or in trees, at night` */
+    whereWords({ home, active }: Pick<AnimalSeed, 'home' | 'active'>): string {
+      const places = or(home.map((each) => homes[each] ?? each))
+      const always = active.includes('any') || active.length > 2
+      const when = always ? [] : active.map((each) => times[each] ?? each)
+      if (when.length > 1 && active.includes('dusk'))
+        return `${places}, ${active.includes('night') ? 'at night, dawn or dusk' : 'by day, from dawn to dusk'}`
+      return [places, or(when)].filter(Boolean).join(', ')
+    },
+    /** What some places are, for a heading: `City`, `Towns`, or `Cities and towns` */
+    sortsOf(towns: Pick<TownSeed, 'kind'>[]): string {
+      const names = kinds.flatMap(({ kind, several }) => {
+        const many = towns.filter((town) => town.kind === kind).length
+        return many ? [many > 1 || towns.length > many ? several : kind] : []
+      })
+      const all = new Intl.ListFormat('en-GB').format(names)
+      return all.charAt(0).toUpperCase() + all.slice(1)
     },
     /** A place's name: `the Weald` */
     place: (name: string) => (definite.has(name) ? `the ${name}` : name.replace(/^The /, 'the ')),

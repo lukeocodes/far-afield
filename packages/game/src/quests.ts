@@ -7,7 +7,6 @@ import { isQuarry } from './nature.ts'
 import { counts, type Facts, type News, pay, ruleFrom, type Save } from './save.ts'
 import { isSong, type SpotKind } from './spots.ts'
 import { type Way, waysFrom } from './ways.ts'
-import { whereWords } from './words.ts'
 
 /**
  * Everybody's own line of quests. A quest, or a lead, is made up on the spot from where someone
@@ -142,7 +141,7 @@ const THEMES: Record<string, Theme> = {
         place: nameOf(guide, place),
         animal: guide.say.aNamed(animal.name),
         size: guide.say.sizeWords(animal),
-        where: whereWords({ ...animal, active: [] }),
+        where: guide.say.whereWords({ ...animal, active: [] }),
       },
       roll,
     )
@@ -186,7 +185,7 @@ const THEMES: Record<string, Theme> = {
         place: nameOf(guide, place),
         size: guide.say.sizeWords(animal),
         length: sizeOf(animal.cm),
-        where: whereWords(animal),
+        where: guide.say.whereWords(animal),
       },
       roll,
     )
@@ -259,7 +258,7 @@ const THEMES: Record<string, Theme> = {
         place: nameOf(guide, place),
         animal: guide.say.aNamed(animal.name),
         count: String(fresh.length),
-        where: whereWords(animal),
+        where: guide.say.whereWords(animal),
       },
       roll,
     )
@@ -290,7 +289,7 @@ const THEMES: Record<string, Theme> = {
       animal: guide.say.aNamed(a.name),
       'other place': nameOf(guide, to),
       'other animal': guide.say.aNamed(b.name),
-      where: whereWords(b),
+      where: guide.say.whereWords(b),
     })
     return {
       ...told,
@@ -334,7 +333,7 @@ const THEMES: Record<string, Theme> = {
         animal: guide.say.aNamed(animal.name),
         name: guide.say.plain(animal.name),
         kind: last(animal.name),
-        where: whereWords(animal),
+        where: guide.say.whereWords(animal),
       },
       roll,
     )
@@ -391,7 +390,7 @@ const THEMES: Record<string, Theme> = {
         name: guide.say.plain(animal.name),
         kind: last(animal.name),
         relative: guide.say.aNamed(home?.name ?? ''),
-        where: whereWords(animal),
+        where: guide.say.whereWords(animal),
       },
       roll,
     )

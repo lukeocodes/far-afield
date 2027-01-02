@@ -136,6 +136,12 @@ test.each([
     { id: 'x', kind: 'stones', wood: '#ffffff', gate_grass: '#ffffff' },
   ],
   ['a shape on no tank', 'tank_marks', { tank: 'x', n: '1', d: 'M0 0z', fill: '#fff' }],
+  [
+    'an animal that lives on the moon',
+    'wild_homes',
+    { animal: 'red-fox', place: 'GB', home: 'moon' },
+  ],
+  ['somewhere to live that the game can’t look in', 'homes', { id: 'moon', words: 'on the moon' }],
   ['a shape in no picture', 'picture_marks', { picture: 'x', n: '1', d: 'M0 0z', fill: '#fff' }],
   ['a colour darker than black', 'dyes', { id: 'x', darker: '2' }],
   [

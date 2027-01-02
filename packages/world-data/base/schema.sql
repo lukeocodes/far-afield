@@ -140,6 +140,36 @@ CREATE TABLE plurals (
   plural TEXT NOT NULL
 ) STRICT;
 
+-- Where in a place to look for animals, and how to say it after `Look`. The game has to know how to
+-- find animals in each, so a new one needs new code
+CREATE TABLE homes (
+  id TEXT PRIMARY KEY CHECK (
+    id IN (
+      'grass', 'water', 'tree', 'open', 'song', 'shore', 'flowers', 'town', 'surf', 'inshore',
+      'pen', 'pet', 'river', 'offshore'
+    )
+  ),
+  words TEXT NOT NULL
+) STRICT;
+
+-- When animals are about. Dusk is dawn as well, and there's nothing to say about one that's always about
+CREATE TABLE active_times (
+  id TEXT PRIMARY KEY CHECK (id IN ('any', 'day', 'night', 'dusk')),
+  words TEXT CHECK ((words IS NULL) = (id = 'any'))
+) STRICT;
+
+-- What people live in, and what to call several. A heading lists them in this order
+CREATE TABLE town_kinds (
+  id TEXT PRIMARY KEY,
+  several TEXT NOT NULL
+) STRICT;
+
+-- Habitats that aren't landscapes
+CREATE TABLE other_habitats (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL
+) STRICT;
+
 -- First words of animals' names that are names themselves, so they keep their capital
 CREATE TABLE proper_words (
   word TEXT PRIMARY KEY
@@ -230,12 +260,7 @@ CREATE TABLE wild_land (
 CREATE TABLE wild_homes (
   animal TEXT NOT NULL,
   place TEXT NOT NULL,
-  home TEXT NOT NULL CHECK (
-    home IN (
-      'grass', 'water', 'tree', 'open', 'song', 'shore', 'flowers', 'town', 'surf', 'inshore',
-      'pen', 'pet', 'river', 'offshore'
-    )
-  ),
+  home TEXT NOT NULL REFERENCES homes,
   PRIMARY KEY (animal, place, home),
   FOREIGN KEY (animal, place) REFERENCES wild
 ) STRICT;
@@ -243,8 +268,7 @@ CREATE TABLE wild_homes (
 CREATE TABLE wild_active (
   animal TEXT NOT NULL,
   place TEXT NOT NULL,
-  -- Dusk is dawn as well
-  time TEXT NOT NULL CHECK (time IN ('any', 'day', 'night', 'dusk')),
+  time TEXT NOT NULL REFERENCES active_times,
   PRIMARY KEY (animal, place, time),
   FOREIGN KEY (animal, place) REFERENCES wild
 ) STRICT;
@@ -669,7 +693,7 @@ CREATE TABLE towns (
   lon REAL NOT NULL,
   lat REAL NOT NULL,
   -- Nobody lives in a camp
-  kind TEXT NOT NULL CHECK (kind IN ('city', 'town', 'village', 'camp')),
+  kind TEXT NOT NULL REFERENCES town_kinds,
   airport TEXT CHECK (length(airport) = 3),
   draft TEXT NOT NULL CHECK (draft IN ('yes', 'no')),
   -- Its own landscape, if it isn't its map's

@@ -1,6 +1,6 @@
 import type { Me } from '@far-afield/game/play'
 import { drawnFrom } from '@far-afield/game/trips'
-import { sortsOf } from '@far-afield/game/words'
+import { wordsFrom } from '@far-afield/game/words'
 import { button, count, el, tile } from '@far-afield/ui/dom'
 import type {
   MapSeed,
@@ -54,6 +54,7 @@ export function createAtlas({ provider, world, places, surface, say, been, close
       ? [0, whole.bottom - over.top]
       : [whole.right - over.left, 0]
   }
+  const { sortsOf } = wordsFrom(world.words)
   const shapes = shapesOf(world.outline)
   const globe = new GlobeView(surface, world, shapes)
   const biomes = new Map(world.biomes.map((biome) => [biome.id, biome]))

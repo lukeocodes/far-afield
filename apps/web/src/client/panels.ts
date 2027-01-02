@@ -4,7 +4,6 @@ import { habitatOf, whereIs } from '@far-afield/game/data'
 import { PLATFORMS } from '@far-afield/game/platform'
 import { jobsOn, type Photo, progressOf, progressOfJob } from '@far-afield/game/save'
 import { TOGETHER } from '@far-afield/game/score'
-import { sortsOf } from '@far-afield/game/words'
 import { button, count, el } from '@far-afield/ui/dom'
 import type { AnimalSeed } from '@far-afield/world-data/types'
 import { problemOf } from './api.ts'
@@ -154,7 +153,7 @@ export function createPanels(context: Context, sheet: Sheet, doing: Doing) {
       : []
     sheet.open('Bus stop', [
       text('Every bus is free.', 'soft'),
-      towns.length > 0 && el('h3', { textContent: sortsOf(towns) }),
+      towns.length > 0 && el('h3', { textContent: guide.say.sortsOf(towns) }),
       towns.length > 0 && list('routes', ...towns.map(({ id }) => ride(id))),
       maps.length > 0 && el('h3', { textContent: 'Countryside' }),
       maps.length > 0 && list('routes', ...maps.map(ride)),
