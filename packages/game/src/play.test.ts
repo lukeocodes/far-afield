@@ -9,7 +9,7 @@ import { timesFor, wantsAt } from './desk'
 import { boxAt, livesAt, livesOn, type Member, membersOf, tierOf, type When } from './meet'
 import { createPlay } from './play'
 import { counts, jobsOn, newSave, progressOf, record, ruleFrom, worthOf } from './save'
-import { bonusOf, fullShare, judge, shownOf } from './score'
+import { bonusOf, CLEAR, fullShare, judge, shownOf } from './score'
 import { isWater, type SpotKind, spotsOn, walkable } from './spots'
 
 const data = gameData(readSeeds())
@@ -145,6 +145,27 @@ describe('animals can always be photographed well by someone who gets close, wha
     expect(hidden).toEqual([])
   })
 })
+
+it('puts animals where nothing in front hides them, even in thick woods', () => {
+  const hidden: string[] = []
+  let all = 0
+  for (const where of everywhere) {
+    const land = lands.get(where.id) as ReturnType<typeof landAt>
+    const animals = guide.animalsIn(guide.placeOf(where.id))
+    for (const spot of spots.get(where.id) ?? []) {
+      if (isWater(spot.kind)) continue
+      for (const animal of livesAt(animals, where, spot.kind, 'day', 190).slice(0, 2)) {
+        const [first] = membersOf(animal, spot, 7, land) as [Member]
+        const box = boxAt(first)
+        const [x, y] = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2]
+        all++
+        if (shownOf({ x, y, w: 2000, h: 2000 }, box, first.y, land) <= CLEAR)
+          hidden.push(`${where.id} ${spot.kind} ${animal.id}`)
+      }
+    }
+  }
+  expect(hidden.length / all, hidden.join()).toBeLessThan(0.01)
+}, 20_000)
 
 describe('towns', () => {
   it('has every door and the way out in reach', () => {
@@ -493,8 +514,15 @@ describe('a map that’s been redrawn', () => {
     expect([now?.biome, then?.biome]).toEqual(['fen', 'broadleaf'])
     expect(whereIs(guide, 'GB-ENG-06', now?.edition)).toEqual(now)
     // These have only ever been drawn once
-    for (const id of ['KE-15', 'GB-ENG-10'])
+    for (const id of ['KE-09', 'GB-SCT-09'])
       expect(whereIs(guide, id, 1)).toEqual(whereIs(guide, id))
+  })
+  it('keeps its trees in old photos when its landscape is thinned out', () => {
+    const trees = (edition?: number) => {
+      const where = whereIs(guide, 'GB-ENG-25', edition) as NonNullable<ReturnType<typeof whereIs>>
+      return landAt(guide, where).things.filter(({ kind }) => kind === 'tree').length
+    }
+    expect(trees(1)).toBeGreaterThan(trees() * 1.2)
   })
   it('is the same for a town, which had other streets at first', () => {
     const [now, then] = [whereIs(guide, 'GB-ENG-T1'), whereIs(guide, 'GB-ENG-T1', 1)]

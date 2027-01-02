@@ -52,6 +52,14 @@ const AROUND = [
   [26, 16],
   [0, 44],
 ] as const
+/** The edges of a big one */
+const WIDE = [
+  [-50, 10],
+  [50, 10],
+  [-40, 50],
+  [40, 50],
+  [0, 75],
+] as const
 /** How far down its tile an animal stands. In front of a tree or a bush, not in it */
 export const STANDS: Partial<Record<SpotKind, number>> = { tree: 28, flowers: 26, song: 30 }
 
@@ -125,15 +133,16 @@ export function spotsOn(map: Pick<MapSeed, 'id' | 'biome'>, land: Land): Spot[] 
   for (const thing of land.things)
     things.set(Math.floor(thing.y / TILE) * size + Math.floor(thing.x / TILE), thing)
   /** Whether anything in front would hide whatever was there */
-  const hidden = (x: number, y: number, right: number, down: number, up = 0) => {
+  const hidden = (x: number, y: number, right: number, down: number, up = 0, big = false) => {
     const [px, foot] = [x * TILE + right, y * TILE + down]
     // Landmarks are taller and wider than anything else
     const [rows, sides] = pens.length ? [22, 12] : [11, 6]
+    const about = [...AROUND, ...(town ? ABOUT : big ? WIDE : [])]
     for (let j = 0; j < rows; j++)
       for (let i = -sides; i <= sides; i++) {
         const thing = things.get((y + j) * size + x + i)
         if (thing)
-          for (const [dx, high] of map.biome === 'town' ? [...AROUND, ...ABOUT] : AROUND)
+          for (const [dx, high] of about)
             if (hides(thing, px + dx, foot - up - high, foot)) return true
       }
     return false
@@ -210,19 +219,29 @@ export function spotsOn(map: Pick<MapSeed, 'id' | 'biome'>, land: Land): Spot[] 
         y = Math.floor(land.start.y / TILE) - 9 + (y % 19)
       }
       if (!suits(kind, x, y)) continue
-      // Most can be under a tree or behind a building, because someone there too can see them. Birds
-      // sing where they can be seen, and so does whatever's first
+      // Older data let most be under a tree or behind a building, where only someone there too could
+      // see them. Birds sang where they could be seen, and so did whatever was first
       if (
-        (isSong(kind) || (kind === first && !own.length)) &&
-        hidden(
-          x,
-          y,
-          kind === 'tree' ? 50 : 16,
-          STANDS[kind] ?? 18,
-          kind === 'song' ? perchOf(things.get(y * size + x))[1] : 0,
+        (land.clearViews && !sea && !isWater(kind)) ||
+        isSong(kind) ||
+        (kind === first && !own.length)
+      ) {
+        const ups = kind === 'song' ? perchOf(things.get(y * size + x)) : [0]
+        const right = kind === 'tree' ? 50 : 16
+        if (
+          (land.clearViews ? ups : ups.slice(-1)).some((up) =>
+            hidden(
+              x,
+              y,
+              right,
+              STANDS[kind] ?? 18,
+              up,
+              land.clearViews && !isSong(kind) && kind !== 'tree',
+            ),
+          )
         )
-      )
-        continue
+          continue
+      }
       // Spread out from its own kind, and a little from the rest
       const clear = (each: Spot, tiles: number) =>
         Math.abs(each.x / TILE - x) >= tiles || Math.abs(each.y / TILE - y) >= tiles

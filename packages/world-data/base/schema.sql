@@ -53,7 +53,9 @@ CREATE TABLE landscape_colours (
 
 -- Only landscapes that are in open places. Numbers are out of 255 unless they say otherwise
 CREATE TABLE biome_growth (
-  biome TEXT PRIMARY KEY REFERENCES biomes,
+  biome TEXT NOT NULL REFERENCES biomes,
+  -- Maps grow the newest one. `maps_before` says which an old map grew
+  edition INTEGER NOT NULL CHECK (edition > 0),
   -- Tiles between trees
   spacing INTEGER NOT NULL CHECK (spacing > 0),
   -- How much of the land has trees on it, and how much is lakes and ponds
@@ -75,7 +77,8 @@ CREATE TABLE biome_growth (
   -- Tiles across each field. Hedges go round them, with a gap for a gate
   fields INTEGER CHECK (fields > 9),
   -- Whether paths cross the water to anywhere big that it cuts off
-  bridges TEXT CHECK (bridges = 'yes')
+  bridges TEXT CHECK (bridges = 'yes'),
+  PRIMARY KEY (biome, edition)
 ) STRICT;
 
 -- The words for each group of animals
@@ -354,7 +357,10 @@ CREATE TABLE maps_before (
   lon REAL NOT NULL,
   lat REAL NOT NULL,
   draft TEXT NOT NULL CHECK (draft IN ('yes', 'no')),
-  PRIMARY KEY (edition, id)
+  -- Which edition of its landscape's growth it had
+  growth INTEGER NOT NULL,
+  PRIMARY KEY (edition, id),
+  FOREIGN KEY (biome, growth) REFERENCES biome_growth (biome, edition)
 ) STRICT;
 
 CREATE TABLE map_sea_before (
@@ -528,6 +534,17 @@ CREATE TABLE fence_stones (
 -- The water tanks on roofs, for when the water's off
 CREATE TABLE tanks (
   id TEXT PRIMARY KEY
+) STRICT;
+
+-- What's round the fields on a map with farmland, along its paths and between one field and the next
+CREATE TABLE map_edges (
+  map TEXT NOT NULL REFERENCES maps,
+  -- A hedge only has the gate from this
+  fence TEXT NOT NULL REFERENCES fences,
+  hedge TEXT NOT NULL CHECK (hedge IN ('yes', 'no')),
+  -- How many fields have it, out of all of these for the map
+  many INTEGER NOT NULL CHECK (many > 0),
+  PRIMARY KEY (map, fence, hedge)
 ) STRICT;
 
 -- The shapes a tank is made of, from the back to the front. The roof's top right corner is at 0, 0

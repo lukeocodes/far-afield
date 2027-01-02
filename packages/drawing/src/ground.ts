@@ -50,6 +50,14 @@ export function drawGround(
 
   const { paved, bare, fields, cliff, size } = land
   if (fields) drawFields(context, land, fields, palette, tilesIn(land, px, py, 0))
+  if (land.fences) {
+    // Crops stop at the edge beside a path, whichever way it bends, with grass from there to the path
+    context.lineCap = 'round'
+    context.lineJoin = 'round'
+    context.strokeStyle = colour('g2')
+    context.lineWidth = 4 * TILE
+    context.stroke(trailsOf(land).path)
+  }
   if (bare) {
     layer(bare, 0, 'rockS')
     layer(bare, 7, 'rock')

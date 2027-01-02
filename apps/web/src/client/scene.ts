@@ -1,5 +1,6 @@
 import type { Box } from '@far-afield/drawing/box'
 import { drawLandmark, landmarkReach, townReach, townThing } from '@far-afield/drawing/buildings'
+import { drawRun, runReach } from '@far-afield/drawing/fences'
 import { drawGround, overhead, PIECE } from '@far-afield/drawing/ground'
 import { bendOf, plantPicture, plantReach } from '@far-afield/drawing/living'
 import { paletteFor, snowyFor } from '@far-afield/drawing/palette'
@@ -149,23 +150,30 @@ export class Scene {
     this.where = where
     this.land = land
     this.things = land.things.map((each) => {
-      const { kind, plant, look, landmark, scenery } = each
+      const { kind, plant, look, landmark, scenery, run } = each
+      const fence = run && land.fences?.[run.fence]
       return {
-        key: `${plant?.id ?? kind}${look}`,
+        key: run ? `${kind}${run.fence}${run.dx},${run.dy}` : `${plant?.id ?? kind}${look}`,
         drawing: () =>
           plant
             ? plantPicture(plant.look, plant.colours, { season: this.painted, seed: look })
             : {
                 marks: landmark
                   ? drawLandmark(landmark)
-                  : (townThing(each, land.looks) ?? scenery?.looks[scenery.turns ? 0 : look] ?? []),
+                  : run && fence
+                    ? drawRun(run, fence)
+                    : (townThing(each, land.looks) ??
+                      scenery?.looks[scenery.turns ? 0 : look] ??
+                      []),
                 palette: this.palette,
               },
         reach: plant
           ? plantReach(plant.look, look)
           : landmark
             ? landmarkReach(landmark)
-            : (townReach(each) ?? scenery?.reach ?? [50, 50, 50, 10]),
+            : run
+              ? runReach(run)
+              : (townReach(each) ?? scenery?.reach ?? [50, 50, 50, 10]),
         x: each.x,
         y: each.y,
         scale: each.scale / 100,

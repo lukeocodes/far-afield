@@ -1,0 +1,14 @@
+map,fence,hedge,many
+GB-ENG-03,rail,yes,1
+GB-ENG-08,rail,yes,1
+GB-ENG-23,rail,yes,1
+GB-SCT-05,rail,no,6
+GB-SCT-05,stone,no,2
+GB-SCT-05,rail,yes,2
+GB-SCT-13,rail,no,5
+GB-SCT-13,rail,yes,4
+GB-SCT-13,stone,no,1
+GB-WLS-05,rail,yes,8
+GB-WLS-05,stone,no,2
+GB-NIR-06,rail,yes,7
+GB-NIR-06,stone,no,3

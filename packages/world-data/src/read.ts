@@ -85,6 +85,7 @@ export function readSeeds(folder = BASE) {
     walls: all('walls'),
     flagMarks: all('flag_marks'),
     fences: all('fences'),
+    mapEdges: all('map_edges'),
     fenceRails: all('fence_rails'),
     fenceStones: all('fence_stones'),
     tanks: all('tanks'),
@@ -191,7 +192,7 @@ export function readSeeds(folder = BASE) {
     views: all('views'),
     viewAnimals: all('view_animals'),
     articles: all('articles'),
-    settings: json('settings') as { minutesPerGameDay: number },
+    settings: json('settings') as { minutesPerGameDay: number; clearViews: boolean },
     world: json('world') as Topology,
     outlines: Object.fromEntries(
       readdirSync(`${folder}/outlines`).map((file) => {
@@ -389,6 +390,8 @@ export function worldFile(seeds: Seeds): WorldFile {
     })),
     outline: seeds.world,
     minutesPerGameDay: seeds.settings.minutesPerGameDay,
+    clearViews: seeds.settings.clearViews,
+    fences: Object.fromEntries(seeds.fences.map((row) => [row.id ?? '', fenceOf(seeds, row)])),
   }
 }
 
@@ -403,6 +406,7 @@ export function placeFile(seeds: Seeds, id: string): PlaceFile<AnimalFacts> {
   const ways = waysFrom(seeds.ways)
   const waysBefore = waysFrom(seeds.waysBefore)
   const sea = linksOf(seeds.mapSea, 'side', 'map')
+  const edges = rowsBy(seeds.mapEdges, 'map')
   const seaBefore = linksOf(seeds.seaBefore, 'side', 'edition', 'map')
   return {
     open: true,
@@ -412,7 +416,19 @@ export function placeFile(seeds: Seeds, id: string): PlaceFile<AnimalFacts> {
       .map(({ id = '', name = '' }) => ({ id, name })),
     maps: seeds.maps
       .filter((map) => map.place === id)
-      .map((row) => mapOf(row, editionOf(seeds, row), ways(row), sea(row.id))),
+      .map((row) => {
+        const around = edges(row.id)
+        return {
+          ...mapOf(row, editionOf(seeds, row), ways(row), sea(row.id)),
+          ...(around.length && {
+            edges: around.map(({ fence = '', hedge, many }) => ({
+              fence,
+              hedge: hedge === 'yes',
+              many: Number(many),
+            })),
+          }),
+        }
+      }),
     before: seeds.before
       .filter((map) => map.place === id)
       .map((row) =>
@@ -1019,12 +1035,13 @@ function musicOf(seeds: Seeds, open: Set<string | undefined>): Music {
 }
 
 function landscapesOf(seeds: Seeds): Record<string, Landscape> {
-  const growth = new Map(seeds.biomeGrowth.map((row) => [row.biome, growthOf(row)]))
+  const growth = rowsBy(seeds.biomeGrowth, 'biome')
   const coloursOf = rowsBy(seeds.landscapeColours, 'land')
   const everywhere = coloursOf('everywhere')
   return Object.fromEntries(
     seeds.landscapeWeather.map(({ land = '', wet, cooler, fog }) => {
-      const grows = growth.get(land)
+      const editions = growth(land).toSorted((a, b) => Number(a.edition) - Number(b.edition))
+      const grows = editions.pop()
       const colours: Landscape['colours'] = {}
       for (const { season = '', part = '', colour = '' } of [...everywhere, ...coloursOf(land)])
         colours[season] = { ...colours[season], [part]: colour }
@@ -1035,7 +1052,12 @@ function landscapesOf(seeds: Seeds): Record<string, Landscape> {
           colours,
           ...(cooler && { cooler: Number(cooler) }),
           ...(fog === 'no' && { clear: true }),
-          ...(grows && { growth: grows }),
+          ...(grows && { growth: growthOf(grows) }),
+          ...(editions.length && {
+            growthBefore: Object.fromEntries(
+              editions.map((row) => [row.edition ?? '', growthOf(row)]),
+            ),
+          }),
         },
       ]
     }),
@@ -1270,4 +1292,5 @@ const mapOf = (
   at: [Number(row.lon), Number(row.lat)],
   nextTo,
   ...(edition > 1 && { edition }),
+  ...(row.growth && { growth: Number(row.growth) }),
 })
