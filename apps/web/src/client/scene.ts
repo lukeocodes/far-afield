@@ -99,8 +99,10 @@ type Sprite = {
   left: number
   top: number
   /** The light round it when it can be used, made the first time it's needed */
-  halos: Partial<Record<'faint' | 'bright', HTMLCanvasElement>>
+  halos: Partial<Record<'faint' | 'bright', Halo>>
 }
+/** `margin` is how far it goes past the picture on every side, in units of the drawing */
+type Halo = { canvas: HTMLCanvasElement; margin: number }
 
 type Kept = View & { canvas: HTMLCanvasElement; like: string; at: number }
 /** How far past the view the shadows of what stands still are kept */
@@ -488,9 +490,8 @@ export class Scene {
     // How far its top moves, in dots, says how many pieces it takes to look like a curve
     const cuts = cutsFor(Math.hypot(...push) * item.reach[1] * scale * dots, this.quality.cuts)
     if (glow) {
-      const halo = haloOf(sprite, scale, glow)
-      const margin = MARGIN / scale
-      bend(context, halo, sharp, left + margin, top + margin, item, upright, push, cuts, foot)
+      const { canvas, margin } = haloOf(sprite, scale, glow)
+      bend(context, canvas, sharp, left + margin, top + margin, item, upright, push, cuts, foot)
     }
     bend(context, picture, sharp, left, top, item, upright, push, cuts, foot)
     if (item.sunk) context.restore()
@@ -708,16 +709,23 @@ function isIn(
 
 /** How far a glow can reach, on the map */
 const MARGIN = 60
-/** A thin bright edge round something, and a soft light round that. Blurring's slow, so it's done once. */
-function haloOf({ picture, dots, halos }: Sprite, scale: number, glow: 'faint' | 'bright') {
+/**
+ * A thin bright edge round something, and a soft light round that. Blurring's slow, so it's done once,
+ * for whichever size is drawn first. Others of the same kind share it, so they need its margin too.
+ */
+export function haloOf(
+  { picture, dots, halos }: Pick<Sprite, 'picture' | 'dots' | 'halos'>,
+  scale: number,
+  glow: 'faint' | 'bright',
+): Halo {
   const already = halos[glow]
   if (already) return already
   const unit = dots / scale
-  const halo = document.createElement('canvas')
+  const canvas = document.createElement('canvas')
   const margin = MARGIN * unit
-  halo.width = Math.ceil(picture.width + margin * 2)
-  halo.height = Math.ceil(picture.height + margin * 2)
-  const brush = halo.getContext('2d') as CanvasRenderingContext2D
+  canvas.width = Math.ceil(picture.width + margin * 2)
+  canvas.height = Math.ceil(picture.height + margin * 2)
+  const brush = canvas.getContext('2d') as CanvasRenderingContext2D
   const put = () => brush.drawImage(picture, margin, margin)
   const bright = glow === 'bright'
   brush.shadowColor = bright ? '#fff0b8' : 'rgb(255 240 184 / 0.7)'
@@ -731,6 +739,7 @@ function haloOf({ picture, dots, halos }: Sprite, scale: number, glow: 'faint' |
     brush.shadowOffsetY = Math.sin((i * Math.PI) / 4) * edge
     put()
   }
+  const halo = { canvas, margin: margin / dots }
   halos[glow] = halo
   return halo
 }
