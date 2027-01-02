@@ -113,6 +113,8 @@ test.each([
     { part: 'coat', option: 'x', n: '1', colour: '#ffffff' },
   ],
   ['clothes that fly', 'wear_effects', { part: 'feet', value: 'waders', effect: 'flies' }],
+  ['a title for no quest', 'quest_titles', { story: 'x', n: '1', title: 'Lost' }],
+  ['a first step twice', 'quest_steps', { story: 'dark', n: '1', words: 'Go' }],
   ['a price below nothing', 'prices', { id: 'x', coins: '-1', about: 'Free money' }],
   [
     'a picture of an unknown animal',

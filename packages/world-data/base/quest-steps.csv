@@ -1,0 +1,31 @@
+story,n,words
+opening,1,"Follow the arrow to an animal in the street, and photograph it"
+opening,2,Sell your photo at the picture desk
+opening,3,"Walk west out of the {kind}, into {place}"
+opening,4,Photograph something wild
+dark,1,Go to {place}
+dark,2,"After dark, photograph {animal}"
+dawn,1,Go to {place}
+dawn,2,"At dawn or dusk, photograph {animal}"
+rumour,1,Go to {place}
+rumour,2,"Look {where}, and photograph what they saw"
+family,1,Photograph {animal}
+family,2,"Photograph {other animal}, its relative"
+portrait,1,Take a photo of {animal} with {more stars}. You'll find them in {place}
+ground,1,Go to {place}
+ground,2,Photograph anything there that's new to you
+ground,3,Photograph {animal}. Look {where}
+trail,1,Go to {place}
+trail,2,"Before you leave, photograph {animal}"
+trail,3,Go to {other place}
+trail,4,Now find {other animal}. Look {where}
+wings,1,Go to {place}
+wings,2,"Spot {animal} with binoculars, then photograph it"
+line,1,Go to {place}
+line,2,Catch {animal}
+sea,1,Sail to {sea} from {town}
+sea,2,Photograph {animal} at sea
+abroad,1,Go to {place}
+abroad,2,Photograph {animal}. Look {where}
+abroad-relative,1,Go to {place}
+abroad-relative,2,Photograph {animal}. Look {where}

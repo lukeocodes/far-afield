@@ -115,6 +115,28 @@ it('gives everyone their own way through, that never costs them anything', () =>
   }
 })
 
+it('fills in everything that every kind of quest says', () => {
+  const themes = new Set<string>()
+  const animals = [...guide.animals.keys()]
+  for (const { id: town } of guide.world.towns)
+    for (let n = 0; n < 24; n++) {
+      const save = newSave({}, town, START, guide.startKit)
+      if (n % 2) save.kit = [...guide.kit.keys()]
+      save.quest.done = n % 5
+      for (const [i, id] of animals.entries())
+        if (i % 7 < n % 4) save.best[id] = { points: 1, stars: 1 + (i % 3), times: 1, n: 1 }
+      const asking = { guide, save, player: `${n}`, kindsOn }
+      for (const { theme, title, story, steps } of [opening(asking), ...leadsFor(asking)]) {
+        themes.add(theme)
+        for (const words of [title, story, ...steps.map((step) => step.words)])
+          expect(words, theme).toMatch(/^[^{}]+$/)
+      }
+    }
+  // Going abroad has other words when it's to see a relative
+  const written = Object.keys(guide.world.quests).filter((id) => id !== 'abroad-relative')
+  expect([...themes].sort()).toEqual(written.sort())
+})
+
 it('starts two players in the same town on different roads', () => {
   const [a, b] = ['one', 'two'].map((player) => playOut(player, 'GB-ENG-T1', 5, () => 1))
   expect(a?.been).not.toEqual(b?.been)

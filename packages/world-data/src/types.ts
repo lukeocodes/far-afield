@@ -422,6 +422,14 @@ export type Words = {
   the: string[]
 }
 
+/** What a quest says, with words to fill in such as `{animal}` */
+export type QuestWords = {
+  /** One of these, by chance */
+  titles: string[]
+  story: string
+  steps: string[]
+}
+
 export type WorldFile = {
   places: PlaceSeed[]
   /** Areas whose status isn't settled. They belong to no place. */
@@ -453,6 +461,8 @@ export type WorldFile = {
   zoomPictures: { kit: string; zoom: 'from' | 'to'; words: string }[]
   kitEffects: KitEffectSeed[]
   wearEffects: WearEffectSeed[]
+  /** By the kind of quest */
+  quests: Record<string, QuestWords>
   prices: Record<string, number>
   jobs: JobSeed[]
   achievements: AchievementSeed[]

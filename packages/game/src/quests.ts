@@ -96,17 +96,34 @@ const nearest = ({ guide, ways }: Making, from: string): string[] => {
     .sort((a, b) => far(a) - far(b))
 }
 
-const go = (guide: Guide, place: string): QuestStep => ({
-  rule: `at ${place}`,
-  words: `Go to ${nameOf(guide, place)}`,
-  place,
-})
-const find = (animal: AnimalSeed, place: string, words: string, more = ''): QuestStep => ({
+const go = (place: string, words = ''): QuestStep => ({ rule: `at ${place}`, words, place })
+const find = (animal: AnimalSeed, place: string, words = '', more = ''): QuestStep => ({
   rule: `photo id=${animal.id} at=${place}${more}`,
   words,
   place,
   target: animal.id,
 })
+
+/** What a quest says, with everything filled in. `roll` chooses its title, if there are several. */
+function tell(
+  guide: Guide,
+  id: string,
+  about: Record<string, string>,
+  roll: (limit: number) => number = () => 0,
+): { title: string; story: string; steps: string[] } {
+  const { titles = [], story = '', steps = [] } = guide.world.quests[id] ?? {}
+  const fill = (text = '') =>
+    text.replace(/\{([^}]+)\}/g, (whole, name: string) => {
+      const said = about[name]
+      if (said !== undefined) return said
+      // At the start of a sentence
+      const inside = about[name.charAt(0).toLowerCase() + name.slice(1)]
+      return inside ? inside.charAt(0).toUpperCase() + inside.slice(1) : whole
+    })
+  const title = titles[titles.length > 1 ? roll(titles.length) : 0]
+  return { title: fill(title), story: fill(story), steps: steps.map(fill) }
+}
+
 const BONUS: Record<string, number> = { Uncommon: 40, Rare: 120 }
 const last = (name: string) => name.toLowerCase().split(/[ -]/).at(-1) ?? ''
 
@@ -119,19 +136,20 @@ const THEMES: Record<string, Theme> = {
       within(making, place, (each) => each.active.includes('night') && !save.best[each.id]),
     )
     if (!animal) return
-    const where = nameOf(guide, place)
+    const { steps, ...told } = tell(
+      guide,
+      'dark',
+      {
+        place: nameOf(guide, place),
+        animal: guide.say.aNamed(animal.name),
+        size: guide.say.sizeWords(animal),
+        where: whereWords({ ...animal, active: [] }),
+      },
+      roll,
+    )
     return {
-      title: ['The night shift', 'After the last bus', 'Lights out'][roll(3)] ?? '',
-      story: `Most people have only ever seen ${where} by day. Something ${guide.say.sizeWords(animal)} comes out once the light has gone, ${whereWords({ ...animal, active: [] })}. Stay up and find it.`,
-      steps: [
-        go(guide, place),
-        find(
-          animal,
-          place,
-          `After dark, photograph ${guide.say.aNamed(animal.name)}`,
-          ' when=night',
-        ),
-      ],
+      ...told,
+      steps: [go(place, steps[0]), find(animal, place, steps[1], ' when=night')],
       bonus: BONUS[animal.rarity] ?? 0,
     }
   },
@@ -146,18 +164,11 @@ const THEMES: Record<string, Theme> = {
       }),
     )
     if (!animal) return
+    const about = { place: nameOf(guide, place), animal: guide.say.aNamed(animal.name) }
+    const { steps, ...told } = tell(guide, 'dawn', about, roll)
     return {
-      title: ['First light', 'The golden hour', 'Long shadows'][roll(3)] ?? '',
-      story: `Photographers love the hour when the sun sits on the horizon, and so do plenty of animals. Catch ${guide.say.aNamed(animal.name)} in it, at dawn or at dusk.`,
-      steps: [
-        go(guide, place),
-        find(
-          animal,
-          place,
-          `At dawn or dusk, photograph ${guide.say.aNamed(animal.name)}`,
-          ' when=dusk',
-        ),
-      ],
+      ...told,
+      steps: [go(place, steps[0]), find(animal, place, steps[1], ' when=dusk')],
       bonus: BONUS[animal.rarity] ?? 0,
     }
   },
@@ -169,14 +180,20 @@ const THEMES: Record<string, Theme> = {
       within(making, place, (each) => each.rarity !== 'Common' && !save.best[each.id]),
     )
     if (!animal) return
-    const where = nameOf(guide, place)
+    const { steps, ...told } = tell(
+      guide,
+      'rumour',
+      {
+        place: nameOf(guide, place),
+        size: guide.say.sizeWords(animal),
+        length: sizeOf(animal.cm),
+        where: whereWords(animal),
+      },
+      roll,
+    )
     return {
-      title: ['Nobody believes them', 'A blurry photograph', 'What was that?'][roll(3)] ?? '',
-      story: `Someone came back from ${where} with a blurry photo and a good story. They saw it ${whereWords(animal)}. It was ${guide.say.sizeWords(animal)}, about ${sizeOf(animal.cm)} long, and gone in a second. Go and find out what it was.`,
-      steps: [
-        go(guide, place),
-        find(animal, place, `Look ${whereWords(animal)}, and photograph what they saw`),
-      ],
+      ...told,
+      steps: [go(place, steps[0]), find(animal, place, steps[1])],
       bonus: BONUS[animal.rarity] ?? 0,
     }
   },
@@ -195,16 +212,14 @@ const THEMES: Record<string, Theme> = {
       const pair = pick(pairs)
       if (!pair) continue
       const [a, b] = pair
-      const kind = last(a.name)
-      return {
-        title: `Meet the ${guide.say.many(kind)}`,
-        story: `The ${guide.say.plain(a.name)} and the ${guide.say.plain(b.name)} are both ${guide.say.many(kind)}, but they live their own way. Photograph one of each, a map apart, and look at them side by side in your album.`,
-        steps: [
-          find(a, place, `Photograph ${guide.say.aNamed(a.name)}`),
-          find(b, id, `Photograph ${guide.say.aNamed(b.name)}, its relative`),
-        ],
-        bonus: 40,
-      }
+      const { steps, ...told } = tell(guide, 'family', {
+        name: guide.say.plain(a.name),
+        animal: guide.say.aNamed(a.name),
+        'other name': guide.say.plain(b.name),
+        'other animal': guide.say.aNamed(b.name),
+        relatives: guide.say.many(last(a.name)),
+      })
+      return { ...told, steps: [find(a, place, steps[0]), find(b, id, steps[1])], bonus: 40 }
     }
     return
   },
@@ -221,19 +236,13 @@ const THEMES: Record<string, Theme> = {
     )
     if (!animal) return
     const stars = (save.best[animal.id]?.stars ?? 1) + 1
-    return {
-      title: `Portrait of ${guide.say.aNamed(animal.name)}`,
-      story: `You’ve met ${guide.say.aNamed(animal.name)}, but your best photo of one only has ${stars === 2 ? 'one star' : 'two stars'}. A good portrait takes patience: keep the wind in your face, creep in, and wait until it stands clear.`,
-      steps: [
-        find(
-          animal,
-          place,
-          `Take a photo of ${guide.say.aNamed(animal.name)} with ${stars === 2 ? 'two stars' : 'three stars'}. You’ll find them in ${nameOf(guide, place)}`,
-          ` stars=${stars}`,
-        ),
-      ],
-      bonus: 30,
-    }
+    const { steps, ...told } = tell(guide, 'portrait', {
+      place: nameOf(guide, place),
+      animal: guide.say.aNamed(animal.name),
+      stars: stars === 2 ? 'one star' : 'two stars',
+      'more stars': stars === 2 ? 'two stars' : 'three stars',
+    })
+    return { ...told, steps: [find(animal, place, steps[0], ` stars=${stars}`)], bonus: 30 }
   },
 
   /** A map they've never set foot on */
@@ -244,22 +253,23 @@ const THEMES: Record<string, Theme> = {
     if (fresh.length < 8) return
     const animal = pick(fresh)
     if (!animal) return
-    const where = nameOf(guide, place)
+    const { steps, ...told } = tell(
+      guide,
+      'ground',
+      {
+        place: nameOf(guide, place),
+        animal: guide.say.aNamed(animal.name),
+        count: String(fresh.length),
+        where: whereWords(animal),
+      },
+      roll,
+    )
     return {
-      title: ['Off the page', 'A blank on the map', 'New ground'][roll(3)] ?? '',
-      story: `Your map has nothing on it for ${where}. ${fresh.length} species you’ve never photographed live there. Find any one of them, then the one everybody asks about.`,
+      ...told,
       steps: [
-        go(guide, place),
-        {
-          rule: `photo new=1 at=${place}`,
-          words: 'Photograph anything there that’s new to you',
-          place,
-        },
-        find(
-          animal,
-          place,
-          `Photograph ${guide.say.aNamed(animal.name)}. Look ${whereWords(animal)}`,
-        ),
+        go(place, steps[0]),
+        { rule: `photo new=1 at=${place}`, words: steps[1] ?? '', place },
+        find(animal, place, steps[2]),
       ],
       bonus: 40,
     }
@@ -277,14 +287,20 @@ const THEMES: Record<string, Theme> = {
     const a = pick(within(making, place, ({ id }) => !save.best[id]))
     const b = pick(within(making, to, ({ id }) => id !== a?.id && !save.best[id]))
     if (!a || !b) return
+    const { steps, ...told } = tell(guide, 'trail', {
+      place: nameOf(guide, place),
+      animal: guide.say.aNamed(a.name),
+      'other place': nameOf(guide, to),
+      'other animal': guide.say.aNamed(b.name),
+      where: whereWords(b),
+    })
     return {
-      title: `The road to ${nameOf(guide, to)}`,
-      story: `Set out from ${nameOf(guide, place)} and keep walking until you’re in ${nameOf(guide, to)}. Take one good photo on the way, and another when you get there.`,
+      ...told,
       steps: [
-        go(guide, place),
-        find(a, place, `Before you leave, photograph ${guide.say.aNamed(a.name)}`),
-        go(guide, to),
-        find(b, to, `Now find ${guide.say.aNamed(b.name)}. Look ${whereWords(b)}`),
+        go(place, steps[0]),
+        find(a, place, steps[1]),
+        go(to, steps[2]),
+        find(b, to, steps[3]),
       ],
       bonus: 50,
     }
@@ -298,17 +314,11 @@ const THEMES: Record<string, Theme> = {
       within(making, place, ({ id, seen }) => seen === 'binoculars' && !save.best[id]),
     )
     if (!animal) return
+    const about = { place: nameOf(guide, place), animal: guide.say.aNamed(animal.name) }
+    const { steps, ...told } = tell(guide, 'wings', about, roll)
     return {
-      title: ['A song with no singer', 'Heard, not seen', 'Up there somewhere'][roll(3)] ?? '',
-      story: `Everyone who walks through ${nameOf(guide, place)} hears it, and hardly anyone sees what’s singing. Follow the notes, find ${guide.say.aNamed(animal.name)}, and get it on camera before it flies.`,
-      steps: [
-        go(guide, place),
-        find(
-          animal,
-          place,
-          `Spot ${guide.say.aNamed(animal.name)} with binoculars, then photograph it`,
-        ),
-      ],
+      ...told,
+      steps: [go(place, steps[0]), find(animal, place, steps[1])],
       bonus: 30 + (BONUS[animal.rarity] ?? 0),
     }
   },
@@ -319,10 +329,21 @@ const THEMES: Record<string, Theme> = {
     if (!strength(guide, save.kit, 'rod')) return
     const animal = pick(within(making, place, ({ id, seen }) => seen === 'rod' && !save.best[id]))
     if (!animal) return
+    const { steps, ...told } = tell(
+      guide,
+      'line',
+      {
+        place: nameOf(guide, place),
+        animal: guide.say.aNamed(animal.name),
+        name: guide.say.plain(animal.name),
+        kind: last(animal.name),
+        where: whereWords(animal),
+      },
+      roll,
+    )
     return {
-      title: ['Under the surface', 'Something in the water', 'A patient morning'][roll(3)] ?? '',
-      story: `You can’t photograph a ${last(animal.name)} from the bank. There’s ${guide.say.plain(animal.name)} in ${nameOf(guide, place)}, ${whereWords(animal)}. Land one and have your picture taken with it.`,
-      steps: [go(guide, place), find(animal, place, `Catch ${guide.say.aNamed(animal.name)}`)],
+      ...told,
+      steps: [go(place, steps[0]), find(animal, place, steps[1])],
       bonus: 30 + (BONUS[animal.rarity] ?? 0),
     }
   },
@@ -336,16 +357,14 @@ const THEMES: Record<string, Theme> = {
     if (!sea) return
     const animal = pick(within(making, sea.id, ({ id, seen }) => seen === 'boat' && !save.best[id]))
     if (!animal) return
+    const { steps, ...told } = tell(guide, 'sea', {
+      sea: nameOf(guide, sea.id),
+      town: nameOf(guide, sea.town),
+      animal: guide.say.aNamed(animal.name),
+    })
     return {
-      title: `Out past ${nameOf(guide, sea.town)} harbour`,
-      story: `A boat’s waiting for you at ${nameOf(guide, sea.town)}, and it’s paid for. Go where you can’t see the bottom, watch the surface, and see what comes up to look at you.`,
-      steps: [
-        {
-          ...go(guide, sea.id),
-          words: `Sail to ${nameOf(guide, sea.id)} from ${nameOf(guide, sea.town)}`,
-        },
-        find(animal, sea.id, `Photograph ${guide.say.aNamed(animal.name)} at sea`),
-      ],
+      ...told,
+      steps: [go(sea.id, steps[0]), find(animal, sea.id, steps[1])],
       bonus: 60 + (BONUS[animal.rarity] ?? 0),
     }
   },
@@ -364,28 +383,24 @@ const THEMES: Record<string, Theme> = {
     const animal = kin ?? pick(all)
     if (!animal) return
     const home = met.get(`${animal.group} ${last(animal.name)}`)
-    const called = guide.world.places.find(({ id }) => id === guide.placeOf(place))?.name ?? ''
-    const country = /^(United|Netherlands|Bahamas|Gambia|Philippines|Maldives|Seychelles)/.test(
-      called,
+    const country = guide.world.places.find(({ id }) => id === guide.placeOf(place))?.name ?? ''
+    const { steps, ...told } = tell(
+      guide,
+      kin ? 'abroad-relative' : 'abroad',
+      {
+        place: nameOf(guide, place),
+        country: guide.say.place(country),
+        animal: guide.say.aNamed(animal.name),
+        name: guide.say.plain(animal.name),
+        kind: last(animal.name),
+        relative: guide.say.aNamed(home?.name ?? ''),
+        where: whereWords(animal),
+      },
+      roll,
     )
-      ? `the ${called}`
-      : called
-    const where = nameOf(guide, place)
     return {
-      title: kin
-        ? `Another ${last(animal.name)}, another country`
-        : (['A long way from home', 'One ticket'][roll(2)] ?? ''),
-      story: kin
-        ? `You’ve photographed ${guide.say.aNamed(home?.name ?? '')}. ${country.replace(/^t/, 'T')} has its own: the ${guide.say.plain(animal.name)}. Your ticket’s paid for, there and back. Go and see how the other one lives.`
-        : `There’s a ticket to ${country} with your name on it, there and back. Get to ${where} and find ${guide.say.aNamed(animal.name)}. After that, stay as long as you like.`,
-      steps: [
-        go(guide, place),
-        find(
-          animal,
-          place,
-          `Photograph ${guide.say.aNamed(animal.name)}. Look ${whereWords(animal)}`,
-        ),
-      ],
+      ...told,
+      steps: [go(place, steps[0]), find(animal, place, steps[1])],
       bonus: 150,
     }
   },
@@ -398,27 +413,21 @@ const sizeOf = (cm: number) =>
 export function opening({ guide, save }: Asking): Quest {
   const town = guide.towns.get(save.place) ?? guide.towns.get(save.home)
   const map = town?.map ?? save.place
+  const place = town?.id ?? map
+  const { steps, ...told } = tell(guide, 'opening', {
+    town: nameOf(guide, place),
+    kind: town?.kind ?? 'town',
+    place: nameOf(guide, map),
+  })
   return {
     id: 'opening',
     theme: 'opening',
-    title: 'Your first picture',
-    story: `You’ve just arrived in ${nameOf(guide, town?.id ?? map)} with one simple camera. Every photographer starts with whatever’s nearest, so look about you.`,
+    ...told,
     steps: [
-      {
-        rule: 'photo',
-        words: 'Follow the arrow to an animal in the street, and photograph it',
-        place: town?.id ?? map,
-      },
-      { rule: 'sell', words: 'Sell your photo at the picture desk', place: town?.id ?? map },
-      {
-        ...go(guide, map),
-        words: `Walk west out of the ${town?.kind ?? 'town'}, into ${nameOf(guide, map)}`,
-      },
-      {
-        rule: `photo new=1 at=${map}`,
-        words: 'Photograph something wild',
-        place: map,
-      },
+      { rule: 'photo', words: steps[0] ?? '', place },
+      { rule: 'sell', words: steps[1] ?? '', place },
+      go(map, steps[2]),
+      { rule: `photo new=1 at=${map}`, words: steps[3] ?? '', place: map },
     ],
     step: 0,
     pay: 100,
