@@ -4,7 +4,7 @@ import { extname } from 'node:path'
 import type { Store } from '@far-afield/api/store'
 import { type Handler, onNode } from '@far-afield/dev/node'
 
-const output = `${import.meta.dirname}/../dist/page`
+const output = `${import.meta.dirname}/../../apps/web/dist/page`
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',

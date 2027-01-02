@@ -43,4 +43,4 @@ Chosen option: "A service worker of our own", because the build already knows ev
 
 ### Confirmation
 
-[`src/offline/worker.test.ts`](../../apps/web/src/offline/worker.test.ts) installs it, goes offline and updates it. `browser/play.ts` opens the game with no connection.
+[`src/offline/worker.test.ts`](../../apps/web/src/offline/worker.test.ts) installs it, goes offline and updates it. [`play.ts`](../../e2e/browser/play.ts) opens the game with no connection.

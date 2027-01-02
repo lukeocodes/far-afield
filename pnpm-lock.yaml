@@ -240,9 +240,6 @@ importers:
       '@fontsource-variable/national-park':
         specifier: ^6.0.1
         version: 6.0.1
-      playwright:
-        specifier: 1.63.0
-        version: 1.63.0
       vite:
         specifier: 8.4.4
         version: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)
@@ -270,12 +267,18 @@ importers:
       '@far-afield/web':
         specifier: workspace:*
         version: link:../apps/web
+      '@far-afield/world':
+        specifier: workspace:*
+        version: link:../packages/world
       '@far-afield/world-data':
         specifier: workspace:*
         version: link:../packages/world-data
       '@resvg/resvg-wasm':
         specifier: ^2.6.2
         version: 2.6.2
+      playwright:
+        specifier: 1.63.0
+        version: 1.63.0
       zod:
         specifier: 4.6.7
         version: 4.6.7

@@ -36,8 +36,8 @@ const settings = {
   SESSION_SECRET: 'only-for-this-test-only-for-this-test',
 }
 Object.assign(process.env, settings)
-const root = `${import.meta.dirname}/..`
-const pictures = `${root}/test-results`
+const root = `${import.meta.dirname}/../../apps/web`
+const pictures = `${import.meta.dirname}/../test-results`
 mkdirSync(pictures, { recursive: true })
 if (!process.argv.includes('--built')) execSync('pnpm build', { cwd: root, stdio: 'inherit' })
 

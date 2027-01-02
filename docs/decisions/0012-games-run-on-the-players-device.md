@@ -42,7 +42,7 @@ Chosen option: "The device runs the game, and the server keeps a copy", because 
 
 ### Confirmation
 
-[`src/device/saves.test.ts`](../../apps/web/src/device/saves.test.ts) plays through the rules as the device does. `browser/play.ts` plays with the connection off.
+[`src/device/saves.test.ts`](../../apps/web/src/device/saves.test.ts) plays through the rules as the device does. [`play.ts`](../../e2e/browser/play.ts) plays with the connection off.
 
 ## Pros and Cons of the Options
 

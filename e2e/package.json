@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "test:browser": "node browser/play.ts",
+    "test:keys": "node browser/keys.ts",
+    "test:onboarding": "node browser/onboard.ts"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
@@ -13,8 +16,10 @@
     "@far-afield/game": "workspace:*",
     "@far-afield/life": "workspace:*",
     "@far-afield/web": "workspace:*",
+    "@far-afield/world": "workspace:*",
     "@far-afield/world-data": "workspace:*",
     "@resvg/resvg-wasm": "^2.6.2",
+    "playwright": "1.63.0",
     "zod": "4.6.7"
   }
 }

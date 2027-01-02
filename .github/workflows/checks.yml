@@ -41,13 +41,13 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @far-afield/web exec playwright install --with-deps chromium webkit
-      - run: pnpm --filter @far-afield/web test:onboarding
+      - run: pnpm --filter @far-afield/e2e exec playwright install --with-deps chromium webkit
+      - run: pnpm --filter @far-afield/e2e test:onboarding
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: onboarding-pictures
-          path: apps/web/test-results
+          path: e2e/test-results
 
   # Only for a release's own pull request. The rest skip it, which counts as a pass
   whats-new:

@@ -39,7 +39,7 @@ Chosen option: "WCAG 2.2 AA for the menus, and the last two years of browsers" (
 
 ### Confirmation
 
-`browser/keys.ts` plays with only a keyboard, and `browser/onboard.ts` starts a game in Safari's engine and Chrome. Nothing checks the rest of the standard.
+[`keys.ts`](../../e2e/browser/keys.ts) plays with only a keyboard, and [`onboard.ts`](../../e2e/browser/onboard.ts) starts a game in Safari's engine and Chrome. Nothing checks the rest of the standard.
 
 ## Still open
 
