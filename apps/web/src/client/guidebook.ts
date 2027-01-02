@@ -16,6 +16,7 @@ import { drawWhenHere } from './photo.ts'
 import { stuckIn, tuckedIn } from './polaroid.ts'
 import { shareCaught } from './share.ts'
 import type { Sheet } from './sheet.ts'
+import { type Spot, Trail } from './trail.ts'
 import { whenSeen } from './when-seen.ts'
 
 type With = {
@@ -26,6 +27,7 @@ type Show = 'all' | 'left' | 'found'
 
 /** How many fit on a page of pictures. The left one has a heading */
 const [LEFT, RIGHT] = [9, 12]
+const TITLE = 'Guidebook'
 /** For the sea and towns, which aren't one of the world's landscapes */
 const COLOURS: Record<string, string> = {
   town: '#a0705a',
@@ -59,7 +61,11 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
   let from: { photo: Photo; id: string; back: (() => void) | undefined } | undefined
 
   /** The area's pages they pressed an animal on, which of the two, and how far down it */
-  let cameFrom: { area: string; spread: string; side: number; scroll: number } | undefined
+  type Area = { area: string; spread: string; side: number; scroll: number }
+  let cameFrom: Area | undefined
+  const trail = new Trail<Spot & { cameFrom: Area | undefined }>()
+  /** It's part way to a page, or going back to one, so it isn't somewhere they've been */
+  let isOnTheWay = false
 
   let animals: AnimalSeed[] = []
   let chapters: Chapter[] = []
@@ -87,7 +93,43 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
     if (!spread.id.startsWith('animal/')) cameFrom = undefined
     context.say(spread.title)
     markEdge(spread.id)
-  })
+  }, arrive)
+
+  /** Remember the page they're at, and show the way back from it. */
+  function arrive() {
+    const { open, showing: side } = book
+    if (isOnTheWay || !open) return
+    trail.goTo({ country, looking: looking.trim(), id: open.id, side, cameFrom })
+    if (sheet.title === TITLE) sheet.setBack(wayBack())
+  }
+
+  /** Through the pages they've been to, then to the photo they pressed to get here */
+  const wayBack = () => (trail.isEmpty ? from?.back : goBack)
+  function goBack() {
+    const spot = trail.back()
+    if (!spot) return
+    isOnTheWay = true
+    const isSameBook = spot.country === country && spot.looking === looking.trim()
+    looking = look.value = spot.looking
+    cameFrom = spot.cameFrom
+    if (spot.country !== country) {
+      country = spot.country
+      show(spot.id, spot.side)
+    } else if (isSameBook) book.goTo(spot.id, spot.side)
+    else bind(spot.id, spot.side)
+    isOnTheWay = false
+    sheet.setBack(wayBack())
+  }
+
+  /** Go to a page from whatever they'd looked up, or from anywhere else. */
+  function leaveLookingUp() {
+    if (!looking) return
+    isOnTheWay = true
+    looking = ''
+    look.value = ''
+    bind(left.get(country) ?? 'contents')
+    isOnTheWay = false
+  }
 
   // What they know, and what they can do
 
@@ -391,6 +433,7 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
     const kinds = isAll ? [] : pagesOf(kindsOf(here))
     const leave = (spread: string, side: number, scroll: number) => (animal: AnimalSeed) => {
       cameFrom = { area: id, spread, side, scroll }
+      if (trail.here) trail.here.cameFrom = cameFrom
       openAnimal(animal.id)
     }
     return [
@@ -799,17 +842,13 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
     return plates('found', `Looking up “${looking.trim()}”`, '', found, { choosing: false })
   }
 
-  function bind(at: string) {
+  function bind(at: string, side = 0) {
     spreads = looking.trim() ? lookedUp() : write()
-    book.bind(spreads, looking.trim() ? 'found/0' : at)
+    book.bind(spreads, at, side)
   }
 
   function openAnimal(id: string) {
-    if (looking) {
-      looking = ''
-      look.value = ''
-      bind(left.get(country) ?? 'contents')
-    }
+    leaveLookingUp()
     book.goTo(`animal/${id}`)
   }
 
@@ -832,11 +871,7 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
   function drawEdges() {
     const edge = (name: string, to: string, colour: string) => {
       const press = button(name, () => {
-        if (looking) {
-          looking = ''
-          look.value = ''
-          bind(left.get(country) ?? 'contents')
-        }
+        leaveLookingUp()
         book.goTo(to)
       })
       press.dataset.to = to
@@ -872,11 +907,11 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
     drawEdges()
   }
 
-  function show(at = left.get(country) ?? 'contents') {
+  function show(at = left.get(country) ?? 'contents', side = 0) {
     fetchBook()
-    bind(at)
-    sheet.open('Guidebook', [book.view, edges], {
-      back: from?.back,
+    bind(at, side)
+    sheet.open(TITLE, [book.view, edges], {
+      back: wayBack(),
       icon: 'guide',
       book: true,
       onAction: book.onAction,
@@ -904,6 +939,7 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
   return {
     open() {
       from = undefined
+      trail.clear()
       show()
     },
     /** Open it at the first page a photo's on, or at the first animal in it that's new to them. */
@@ -917,6 +953,7 @@ export function createGuidebook(context: Context, sheet: Sheet, { picture, openP
       const id = pageFor(chapters, photo, context.me.best, isNew)
       if (!id) return openPhoto(photo, back)
       from = { photo, id, back }
+      trail.clear()
       photos.set(photo.n, Promise.resolve(photo))
       show(`animal/${id}`)
     },

@@ -236,7 +236,10 @@ try {
       // It opens where they left it, which is an animal's page if their photo was of a new one
       if (name === 'Guidebook') {
         await byLabel('Contents')
+        // Turning a page gives them a way back, which has to be there before it's all counted
+        await tap('PageDown', 'PageUp')
         await sheet.locator('.number', { hasText: /^Page 1$/ }).waitFor({ state: 'attached' })
+        await sheet.getByRole('button', { name: 'Back', exact: true }).waitFor()
       }
       await page.waitForTimeout(250)
       await picture(name.toLowerCase())

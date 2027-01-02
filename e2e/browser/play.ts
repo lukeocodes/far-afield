@@ -967,7 +967,9 @@ try {
     await page.setViewportSize({ width: 1200, height: 860 })
     await also.getByRole('button', { name: 'European hedgehog' }).click()
     await title.getByText('European hedgehog', { exact: true }).waitFor()
-    // Back to the album, then into the photo itself from its page
+    // Back to the fox, then to the album, then into the photo itself from its page
+    await sheet.locator('header').getByRole('button', { name: 'Back' }).click()
+    await title.getByText('Red fox', { exact: true }).waitFor()
     await sheet.locator('header').getByRole('button', { name: 'Back' }).click()
     await sheet.locator('.photo').first().click()
     await sheet.locator('.stuck .polaroid').click()
@@ -1052,6 +1054,24 @@ try {
     await sheet.locator('.plates').getByText('Red fox').click()
     await turnTo('Red fox')
     assert.equal(await look.inputValue(), '')
+    // Back goes through every page they've been to, and what they'd looked up
+    const goBack = sheet.locator('header').getByRole('button', { name: 'Back', exact: true })
+    await goBack.click()
+    await turnTo('Looking up “fox mammal”')
+    assert.equal(await look.inputValue(), 'fox mammal')
+    await goBack.click()
+    await turnTo('Mammals')
+    assert.equal(await look.inputValue(), '')
+    await tap('Backspace')
+    await turnTo('European badger')
+    await picture('20-book-back')
+    await goBack.click()
+    await turnTo('Mammals')
+    await goBack.click()
+    await turnTo('The Weald')
+    await look.fill('fox mammal')
+    await sheet.locator('.plates').getByText('Red fox').click()
+    await turnTo('Red fox')
     await sheet.locator('.stuck .polaroid').waitFor()
     await sheet.locator('.reading').getByText('Vulnerable').waitFor()
     // The real one is a little behind theirs, and comes to the front when it's pressed
@@ -1113,7 +1133,7 @@ try {
     assert.deepEqual(onPage, { all: shown, on: shown }, 'Every animal is on the one page')
     await picture('20-book-phone-scene')
     // It's clear there's more: the page number and both ways to turn
-    const [back, next] = ['Back', 'Next'].map((words) =>
+    const [back, next] = ['Previous', 'Next'].map((words) =>
       sheet.locator('.corner', { hasText: words }),
     )
     await next?.getByText('Next').waitFor()
@@ -1130,6 +1150,10 @@ try {
     await picture('20-book-phone-contents')
     await page.setViewportSize({ width: 1200, height: 860 })
     // Kenya has a book of its own
+    await sheet.getByRole('button', { name: 'Kenya' }).click()
+    await turnTo('Kenya')
+    await goBack.click()
+    await turnTo('United Kingdom')
     await sheet.getByRole('button', { name: 'Kenya' }).click()
     await turnTo('Kenya')
     await sheet.locator('.edges').getByText('Savanna').click()

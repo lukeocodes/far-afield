@@ -46,6 +46,7 @@ Chosen options: "The player's own browser asks" and "A book with scenes of each 
 - **The first photo of an animal opens the book at its page**, just after they've seen the photo (Luke, 2027-01-02). It's there on the page. A photo on film waits until it's developed, so it doesn't open anything.
 - There's a book for each country. Each area has a view with up to 16 animals it's known for, then pages for each kind, then two about the real place ([#44](https://github.com/lukeocodes/life-games/pull/44), [#46](https://github.com/lukeocodes/life-games/pull/46)).
 - [`packages/game/src/area.ts`](../../packages/game/src/area.ts) picks those 16: what lives in few other areas first, then what's rare or big, and not too many of one kind.
+- **Back goes through every page they've been to since they opened the book**, and then to the photo they opened it from (Luke, 2027-01-02). [`trail.ts`](../../apps/web/src/client/trail.ts) remembers them. Opening the book again starts afresh.
 - Pressing any photo opens the page it belongs on ([#35](https://github.com/lukeocodes/life-games/pull/35)).
 
 ### Consequences
