@@ -1,6 +1,5 @@
 import { type Drawings, scaleOf } from '@far-afield/drawing/beasts'
 import { TOWN_REACH, townThing } from '@far-afield/drawing/buildings'
-import { paletteFor } from '@far-afield/drawing/palette'
 import { type Mark, type Palette, paint } from '@far-afield/drawing/pen'
 import { boat, person } from '@far-afield/drawing/person'
 import { kitPicture, wearPicture } from '@far-afield/drawing/things'
@@ -89,12 +88,7 @@ function stand(canvas: HTMLCanvasElement, marks: Mark[], palette: Palette, box: 
 export function front(kind: string): HTMLCanvasElement {
   const [left, up, right, down] = TOWN_REACH[kind] ?? [100, 200, 100, 0]
   const canvas = picture(`front ${kind}`, '', (made) =>
-    stand(made, townThing(kind, 0) ?? [], paletteFor('broadleaf', 'summer'), [
-      -left,
-      -up,
-      right,
-      down - 6,
-    ]),
+    stand(made, townThing(kind, 0) ?? [], {}, [-left, -up, right, down - 6]),
   )
   canvas.classList.add('front')
   return canvas

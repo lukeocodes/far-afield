@@ -98,14 +98,20 @@ export type Where = MapSeed & {
   kind: 'map' | 'town' | 'sea'
   /** The landscape its ground and trees come from */
   grows: string
-  /** What that's like: its weather, and how it grows. The sea has none */
-  landscape: Landscape | undefined
+  /** What that's like: its weather, its colours, and how it grows */
+  landscape: Landscape
   /** A town's own streets and looks, if it has them */
   plan?: string
 }
 
 /** Every town began the same, and the ones with a plan of their own are in their second edition */
 const PLANNED = 2
+
+function landscapeOf({ world }: Guide, id: string): Landscape {
+  const landscape = world.landscapes[id]
+  if (!landscape) throw new Error(`Nothing says what ${id} is like`)
+  return landscape
+}
 
 /** Somewhere as it is now, or as it was in an older edition of its map or its streets. */
 export function whereIs(guide: Guide, id: string, edition?: number): Where | undefined {
@@ -115,7 +121,7 @@ export function whereIs(guide: Guide, id: string, edition?: number): Where | und
       ...map,
       kind: guide.seas.has(id) ? 'sea' : 'map',
       grows: map.biome,
-      landscape: guide.world.landscapes[map.biome],
+      landscape: landscapeOf(guide, map.biome),
     }
   const town = guide.towns.get(id)
   const wild = guide.maps.get(town?.map ?? '')
@@ -134,7 +140,7 @@ export function whereIs(guide: Guide, id: string, edition?: number): Where | und
     nextTo: [{ to: wild.id, side: 'W', along: 57 }],
     kind: 'town',
     grows,
-    landscape: guide.world.landscapes[grows],
+    landscape: landscapeOf(guide, grows),
     ...(plan && { plan, edition: PLANNED }),
   }
 }
@@ -157,7 +163,7 @@ export function landAt(guide: Guide, where: Where): Land {
   if (where.kind === 'sea') return growSea(where)
   const plants = guide.plantsIn(guide.placeOf(where.id))
   if (where.kind === 'map') {
-    const growth = where.landscape?.growth
+    const growth = where.landscape.growth
     if (!growth) throw new Error(`Nothing grows in ${where.grows} yet`)
     return grow(where, growth, plants)
   }

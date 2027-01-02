@@ -78,7 +78,7 @@ test('lightning comes in storms, and never flashes more than once in a few secon
 })
 
 test('it rains more where it’s wetter, it’s colder high up, and some places never have fog', () => {
-  const like = (landscape: Landscape) => {
+  const like = (landscape: Omit<Landscape, 'colours'>) => {
     const days = YEAR.map((moment) => weatherAt(moment, { ...HIGHLANDS, landscape }))
     const of = (what: 'rain' | 'fog' | 'heat') => days.reduce((sum, day) => sum + day[what], 0)
     return { rain: of('rain'), fog: of('fog'), heat: of('heat') / days.length }

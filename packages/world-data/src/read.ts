@@ -46,7 +46,8 @@ export function readSeeds(folder = BASE) {
     regions: all('regions'),
     decisions: all('decisions'),
     biomes: all('biomes'),
-    biomeWeather: all('biome_weather'),
+    landscapeWeather: all('landscape_weather'),
+    landscapeColours: all('landscape_colours'),
     biomeGrowth: all('biome_growth'),
     maps: all('maps'),
     mapSea: all('map_sea'),
@@ -515,13 +516,18 @@ function landmarksOf(seeds: Seeds, names: string[]): Record<string, Landmark> {
 /** How the towns with these plans look */
 function landscapesOf(seeds: Seeds): Record<string, Landscape> {
   const growth = new Map(seeds.biomeGrowth.map((row) => [row.biome, growthOf(row)]))
+  const coloursOf = rowsBy(seeds.landscapeColours, 'land')
   return Object.fromEntries(
-    seeds.biomeWeather.map(({ biome = '', wet, cooler, fog }) => {
-      const grows = growth.get(biome)
+    seeds.landscapeWeather.map(({ land = '', wet, cooler, fog }) => {
+      const grows = growth.get(land)
+      const colours: Landscape['colours'] = {}
+      for (const { season = '', part = '', colour = '' } of coloursOf(land))
+        colours[season] = { ...colours[season], [part]: colour }
       return [
-        biome,
+        land,
         {
           wet: Number(wet),
+          colours,
           ...(cooler && { cooler: Number(cooler) }),
           ...(fog === 'no' && { clear: true }),
           ...(grows && { growth: grows }),

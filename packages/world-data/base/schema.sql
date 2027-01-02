@@ -15,13 +15,34 @@ CREATE TABLE biomes (
   colour TEXT NOT NULL
 ) STRICT;
 
-CREATE TABLE biome_weather (
-  biome TEXT PRIMARY KEY REFERENCES biomes,
+-- A landscape, or a kind of sea
+CREATE TABLE landscape_weather (
+  land TEXT PRIMARY KEY,
+  biome TEXT GENERATED ALWAYS AS (nullif(nullif(land, 'inshore'), 'offshore')) REFERENCES biomes,
   -- How often it rains, from 0 to 1
   wet REAL NOT NULL CHECK (wet BETWEEN 0 AND 1),
   -- How many degrees colder it is for being high up
   cooler REAL CHECK (cooler > 0),
   fog TEXT NOT NULL CHECK (fog IN ('yes', 'no'))
+) STRICT;
+
+-- Only landscapes that are in open places, and the sea
+CREATE TABLE landscape_colours (
+  land TEXT NOT NULL,
+  biome TEXT GENERATED ALWAYS AS (nullif(nullif(land, 'inshore'), 'offshore')) REFERENCES biomes,
+  season TEXT NOT NULL CHECK (
+    season IN ('all', 'dry', 'rains', 'spring', 'summer', 'autumn', 'winter', 'snow')
+  ),
+  -- The ground from light to dark is `g1` to `g4`. `S` is the shaded side and `L` the light one
+  part TEXT NOT NULL CHECK (
+    part IN (
+      'g1', 'g2', 'g3', 'g4', 'leaf', 'leafS', 'leafL', 'bark', 'water', 'waterL', 'deep',
+      'flower', 'path', 'rock', 'rockS', 'cliff', 'cliffS', 'cliffL', 'crop1', 'rows1', 'crop2',
+      'rows2', 'crop3', 'rows3', 'crop4', 'rows4', 'crop5', 'rows5'
+    )
+  ),
+  colour TEXT NOT NULL CHECK (colour GLOB '#*' AND length(colour) = 7),
+  PRIMARY KEY (land, season, part)
 ) STRICT;
 
 -- Only landscapes that are in open places. Numbers are out of 255 unless they say otherwise

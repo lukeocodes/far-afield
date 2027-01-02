@@ -14,6 +14,7 @@ import {
   wetPast,
 } from './land'
 import { hashOf } from './random'
+import { seasonOf } from './season'
 
 const seeds = readSeeds()
 const { landscapes } = worldFile(seeds)
@@ -56,6 +57,16 @@ function reached(land: Land): Set<number> {
 it('knows how to grow every landscape that’s open', () => {
   expect(maps).toHaveLength(72)
   for (const map of maps) expect(growthOf(map), map.id).toBeDefined()
+})
+
+it('has colours for every season that each open map gets', () => {
+  for (const { id, biome, at } of maps)
+    for (let day = 1; day <= 365; day += 5) {
+      const season = seasonOf(day, at[1])
+      expect(Object.keys(landscapes[biome]?.colours[season] ?? {}), `${id} ${season}`).toContain(
+        'g1',
+      )
+    }
 })
 
 it('grows the same map every time', () => {
