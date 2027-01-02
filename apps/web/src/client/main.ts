@@ -7,6 +7,7 @@ import { INVITES } from '@far-afield/game/invites'
 import type { Me } from '@far-afield/game/play'
 import { Refusal } from '@far-afield/game/refusal'
 import type { News } from '@far-afield/game/save'
+import { type Journey, journeyTo } from '@far-afield/game/ways'
 import { button, el } from '@far-afield/ui/dom'
 import { placeFileName } from '@far-afield/world-data/files'
 import { type Latest, latestBase } from '../device/base.ts'
@@ -16,7 +17,7 @@ import { createAtlas } from './atlas.ts'
 import { badge } from './badge.ts'
 import { Surface } from './canvas.ts'
 import type { Context } from './context.ts'
-import { flightTo } from './flight.ts'
+import { travel } from './crossing.ts'
 import { canInstall, install, onOffer } from './full-screen.ts'
 import { Game } from './game.ts'
 import { holdKeys } from './grip.ts'
@@ -397,17 +398,24 @@ async function run() {
     }
     const context = shared as unknown as Context
     const onTitle = getting
-    getting = (going) =>
-      going && guide.towns.has(going) && guide.towns.has(context.me.place)
-        ? flightTo(context, going)
-        : onTitle()
+    /** The journey they're setting off on, until they've watched it */
+    let journey: Journey | undefined
+    const watch = (next: Journey) => {
+      journey = undefined
+      return travel(context, next)
+    }
+    getting = (going) => (going && journey ? watch(journey) : onTitle())
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') home.leaving()
     })
     addEventListener('online', () => home.reached())
     context.act = async (name, body, quiet = []) => {
+      const { to, by } = (body ?? {}) as { to?: string; by?: string }
+      journey = name === 'go' && to && by ? journeyTo(guide, context.me.place, to, by) : undefined
       try {
         const answer = await home.act(name, body)
+        // If nothing had to come to the device, they haven't watched it yet
+        if (journey) await watch(journey).done(true)
         context.me = answer.me
         for (const each of (answer as { news?: News[] }).news ?? []) announce(each)
         game?.refresh()

@@ -1,21 +1,14 @@
 import type { Mode } from '@far-afield/game/trips'
 import { el } from '@far-afield/ui/dom'
-import type { LonLat, Topology } from '@far-afield/world-data/types'
+import type { LonLat } from '@far-afield/world-data/types'
 import { type Colours, wayColour } from '../canvas.ts'
 import type { Context } from '../context.ts'
 import { along, Globe, midst, type Point } from '../projection.ts'
-import { type Shape, shapesOf } from '../shapes.ts'
+import { type Shape, shapesIn } from '../shapes.ts'
 
 type Place = { name: string; at: LonLat }
 /** Somewhere they can go, and where they land on the way */
 export type Way = Place & { via?: Place[]; chosen: boolean }
-
-const shapes = new WeakMap<Topology, Shape[]>()
-function shapesIn(outline: Topology): Shape[] {
-  const found = shapes.get(outline) ?? shapesOf(outline)
-  shapes.set(outline, found)
-  return found
-}
 
 /** A piece of the world map, zoomed to fit the way somewhere. Other ways from here are fainter. */
 export function routeMap(

@@ -37,6 +37,8 @@ import type {
   TownLook,
   TownSeed,
   Tradition,
+  Travel,
+  Vehicle,
   ViewfinderMark,
   ViewSeed,
   Wall,
@@ -109,6 +111,7 @@ export function readSeeds(folder = BASE) {
     townSea: all('town_sea'),
     routes: all('routes'),
     routeStops: all('route_stops'),
+    vehicles: all('vehicles'),
     animals: all('animals'),
     animalGroups: all('animal_groups'),
     animalWords: all('animal_words'),
@@ -215,9 +218,9 @@ const stopsOn = (seeds: Seeds, route: string): Stop[] =>
   seeds.routeStops
     .filter((stop) => stop.route === route)
     .toSorted((a, b) => Number(a.n) - Number(b.n))
-    .map(({ town }) => {
+    .map(({ town, onward }) => {
       const { name = '', lon, lat } = seeds.towns.find(({ id }) => id === town) ?? {}
-      return { name, at: [Number(lon), Number(lat)] }
+      return { name, at: [Number(lon), Number(lat)], ...(onward && { onward: onward as Travel }) }
     })
 
 /** What the globe needs. It names every place, but says nothing about the maps of locked ones. */
@@ -296,6 +299,12 @@ export function worldFile(seeds: Seeds): WorldFile {
       .map((row) => viewOf(row, inView(row.id))),
     people: peopleOf(seeds),
     pictures: picturesOf(seeds),
+    vehicles: Object.fromEntries(
+      seeds.vehicles.map(({ way = '', picture = '', faces }) => [
+        way,
+        { picture, faces: faces as Vehicle['faces'] },
+      ]),
+    ),
     dyes: Object.fromEntries(seeds.dyes.map(({ id, darker }) => [id, Number(darker)])),
     kit: seeds.kit.map((row) => ({
       id: row.id ?? '',

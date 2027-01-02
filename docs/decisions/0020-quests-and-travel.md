@@ -38,7 +38,9 @@ Chosen options: "Written for each player" and "Real flights, trains and boats".
 - **Each mythical official animal gets a quest of its own** (Luke, 2027-01-01), because ordinary quests leave out anything that rare ([0036](0036-official-animals-and-both-sexes.md)). It isn't built yet.
 - Walking goes from one map to the next where they really meet. Flights and trains are in [`routes.csv`](../../packages/world-data/base/routes.csv), with a source where we have one, and each trip costs what [`prices.csv`](../../packages/world-data/base/prices.csv) says.
 - **A flight that stops on the way is one flight with one ticket, and its line goes through each stop** (Luke, 2027-01-02). The stops are in [`route-stops.csv`](../../packages/world-data/base/route-stops.csv), and only the country they land in is loaded. Every flight we have so far goes straight there.
-- On the flight to a new country, the globe turns with the aircraft in the middle, close enough that the leg they're on fills the window (Luke, 2027-01-02). It keeps still for anyone who's asked for less movement.
+- **Every flight, and every way into another country, is watched on the map** (Luke, 2027-01-02). The globe turns with the vehicle in the middle, close enough that the leg they're on fills the window. It's a plane by air, a 4x4 by road and a boat by sea, from [`vehicles.csv`](../../packages/world-data/base/vehicles.csv). There's no passport check at a border. Going round a country by land has no map.
+- A journey can change on the way, such as a flight and then a drive. It's one screen, and the view and the vehicle change at the stop. A short leg still gets long enough to be seen.
+- The map keeps still for anyone who's asked for less movement.
 - **The bus is free, so nobody is ever stuck.**
 - Going abroad takes a passport. Each area of sea is reached from a real port, in a boat that's big enough.
 - The world map draws every journey someone has made, along the way they really went. A line stays dotted until they've stopped at both ends of it (from a sketch that Luke liked, 2026-12-31).

@@ -10,6 +10,7 @@ import type {
   RouteSeed,
   SeaSeed,
   Stop,
+  Travel,
   WorldFile,
 } from '@far-afield/world-data/types'
 import { wardrobeOf } from './clothes.ts'
@@ -101,7 +102,7 @@ export function guideTo({ world, places }: GameData) {
       world.routes.flatMap((route) => {
         const to = route.from === town ? route.to : route.to === town ? route.from : ''
         const there = towns.get(to)
-        const via = viaOn(world.routes, town, to, route.kind)
+        const { via } = legsOn(world.routes, town, to, route.kind)
         return there
           ? [{ to: there, kind: route.kind, price: fare(world, town, route, to), via }]
           : []
@@ -109,19 +110,23 @@ export function guideTo({ world, places }: GameData) {
   }
 }
 
-/** Where a flight or train between two towns lands on the way, in the order they get to them */
-export function viaOn(
+/** The stops between two towns, in order, and how they travel on each leg */
+export function legsOn(
   routes: RouteSeed[],
   from: string,
   to: string,
   kind: RouteSeed['kind'],
-): Stop[] {
+): { via: Stop[]; by: Travel[] } {
   for (const route of routes) {
     if (route.kind !== kind) continue
-    if (route.from === from && route.to === to) return route.via ?? []
-    if (route.from === to && route.to === from) return route.via?.toReversed() ?? []
+    const back = route.from === to && route.to === from
+    if (!back && !(route.from === from && route.to === to)) continue
+    const via = route.via ?? []
+    const by: Travel[] = [kind]
+    for (const { onward } of via) by.push(onward ?? (by.at(-1) as Travel))
+    return back ? { via: via.toReversed(), by: by.toReversed() } : { via, by }
   }
-  return []
+  return { via: [], by: [kind] }
 }
 
 function fare(world: GameData['world'], from: string, { kind }: RouteSeed, to: string): number {

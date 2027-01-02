@@ -32,6 +32,14 @@ export function shapesOf(topology: Topology): Shape[] {
   })
 }
 
+const found = new WeakMap<Topology, Shape[]>()
+/** The same, without working them out again for an outline that's been drawn before */
+export function shapesIn(outline: Topology): Shape[] {
+  const shapes = found.get(outline) ?? shapesOf(outline)
+  found.set(outline, shapes)
+  return shapes
+}
+
 export function boundsOf(rings: Float32Array[]): Bounds {
   const bounds: Bounds = [Infinity, Infinity, -Infinity, -Infinity]
   for (const ring of rings)

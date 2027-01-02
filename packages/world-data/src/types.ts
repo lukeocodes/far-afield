@@ -175,8 +175,12 @@ export type TownSeed = {
   sea?: string
   grows?: string
 }
-/** Somewhere a route lands on the way */
-export type Stop = { name: string; at: LonLat }
+/** A way of getting from one town to another */
+export type Travel = 'flight' | 'train' | 'road' | 'ferry'
+/** What one looks like, by its name in `pictures`, and where that picture is facing */
+export type Vehicle = { picture: string; faces: 'up' | 'right' }
+/** Somewhere a route stops on the way, and how it goes on from there if that's different */
+export type Stop = { name: string; at: LonLat; onward?: Travel }
 export type RouteSeed = {
   from: string
   to: string
@@ -604,6 +608,8 @@ export type WorldFile = {
   music: Music
   words: Words
   routes: RouteSeed[]
+  /** Older releases don't have any */
+  vehicles?: Partial<Record<string, Vehicle>>
   seas: SeaSeed[]
   views: ViewSeed[]
   people: People

@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import { guideTo } from './data.ts'
 import { newSave } from './save.ts'
 import { drawnFrom, newTrips, travelled } from './trips.ts'
+import { journeyTo } from './ways.ts'
 
 const guide = guideTo(gameData(readSeeds()))
 const { world } = guide
@@ -80,10 +81,35 @@ test('a flight goes by way of wherever it lands, whichever way they go', () => {
   expect(via(NAIROBI, LONDON)).toEqual(['Addis Ababa', 'Abu Dhabi'])
   expect(via(LONDON, EDINBURGH)).toEqual([])
 
+  // It can change on the way, and goes back the way it came
+  seeds.routeStops = [{ ...stop('1', 'ET-T1'), onward: 'road' }]
+  const mixed = guideTo(gameData(seeds))
+  expect(journeyTo(mixed, LONDON, NAIROBI, 'flight')?.by).toEqual(['flight', 'road'])
+  const back = journeyTo(mixed, NAIROBI, LONDON, 'flight')
+  expect(back?.by).toEqual(['road', 'flight'])
+  expect(names(back?.places)).toEqual(['Nairobi', 'Addis Ababa', 'London'])
+
   // It's still one flight, and the line on the world map goes the same way
   const trips = newTrips(NAIROBI)
   travelled(trips, LONDON, 'flight')
   expect(trips.dots).toEqual([NAIROBI, LONDON])
   const [line] = drawnFrom(made.world, trips, [LONDON, NAIROBI]).lines
   expect(names(line?.via)).toEqual(['Addis Ababa', 'Abu Dhabi'])
+})
+
+test('flights and ways into another country are on the map, and going round one isn’t', () => {
+  const by = (from: string, to: string, way: string) => journeyTo(guide, from, to, way)?.by
+  expect(by(LONDON, NAIROBI, 'flight')).toEqual(['flight'])
+  expect(by(LONDON, EDINBURGH, 'flight')).toEqual(['flight'])
+  expect(by(LONDON, EDINBURGH, 'train')).toBeUndefined()
+  expect(by(LONDON, 'GB-ENG-07', 'bus')).toBeUndefined()
+  expect(by(LONDON, 'SEA-01', 'boat')).toBeUndefined()
+  // No two open countries meet yet
+  expect(by(NAIROBI, EDINBURGH, 'bus')).toEqual(['road'])
+  expect(by(NAIROBI, EDINBURGH, 'walk')).toEqual(['road'])
+})
+
+test('there’s a picture of every way to travel', () => {
+  for (const way of ['flight', 'train', 'road', 'ferry'] as const)
+    expect(world.pictures[world.vehicles?.[way]?.picture ?? '']?.length, way).toBeGreaterThan(3)
 })

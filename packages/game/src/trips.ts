@@ -1,5 +1,5 @@
-import type { WorldFile } from '@far-afield/world-data/types'
-import { viaOn } from './data.ts'
+import type { Travel, WorldFile } from '@far-afield/world-data/types'
+import { legsOn } from './data.ts'
 import type { Leg } from './ways.ts'
 
 /** By air, by land or by sea */
@@ -17,11 +17,13 @@ export type Trips = {
 
 export const newTrips = (last: string): Trips => ({ dots: last ? [last] : [], lines: [], last })
 
-const MODES: Record<Leg['by'], Mode> = {
+export const MODES: Record<Leg['by'] | Travel, Mode> = {
   walk: 'l',
   bus: 'l',
   train: 'l',
+  road: 'l',
   flight: 'a',
+  ferry: 's',
   boat: 's',
   port: 's',
 }
@@ -64,7 +66,7 @@ export function drawnFrom(
       const [from, to] = [dots[a], dots[b]]
       if (!from || !to) return []
       // Flights go by way of wherever they land
-      const via = by === 'a' ? viaOn(world.routes, from.id, to.id, 'flight') : []
+      const via = by === 'a' ? legsOn(world.routes, from.id, to.id, 'flight').via : []
       return [{ from, to, via, by, dotted: !from.stopped || !to.stopped }]
     }),
   }
