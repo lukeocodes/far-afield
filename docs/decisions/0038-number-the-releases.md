@@ -31,7 +31,7 @@ Chosen option: "A number for each release, and an older page that refuses a newe
 - **The menu shows the number and the build's code**, such as `1.0.0 (a1b2c3d)`. Staging has changes that the number doesn't.
 - **Only the parts that changed are released.** `packages/dev` has no number, because only tests use it. The browser client and the apps share a number, and the server, the world data, the graphics maker and each package have their own. Tags name the part, such as `web-v1.0.0`, which is the first.
 - **A release that players would notice needs a new file in `whats-new`** before it can be merged (Luke, 2027-01-01). The game shows those files on its What's new page. They're written for players, with nothing internal, and easier to read than the changelog. `AGENTS.md` in that folder has the format.
-- A page that's given a save from a newer major version leaves it alone, and asks to load the new version. **The game already offers Reload when there's one**, so this uses the same message.
+- A page that's given a save from a newer major version leaves it alone, and asks to load the new version. **The game already offers Reload when there's one**, so this has the same button.
 
 ### Consequences
 
@@ -41,7 +41,7 @@ Chosen option: "A number for each release, and an older page that refuses a newe
 
 ### Confirmation
 
-[`release.yml`](../../.github/workflows/release.yml) makes the releases, and [`whats-new.ts`](../../.github/scripts/whats-new.ts) checks for the new file. release-please was tried here first, without changing anything. It reads a SHA-256 repository, starts at `1.0.0`, and releases what uses a package when the package changes.
+`mustKnow` in [`save.ts`](../../packages/game/src/save.ts) refuses a newer save, wherever it came from. The server turns away any save that isn't version 1. [`release.yml`](../../.github/workflows/release.yml) makes the releases, and [`whats-new.ts`](../../.github/scripts/whats-new.ts) checks for the new file. release-please was tried here first, without changing anything. It reads a SHA-256 repository, starts at `1.0.0`, and releases what uses a package when the package changes.
 
 ## Pros and Cons of the Options
 
@@ -52,6 +52,5 @@ Chosen option: "A number for each release, and an older page that refuses a newe
 
 ## Still open
 
-- **Refuse a newer save.** The server already turns away any save that isn't version 1. The page doesn't look.
 - **Give the server its own number.** It's still inside `apps/web`, so it shares the website's.
 - **Release world data without the website.** It has its own number, and a change to it still releases the website too, as the website's build has the data inside. That stops when the data goes out by itself ([0014](0014-world-data-comes-in-data-releases.md)).

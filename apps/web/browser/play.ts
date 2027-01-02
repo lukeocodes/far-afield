@@ -1691,6 +1691,23 @@ try {
     await page.unroute('**/api/backup')
   })
 
+  await step('leaves a game from a newer version alone, and offers Reload', async () => {
+    await page.goto('about:blank')
+    const kept = await onDisk<{ version: number; save: Save }>(SAVE)
+    assert(kept)
+    const newer = { version: kept.version + 1, save: { ...kept.save, v: 2 } }
+    await onDisk(SAVE, newer)
+    await open()
+    await game.getByText('This game was last played in a newer version').waitFor()
+    await picture('26-newer-save')
+    assert.deepEqual(await onDisk(SAVE), newer)
+    // Once the game can read it, Reload is all it takes
+    await onDisk(SAVE, { ...kept, version: kept.version + 2 })
+    await game.getByRole('button', { name: 'Reload' }).click()
+    await game.getByRole('button', { name: 'Play' }).click()
+    await place.waitFor()
+  })
+
   await step('has several games on Life, and picks between them', async () => {
     await page.setViewportSize({ width: 1200, height: 860 })
     await page.goto(`${LIFE}/games/far-afield`)

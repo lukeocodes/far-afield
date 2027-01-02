@@ -1,7 +1,7 @@
 import type { Me, Playing, Turn } from '@far-afield/game/play'
 import type { Proof } from '@far-afield/game/proof'
 import { Refusal } from '@far-afield/game/refusal'
-import type { News, Photo, Save } from '@far-afield/game/save'
+import { mustKnow, type News, type Photo, type Save } from '@far-afield/game/save'
 import type { Disk } from './disk.ts'
 
 /**
@@ -59,7 +59,11 @@ export function createSaves(
   base: string,
   clock: () => number = Date.now,
 ) {
-  const load = (player: string) => disk.get<Kept>(saveOf(player))
+  async function load(player: string) {
+    const kept = await disk.get<Kept>(saveOf(player))
+    if (kept) mustKnow(kept.save)
+    return kept
+  }
   const view = (save: Save): Me => structuredClone(play.view(save))
 
   // One thing at a time, so that each begins from what the last one left
@@ -224,6 +228,7 @@ export function createSaves(
     /** Put a game from the cloud here, in place of any that there was. */
     bring: (player: string, save: Save, photos: Photo[], backed: Omit<Backed, 'version'>) =>
       inTurn(async () => {
+        mustKnow(save)
         const kept = await load(player)
         const old = await Promise.all(
           [photosOf, newOf, proofsOf].map((of) => disk.list(of(player), of(player) + END)),
