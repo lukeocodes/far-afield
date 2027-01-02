@@ -98,6 +98,39 @@ describe('towns and routes', () => {
     expect(seeds.towns.map((town) => town.name)).not.toContain('Jerusalem')
   })
 
+  it('starts a game in one town for each open country, and counts the UK as four', () => {
+    const { starts } = guideTo(gameData(seeds))
+    const named = starts.map(({ town, country }) => `${town.name}, ${country}`)
+    expect(named).toEqual([
+      'London, England',
+      'Edinburgh, Scotland',
+      'Cardiff, Wales',
+      'Belfast, Northern Ireland',
+      'Nairobi, Kenya',
+    ])
+    // So that a country can't open with nowhere to start
+    const open = worldFile(seeds).places.filter((place) => place.open)
+    expect(new Set(starts.map(({ town }) => town.id.slice(0, 2)))).toEqual(
+      new Set(open.map(({ id }) => id)),
+    )
+  })
+
+  it('shows three animals for each start, which can all be met in its streets', () => {
+    const guide = guideTo(gameData(seeds))
+    for (const { town, animals } of guide.starts) {
+      const where = whereIs(guide, town.id) as Where
+      const here = livesOn(guide.animalsIn(guide.placeOf(town.id)), where, KINDS)
+      expect(animals, town.name).toHaveLength(3)
+      for (const { id } of animals) expect(ids(here as never), town.name).toContain(id)
+    }
+  })
+
+  it('offers every town if the world data is from before there were starts', () => {
+    const data = gameData(seeds)
+    const { starts: _, ...world } = data.world
+    expect(guideTo({ ...data, world }).starts).toHaveLength(data.world.towns.length)
+  })
+
   it('can reach every open town from any other', () => {
     const file = worldFile(seeds)
     const reached = new Set([file.towns[0]?.id])

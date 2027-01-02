@@ -2755,6 +2755,324 @@ canvas.portrait {
   height: 12rem;
 }
 
+/* Looking round each country for somewhere to start: its town, with everything else over that */
+.sheet:has(.starting) {
+  position: fixed;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--canvas);
+}
+
+.sheet:has(.starting) header {
+  position: absolute;
+  z-index: 1;
+  top: calc(1rem + var(--safe-top));
+  left: calc(1rem + var(--safe-left));
+  max-width: calc(100vw - 2rem - var(--safe-left) - var(--safe-right));
+  min-height: 3.2rem;
+  border-radius: 0.9rem;
+  box-shadow: 0 0.3rem 1rem rgb(0 0 0 / 0.3);
+}
+
+.sheet:has(.starting) header h2 {
+  margin-right: 0.6rem;
+}
+
+.inside:has(> .starting) {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.starting {
+  --ink: var(--thread);
+  --soft: var(--thread-soft);
+  --accent: var(--brass);
+  --main: var(--brass);
+  --main-low: #a97519;
+  --main-words: #1d1206;
+
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.starting .view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.starting .view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.panel-over {
+  display: grid;
+  position: absolute;
+  right: calc(1.5rem + var(--safe-right));
+  bottom: calc(1.5rem + var(--safe-bottom));
+  left: calc(1.5rem + var(--safe-left));
+  grid-template:
+    "before which about lives start after" auto
+    "before dots about lives later after" auto
+    / auto minmax(8rem, auto) minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 0.6rem 1.5rem;
+  padding: 1rem 1.4rem;
+  border-radius: 0.9rem;
+  background: var(--canvas);
+  box-shadow: 0 0.6rem 2rem rgb(0 0 0 / 0.4);
+  color: var(--thread);
+}
+
+.panel-over .before,
+.panel-over .after {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: 3.2rem;
+  min-height: 3.2rem;
+  padding: 0;
+  border-color: var(--canvas-low);
+  background: var(--canvas-high);
+  color: var(--thread);
+}
+
+.panel-over .before {
+  grid-area: before;
+}
+
+.panel-over .after {
+  grid-area: after;
+}
+
+.panel-over .after .icon {
+  scale: -1 1;
+}
+
+.which {
+  grid-area: which;
+  align-self: end;
+  font-family: var(--display);
+}
+
+.which h3 {
+  font-size: 1.9rem;
+  line-height: 1.1;
+}
+
+.which .country {
+  color: var(--thread-soft);
+  font-weight: 650;
+}
+
+.panel-over .dots {
+  display: flex;
+  grid-area: dots;
+  align-self: start;
+  gap: 0.5rem;
+}
+
+.dots span {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--canvas-high);
+  outline: 1px solid var(--thread-soft);
+}
+
+.dots .on {
+  background: var(--brass);
+  outline-color: var(--brass);
+}
+
+.about-there {
+  grid-area: about;
+}
+
+/* What's happening matters more than what it's like there */
+.about:has(+ .problem:not(:empty)) {
+  display: none;
+}
+
+.inside .lives-there {
+  display: flex;
+  grid-area: lives;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inside .lives-there[hidden] {
+  display: none;
+}
+
+.inside .lives-there li {
+  display: grid;
+  flex: 1 1 0;
+  align-content: start;
+  justify-content: center;
+  justify-items: center;
+  gap: 0.35rem;
+  min-width: 6.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* As light at night, or the shapes would be lost */
+.lives-there canvas {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 0.75rem;
+  background: #e9e0c9;
+}
+
+.panel-over .main {
+  grid-area: start;
+  align-self: end;
+  min-height: 3.2rem;
+  padding-inline: 1.6rem;
+  white-space: nowrap;
+}
+
+.later {
+  grid-area: later;
+  align-self: start;
+  color: var(--thread-soft);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+/* No room for it all in a row, so it's across the bottom, in reach of a thumb */
+@media (max-width: 68rem) {
+  .panel-over {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    grid-template:
+      "before which after" auto
+      "dots dots dots" auto
+      "about about about" auto
+      "lives lives lives" auto
+      "start start start" auto
+      "later later later" auto
+      / auto minmax(0, 1fr) auto;
+    gap: 0.7rem;
+    padding: 1rem calc(1rem + var(--safe-right)) calc(0.8rem + var(--safe-bottom))
+      calc(1rem + var(--safe-left));
+    border-radius: 0.9rem 0.9rem 0 0;
+    text-align: center;
+  }
+
+  .panel-over .dots {
+    justify-content: center;
+  }
+
+  /* As tall for a long one, so that nothing moves under their thumb */
+  .about-there {
+    display: grid;
+    align-content: center;
+    min-height: 3.1rem;
+  }
+
+  .lives-there {
+    min-height: 6.1rem;
+  }
+
+  .inside .lives-there li {
+    min-width: 0;
+  }
+
+  .sheet:has(.starting) header {
+    top: calc(0.6rem + var(--safe-top));
+    right: calc(0.6rem + var(--safe-right));
+    left: calc(0.6rem + var(--safe-left));
+    max-width: none;
+  }
+
+  .sheet:has(.starting) header h2 {
+    margin-right: auto;
+    font-size: 1.05rem;
+  }
+}
+
+/* A short phone still has to show some of the town */
+@media (max-width: 68rem) and (max-height: 42rem) {
+  .panel-over {
+    gap: 0.4rem;
+    padding-top: 0.7rem;
+  }
+
+  .later {
+    display: none;
+  }
+
+  .inside .lives-there {
+    min-height: 0;
+  }
+
+  .lives-there canvas {
+    width: 2.9rem;
+    height: 2.9rem;
+  }
+}
+
+/* On its side, a phone has hardly any height to spare */
+@media (max-height: 30rem) {
+  .panel-over {
+    grid-template:
+      "before which lives start after" auto
+      "before dots lives later after" auto
+      / auto minmax(0, 1fr) auto auto auto;
+    gap: 0.3rem 0.8rem;
+    padding-block: 0.6rem calc(0.6rem + var(--safe-bottom));
+  }
+
+  .about-there:has(.problem:empty) {
+    display: none;
+  }
+
+  .about-there {
+    grid-area: lives;
+    z-index: 1;
+    min-height: 100%;
+    background: var(--canvas);
+  }
+
+  .lives-there {
+    min-height: 0;
+  }
+
+  .inside .lives-there li {
+    min-width: 5rem;
+  }
+
+  .lives-there canvas {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+
+  .sheet:has(.starting) header {
+    min-height: 2.9rem;
+    padding-block: 0.1rem;
+  }
+}
+
 /* Making a character: them on one side, and what to choose on the other */
 .sheet:has(.maker) {
   height: min(50rem, 100dvh - 1.5rem - var(--clear-down));

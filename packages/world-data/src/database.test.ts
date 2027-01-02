@@ -89,6 +89,8 @@ test.each([
   ['an animal’s words without any', 'animal_words', { animal: 'red-fox' }],
   ['a shelf that isn’t there', 'shelf_kit', { kit: 'small-boat', shelf: 'x' }],
   ['a thing on two shelves', 'shelf_kit', { kit: 'hide', shelf: 'dry' }],
+  ['a start in a town that isn’t there', 'start_towns', { town: 'x' }],
+  ['a start with an animal nobody made', 'start_animals', { town: 'KE-T1', animal: 'x' }],
   ['a start with something nobody made', 'start_kit', { kit: 'x' }],
   [
     'a focus box that isn’t anywhere',

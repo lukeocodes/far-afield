@@ -76,6 +76,8 @@ export function readSeeds(folder = BASE) {
     before: all('maps_before'),
     seaBefore: all('map_sea_before'),
     waysBefore: all('map_ways_before'),
+    startTowns: all('start_towns'),
+    startAnimals: all('start_animals'),
     townsBefore: all('towns_before'),
     plans: all('plans'),
     landmarks: all('landmarks'),
@@ -224,6 +226,22 @@ const stopsOn = (seeds: Seeds, route: string): Stop[] =>
       return { name, at: [Number(lon), Number(lat)], ...(onward && { onward: onward as Travel }) }
     })
 
+/** Where a game can begin. A nation with maps of its own is a country here */
+const startsOf = (seeds: Seeds): WorldFile['starts'] & {} =>
+  seeds.startTowns.map(({ town = '' }) => {
+    const on = seeds.towns.find(({ id }) => id === town)?.map
+    const map = seeds.maps.find(({ id }) => id === on)
+    const country =
+      seeds.nations.find(({ id }) => id === map?.part) ??
+      seeds.places.find(({ id }) => id === map?.place)
+    const animals = seeds.startAnimals.filter((each) => each.town === town)
+    return {
+      town,
+      country: country?.name ?? '',
+      animals: animals.map(({ animal = '' }) => animal),
+    }
+  })
+
 /** What the globe needs. It names every place, but says nothing about the maps of locked ones. */
 export function worldFile(seeds: Seeds): WorldFile {
   const open = released(seeds)
@@ -263,6 +281,7 @@ export function worldFile(seeds: Seeds): WorldFile {
     towns: seeds.towns
       .filter((town) => open.has(placeOf(town.id)))
       .map((town) => townOf(seeds, town, townSea(town.id))),
+    starts: startsOf(seeds).filter(({ town }) => open.has(placeOf(town))),
     plans,
     plansBefore,
     townsBefore,

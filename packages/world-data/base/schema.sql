@@ -738,6 +738,19 @@ CREATE TABLE towns (
   landmark TEXT
 ) STRICT;
 
+-- Where a new game can begin, which is one town for each country, in the order they're offered. The
+-- nations of the United Kingdom are each a country here
+CREATE TABLE start_towns (
+  town TEXT PRIMARY KEY REFERENCES towns
+) STRICT;
+
+-- The animals shown with each of those, in order. They all have to live in the town
+CREATE TABLE start_animals (
+  town TEXT NOT NULL REFERENCES start_towns,
+  animal TEXT NOT NULL REFERENCES animals,
+  PRIMARY KEY (town, animal)
+) STRICT;
+
 -- The plans towns had before they were laid out again. Photos say which edition they were taken in
 CREATE TABLE towns_before (
   edition INTEGER NOT NULL CHECK (edition > 0),
