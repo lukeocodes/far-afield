@@ -428,7 +428,24 @@ export type QuestWords = {
   titles: string[]
   story: string
   steps: string[]
+  /** Coins on top of what every quest pays */
+  bonus: number
 }
+
+/** What people earn. `rewards.csv` says what each one is */
+export type Rewards = Record<
+  | 'start'
+  | 'new-species'
+  | 'tenth-species'
+  | 'again'
+  | 'wanted-species'
+  | 'wanted-group'
+  | 'first-quest'
+  | 'quest'
+  | 'quest-step'
+  | 'quest-leg',
+  number
+>
 
 export type WorldFile = {
   places: PlaceSeed[]
@@ -464,6 +481,7 @@ export type WorldFile = {
   /** By the kind of quest */
   quests: Record<string, QuestWords>
   prices: Record<string, number>
+  rewards: Rewards
   jobs: JobSeed[]
   achievements: AchievementSeed[]
   outline: Topology

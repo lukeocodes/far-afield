@@ -1,6 +1,6 @@
 import type { Looks } from '@far-afield/drawing/person'
 import { at, hashOf } from '@far-afield/world/random'
-import type { AchievementSeed, AnimalSeed, JobSeed } from '@far-afield/world-data/types'
+import type { AchievementSeed, AnimalSeed, JobSeed, Rewards } from '@far-afield/world-data/types'
 import type { Wardrobe } from './clothes.ts'
 import { canDo, type Items, type Kit } from './effects.ts'
 import type { When } from './meet.ts'
@@ -118,11 +118,6 @@ export type Quests = {
 
 export const SLOTS = 8
 
-export const START_COINS = 100
-/** Paid at the picture desk for the first photo of each species */
-export const NEW_PAY = 10
-/** A bonus at every tenth species */
-export const TENTH_PAY = 100
 export const MOST_UNSOLD = 300
 
 export const dayOf = (now: number) => Math.floor(now / 86_400_000)
@@ -130,9 +125,14 @@ export const dayOf = (now: number) => Math.floor(now / 86_400_000)
 /** The camera people start with, which nobody can be without */
 export const cameraIn = (start: Kit[]) => start.find(({ kind }) => kind === 'camera')?.id ?? ''
 
-export function newSave(looks: Looks, town: string, now: number, start: Kit[]): Save {
-  const kit = start.map(({ id }) => id)
-  const camera = cameraIn(start)
+export function newSave(
+  looks: Looks,
+  town: string,
+  now: number,
+  start: { kit: Kit[]; coins: number },
+): Save {
+  const kit = start.kit.map(({ id }) => id)
+  const camera = cameraIn(start.kit)
   return {
     v: 1,
     began: now,
@@ -140,7 +140,7 @@ export function newSave(looks: Looks, town: string, now: number, start: Kit[]): 
     home: town,
     place: town,
     spot: [0, 0, 0],
-    coins: START_COINS,
+    coins: start.coins,
     earned: 0,
     score: 0,
     waited: 0,
@@ -321,6 +321,7 @@ export type Rules = {
   animals: Map<string, AnimalSeed>
   kit: Items
   wardrobe: Wardrobe
+  rewards: Rewards
 }
 
 export function pay(save: Save, coins: number) {
@@ -392,8 +393,10 @@ export function record(save: Save, photo: Photo, facts: Omit<Facts, 'film'>, rul
     save.met = save.met.filter((each) => each !== id)
     keepBest(save, photo, each, 1)
     if (before || Object.keys(save.best).length % 10) continue
-    pay(save, TENTH_PAY)
-    news.push({ kind: 'tenth', id: String(Object.keys(save.best).length), pay: TENTH_PAY })
+    // A bonus at every tenth species
+    const bonus = rules.rewards['tenth-species']
+    pay(save, bonus)
+    news.push({ kind: 'tenth', id: String(Object.keys(save.best).length), pay: bonus })
   }
   save.unsold.push({
     n: photo.n,
@@ -448,8 +451,6 @@ export function giveGift(save: Save, { id, gift }: AchievementSeed): string | un
   return gift
 }
 
-/** A species someone has already caught on camera earns this share of its points. */
-export const AFTER = 0.3
 /** After this many of a species in a day, the picture desk has seen enough of them. */
 const PLENTY = 5
 
@@ -467,17 +468,19 @@ export type Price = {
  */
 export function worthOf(
   { unsold, today }: Pick<Save, 'unsold' | 'today'>,
+  rewards: Rewards,
   times: (id: string) => number = () => 1,
 ): { prices: Price[]; total: number; sold: Record<string, number> } {
   const sold = { ...today.sold }
+  const { again } = rewards
   const prices = unsold.map(({ seen, bonus }) => {
     let [sum, base, first] = [0, 0, 0]
     for (const [id, points, share = 1] of seen) {
-      const after = (sold[id] ?? 0) < PLENTY ? AFTER : AFTER / 3
+      const after = (sold[id] ?? 0) < PLENTY ? again : again / 3
       const value = points * (after + (1 - after) * share)
       base += value
       sum += value * times(id)
-      first += NEW_PAY * share
+      first += rewards['new-species'] * share
       sold[id] = (sold[id] ?? 0) + 1
     }
     const whole = (n: number) => Math.max(1, Math.round(n * (1 + bonus)))

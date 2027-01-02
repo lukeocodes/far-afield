@@ -22,6 +22,7 @@ import type {
   PlantSeed,
   QuestWords,
   Rarity,
+  Rewards,
   RouteSeed,
   SeaSeed,
   Shape,
@@ -144,6 +145,7 @@ export function readSeeds(folder = BASE) {
     questTitles: all('quest_titles'),
     questSteps: all('quest_steps'),
     prices: all('prices'),
+    rewards: all('rewards'),
     jobs: all('jobs'),
     jobNeeds: all('job_needs'),
     achievements: all('achievements'),
@@ -264,6 +266,9 @@ export function worldFile(seeds: Seeds): WorldFile {
     })),
     quests: questsOf(seeds),
     prices: Object.fromEntries(seeds.prices.map((row) => [row.id, Number(row.coins)])),
+    rewards: Object.fromEntries(
+      seeds.rewards.map(({ id, amount }) => [id, Number(amount)]),
+    ) as Rewards,
     jobs: seeds.jobs.map((row) => ({
       id: row.id ?? '',
       text: row.text ?? '',
@@ -708,9 +713,9 @@ function questsOf(seeds: Seeds): Record<string, QuestWords> {
   const titles = linksOf(seeds.questTitles, 'title', 'story')
   const steps = linksOf(seeds.questSteps, 'words', 'story')
   return Object.fromEntries(
-    seeds.questStories.map(({ id = '', story = '' }) => [
+    seeds.questStories.map(({ id = '', story = '', bonus }) => [
       id,
-      { titles: titles(id), story, steps: steps(id) },
+      { titles: titles(id), story, steps: steps(id), bonus: Number(bonus) },
     ]),
   )
 }

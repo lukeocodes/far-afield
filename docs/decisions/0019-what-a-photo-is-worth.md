@@ -34,6 +34,7 @@ No other option was written down for either.
 Chosen options: "A viewfinder that someone aims" (Luke, 2026-12-30) and "Nothing for exactly the same ones, a little for new ones" (Luke, 2026-12-31).
 
 - [`packages/game/src/score.ts`](../../packages/game/src/score.ts) goes by how much of the frame the animal fills, how much of it shows and how near the middle it is. How much counts as full depends on its real size. Several species together earn more, and so does film.
+- What people earn is in [`rewards.csv`](../../packages/world-data/base/rewards.csv).
 - The first photo of a species pays a bonus. After that the species earns 30% of its points, and less again after five in a day.
 - **Points aren't shown until the picture desk**, to make going back to town more fun (Luke, 2027-01-01).
 - Each country's desk wants three species and one group, and pays three times and one and a half times as much for them. The list changes every game day by the real clock and is the same for everyone ([`packages/game/src/desk.ts`](../../packages/game/src/desk.ts)).

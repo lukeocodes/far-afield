@@ -156,7 +156,9 @@ describe('finding and photographing', () => {
     await post('go', { by: 'walk', to: 'GB-ENG-T1' })
     const before = (await post('use', { camera: 'first-camera' })).me
     const wants = wantsAt(now, 24, 'GB', guide.animalsIn('GB'))
-    const { total } = worthOf(before, (id) => timesFor(wants, guide.animals.get(id)))
+    const { total } = worthOf(before, guide.world.rewards, (id) =>
+      timesFor(wants, guide.animals.get(id), guide.world.rewards),
+    )
     // Prices they saw on an old list aren't good any more
     expect((await post('sell', { list: wants.list - 1 })).error).toBe('new_list')
     const one = await post('sell', { n: photo.photo.n, list: wants.list })
@@ -343,7 +345,7 @@ describe('film', () => {
     await post('go', { by: 'walk', to: 'GB-ENG-T1' })
     const done = await post('develop')
     expect(done.developed[0].film).toBe(true)
-    expect(worthOf(done.me).total).toBe(done.developed[0].points + 10)
+    expect(worthOf(done.me, guide.world.rewards).total).toBe(done.developed[0].points + 10)
     expect((await post('photos')).photos).toHaveLength(1)
   })
 })
