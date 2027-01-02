@@ -9,6 +9,7 @@ import { portrait } from './portrait.ts'
 import { profileForm } from './profile.ts'
 import { moveTo } from './providers/direct.ts'
 import type { Sheet } from './sheet.ts'
+import { startPicker } from './starts.ts'
 
 /** The first few minutes: what the game is, who they are, and where they start. */
 export function begin(
@@ -104,56 +105,22 @@ export function begin(
     }
 
     function town() {
-      const problem = el('p', { className: 'problem' })
-      const choose = async (id: string) => {
-        for (const each of document.querySelectorAll<HTMLButtonElement>('.sheet .routes button'))
-          each.disabled = true
-        problem.textContent = `Loading ${guide.say.place(guide.towns.get(id)?.name ?? '')}…`
-        try {
+      const picker = startPicker(
+        context,
+        async (id) => {
           const answer = await home.begin({ town: id, looks })
           started = true
           sheet.close()
           resolve(answer)
-        } catch (error) {
-          for (const each of document.querySelectorAll<HTMLButtonElement>('.sheet .routes button'))
-            each.disabled = false
-          problem.textContent = problemOf(error)
-        }
-      }
-      const countries = guide.world.places.filter(({ open }) => open).reverse()
-      open(
-        'Where do you want to start?',
-        [
-          el('p', { className: 'soft', textContent: 'You can travel to all of them later.' }),
-          problem,
-          ...countries.flatMap((place) => [
-            el('h3', { textContent: place.name }),
-            el(
-              'ul',
-              { className: 'routes' },
-              ...guide.world.towns
-                .filter(({ id }) => guide.placeOf(id) === place.id)
-                .map(({ id, name }) =>
-                  el(
-                    'li',
-                    {},
-                    el(
-                      'div',
-                      {},
-                      el('strong', { textContent: name }),
-                      el('p', {
-                        className: 'soft',
-                        textContent: guide.world.views.find((view) => view.id === id)?.about ?? '',
-                      }),
-                    ),
-                    button(`Start in ${name}`, () => void choose(id), 'main'),
-                  ),
-                ),
-            ),
-          ]),
-        ],
-        character,
+        },
+        problemOf,
       )
+      sheet.open('Where do you want to start?', [picker.element], {
+        back: character,
+        closed,
+        wide: true,
+        onAction: picker.onAction,
+      })
     }
 
     welcome()

@@ -16,7 +16,7 @@ const both = animals.flatMap(({ look, colours, box, partner }) =>
 
 test('has a glimpse of every open country, with everything in the game’s own pictures', () => {
   const files = baseFiles(readSeeds())
-  const { views } = JSON.parse(files.world ?? '')
+  const { views, starts } = JSON.parse(files.world ?? '')
   const { places, drawings: posed } = JSON.parse(files.glimpses ?? '')
   const [maps, all] = [new Set<string>(), new Map<string, (typeof animals)[number]>()]
   for (const [id, glimpse] of Object.entries<Pick<Place, 'maps' | 'animals'>>(places)) {
@@ -36,6 +36,11 @@ test('has a glimpse of every open country, with everything in the game’s own p
       const { look = '', colours = [] } = all.get(id) ?? {}
       expect(posed[drawnAs(look, colours)], id).toBeTruthy()
     }
+  }
+  // Nobody has any country yet when they pick where to start
+  for (const id of starts.flatMap(({ animals }: { animals: string[] }) => animals)) {
+    const { look = '', colours = [] } = all.get(id) ?? {}
+    expect(posed[drawnAs(look, colours)], id).toBeTruthy()
   }
 })
 

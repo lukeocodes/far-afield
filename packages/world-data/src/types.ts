@@ -594,6 +594,9 @@ export type WorldFile = {
   /** What each landscape is like, and each kind of sea, by its id */
   landscapes: Record<string, Landscape>
   towns: TownSeed[]
+  /** The town where a game begins in each country, and a few animals to meet there. Older releases
+   * don't have any */
+  starts?: { town: string; country: string; animals: string[] }[]
   /** The streets of towns, by the names of their plans */
   plans: Record<string, Plan>
   /** The plans that towns had before they were laid out again, for the photos taken there */

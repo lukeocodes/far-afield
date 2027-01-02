@@ -242,19 +242,33 @@ function glow(canvas: HTMLCanvasElement, dots: number) {
   brush.drawImage(canvas, 0, 0)
 }
 
-/** A view of an area as it is in the game, for when there's no photo of it. Or else, of its landmark */
-export function drawArea(canvas: HTMLCanvasElement, guide: Guide, id: string, landmark = false) {
+/**
+ * A view of an area as it is in the game, for when there's no photo of it. Or else, of its landmark.
+ * `covered` is how much of the top and bottom of the canvas has words over it, in its own dots.
+ */
+export function drawArea(
+  canvas: HTMLCanvasElement,
+  guide: Guide,
+  id: string,
+  landmark = false,
+  covered = { top: 0, bottom: 0 },
+) {
   const scene = sceneOf(guide, id)
   const { size, things } = scene.land
   const famous = landmark && things.find((each) => each.landmark)
   const [high, half] = famous ? landmarkSize(famous) : [0, 0]
   const shape = canvas.height / canvas.width
-  const wide = famous ? Math.max(half * 2 + 60, (high + 90) / shape) : 520
+  const clear = (canvas.height - covered.top - covered.bottom) / canvas.width
+  const across = famous ? Math.max(half * 2 + 60, (high + 90) / clear) : 520
+  // There's nothing to see past the edges of the map
+  const wide = Math.min(across, size * TILE, (size * TILE) / shape)
   const tall = wide * shape
-  const start = famous ? { x: famous.x, y: famous.y + 40 - tall / 2 } : scene.land.start
+  const k = canvas.width / wide
+  const start = famous
+    ? { x: famous.x, y: famous.y + 40 + covered.bottom / k - tall / 2 }
+    : scene.land.start
   const keep = (at: number, far: number) => Math.max(0, Math.min(size * TILE - far, at - far / 2))
   const view = { x: keep(start.x, wide), y: keep(start.y, tall), wide, tall }
-  const k = canvas.width / wide
   const brush = canvas.getContext('2d') as CanvasRenderingContext2D
   brush.setTransform(k, 0, 0, k, -view.x * k, -view.y * k)
   scene.draw(brush, view, k, FINE, [], { weather: false })

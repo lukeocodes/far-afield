@@ -398,7 +398,52 @@ try {
     assert(wide <= 0, 'Making a character fits across a phone')
     await page.setViewportSize({ width: 1200, height: 860 })
     await press('Choose where to start')
+    await sheet.locator('.view canvas').waitFor()
     await picture('3-towns')
+    /** Whether all of it's on show, with none of it under the heading */
+    const clear = async () => {
+      const { top, bottom } = await sheet.evaluate((each) => ({
+        top:
+          (each.querySelector('.panel-over')?.getBoundingClientRect().top ?? 0) -
+          (each.querySelector('header')?.getBoundingClientRect().bottom ?? 0),
+        bottom:
+          innerHeight -
+          (each.querySelector('.panel-over .main')?.getBoundingClientRect().bottom ?? 9999),
+      }))
+      assert(top > 60 && bottom >= 0, 'There’s room to see the town')
+    }
+    await clear()
+    // Round the countries: with the arrows, and with a finger on a phone
+    const named = (name: string) => sheet.getByRole('heading', { name, exact: true }).waitFor()
+    await press('Previous country')
+    await named('Nairobi')
+    await sheet.getByText('Vervet monkey').waitFor()
+    assert.equal(await sheet.locator('.lives-there li').count(), 3)
+    const swipe = (by: number) =>
+      sheet.locator('.starting').evaluate((each, by) => {
+        const at = (type: string, clientX: number) =>
+          each.dispatchEvent(
+            new PointerEvent(type, { clientX, clientY: 200, pointerType: 'touch', bubbles: true }),
+          )
+        at('pointerdown', 200)
+        at('pointerup', 200 + by)
+      }, by)
+    for (const [width, height] of [
+      [390, 780],
+      [320, 568],
+      [780, 390],
+    ] as const) {
+      await page.setViewportSize({ width, height })
+      await page.waitForTimeout(300)
+      await picture(`3-towns-${width}`)
+      await clear()
+      await swipe(-120)
+      await named('London')
+      await swipe(120)
+      await named('Nairobi')
+    }
+    await page.setViewportSize({ width: 1200, height: 860 })
+    await press('Next country')
     await press('Start in London')
     await place.getByText('London').waitFor()
     await page.setViewportSize({ width: 390, height: 780 })
@@ -1813,6 +1858,7 @@ try {
     await press('New game')
     await press('Make your character')
     await press('Choose where to start')
+    await press('Next country')
     await press('Start in Edinburgh')
     await place.getByText('Edinburgh').waitFor()
     await page.goto(`${LIFE}/games/far-afield`)
@@ -1849,6 +1895,7 @@ try {
     await page.getByRole('tab', { name: 'Outfit' }).click()
     await page.getByRole('button', { name: 'Birder' }).click()
     await page.getByRole('button', { name: 'Choose where to start' }).click()
+    await page.getByRole('button', { name: 'Next country' }).click()
     await page.getByRole('button', { name: 'Start in Edinburgh' }).click()
     await page.locator('.where h2', { hasText: 'Edinburgh' }).waitFor()
     await page.waitForTimeout(500)
@@ -1882,6 +1929,7 @@ try {
     await tab.getByLabel('Your name').fill('Ash')
     await tab.getByLabel('Your name').press('Enter')
     await tab.getByRole('button', { name: 'Choose where to start' }).click()
+    await tab.getByRole('button', { name: 'Previous country' }).click()
     await tab.getByRole('button', { name: 'Start in Nairobi' }).click()
     await tab.locator('.where h2', { hasText: 'Nairobi' }).waitFor()
     await tab.keyboard.press('Escape', { delay: 60 })
@@ -1918,6 +1966,7 @@ try {
     await page.getByLabel('Your name').fill('Wren')
     await page.getByLabel('Your name').press('Enter')
     await page.getByRole('button', { name: 'Choose where to start' }).click()
+    await page.getByRole('button', { name: 'Previous country' }).click()
     await page.getByRole('button', { name: 'Start in Nairobi' }).click()
     await page.locator('.where h2', { hasText: 'Nairobi' }).waitFor()
     await page.reload()
@@ -2096,6 +2145,7 @@ try {
     await app.getByLabel('Your name').fill('Wren')
     await app.getByLabel('Your name').press('Enter')
     await app.getByRole('button', { name: 'Choose where to start' }).click()
+    await app.getByRole('button', { name: 'Previous country' }).click()
     await app.getByRole('button', { name: 'Start in Nairobi' }).click()
     await app.locator('.where h2', { hasText: 'Nairobi' }).waitFor()
     // Kenya's here now, so it all works with no connection
