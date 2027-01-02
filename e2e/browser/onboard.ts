@@ -94,6 +94,8 @@ async function onboard(name: string, engine: BrowserType, device: string) {
     await press(page.getByRole('tab', { name: 'Outfit' }))
     await press(button('Birder'))
     await press(button('Choose where to start'))
+    await button('Start in London').waitFor()
+    await press(button('Previous country'))
     await press(button('Start in Nairobi'))
     await page.locator('.where h2', { hasText: 'Nairobi' }).waitFor()
     await page.locator('.sheet').waitFor({ state: 'hidden' })

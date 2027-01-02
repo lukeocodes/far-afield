@@ -73,6 +73,13 @@ export function guideTo({ world, places }: GameData) {
     wardrobe: wardrobeOf(world.people, kit),
     /** How to say animals' names */
     say,
+    /** Where a game can begin, one town for each country. Older releases have only the towns */
+    starts: (
+      world.starts ?? world.towns.map(({ id }) => ({ town: id, country: '', animals: [] }))
+    ).flatMap(({ town, country, animals: met }) => {
+      const at = towns.get(town)
+      return at ? [{ town: at, country, animals: met.flatMap((id) => animals.get(id) ?? []) }] : []
+    }),
     /** What everybody has when they begin */
     start: { kit: kitAtStart, coins: world.rewards.start },
     /** Every species once, however many places it's in */

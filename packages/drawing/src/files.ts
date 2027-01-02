@@ -80,13 +80,17 @@ export function drawingsOf(animals: AnimalSeed[], hand: HandDrawn): Drawings {
 
 /**
  * A little of every open country: the maps its towns are on, and those in the game's own pictures,
- * with what grows there and the animals posed in them. A device only gets the rest of a country when someone goes there, and
+ * with what grows there, and the animals posed in them or shown
+ * where someone picks a town to start in. A device only gets the rest of a country when someone goes there, and
  * until then this is what the title, the airport's posters and quests abroad are made from.
  */
 function glimpsesFile(seeds: read.Seeds, hand: HandDrawn) {
-  const { views, towns } = read.worldFile(seeds)
+  const { views, towns, starts = [] } = read.worldFile(seeds)
   const shown = new Set([...views, ...towns].map(({ map }) => map))
-  const posed = new Set(views.flatMap(({ animals }) => animals.map(({ id }) => id)))
+  const posed = new Set([
+    ...views.flatMap(({ animals }) => animals.map(({ id }) => id)),
+    ...starts.flatMap(({ animals }) => animals),
+  ])
   const places = Object.fromEntries(
     Object.entries(gameData(seeds).places).map(([id, { maps, animals, plants }]) => [
       id,
