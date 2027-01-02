@@ -1,4 +1,4 @@
-import type { AnimalSeed, TownSeed } from '@far-afield/world-data/types'
+import type { AnimalSeed, TownSeed, Words } from '@far-afield/world-data/types'
 
 /** Where to look for each kind of animal */
 export const HOMES: Record<string, string> = {
@@ -51,29 +51,52 @@ export function whereWords({ home, active }: AnimalSeed): string {
   return [or(home.map((each) => HOMES[each] ?? each)), or(times)].filter(Boolean).join(', ')
 }
 
-/** First words of species' names that are names themselves, so they keep their capital */
-const NAMES =
-  /^(\S*’s?|Abyssinian|African|Alpine|Angolan|Arctic|Atlantic|Baltic|Bohemian|Canada|Cape|Egyptian|Eurasian|European|Gaboon|Goliath|Highland|Indo-Pacific|Magadi|Manx|Masai|Moorish|Mwanza|Namaqua|New|Nile|North|Nubian|Old|Picasso|Roman|Scottish|Senegal|Shetland|Sokoke|Sudan|Victoria|Von|Welsh|Zanj)$/
+export type Say = ReturnType<typeof wordsFrom>
 
-/** A species' name inside a sentence: `red fox`, but `European hedgehog` */
-export const plain = (name: string) =>
-  NAMES.test(name.split(' ')[0] ?? '') ? name : name.charAt(0).toLowerCase() + name.slice(1)
+/** How to say animals' names inside a sentence, from the words in the world data. */
+export function wordsFrom({ groups, animals, plurals, proper }: Words) {
+  const names = new Set(proper)
+  /** `red fox`, but `European hedgehog` and `Grevy’s zebra` */
+  const plain = (name: string) => {
+    const [first = ''] = name.split(' ')
+    return names.has(first) || /’s?$/.test(first)
+      ? name
+      : name.charAt(0).toLowerCase() + name.slice(1)
+  }
+  /** `a red fox`, `an otter`, `a European hedgehog` */
+  const aNamed = (name: string) =>
+    `${/^[aeio]|^u(?!ni)/i.test(name) && !/^eu/i.test(name) ? 'an' : 'a'} ${plain(name)}`
 
-/** `a red fox`, `an otter`, `a European hedgehog` */
-export const aNamed = (name: string) =>
-  `${/^[aeio]|^u(?!ni)/i.test(name) && !/^eu/i.test(name) ? 'an' : 'a'} ${plain(name)}`
+  /** `foxes`, `geese`, `deer`, `Canada geese` */
+  function many(kind: string): string {
+    // The longest that it ends with: `wild boar`, then `boar`
+    for (let at = 0; ; at++) {
+      const plural = plurals[kind.slice(at).toLowerCase()]
+      if (plural) return kind.slice(0, at) + plural
+      const next = kind.slice(at).search(/[ -]/)
+      if (next < 0) break
+      at += next
+    }
+    if (/[^aeiou]y$/.test(kind)) return kind.replace(/y$/, 'ies')
+    return `${kind}${/(s|x|sh|ch)$/.test(kind) ? 'es' : 's'}`
+  }
 
-/** Animals that are called the same however many there are */
-const SAME =
-  /(deer|sheep|fish|cattle|wildebeest|hartebeest|impala|eland|kudu|oryx|topi|hirola|wild boar|grouse|snipe|(guinea|spur)fowl|teal|wigeon|dunlin|quail|(water|bush)buck)$/i
-
-/** `foxes`, `geese`, `deer`, `Canada geese` */
-export function many(kind: string): string {
-  if (SAME.test(kind)) return kind
-  if (/(^| )goose$/.test(kind)) return kind.replace(/goose$/, 'geese')
-  if (/mouse$/.test(kind)) return kind.replace(/mouse$/, 'mice')
-  if (/[^aeiou]y$/.test(kind)) return kind.replace(/y$/, 'ies')
-  return `${kind}${/(s|x|sh|ch)$/.test(kind) ? 'es' : 's'}`
+  return {
+    plain,
+    aNamed,
+    many,
+    /** What to call one of them: `Highland cow` */
+    oneOf: ({ id, name }: Pick<AnimalSeed, 'id' | 'name'>) => animals[id]?.one ?? name,
+    /** What to call several of them: `pride` */
+    together: ({ id, group }: Pick<AnimalSeed, 'id' | 'group'>) =>
+      animals[id]?.together ?? groups[group]?.together ?? 'group',
+    /** What kind of thing it is, for a hint that gives nothing away */
+    sizeWords({ cm, group }: Pick<AnimalSeed, 'cm' | 'group'>): string {
+      const size = cm < 8 ? 'tiny' : cm < 40 ? 'small' : cm < 130 ? 'good-sized' : 'big'
+      const feels = groups[group]?.feels
+      return feels ? `${size} and ${feels}` : size
+    },
+  }
 }
 
 /** A place's name inside a sentence: `the Weald` */
@@ -83,13 +106,3 @@ export const placeName = (name: string) =>
   )
     ? `the ${name}`
     : name.replace(/^The /, 'the ')
-
-/** What kind of thing it is, for a hint that gives nothing away */
-export function sizeWords({ cm, group }: AnimalSeed): string {
-  const size = cm < 8 ? 'tiny' : cm < 40 ? 'small' : cm < 130 ? 'good-sized' : 'big'
-  const kind =
-    { Mammal: 'furry', Bird: 'feathered', Reptile: 'scaly', Amphibian: 'damp', Fish: 'silvery' }[
-      group
-    ] ?? 'many-legged'
-  return `${size} and ${kind}`
-}

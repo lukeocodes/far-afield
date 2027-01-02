@@ -418,6 +418,18 @@ export type Music = {
   moods: Record<string, Mood>
 }
 
+/** The words for animals */
+export type Words = {
+  /** What to call several of each group, and how one feels */
+  groups: Record<string, { together: string; feels: string }>
+  /** By an animal's id, if it has words of its own */
+  animals: Record<string, { together?: string; one?: string }>
+  /** By the word at the end of a name, if it doesn't just get an s */
+  plurals: Record<string, string>
+  /** First words of names that keep their capital */
+  proper: string[]
+}
+
 export type WorldFile = {
   places: PlaceSeed[]
   /** Areas whose status isn't settled. They belong to no place. */
@@ -433,6 +445,7 @@ export type WorldFile = {
   /** How each town looks, by the name of its plan */
   townLooks: Record<string, TownLook>
   music: Music
+  words: Words
   routes: RouteSeed[]
   seas: SeaSeed[]
   views: ViewSeed[]
