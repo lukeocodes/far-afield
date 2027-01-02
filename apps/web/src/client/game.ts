@@ -1557,6 +1557,7 @@ export class Game {
       rain: weather.rain,
       flash: flashAt(weather),
       heat: weather.heat,
+      music: this.context.guide.world.music,
       home: this.context.guide.seas.get(this.where.id)?.town ?? this.where.id,
       biome: this.where.biome,
       callers: () => this.callers(singer?.id),

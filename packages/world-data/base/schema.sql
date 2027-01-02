@@ -785,3 +785,129 @@ CREATE TABLE throat_mouths (
   open REAL NOT NULL CHECK (open BETWEEN 0 AND 1),
   PRIMARY KEY (animal, syllable, n)
 ) STRICT;
+
+-- Seven notes that a tune can be in, in semitones above home
+CREATE TABLE scales (id TEXT PRIMARY KEY) STRICT;
+CREATE TABLE scale_notes (
+  scale TEXT NOT NULL REFERENCES scales,
+  n INTEGER NOT NULL CHECK (n BETWEEN 1 AND 7),
+  semitones INTEGER NOT NULL CHECK (semitones BETWEEN 0 AND 11),
+  PRIMARY KEY (scale, n)
+) STRICT;
+
+-- Ways to fill a bar with notes of different lengths. The last way is one long note
+CREATE TABLE rhythms (id TEXT PRIMARY KEY) STRICT;
+CREATE TABLE rhythm_notes (
+  rhythm TEXT NOT NULL REFERENCES rhythms,
+  way INTEGER NOT NULL CHECK (way > 0),
+  n INTEGER NOT NULL CHECK (n > 0),
+  steps REAL NOT NULL CHECK (steps > 0),
+  PRIMARY KEY (rhythm, way, n)
+) STRICT;
+
+-- How music goes somewhere. They're ingredients rather than tunes: the game writes something new
+-- from them every time. What each column does is in `Tradition` in types.ts
+CREATE TABLE traditions (
+  id TEXT PRIMARY KEY,
+  -- A slow melody over chords, or a pattern that goes round and round
+  kind TEXT NOT NULL CHECK (kind IN ('air', 'round')),
+  lead TEXT NOT NULL CHECK (
+    lead IN ('flute', 'reed', 'pipes', 'voices', 'harp', 'lyre', 'oud', 'bars')
+  ),
+  under TEXT CHECK (under IN ('flute', 'reed', 'pipes', 'voices', 'harp')),
+  answers TEXT CHECK (answers IN ('flute', 'reed', 'pipes', 'voices')),
+  drone TEXT CHECK (drone = 'yes'),
+  falls TEXT CHECK (falls = 'yes'),
+  -- The note everything comes home to, as a MIDI number
+  root INTEGER NOT NULL CHECK (root BETWEEN 24 AND 84),
+  -- Seconds for the shortest step, and how much to turn it all up
+  step REAL NOT NULL CHECK (step > 0),
+  level REAL NOT NULL CHECK (level > 0),
+  -- Steps in a bar
+  bar INTEGER CHECK (bar > 0),
+  rhythm TEXT REFERENCES rhythms,
+  graces REAL CHECK (graces BETWEEN 0 AND 1),
+  about TEXT NOT NULL,
+  CHECK (
+    CASE kind
+      WHEN 'air' THEN bar IS NOT NULL AND rhythm IS NOT NULL AND graces IS NOT NULL
+      ELSE coalesce(under, answers, drone, falls, bar, rhythm, graces) IS NULL
+        AND lead IN ('harp', 'lyre', 'oud', 'bars')
+    END
+  )
+) STRICT;
+
+-- Where each is played. The smallest area wins: a map or a town, then a nation, then the country
+CREATE TABLE tradition_homes (
+  tradition TEXT NOT NULL REFERENCES traditions,
+  place TEXT UNIQUE REFERENCES places,
+  nation TEXT UNIQUE REFERENCES nations,
+  map TEXT UNIQUE REFERENCES maps,
+  town TEXT UNIQUE REFERENCES towns,
+  CHECK (
+    (place IS NOT NULL) + (nation IS NOT NULL) + (map IS NOT NULL) + (town IS NOT NULL) = 1
+  )
+) STRICT;
+
+CREATE TABLE tradition_scales (
+  tradition TEXT NOT NULL REFERENCES traditions,
+  n INTEGER NOT NULL CHECK (n > 0),
+  scale TEXT NOT NULL REFERENCES scales,
+  PRIMARY KEY (tradition, n),
+  UNIQUE (tradition, scale)
+) STRICT;
+
+-- Which of the seven notes its tunes use, from 0
+CREATE TABLE tradition_pool (
+  tradition TEXT NOT NULL REFERENCES traditions,
+  note INTEGER NOT NULL CHECK (note BETWEEN 0 AND 6),
+  PRIMARY KEY (tradition, note)
+) STRICT;
+
+-- The chord for each bar of a phrase, as notes of the scale from 0
+CREATE TABLE tradition_chords (
+  tradition TEXT NOT NULL REFERENCES traditions,
+  phrase INTEGER NOT NULL CHECK (phrase > 0),
+  bar INTEGER NOT NULL CHECK (bar BETWEEN 1 AND 4),
+  chord INTEGER NOT NULL CHECK (chord BETWEEN 0 AND 6),
+  PRIMARY KEY (tradition, phrase, bar)
+) STRICT;
+
+-- For a round: the strings each hand plays, in semitones above home
+CREATE TABLE tradition_strings (
+  tradition TEXT NOT NULL REFERENCES traditions,
+  hand TEXT NOT NULL CHECK (hand IN ('low', 'high')),
+  n INTEGER NOT NULL CHECK (n > 0),
+  semitones INTEGER NOT NULL,
+  PRIMARY KEY (tradition, hand, n)
+) STRICT;
+
+-- And which of the 12 steps it can play on, in each of a few patterns
+CREATE TABLE tradition_patterns (
+  tradition TEXT NOT NULL REFERENCES traditions,
+  hand TEXT NOT NULL CHECK (hand IN ('low', 'high')),
+  pattern INTEGER NOT NULL CHECK (pattern > 0),
+  step INTEGER NOT NULL CHECK (step BETWEEN 0 AND 11),
+  PRIMARY KEY (tradition, hand, pattern, step)
+) STRICT;
+
+CREATE TABLE tradition_beats (
+  tradition TEXT NOT NULL REFERENCES traditions,
+  part TEXT NOT NULL CHECK (part IN ('drum', 'shaker', 'bell')),
+  step INTEGER NOT NULL CHECK (step >= 0),
+  PRIMARY KEY (tradition, part, step)
+) STRICT;
+
+-- How each landscape changes the music, and towns and the sea. What each does is in `Mood`
+CREATE TABLE moods (
+  land TEXT PRIMARY KEY,
+  biome TEXT GENERATED ALWAYS AS (
+    nullif(nullif(nullif(land, 'inshore'), 'offshore'), 'town')
+  ) REFERENCES biomes,
+  "full" REAL NOT NULL CHECK ("full" BETWEEN 0 AND 1),
+  pace REAL NOT NULL CHECK (pace > 0),
+  shift INTEGER NOT NULL,
+  echo REAL NOT NULL CHECK (echo BETWEEN 0 AND 1),
+  drone TEXT CHECK (drone = 'yes'),
+  drums TEXT CHECK (drums = 'yes')
+) STRICT;

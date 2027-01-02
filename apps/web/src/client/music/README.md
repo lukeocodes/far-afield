@@ -8,23 +8,26 @@ Start from words, not notes. Answer the question below, then turn the answer int
 
 Put the answer in [`briefs.ts`](briefs.ts), with what it should **never** sound like: the film-score version, a neighbour's music, or one side of a conflict.
 
-If parts of a country sound different, give each its own brief, by the start of its maps' ids. If many peoples live there, describe what they share, and say so.
+If parts of a country sound different, give each its own brief, by the start of its maps' ids, as in `tradition-homes.csv`. If many peoples live there, describe what they share, and say so.
 
 ## 2. Turn it into a recipe
 
-Add it to [`traditions.ts`](traditions.ts). Every word in the brief should show up in the recipe:
+Recipes are world data. Give it a row in [`traditions.csv`](../../../../../packages/world-data/base/traditions.csv), and say where it's played in [`tradition-homes.csv`](../../../../../packages/world-data/base/tradition-homes.csv). Every word in the brief should show up in the recipe:
 
-| The brief says                             | The recipe has                          |
-| ------------------------------------------ | --------------------------------------- |
-| A melody in phrases                        | `kind: 'air'`                           |
-| Patterns that go round and lock together   | `kind: 'round'`                         |
-| What carries the tune, and what's under it | `lead`, `under`, `plucked`, `drone`     |
-| One calls and others answer                | `answers`                               |
-| Melodies that start high and fall          | `falls`                                 |
-| Dotted, lilting, in threes, in sixes       | `bar`, `rhythms`, or `lows` and `highs` |
-| Quick notes before the main ones           | `graces`                                |
-| The scale                                  | `modes` and `pool`, or `low` and `high` |
-| Drums that pull against each other         | `beat`, or `drum` and `bell`            |
+| The brief says                             | The recipe has                                                                                |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| A melody in phrases                        | `air` as its `kind`                                                                           |
+| Patterns that go round and lock together   | `round` as its `kind`                                                                         |
+| What carries the tune, and what's under it | `lead`, `under` and `drone`                                                                   |
+| One calls and others answer                | `answers`                                                                                     |
+| Melodies that start high and fall          | `falls`                                                                                       |
+| Dotted, lilting, in threes, in sixes       | `bar` and `rhythm`, with rows in `rhythm-notes.csv`, or for a round, `tradition-patterns.csv` |
+| Quick notes before the main ones           | `graces`                                                                                      |
+| The scale                                  | `tradition-scales.csv` and `tradition-pool.csv`, or for a round, `tradition-strings.csv`      |
+| Its chords                                 | `tradition-chords.csv`                                                                        |
+| Drums that pull against each other         | `tradition-beats.csv`                                                                         |
+
+How each landscape changes it is in `moods.csv`.
 
 If no voice in [`band.ts`](band.ts) sounds like the instrument, make one. Don't reach for the nearest plucked string.
 

@@ -1,4 +1,4 @@
-import type { AnimalSeed } from '@far-afield/world-data/types'
+import type { AnimalSeed, Music } from '@far-afield/world-data/types'
 import { type Caller, nextCaller } from './calls.ts'
 import { Band, room } from './music/band.ts'
 import { onSettings, settings } from './settings.ts'
@@ -308,6 +308,7 @@ type Air = {
   flash: number
   /** In degrees Celsius. Crickets like it warm */
   heat: number
+  music: Music
   /** Whose music it is: a map, or the town they sailed from */
   home: string
   biome: string
@@ -335,7 +336,7 @@ export function around(here: Air) {
   if (!audio || !air) return
   const { sea, night, song, wind, rain, flash, heat } = here
   const { currentTime: now } = audio
-  band?.move(here.home, here.biome, night)
+  band?.move(here.music, here.home, here.biome, night)
   if (now - setAt > 0.25) {
     setAt = now
     const gust = 0.6 + 0.4 * Math.sin(now * (sea ? 0.7 : 0.19)) * Math.sin(now * 0.07)

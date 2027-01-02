@@ -1,5 +1,6 @@
+import type { Mood, Music, Pluck, Tradition } from '@far-afield/world-data/types'
 import { compose, type Note, type Piece } from './compose.ts'
-import { type Mood, moodFor, type Pluck, traditionOf } from './traditions.ts'
+import { moodFor, traditionOf } from './traditions.ts'
 
 const hertz = (pitch: number) => 440 * 2 ** ((pitch - 69) / 12)
 
@@ -97,7 +98,7 @@ export class Band {
   private playing: { piece: Piece; began: number; next: number } | undefined
   private key = ''
   private here = ''
-  private from: { id: string; mood: Mood } | undefined
+  private from: { tradition: Tradition | undefined; mood: Mood } | undefined
   /** When the next piece can start */
   private due = 0
 
@@ -111,12 +112,12 @@ export class Band {
   }
 
   /** Where they are. Somewhere with different music fades out what's playing, but nightfall waits. */
-  move(id: string, biome: string, night: boolean) {
+  move(music: Music, id: string, biome: string, night: boolean) {
     const here = `${id} ${biome} ${night}`
     if (here === this.here) return
     this.here = here
-    this.from = { id, mood: moodFor(biome, night) }
-    const tradition = traditionOf(id)
+    const tradition = traditionOf(music, id)
+    this.from = { tradition, mood: moodFor(music, biome, night) }
     const key = `${tradition ? JSON.stringify(tradition) : ''}${biome}`
     if (key === this.key) return
     this.key = key
@@ -151,7 +152,7 @@ export class Band {
   tick() {
     const { currentTime: now } = this.audio
     if (!this.playing) {
-      const tradition = traditionOf(this.from?.id ?? '')
+      const tradition = this.from?.tradition
       if (now < this.due || !this.from || !tradition) return
       this.playing = {
         piece: compose(tradition, this.from.mood, Math.random),

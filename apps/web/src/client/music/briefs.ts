@@ -2,7 +2,7 @@ import type { Voice } from './compose.ts'
 
 /**
  * How we'd describe the music of each place, before turning it into a recipe. README.md says how
- * to write one. The game never loads these: the tests hold every recipe in `traditions.ts` to its
+ * to write one. The game never loads these: the tests hold every recipe in the world data to its
  * description, so the two can't drift apart.
  */
 export type Brief = {

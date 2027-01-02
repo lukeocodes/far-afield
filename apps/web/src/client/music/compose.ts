@@ -1,4 +1,4 @@
-import type { Air, Held, Mood, Pluck, Round, Tradition } from './traditions.ts'
+import type { Air, Held, Mood, Pluck, Round, Tradition } from '@far-afield/world-data/types'
 
 export type Voice = Pluck | Held | 'drone' | 'drum' | 'shaker' | 'bell'
 export type Note = {

@@ -341,6 +341,83 @@ export type ViewSeed = {
   about: string
 }
 
+/** Something that's plucked or struck */
+export type Pluck = 'harp' | 'lyre' | 'oud' | 'bars'
+/** Anything that can hold a note */
+export type Held = 'flute' | 'reed' | 'pipes' | 'voices'
+
+type Style = {
+  /** The note everything comes home to, as a MIDI number */
+  root: number
+  /** Seconds for the shortest step */
+  step: number
+  /** Turns it up or down, so they all come out about as loud as each other */
+  level: number
+}
+/** A slow air: a melody in phrases, over chords */
+export type Air = Style & {
+  kind: 'air'
+  /** Each is seven notes, in semitones above the root. A piece picks one and stays in it */
+  modes: number[][]
+  /** Which of the seven the melody uses */
+  pool: number[]
+  /** Steps in a bar, and ways to fill one */
+  bar: number
+  rhythms: number[][]
+  /** The chord for each bar of a phrase, as notes of the mode */
+  chords: number[][]
+  /** What carries the melody */
+  lead: Held | Pluck
+  /** What plays the chords, if anything does */
+  under?: Held | 'harp'
+  drone?: boolean
+  /** Steps with a soft drum and a shaker, even out in the country */
+  beat?: { drum: number[]; shaker: number[] }
+  /** Who sings every other bar back to whoever's leading */
+  answers?: Held
+  /** How often a long note gets a quick one before it, from 0 to 1 */
+  graces: number
+  /** Its tunes start high and fall, like a call across a valley */
+  falls?: boolean
+}
+/** A pattern that goes round and round, with two hands that fit between each other */
+export type Round = Style & {
+  kind: 'round'
+  plucked: Pluck
+  /** Semitones above the root. The tune's in the lower ones and the decoration's in the higher */
+  low: number[]
+  high: number[]
+  /** Which of the 12 steps each hand can play on */
+  lows: number[][]
+  highs: number[][]
+  drum: number[]
+  bell: number[]
+}
+export type Tradition = Air | Round
+
+/** How a landscape changes the music */
+export type Mood = {
+  /** How many of the notes are played, from 0 to 1 */
+  full: number
+  /** How fast. 1 is as written */
+  pace: number
+  /** Semitones up or down */
+  shift: number
+  /** How far away the walls are, from 0 to 1 */
+  echo: number
+  drone?: boolean
+  drums?: boolean
+  night?: boolean
+}
+
+export type Music = {
+  traditions: Record<string, Tradition>
+  /** Which one each area has, by the start of the ids of its maps and towns */
+  homes: Record<string, string>
+  /** By landscape, and for towns and each kind of sea */
+  moods: Record<string, Mood>
+}
+
 export type WorldFile = {
   places: PlaceSeed[]
   /** Areas whose status isn't settled. They belong to no place. */
@@ -355,6 +432,7 @@ export type WorldFile = {
   landmarks: Record<string, Landmark>
   /** How each town looks, by the name of its plan */
   townLooks: Record<string, TownLook>
+  music: Music
   routes: RouteSeed[]
   seas: SeaSeed[]
   views: ViewSeed[]
