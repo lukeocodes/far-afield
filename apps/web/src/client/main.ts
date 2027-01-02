@@ -353,13 +353,13 @@ async function run() {
         job: `Job done: ${job?.text}. ${coins(pay)}`,
         achievement: `Achievement: ${achievement?.name}${gift ? `. New in your clothes: ${guide.kit.get(gift)?.name}` : ''}`,
         quest: `Quest finished: ${id}. ${coins(pay)}`,
-        step: `Next: ${id}`,
+        step: `${gift ? `New in your kit: ${guide.kit.get(gift)?.name}. ` : ''}Next: ${id}`,
         tenth: `${id} species photographed. ${coins(pay)}`,
       }[kind]
       const act = achievement && kind === 'achievement' ? () => game?.showAward(id) : undefined
       tell(words, 'good', act, act && badge(id, true))
       log.add(words, 'good', { act })
-      if (kind !== 'step') sound('good')
+      if (kind !== 'step' || gift) sound('good')
     }
 
     /** There's a newer game than this page has, so say so until they load it again. */

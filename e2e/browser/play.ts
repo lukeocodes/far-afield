@@ -16,6 +16,7 @@ import { createNature } from '@far-afield/game/nature'
 import type { Save } from '@far-afield/game/save'
 import { type SpotKind, spotsOn } from '@far-afield/game/spots'
 import { newTrips, travelled } from '@far-afield/game/trips'
+import { follow } from '@far-afield/web/client/follow'
 import { momentAt } from '@far-afield/world/clock'
 import { blocked, type Land, TILE, underfoot } from '@far-afield/world/land'
 import { weatherAt } from '@far-afield/world/weather'
@@ -692,9 +693,56 @@ try {
     assert((await saved()).coins > 100, 'Selling pays')
   })
 
-  await step('buys binoculars and a rod', async () => {
+  await step('is offered birds first, and then fishing', async () => {
+    await skip((save) => {
+      save.quest.now = undefined
+      save.quest.offers = []
+      save.place = 'GB-ENG-T1'
+    })
+    await tap('q')
+    await sheet.getByRole('heading', { name: 'Look up' }).waitFor()
+    await picture('10-birds')
+    await sheet.getByRole('button', { name: 'Follow this one' }).first().click()
+    await sheet.getByText('Photograph any animal in London').waitFor()
+    await skip((save) => {
+      save.quest.now = undefined
+      save.kit.push('binoculars')
+    })
+    await tap('q')
+    await sheet.getByRole('heading', { name: 'A spare rod' }).waitFor()
+    await tap('q')
+    // With it they can fish from the quay, wherever there are fish at the time
+    await skip((save) => save.kit.push('first-rod'))
+    const fish = game.locator('.prompt', { hasText: 'Fish here' })
+    const { where, land, spots } = mapOf('GB-ENG-T1')
+    // Fish move somewhere else every few minutes, so don't start if they're about to
+    const left = nature.movesOn(Date.now()) - Date.now()
+    if (left < 30_000) await page.waitForTimeout(left + 1000)
+    const live = await nature.rising(YOU, where, Date.now())
+    const quays = spots.filter(({ i, kind }) => kind === 'surf' && live.has(i))
+    const box = await view.boundingBox()
+    const [quay] = quays
+    assert(box && quay)
+    await standBy('GB-ENG-T1', 'surf', [quay.i], 110)
+    // Animals in reach come before the water unless someone points at it
+    const long = land.size * TILE
+    const me = await standing(land.size)
+    const zoom = box.width / Math.max(560, box.width * 0.86)
+    const onView = (at: number, middle: number, size: number) =>
+      (at - follow(middle, size / zoom, long)) * zoom
+    await page.mouse.move(
+      box.x + onView(quay.x, me.x, box.width),
+      box.y + onView(quay.y - 25, me.y - 30, box.height),
+    )
+    await fish.waitFor()
+    await picture('10-quay')
+    await tap('e')
+    await game.getByText('Waiting for a bite').waitFor()
+  })
+
+  await step('shops for kit', async () => {
     await goIn('GB-ENG-T1', 'outdoor', (save) => (save.coins = 5000))
-    for (const name of ['Binoculars', 'First rod', 'Better lures', 'Red torch', 'Quiet boots']) {
+    for (const name of ['Better lures', 'Red torch', 'Quiet boots']) {
       await sheet.locator('li', { hasText: name }).getByRole('button').click()
       await sheet.getByRole('button', { name: `Buy ${name} for` }).click()
       await sheet.locator('.till').getByText('Yours').waitFor()
@@ -705,7 +753,9 @@ try {
     await sheet.getByRole('button', { name: 'Buy Quiet boots for' }).click()
     await sheet.locator('.till').getByText('Yours').waitFor()
     assert.equal((await saved()).coins, coins)
-    await sheet.locator('li', { hasText: 'First rod' }).getByText('Yours').waitFor()
+    await sheet.locator('li', { hasText: 'Red torch' }).getByText('Yours').waitFor()
+    // Only a quest gives these
+    assert.equal(await sheet.locator('li', { hasText: 'Binoculars' }).count(), 0)
     await picture('11-shop')
   })
 
@@ -2066,6 +2116,10 @@ try {
     // Going back to the last backup drops what's been done here since
     const clock = other.locator('.where')
     await there.menu('Backup and restore')
+    await other.getByText('Last backed up').waitFor()
+    // An animal may have been near enough to see by now, and that's something new
+    const send = other.getByRole('button', { name: 'Back up now' })
+    if (await send.isEnabled()) await send.click()
     await other.getByText('There’s nothing new to send').waitFor()
     await other.keyboard.press('Escape')
     const before = await onClock(clock)

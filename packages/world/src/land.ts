@@ -97,6 +97,8 @@ export type Land = {
   low?: Low
   /** Whether animals keep to where nothing's in front of them */
   clearViews?: boolean
+  /** Whether people can fish here, if it's a town */
+  townFishing?: boolean
   /** Where someone stands if they didn't walk in */
   start: { x: number; y: number }
 }

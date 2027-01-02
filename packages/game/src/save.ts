@@ -311,7 +311,7 @@ export type News = {
   kind: 'job' | 'achievement' | 'quest' | 'step' | 'tenth'
   id: string
   pay: number
-  /** Clothes that came with it */
+  /** Clothes or kit that came with it */
   gift?: string
 }
 

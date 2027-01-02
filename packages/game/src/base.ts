@@ -12,7 +12,7 @@ import { type Guide, guideTo } from './data.ts'
  * How the files are laid out. Raise it if older code couldn't read new files, or newer code needs
  * something that old files don't have.
  */
-export const FORMAT = 9
+export const FORMAT = 10
 
 /** What's in each file */
 export type Base = {

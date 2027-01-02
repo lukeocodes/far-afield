@@ -6,7 +6,7 @@ film-camera,camera,camera,Film camera,500,Photos earn 25% more. You see them onc
 long-lens,camera,lens,Long lens,600,For anything shy or far off. Fits every camera,55,250,,long-lens
 close-lens,camera,lens,Close-up lens,450,"For insects, frogs and anything tiny",40,110,,close-lens
 film-roll,camera,film,Roll of film,50,24 photos for the film camera,,,24,film-roll
-binoculars,outdoor,tool,Binoculars,150,You can't find small birds without them,,,,binoculars
+binoculars,,tool,Binoculars,0,You can't find small birds without them,,,,binoculars
 quiet-boots,outdoor,wear,Quiet boots,300,Animals take longer to notice you,,,,
 camouflage,outdoor,wear,Camouflage jacket,450,Lets you get closer before anything bolts,,,,
 rain-jacket,outdoor,wear,Rain jacket,200,"Keeps you dry in the rain, so it never slows you down",,,,
@@ -15,7 +15,7 @@ waders,outdoor,wear,Waders,350,"Walk in shallow water without getting wet, and l
 hide,outdoor,tool,Folding hide,900,Stand still and you vanish. Nothing takes fright,,,,hide
 red-torch,outdoor,tool,Red torch,300,Lights the way at night without scaring anything,,,,red-torch
 bicycle,outdoor,tool,Bicycle,450,"Twice as fast as walking, outside towns and cities. Animals take fright sooner",,,,bicycle
-first-rod,outdoor,rod,First rod,150,"For rivers, lakes and the beach",,,6,first-rod
+first-rod,,rod,First rod,0,"For rivers, lakes and the beach",,,6,first-rod
 strong-rod,outdoor,rod,Strong sea rod,900,Lands the biggest fish in the sea,,,10,strong-rod
 lures,outdoor,tool,Better lures,120,Fish bite sooner,,,,lures
 passport,passport,paper,Passport,250,You need it to fly to another country,,,,passport

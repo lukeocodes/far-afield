@@ -1,8 +1,10 @@
 import { baseFiles, gameData } from '@far-afield/drawing/files'
 import { readSeeds } from '@far-afield/world-data/read'
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { guideOf, openBase } from './base'
+import { frameFor, widthAt } from './camera'
 import { guideTo, landAt, type Where, whereIs } from './data'
+import { boxAt, livesOn, membersOf } from './meet'
 import {
   type Asking,
   advance,
@@ -14,6 +16,7 @@ import {
   type Quest,
 } from './quests'
 import { newSave, ruleFrom, type Save } from './save'
+import { judge } from './score'
 import { type SpotKind, spotsOn } from './spots'
 import { waysFrom, wayWords } from './ways'
 
@@ -124,6 +127,8 @@ it('fills in everything that every kind of quest says', () => {
     for (let n = 0; n < 24; n++) {
       const save = newSave({}, town, START, guide.start)
       if (n % 2) save.kit = [...guide.kit.keys()]
+      // Fishing opens after birds
+      if (n % 4 === 2) save.kit.push('binoculars')
       save.quest.done = n % 5
       for (const [i, id] of animals.entries())
         if (i % 7 < n % 4) save.best[id] = { points: 1, stars: 1 + (i % 3), times: 1, n: 1 }
@@ -157,6 +162,81 @@ it('takes anyone who says yes to it round every open country, and home again', (
     expect(new Set(countries).size).toBe(guide.world.places.filter(({ open }) => open).length)
     expect(save.coins).toBeGreaterThan(300)
   }
+})
+
+describe('birds and fishing', () => {
+  const towns = guide.world.towns.map(({ id }) => id)
+  const open = (theme: string) => (from: Quest[]) => from.findIndex((each) => each.theme === theme)
+
+  it('open in that order for everyone, wherever they start', () => {
+    for (const town of towns) {
+      const { told, save } = playOut('new', town, 3, (from) => {
+        expect(from).toHaveLength(3)
+        return Math.max(open('birds')(from), open('fishing')(from))
+      })
+      expect(
+        told.map(({ theme }) => theme),
+        town,
+      ).toEqual(['opening', 'birds', 'fishing'])
+      expect(save.kit).toEqual(expect.arrayContaining(['binoculars', 'first-rod']))
+      expect(save.slots).toEqual(expect.arrayContaining(['binoculars', 'first-rod']))
+      // All of it's in towns, and the fishing too
+      for (const { place } of told.slice(1).flatMap(({ steps }) => steps))
+        expect(towns, place).toContain(place)
+      // Nobody's asked again
+      expect(save.quest.offers.map(({ theme }) => theme)).not.toContain('birds')
+      expect(save.quest.offers.map(({ theme }) => theme)).not.toContain('fishing')
+    }
+  })
+
+  it('stay on offer until someone follows them', () => {
+    const save = newSave({}, 'GB-WLS-T1', START, guide.start)
+    const asking = { guide, save, player: 'x', kindsOn }
+    for (save.quest.tries = 0; save.quest.tries < 5; save.quest.tries++)
+      expect(leadsFor(asking)[0]?.theme).toBe('birds')
+  })
+
+  it('give the binoculars for a photo, and not before', () => {
+    const save = newSave({}, 'GB-ENG-T1', START, guide.start)
+    const asking = { guide, save, player: 'x', kindsOn }
+    const [birds] = leadsFor(asking)
+    if (!birds) throw new Error('No leads')
+    save.quest.offers = [birds]
+    follow(save, birds.id, guide.kit)
+    advance(asking, {}, START)
+    expect(save.kit).not.toContain('binoculars')
+    const fox = guide.animals.get('red-fox')
+    if (!fox) throw new Error('No fox')
+    const photo = { when: 'day' as const, home: '', season: '', film: false, place: 'GB-ENG-T1' }
+    const seen = [{ animal: fox, stars: 1, isNew: false, cm: fox.cm }]
+    const news = advance(asking, { photo: { ...photo, seen } }, START)
+    expect(news).toMatchObject([{ kind: 'step', gift: 'binoculars' }])
+    expect(save.kit).toContain('binoculars')
+  })
+
+  it('are about a bird that the first camera can photograph from under its tree', () => {
+    for (const town of towns) {
+      const where = whereIs(guide, town) as Where
+      const land = landAt(guide, where)
+      const song = spots(town).find(({ kind }) => kind === 'song')
+      if (!song) throw new Error(`No song in ${town}`)
+      const birds = livesOn(guide.animalsIn(guide.placeOf(town)), where, ['song'])
+      for (const animal of birds) {
+        const subject = { animal, spot: song, seed: 1, tag: '' }
+        const members = membersOf(animal, song, 1, land)
+        const [bird] = members
+        if (!bird) throw new Error('No bird')
+        const [left, top, right, bottom] = boxAt(bird)
+        const size = frameFor(widthAt(60, 50, false), false)
+        const frame = { x: (left + right) / 2, y: (top + bottom) / 2, ...size }
+        const me = { x: song.x, y: song.y + 60 }
+        expect(
+          judge(frame, [{ ...subject, members }], land, me),
+          `${town} ${animal.id}`,
+        ).not.toEqual([])
+      }
+    }
+  })
 })
 
 it('offers different leads after some are turned down', () => {

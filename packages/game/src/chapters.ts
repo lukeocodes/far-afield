@@ -22,7 +22,13 @@ export function livingAt(guide: Guide, id: string, animals: AnimalSeed[]): Anima
   if (!where) return []
   // Only maps that touch the sea have a beach to fish from
   const land = where.sea ? [...ON_LAND, 'surf' as const] : ON_LAND
-  const spots = { map: land, town: IN_TOWN, sea: [where.biome as SpotKind, 'shoal' as const] }
+  const { townFishing, plans } = guide.world
+  const town = [
+    ...IN_TOWN,
+    ...(townFishing && where.sea ? ['surf' as const] : []),
+    ...(townFishing && plans[where.plan ?? '']?.loch ? ['river' as const] : []),
+  ]
+  const spots = { map: land, town, sea: [where.biome as SpotKind, 'shoal' as const] }
   return livesOn(animals, where, spots[where.kind])
 }
 

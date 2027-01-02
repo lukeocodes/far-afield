@@ -242,11 +242,12 @@ export function landAt(guide: Guide, where: Where): Land {
       return { ...each, run: { ...run, wall: true as const } }
     return scenery ? { ...each, scenery } : each
   })
-  const { clearViews, fences } = guide.world
+  const { clearViews, townFishing, fences } = guide.world
   return {
     ...land,
     things,
     ...(clearViews && { clearViews }),
+    ...(townFishing && where.kind === 'town' && { townFishing }),
     ...(where.edges && fences && { fences }),
   }
 }

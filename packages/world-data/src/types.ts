@@ -656,6 +656,8 @@ export type WorldFile = {
   fences?: Record<string, Fence>
   /** Whether animals keep to where nothing's in front of them. Data from before they did hasn't got it */
   clearViews?: boolean
+  /** Whether people can fish in towns with water. Data from before they could hasn't got it */
+  townFishing?: boolean
 }
 
 export type OpenPlace<Animal = AnimalSeed> = {
