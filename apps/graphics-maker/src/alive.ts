@@ -1,4 +1,4 @@
-import type { Seeds } from '@far-afield/world-data/read'
+import { plantLooks, type Seeds, wildLooks } from '@far-afield/world-data/read'
 
 /** Something alive in the game, and the recipe that draws it */
 export type Alive = {
@@ -24,11 +24,15 @@ const PEOPLE = [
   'skin=tone-3 hair=afro shape=big aid=hearing-aid',
 ]
 
+const recipeOf = ({ look, colours }: { look: string; colours: string[] }) =>
+  [look, ...colours].join(' ')
+
 /** Every animal, plant and person in the open places, once each. */
 export function everythingAlive(seeds: Seeds): Alive[] {
   const all = new Map(seeds.animals.map((animal) => [animal.id, animal]))
   const animals = new Map<string, Alive>()
-  for (const { id = '', look = '', colours = '' } of seeds.wild) {
+  const looks = wildLooks(seeds)
+  for (const { id = '', place, shape } of seeds.wild) {
     const animal = all.get(id)
     if (animals.has(id) || !animal) continue
     animals.set(id, {
@@ -37,17 +41,18 @@ export function everythingAlive(seeds: Seeds): Alive[] {
       scientific: animal.scientific_name ?? '',
       kind: 'animals',
       group: animal.group ?? '',
-      recipe: `${look} ${colours}`.trim(),
+      recipe: recipeOf(looks(shape, id, place)),
     })
   }
+  const plantLook = plantLooks(seeds)
   const plants = seeds.plants.map(
-    ({ id = '', name = '', scientific = '', look = '', colours = '' }): Alive => ({
+    ({ id = '', name = '', scientific = '', shape }): Alive => ({
       id,
       name,
       scientific,
       kind: 'plants',
       group: 'Plant',
-      recipe: `${look} ${colours}`.trim(),
+      recipe: recipeOf(plantLook(shape, id)),
     }),
   )
   const wearOf = (kit?: string) =>

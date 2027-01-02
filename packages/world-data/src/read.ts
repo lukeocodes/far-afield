@@ -51,11 +51,16 @@ export function readSeeds(folder = BASE) {
     wildLand: all('wild_land'),
     wildHomes: all('wild_homes'),
     wildActive: all('wild_active'),
+    wildMaps: all('wild_maps'),
+    wildLooks: all('wild_looks'),
+    wildColours: all('wild_colours'),
     sounds: csv('sounds'),
     plants: all('plants'),
     plantPlaces: all('plant_places'),
     plantBiomes: all('plant_biomes'),
     plantMaps: all('plant_maps'),
+    plantLooks: all('plant_looks'),
+    plantColours: all('plant_colours'),
     plantSpots: all('plant_spots'),
     kit: all('kit'),
     kitWear: all('kit_wear'),
@@ -203,13 +208,12 @@ export function gameData(seeds: Seeds): GameData {
   return { world, places }
 }
 
-const words = (text = '') => text.split(' ').filter(Boolean)
-
 /** The trees and bushes of one place */
 function plantsOf(seeds: Seeds, place: string): PlantSeed[] {
-  const places = linksOf(seeds.plantPlaces, 'plant', 'place')
-  const biomes = linksOf(seeds.plantBiomes, 'plant', 'biome')
-  const spots = linksOf(seeds.plantSpots, 'plant', 'spot')
+  const places = linksOf(seeds.plantPlaces, 'place', 'plant')
+  const biomes = linksOf(seeds.plantBiomes, 'biome', 'plant')
+  const spots = linksOf(seeds.plantSpots, 'spot', 'plant')
+  const looks = plantLooks(seeds)
   const maps = rowsBy(seeds.plantMaps, 'plant')
   return seeds.plants
     .filter((row) => places(row.id).includes(place))
@@ -217,8 +221,7 @@ function plantsOf(seeds: Seeds, place: string): PlantSeed[] {
       id: row.id ?? '',
       name: row.name ?? '',
       scientific: row.scientific ?? '',
-      look: row.look ?? '',
-      colours: words(row.colours),
+      ...looks(row.shape, row.id),
       biomes: biomes(row.id),
       maps: maps(row.id).map(({ map, grows }) => `${grows === 'no' ? '!' : ''}${map}`),
       where: spots(row.id),
@@ -247,31 +250,53 @@ export function articlesFile(seeds: Seeds): Record<string, Article> {
   return articles
 }
 
-/** The rows of a link table that are about each thing, by the column that names it */
-function rowsBy(rows: Record<string, string>[], column: string) {
-  const own = new Map<string | undefined, Record<string, string>[]>()
+/** The rows of a table that are about each thing, by the columns that name it */
+function rowsBy(rows: Record<string, string>[], ...columns: string[]) {
+  const own = new Map<string, Record<string, string>[]>()
   for (const row of rows) {
-    const found = own.get(row[column]) ?? []
-    own.set(row[column], found)
+    const key = columns.map((name) => row[name]).join('/')
+    const found = own.get(key) ?? []
+    own.set(key, found)
     found.push(row)
   }
-  return (id?: string) => own.get(id) ?? []
+  return (...ids: (string | undefined)[]) => own.get(ids.join('/')) ?? []
 }
 
 /** What a link table joins each thing to */
-function linksOf(rows: Record<string, string>[], from: string, to: string) {
-  const own = rowsBy(rows, from)
-  return (id?: string) => own(id).map((row) => row[to] ?? '')
+function linksOf(rows: Record<string, string>[], to: string, ...columns: string[]) {
+  const own = rowsBy(rows, ...columns)
+  return (...ids: (string | undefined)[]) => own(...ids).map((row) => row[to] ?? '')
 }
+
+/** What each thing is drawn from, as the drawing code reads it: `cat leg=.85 rings tip` */
+function looksOf(
+  looks: Record<string, string>[],
+  colours: Record<string, string>[],
+  ...columns: string[]
+) {
+  const features = rowsBy(looks, ...columns)
+  const shades = linksOf(colours, 'colour', ...columns)
+  return (shape = '', ...ids: (string | undefined)[]) => ({
+    look: [
+      shape,
+      ...features(...ids).map(({ feature, value }) => (value ? `${feature}=${value}` : feature)),
+    ].join(' '),
+    colours: shades(...ids),
+  })
+}
+export const wildLooks = (seeds: Seeds) =>
+  looksOf(seeds.wildLooks, seeds.wildColours, 'animal', 'place')
+export const plantLooks = (seeds: Seeds) => looksOf(seeds.plantLooks, seeds.plantColours, 'plant')
 
 /** The wild animals of one place, with what the big list says about each. */
 function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
   const all = new Map(seeds.animals.map((animal) => [animal.id, animal]))
   const sounds = new Map(seeds.sounds.map((row) => [row.id, soundOf(row)]))
-  const here = (rows: Record<string, string>[]) => rows.filter((row) => row.place === place)
-  const lands = linksOf(here(seeds.wildLand), 'animal', 'land')
-  const homes = linksOf(here(seeds.wildHomes), 'animal', 'home')
-  const times = linksOf(here(seeds.wildActive), 'animal', 'time')
+  const lands = linksOf(seeds.wildLand, 'land', 'animal', 'place')
+  const homes = linksOf(seeds.wildHomes, 'home', 'animal', 'place')
+  const times = linksOf(seeds.wildActive, 'time', 'animal', 'place')
+  const maps = rowsBy(seeds.wildMaps, 'animal', 'place')
+  const looks = wildLooks(seeds)
   return seeds.wild
     .filter((row) => row.place === place)
     .map((row) => {
@@ -287,17 +312,18 @@ function animalsOf(seeds: Seeds, place: string): AnimalSeed[] {
         rarity: animal.rarity as Rarity,
         points: Number(animal.points),
         seen: row.seen ?? '',
-        land: lands(row.id),
-        home: homes(row.id),
-        active: times(row.id),
-        season: words(row.season),
+        land: lands(row.id, place),
+        home: homes(row.id, place),
+        active: times(row.id, place),
+        season: row.season ? [row.season] : [],
         herd: Number(row.herd) || 1,
         fight: Number(row.fight),
         shy: Number(row.shy),
         cm: Number(row.cm),
-        look: row.look ?? '',
-        colours: words(row.colours),
-        maps: words(row.maps),
+        ...looks(row.shape, row.id, place),
+        maps: maps(row.id, place).map(
+          ({ map, nation, town, lives }) => `${lives === 'no' ? '-' : ''}${map || nation || town}`,
+        ),
         ...(sound && { sound }),
       }
     })
