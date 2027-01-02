@@ -31,6 +31,7 @@ import {
   fitsSlot,
   giveGift,
   migrate,
+  mustKnow,
   type News,
   newSave,
   type Photo,
@@ -617,6 +618,7 @@ export function createPlay(data: GameData) {
 
     /** Get a save ready for a request: a new day has new jobs. */
     ready(save: Save, player: string, now: number, action = '') {
+      mustKnow(save)
       migrate(save)
       // A device's clock can be put back, and nobody should have to wait for it to catch up
       if (save.last > now) save.last = 0

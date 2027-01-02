@@ -23,7 +23,7 @@ import { type Disk, memoryDisk } from '@far-afield/web/device/disk'
 import type { Files } from '@far-afield/world-data/files'
 import { baseFiles } from '@far-afield/world-data/plugin'
 import { readSeeds } from '@far-afield/world-data/read'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import * as z from 'zod'
 
 const SETTINGS = {
@@ -365,6 +365,27 @@ describe('copies in the cloud', () => {
     await two.home.act('wait', { hours: 1 })
     const again = await playingOn(two.disk, one.key)
     expect((await again.arrival.other?.bring())?.waited).toBeCloseTo(waited + 5)
+  })
+
+  it('don’t come here from a newer version, whether or not there’s one here', async () => {
+    // A newer server would answer with a save that today's spec doesn't allow
+    const { '/api/restore': today } = SPEC
+    SPEC['/api/restore'] = { answer: z.unknown() }
+    onTestFinished(() => {
+      if (today) SPEC['/api/restore'] = today
+    })
+    const one = await begun()
+    await one.home.backUp()
+    const two = await playingOn(memoryDisk(), one.key)
+    await one.home.act('wait', { hours: 1 })
+    const there = await store.load(one.id)
+    if (!there) throw new Error('Nothing was backed up')
+    await store.keep(one.id, { ...there.save, v: 2 } as unknown as Save, there.version)
+    await expect(playingOn(memoryDisk(), one.key)).rejects.toThrow('newer_save')
+    await expect(playingOn(two.disk, one.key)).rejects.toThrow('newer_save')
+    // They've played here too, and this page can't offer a choice that it can't read
+    await expect(playingOn(one.disk, one.key)).rejects.toThrow('newer_save')
+    expect((await store.load(one.id))?.save.v).toBe(2)
   })
 
   it('can be put back here, in place of whatever’s been done since', async () => {

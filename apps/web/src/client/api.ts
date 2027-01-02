@@ -112,6 +112,7 @@ export const PROBLEMS: Record<string, string> = {
   bad_key: 'That isn’t a save key. It has 20 letters and numbers.',
   too_many_games: 'You have as many games as there’s room for. Delete one from its settings first.',
   newer_copy: 'You’ve played on another device since. Load the game again to choose which to keep.',
+  newer_save: 'This game was last played in a newer version. Reload to get it.',
   busy: 'That clashed with another tab. Try again.',
   not_enough: 'You don’t have enough coins for that yet.',
   needs_passport: 'You need a passport to fly there. The passport office sells them.',

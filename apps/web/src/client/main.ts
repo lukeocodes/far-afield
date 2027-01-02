@@ -190,6 +190,7 @@ async function run() {
       list.querySelector('button')?.focus()
     } catch (error) {
       failed(error)
+      if (isNewerSave(error)) return offerReload()
       reset()
     }
   }
@@ -197,6 +198,22 @@ async function run() {
   const failed = (error: unknown) => {
     const denied = !(error instanceof Refusal) && (error as { code?: string }).code
     problem.textContent = (denied && provider.denied) || problemOf(error)
+  }
+  const isNewerSave = (error: unknown) => error instanceof Refusal && error.code === 'newer_save'
+  /** This page is too old for their game, so the only thing to do is get the new one. */
+  function offerReload() {
+    const reload = button(
+      'Reload',
+      async () => {
+        reload.disabled = true
+        await offline.renew()
+        location.reload()
+      },
+      'main',
+    )
+    pick.remove()
+    ;(play.isConnected ? play : bar).replaceWith(reload)
+    reload.focus()
   }
   const atHome = async () => {
     home ??= await createHome({
@@ -227,6 +244,7 @@ async function run() {
       open(home, { ...arrival, me }, back?.standing)
     } catch (error) {
       failed(error)
+      if (isNewerSave(error)) return offerReload()
       play.textContent = 'Play'
       play.disabled = false
       // Pressing Play from here still goes back to where they were
@@ -357,6 +375,8 @@ async function run() {
         return answer
       } catch (error) {
         const code = error instanceof Refusal ? error.code : ''
+        // Another tab has the new version, and has saved their game with it
+        if (isNewerSave(error)) newer()
         if (!quiet.includes(code)) tell(problemOf(error))
         return
       }

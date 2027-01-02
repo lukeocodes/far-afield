@@ -4,6 +4,7 @@ import type { AchievementSeed, AnimalSeed, JobSeed, KitSeed } from '@far-afield/
 import { clothesBefore, countClothes } from './clothes.ts'
 import type { When } from './meet.ts'
 import type { Quest } from './quests.ts'
+import { Refusal } from './refusal.ts'
 import type { Seen } from './score.ts'
 import { newTrips, type Trips } from './trips.ts'
 
@@ -169,6 +170,11 @@ export function newSave(looks: Looks, town: string, now: number): Save {
     fished: {},
     last: 0,
   }
+}
+
+/** Stop before touching a save from a newer version, as this one could only damage it (ADR 0038). */
+export function mustKnow({ v }: { v: number }) {
+  if (v > 1) throw new Refusal(409, 'newer_save')
 }
 
 /** Bring a save from an older version up to date. */

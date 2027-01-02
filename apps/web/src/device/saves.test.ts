@@ -673,6 +673,27 @@ it('brings an older save up to date', async () => {
   expect(me.quest.offers.length).toBeGreaterThan(1)
 })
 
+it('leaves a save from a newer version alone', async () => {
+  await begin()
+  const { save } = await kept()
+  const newer = { ...save, v: 2 } as unknown as Save
+  await expect(saves.bring(YOU, newer, [], { rev: '1', at: now, checked: {} })).rejects.toThrow(
+    'newer_save',
+  )
+  expect((await kept()).save).toEqual(save)
+
+  await cheat((each) => Object.assign(each, { v: 2 }))
+  const before = await kept()
+  expect((await post('wait', { hours: 1 })).error).toBe('newer_save')
+  await expect(saves.load(YOU)).rejects.toThrow('newer_save')
+  await expect(saves.bundle(YOU)).rejects.toThrow('newer_save')
+  await expect(saves.prefer(YOU, '1')).rejects.toThrow('newer_save')
+  await expect(saves.bring(YOU, save, [], { rev: '1', at: now, checked: {} })).rejects.toThrow(
+    'newer_save',
+  )
+  expect(await kept()).toEqual(before)
+})
+
 it('only puts things they own in slots', async () => {
   const me = await begin()
   const swap = ['', 'first-camera', ...me.slots.slice(2)]
