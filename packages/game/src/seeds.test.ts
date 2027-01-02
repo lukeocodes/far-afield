@@ -3,9 +3,9 @@ import { filesFrom } from '@far-afield/world-data/plugin'
 import {
   drawingsFile,
   gameData,
-  nextTo,
   placeFile,
   readSeeds,
+  waysFrom,
   worldFile,
 } from '@far-afield/world-data/read'
 import { describe, expect, it } from 'vitest'
@@ -17,7 +17,8 @@ const seeds = readSeeds()
 const KINDS = 'open grass flowers tree water song town inshore offshore'.split(' ') as SpotKind[]
 const ids = (rows: Record<string, string>[]) => rows.map((row) => row.id ?? '')
 const maps = new Map(seeds.maps.map((map) => [map.id ?? '', map]))
-const neighbours = (map?: Record<string, string>) => nextTo(map?.next_to).map((way) => way.to)
+const ways = waysFrom(seeds.ways)
+const neighbours = (map: Record<string, string> = {}) => ways(map).map((way) => way.to)
 
 it('reads commas and quotes inside a cell', () => {
   expect(parseCsv('a,b\n"x, ""y""",\n,z\n')).toEqual([
@@ -51,15 +52,10 @@ describe('the world', () => {
     expect(['GB-ENG', 'GB-SCT', 'GB-WLS', 'GB-NIR', 'KE'].map(size)).toEqual([27, 13, 7, 6, 19])
   })
 
-  it('uses each id once and only names things that exist', () => {
-    expect(maps.size).toBe(seeds.maps.length)
+  it('only names parts and places that exist', () => {
     const places = new Set(ids(seeds.places))
-    const biomes = new Set(ids(seeds.biomes))
     const parts = new Set([...ids(seeds.nations), ...ids(seeds.regions), ''])
-    for (const map of seeds.maps) {
-      expect(biomes, map.id).toContain(map.biome)
-      expect(parts, map.id).toContain(map.part)
-    }
+    for (const map of seeds.maps) expect(parts, map.id).toContain(map.part)
     for (const row of seeds.decisions)
       if (row.shown_in) expect(places, row.id).toContain(row.shown_in)
   })
@@ -72,10 +68,8 @@ describe('the world', () => {
 
   it('never puts a way out in the sea', () => {
     for (const map of seeds.maps)
-      for (const { to, side, along } of nextTo(map.next_to)) {
+      for (const { to, side } of ways(map)) {
         expect(map.sea, `${map.id} to ${to}`).not.toContain(side)
-        expect(along).toBeGreaterThanOrEqual(10)
-        expect(along).toBeLessThanOrEqual(90)
       }
   })
 

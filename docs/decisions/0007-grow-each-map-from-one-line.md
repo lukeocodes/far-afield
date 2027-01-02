@@ -31,11 +31,11 @@ There are more than 2,800 maps, and a large one is 256 tiles across. They have t
 
 Chosen option: "Grow each map from its line in `maps.csv`", because a line of text, never as long as 250 characters, is enough for a whole place, and it comes out the same every time.
 
-- A line has a landscape, a size, where it is, which sides are sea and where it joins the next map. [`packages/world/src/land.ts`](../../packages/world/src/land.ts) and [`packages/world/src/biomes.ts`](../../packages/world/src/biomes.ts) do the rest. There are 23 landscapes, and they belong to no country.
+- A line has a landscape, a size, where it is, and which sides are sea. Where it joins the next maps is in [`map-ways.csv`](../../packages/world-data/base/map-ways.csv). [`packages/world/src/land.ts`](../../packages/world/src/land.ts) and [`packages/world/src/biomes.ts`](../../packages/world/src/biomes.ts) do the rest. There are 23 landscapes, and they belong to no country.
 - Chance comes from [`packages/world/src/random.ts`](../../packages/world/src/random.ts), which uses whole numbers only, because decimals can differ between a browser and a server.
 - The sea is on the sides where it really is.
 - **Towns are the exception.** Chosen option: "A plan for each". Each open town has one in [`packages/world/src/plans.ts`](../../packages/world/src/plans.ts) for its streets, buildings and landmark ([#59](https://github.com/lukeocodes/life-games/pull/59)).
-- **Maps have editions.** When a map's line changes, the old one goes in [`maps-before.csv`](../../packages/world-data/base/maps-before.csv). A photo says which edition it was taken in and is drawn with that. Towns have `firstPlan` for the same reason.
+- **Maps have editions.** When a map's line changes, the old one goes in [`maps-before.csv`](../../packages/world-data/base/maps-before.csv), and its old ways in [`map-ways-before.csv`](../../packages/world-data/base/map-ways-before.csv). A photo says which edition it was taken in and is drawn with that. Towns have `firstPlan` for the same reason.
 - `VERSION` in `land.ts` has to go up if a change there would move a tree or a river. It's still 1.
 
 ### Consequences

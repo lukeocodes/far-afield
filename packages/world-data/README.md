@@ -2,34 +2,35 @@
 
 Everything Far Afield knows about the world, as plain text you can read and correct.
 
-| File                    | What's in it                                                                                                                                                   |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `base/places.csv`       | The 249 places on the ISO 3166-1 list. `released` says which ones are open                                                                                     |
-| `base/nations.csv`      | England, Scotland, Wales and Northern Ireland                                                                                                                  |
-| `base/regions.csv`      | Regions that run some of their own affairs, and what they're made of                                                                                           |
-| `base/decisions.csv`    | Our own list of names and disputed places, with what we decided and why                                                                                        |
-| `base/biomes.csv`       | The 23 landscapes                                                                                                                                              |
-| `base/maps.csv`         | Every map: its landscape, its size, the sides that are sea, and the maps you can walk to. `KE-05@E38` means Samburu is on the east side, 38% of the way down   |
-| `base/maps-before.csv`  | Maps as they were before they were redrawn. Photos say which edition of a map they were taken on, and are drawn with it                                        |
-| `base/towns.csv`        | Towns, and camps where nobody lives. Says which are cities, which plan each open one has, and its landmark                                                     |
-| `base/routes.csv`       | Flights and trains between open towns                                                                                                                          |
-| `base/schema.sql`       | The tables that some of these files fill. They refuse an id that doesn't exist, a value a column can't have, and the same row twice                            |
-| `base/animals.csv`      | Every animal, and how rare it is                                                                                                                               |
-| `base/animal-*.csv`     | Links from each animal to the landscapes and countries it lives in, the countries whose national animal it is, the ones it's best known in, and its varieties  |
-| `base/wild.csv`         | Each animal in an open place: how it's seen, how shy it is, how long it is and how to draw it                                                                  |
-| `base/wild-*.csv`       | The landscapes, kinds of spot and times of day each of those is found in                                                                                       |
-| `base/sounds.csv`       | What each animal sounds like, for the game to play. [How to add one](tools/sounds/README.md)                                                                   |
-| `base/plants.csv`       | Trees, bushes, grasses, reeds, ferns and flowers: how to draw each, the landscapes and maps it grows on, whether it likes water or towns, and how common it is |
-| `base/drawings.json`    | Animals drawn by hand. The rest are drawn from `wild.csv`                                                                                                      |
-| `base/kit.csv`          | Cameras, lenses, outdoor kit and boats                                                                                                                         |
-| `base/prices.csv`       | What travel costs                                                                                                                                              |
-| `base/jobs.csv`         | Jobs, which are three each day, and what they pay                                                                                                              |
-| `base/achievements.csv` | Achievements, and how to earn them                                                                                                                             |
-| `base/sea.csv`          | Areas of sea, the port each one is reached from, and the size of boat it needs                                                                                 |
-| `base/articles.csv`     | The Wikipedia article for each habitat, each map, town, landmark and sea, and for any animal whose scientific name doesn't lead to the right one               |
-| `base/settings.json`    | Numbers the whole game shares, such as the length of a day                                                                                                     |
-| `base/world.json`       | The outline of every place, for the globe                                                                                                                      |
-| `base/outlines/*.json`  | The outline of every map in one place                                                                                                                          |
+| File                    | What's in it                                                                                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `base/places.csv`       | The 249 places on the ISO 3166-1 list. `released` says which ones are open                                                                                                                  |
+| `base/nations.csv`      | England, Scotland, Wales and Northern Ireland                                                                                                                                               |
+| `base/regions.csv`      | Regions that run some of their own affairs, and what they're made of                                                                                                                        |
+| `base/decisions.csv`    | Our own list of names and disputed places, with what we decided and why                                                                                                                     |
+| `base/biomes.csv`       | The 23 landscapes                                                                                                                                                                           |
+| `base/maps.csv`         | Every map: its landscape, its size, and the sides that are sea                                                                                                                              |
+| `base/map-ways.csv`     | The maps you can walk to from each map, the side each is on, and how far along it out of 100. `KE-04,KE-05,E,58` means the way from KE-04 to KE-05 is on the east side, 58% of the way down |
+| `base/maps-before.csv`  | Maps as they were before they were redrawn, with their ways in `map-ways-before.csv`. Photos say which edition of a map they were taken on, and are drawn with it                           |
+| `base/towns.csv`        | Towns, and camps where nobody lives. Says which are cities, which plan each open one has, and its landmark                                                                                  |
+| `base/routes.csv`       | Flights and trains between open towns                                                                                                                                                       |
+| `base/schema.sql`       | The tables that some of these files fill. They refuse an id that doesn't exist, a value a column can't have, and the same row twice                                                         |
+| `base/animals.csv`      | Every animal, and how rare it is                                                                                                                                                            |
+| `base/animal-*.csv`     | Links from each animal to the landscapes and countries it lives in, the countries whose national animal it is, the ones it's best known in, and its varieties                               |
+| `base/wild.csv`         | Each animal in an open place: how it's seen, how shy it is, how long it is and how to draw it                                                                                               |
+| `base/wild-*.csv`       | The landscapes, kinds of spot and times of day each of those is found in                                                                                                                    |
+| `base/sounds.csv`       | What each animal sounds like, for the game to play. [How to add one](tools/sounds/README.md)                                                                                                |
+| `base/plants.csv`       | Trees, bushes, grasses, reeds, ferns and flowers: how to draw each, the landscapes and maps it grows on, whether it likes water or towns, and how common it is                              |
+| `base/drawings.json`    | Animals drawn by hand. The rest are drawn from `wild.csv`                                                                                                                                   |
+| `base/kit.csv`          | Cameras, lenses, outdoor kit and boats                                                                                                                                                      |
+| `base/prices.csv`       | What travel costs                                                                                                                                                                           |
+| `base/jobs.csv`         | Jobs, which are three each day, and what they pay                                                                                                                                           |
+| `base/achievements.csv` | Achievements, and how to earn them                                                                                                                                                          |
+| `base/sea.csv`          | Areas of sea, the port each one is reached from, and the size of boat it needs                                                                                                              |
+| `base/articles.csv`     | The Wikipedia article for each habitat, each map, town, landmark and sea, and for any animal whose scientific name doesn't lead to the right one                                            |
+| `base/settings.json`    | Numbers the whole game shares, such as the length of a day                                                                                                                                  |
+| `base/world.json`       | The outline of every place, for the globe                                                                                                                                                   |
+| `base/outlines/*.json`  | The outline of every map in one place                                                                                                                                                       |
 
 ## Drafts
 
@@ -58,7 +59,7 @@ Unzip [Ecoregions2017](https://storage.googleapis.com/teow2016/Ecoregions2017.zi
 `world.py` finds areas by itself. For more of them, and real ones, choose them by hand as we did for the UK:
 
 1. List them in `tools/world/areas/GB.csv`, with a landscape, a size and a few points inside each. Everywhere goes to the nearest point. `areas/GB.json` has the country's parts and the few things a program can't see, such as ferries.
-2. Run `python areas.py .cache GB`. If the country's already open, add `--released`, so that old maps go into `maps-before.csv` and old photos still look as they did.
+2. Run `python areas.py .cache GB`. If the country's already open, add `--released`, so that old maps go into `maps-before.csv` and `map-ways-before.csv`, and old photos still look as they did.
 3. Keep an area's id if it's the same place, even if its name or its edges change. New ones get new ids.
 4. If there's a new landscape, give it a row in `biomes.csv`, a way to grow in `packages/world/src/biomes.ts` and colours in `packages/drawing/src/palette.ts`. Landscapes belong to no country, so the next one can use them too.
 5. Say what lives there in `wild.csv` and `wild-*.csv` and what grows there in `plants.csv`, and give each new area and landscape a line in `articles.csv`.

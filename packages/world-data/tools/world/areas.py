@@ -11,21 +11,21 @@ It needs two files for the place, such as `areas/GB.csv` and `areas/GB.json`.
   bridge joins them. `apart` ones only touch over an estuary or at a corner. `sea` is the sides that
   are sea, where the outline alone gets it wrong.
 
-It rewrites the place's rows of `maps.csv` and its outline, and leaves every other place alone. Saved
+It rewrites the place's rows of `maps.csv` and `map-ways.csv`, and its outline, and leaves every other place alone. Saved
 photos point at a map's id, so never give an id to somewhere else. If people have already played on
-the maps that are there now, pass `--released`: any that change keep their old row in
-`maps-before.csv`, and photos from before are drawn with it.
+the maps that are there now, pass `--released`: any that change keep their old rows in
+`maps-before.csv` and `map-ways-before.csv`, and photos from before are drawn with it.
 """
 
-import csv, json, math, os, sys
+import json, math, os, sys
 from collections import defaultdict
 
 import numpy as np
 import shapely
 from scipy.spatial import cKDTree
 
-import seeds
-from world import CACHE, HERE, SEEDS, polygons, read, rows
+import maps, seeds
+from world import CACHE, HERE, polygons, read, rows
 
 STEP = 0.02
 
@@ -45,21 +45,6 @@ def cut(shape, areas):
     cells = [shapely.set_precision(c, 1e-6) for c in cells]
     cells = list(shapely.coverage_simplify(np.array(cells), STEP * 2.5))
     return {a["id"]: shapely.union_all(polygons(shapely.make_valid(c).intersection(shape))) for a, c in zip(areas, cells)}
-
-
-def put_away(header, before, made):
-    """Keep the old rows of maps that have changed, each as an edition that photos can ask for."""
-    path = os.path.join(SEEDS, "maps-before.csv")
-    kept = rows(path)
-    now = {m["id"]: {k: str(v) for k, v in m.items()} for m in made}
-    for r in before:
-        if r["id"] in now and now[r["id"]] != r:
-            edition = 1 + max((int(k["edition"]) for k in kept if k["id"] == r["id"]), default=0)
-            kept.append({"edition": edition, **r})
-    with open(path, "w", encoding="utf-8", newline="") as file:
-        out = csv.DictWriter(file, ["edition", *header], lineterminator="\n")
-        out.writeheader()
-        out.writerows(kept)
 
 
 def main():
@@ -89,9 +74,7 @@ def main():
             if (touch or pair in joined) and pair not in apart:
                 links[a].add(b)
                 links[b].add(a)
-    path = os.path.join(SEEDS, "maps.csv")
-    before = rows(path)
-    header = list(before[0])
+    before = maps.load()
     # Maps of other places that lead here keep their ways in
     abroad = defaultdict(list)
     for r in before:
@@ -111,11 +94,8 @@ def main():
     first = next(i for i, r in enumerate(before) if r["place"] == place)
     rest = [r for r in before if r["place"] != place]
     if "--released" in sys.argv:
-        put_away(header, before, made)
-    with open(path, "w", encoding="utf-8", newline="") as file:
-        out = csv.DictWriter(file, header, lineterminator="\n")
-        out.writeheader()
-        out.writerows(rest[:first] + made + rest[first:])
+        maps.put_away(before, made)
+    maps.save(rest[:first] + made + rest[first:])
     seeds.place_outline((place, shapes))
     for m in made:
         print(m["id"], m["name"], m["biome"], m["size"], m["sea"] or "-", m["next_to"])

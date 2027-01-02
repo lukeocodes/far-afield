@@ -15,6 +15,7 @@ import numpy as np
 import shapely
 import topojson
 
+import maps as map_files
 from world import CACHE, HERE, SEEDS, km2, polygons, read, rows
 
 warnings.filterwarnings("ignore")
@@ -305,9 +306,9 @@ def main():
     write("nations.csv", ["id", "place", "name"], [[c, "GB", n] for c, n in NATIONS.items()])
     size = {i: s for members in by_own.values() for i, s in sizes(members, maps).items()}
     out = [ways(m, [maps[j] for j in sorted(links[i])], sides[i]) for i, m in enumerate(maps)]
-    write("maps.csv", ["id", "place", "part", "name", "biome", "size", "lon", "lat", "sea", "next_to", "draft"], [
-        [m["id"], m["place"], m["part"], m["name"], m["biome"], size[i], round(m["at"].x, 2), round(m["at"].y, 2), out[i][1],
-         out[i][0], "yes" if m["draft"] else "no"] for i, m in enumerate(maps)])
+    map_files.save([
+        {**m, "size": size[i], "lon": round(m["at"].x, 2), "lat": round(m["at"].y, 2), "sea": out[i][1],
+         "next_to": out[i][0], "draft": "yes" if m["draft"] else "no"} for i, m in enumerate(maps)])
     write("towns.csv", ["id", "map", "name", "lon", "lat", "kind", "airport", "draft"], towns)
 
     os.makedirs(os.path.join(SEEDS, "outlines"), exist_ok=True)
