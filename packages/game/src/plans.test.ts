@@ -1,4 +1,5 @@
 import { TILE } from '@far-afield/world/land'
+import { firstPlan } from '@far-afield/world/plans'
 import { hashOf } from '@far-afield/world/random'
 import { articlesFile, gameData, readSeeds } from '@far-afield/world-data/read'
 import { expect, it } from 'vitest'
@@ -96,5 +97,30 @@ it('has farm animals in fields, inside the fence, and pets in the streets', () =
             expect(y, `${id} ${animal.id}`).toBeLessThan((y1 + 1) * TILE)
           }
         }
+  }
+})
+
+it('has every building that a town can have, and everything in its streets', () => {
+  const { buildings, street, landmarks, plans } = guide.world
+  for (const { looks, marks } of Object.values({ ...buildings, ...street })) {
+    const named = marks.map((each) => ('stroke' in each ? each.stroke : each.fill))
+    // Every part that's named has a colour in each look
+    for (const part of named.filter((each) => !each.startsWith('#'))) {
+      expect(looks.length, part).toBeGreaterThan(0)
+      for (const colours of looks) expect(colours).toHaveProperty(part)
+    }
+  }
+  for (const plan of [
+    ...Object.values(plans),
+    firstPlan('E', true, true),
+    firstPlan('', false, false),
+  ]) {
+    for (const [id] of plan.buildings) expect({ ...buildings, ...landmarks }).toHaveProperty(id)
+    for (const [id] of plan.street) expect(street).toHaveProperty(id)
+  }
+  for (const { looks } of Object.values(buildings)) {
+    expect(looks.length).toBeGreaterThan(0)
+    for (const colours of looks)
+      expect(Object.keys(colours)).toEqual(expect.arrayContaining(['wall', 'shade', 'roof']))
   }
 })

@@ -1,12 +1,12 @@
 import { type Drawings, scaleOf } from '@far-afield/drawing/beasts'
-import { TOWN_REACH, townThing } from '@far-afield/drawing/buildings'
+import { townReach, townThing } from '@far-afield/drawing/buildings'
 import { type Mark, type Palette, paint } from '@far-afield/drawing/pen'
 import { boat, person } from '@far-afield/drawing/person'
 import { kitPicture, wearPicture } from '@far-afield/drawing/things'
 import type { Photo } from '@far-afield/game/save'
 import { el } from '@far-afield/ui/dom'
 import { type Land, TILE } from '@far-afield/world/land'
-import type { AnimalSeed, KitSeed, ViewSeed } from '@far-afield/world-data/types'
+import type { AnimalSeed, KitSeed, ViewSeed, WorldFile } from '@far-afield/world-data/types'
 import type { Context } from '../context.ts'
 import { cutOut } from '../cut-out.ts'
 import { drawPhoto, sceneOf } from '../photo.ts'
@@ -84,10 +84,11 @@ function stand(canvas: HTMLCanvasElement, marks: Mark[], palette: Palette, box: 
 }
 
 /** The front of a shop, as it looks from the street */
-export function front(kind: string): HTMLCanvasElement {
-  const [left, up, right, down] = TOWN_REACH[kind] ?? [100, 200, 100, 0]
+export function front(world: Pick<WorldFile, 'buildings'>, kind: string): HTMLCanvasElement {
+  const shop = { kind, look: 0, building: world.buildings[kind] }
+  const [left, up, right, down] = townReach(shop) ?? [100, 200, 100, 0]
   const canvas = picture(`front ${kind}`, '', (made) =>
-    stand(made, townThing(kind, 0) ?? [], {}, [-left, -up, right, down - 6]),
+    stand(made, townThing(shop) ?? [], {}, [-left, -up, right, down - 6]),
   )
   canvas.classList.add('front')
   return canvas

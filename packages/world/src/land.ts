@@ -1,9 +1,11 @@
 import type {
+  Building,
   Growth,
   Landmark,
   MapSeed,
   PlantSeed,
   Side,
+  StreetThing,
   TownLook,
 } from '@far-afield/world-data/types'
 import { growingOn, type Low, lowOn } from './plants.ts'
@@ -39,6 +41,9 @@ export type Thing = {
   plant?: PlantSeed | undefined
   /** What it's like, if it's what a town's famous for */
   landmark?: Landmark | undefined
+  /** The same for any other building, and for something in the street */
+  building?: Building | undefined
+  piece?: StreetThing | undefined
 }
 
 /** What can be walked through, slowly */

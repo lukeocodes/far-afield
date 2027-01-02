@@ -1,4 +1,11 @@
-import type { Landmark, Plan, PlantSeed, TownSeed } from '@far-afield/world-data/types'
+import type {
+  Building,
+  Landmark,
+  Plan,
+  PlantSeed,
+  StreetThing,
+  TownSeed,
+} from '@far-afield/world-data/types'
 import { type Land, SHRUB, type Thing, TILE } from './land.ts'
 import { firstPlan } from './plans.ts'
 import { growingOn, lowOn } from './plants.ts'
@@ -6,24 +13,6 @@ import { hashOf, noise, roll } from './random.ts'
 
 /** Buildings are drawn bigger than they stand */
 export const BUILT = 0.8
-
-type Building = {
-  /** How wide it's drawn, and how far along its door is */
-  wide: number
-  door?: number
-}
-export const BUILDINGS: Record<string, Building> = {
-  picture: { wide: 310, door: 233 },
-  camera: { wide: 350, door: 259 },
-  outdoor: { wide: 310, door: 76 },
-  passport: { wide: 330, door: 165 },
-  clothes: { wide: 270, door: 196 },
-  home: { wide: 230, door: 145 },
-  station: { wide: 330, door: 165 },
-  airport: { wide: 360, door: 180 },
-  harbour: { wide: 270, door: 196 },
-  house: { wide: 200 },
-}
 
 /** How high a landmark is as it's drawn, and half how wide. Nothing else counts as one */
 export const landmarkSize = (
@@ -45,12 +34,15 @@ type Around = {
   plan?: Plan
   /** The landmarks that plans can name */
   landmarks: Record<string, Landmark>
+  /** The other buildings there are, and what can stand in a street */
+  buildings: Record<string, Building>
+  street: Record<string, StreetThing>
 }
 
 /** Lay out a town from its plan, and let things grow in what's left. */
 export function growTown(
   town: Pick<TownSeed, 'id'>,
-  { sea, trains, port, wild, biome, plants, plan: own, landmarks }: Around,
+  { sea, trains, port, wild, biome, plants, plan: own, landmarks, buildings, street }: Around,
 ): Land {
   const plan = own ?? firstPlan(sea, port, trains)
   const { size } = plan
@@ -96,6 +88,7 @@ export function growTown(
   const growing = growingOn(plants, { id: wild, biome }, town.id)
   const stand = (kind: string, x: number, y: number, scale = 100, look = 0) => {
     const grows = kind === 'tree' || kind === 'bush'
+    const piece = street[kind]
     const plant = grows ? growing(kind === 'bush', false, x, y) : undefined
     things.push({
       kind,
@@ -104,16 +97,17 @@ export function growTown(
       y: y * TILE + 20,
       scale,
       ...(plant ? { plant } : {}),
+      ...(piece && { piece }),
     })
     solid[y * size + x] = 1
   }
 
   const build = (id: string, tile: number, row: number) => {
     const landmark = landmarks[id]
-    const building: Building | undefined = BUILDINGS[id] ?? landmark
+    const building = buildings[id]
+    const wide = (building ?? landmark)?.wide
     // There's a place kept for a shop that hasn't been built yet
-    if (!building) return
-    const { wide, door } = building
+    if (!wide) return
     const left = tile * TILE
     const foot = (row + 1) * TILE - 4
     things.push({
@@ -122,7 +116,7 @@ export function growTown(
       x: left + (wide * BUILT) / 2,
       y: foot,
       scale: BUILT * 100,
-      ...(landmark && { landmark }),
+      ...(building ? { building } : { landmark }),
     })
     const last = Math.ceil((left + wide * BUILT) / TILE) - 1
     if (landmark?.arch) solid[row * size + tile] = solid[row * size + last] = 1
@@ -131,14 +125,14 @@ export function growTown(
         for (let x = tile; x <= last; x++) solid[y * size + x] = 1
     if (landmark) showOff(tile, last, row)
     // Nobody can go into a house but their own
-    if (door) doors.push({ id, x: left + door * BUILT, y: foot + 14 })
+    if (building?.door) doors.push({ id, x: left + building.door * BUILT, y: foot + 14 })
   }
   for (const each of plan.buildings) build(...each)
 
   for (const [kind, x, y, scale, look] of plan.street) {
     stand(kind, x, y, scale, look)
-    const sides = WIDE[kind] ?? 0
-    if (own && !SMALL.has(kind)) showOff(x - 2, x + 2, y)
+    const { beside: sides = 0, small } = street[kind] ?? {}
+    if (own && !small) showOff(x - 2, x + 2, y)
     for (let i = -sides; i <= sides; i++) solid[y * size + x + i] = 1
   }
   for (const pen of plan.pens) {
@@ -212,10 +206,6 @@ export function growTown(
 
 /** How many rows a tree can hide behind it */
 const TREE = 7
-/** What nobody minds being behind a tree */
-const SMALL = new Set(['lamp', 'bench', 'planter'])
-/** How many tiles each side of its middle something in the street stands on */
-const WIDE: Record<string, number> = { busstop: 1, minibus: 2, boat: 1 }
 
 /** How many tiles a length of fence is, and a gate */
 const LENGTH = 4

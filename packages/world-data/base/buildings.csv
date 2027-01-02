@@ -1,0 +1,11 @@
+id,wide,high,roof,flat,door,reach,home,plain,sign,sign_wide,sign_up,sign_back,sign_ink
+picture,310,202,74,yes,233,310,,,Picture desk,226,156,#7a2f2a,#fbf0d4
+camera,350,222,74,,259,350,,,Camera shop,236,186,#f3c145,#2c211c
+outdoor,310,198,74,,76,320,,,Outdoor shop,232,154,#3f5230,#fbf0d4
+clothes,270,214,74,,196,320,,,Clothes shop,214,176,#4a3263,#fbf0d4
+passport,330,216,74,yes,165,340,,,Passport office,264,176,#2f4a6b,#fbf0d4
+home,230,140,92,,145,290,yes,,,,,,
+station,330,208,74,,165,340,,,Station,170,166,#2f7a68,#fbf0d4
+airport,360,190,74,yes,180,310,,yes,Airport,184,150,#2f4a6b,#fbf0d4
+harbour,270,176,74,,196,310,,,Harbour,176,136,#fbf0d4,#2b5d86
+house,200,150,86,,,320,,yes,,,,,

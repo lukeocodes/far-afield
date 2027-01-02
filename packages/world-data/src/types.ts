@@ -57,6 +57,43 @@ export type Landmark = {
   marks: Shape[]
 }
 
+/** What's drawn on the front of something: shapes in a colour, or in the name of a part that has one */
+type Painted = {
+  /** The colours of its parts in each look */
+  looks: Record<string, string>[]
+  marks: Shape[]
+}
+/** A building that any town can have. It stands on 0, and it's drawn from its left edge */
+export type Building = Painted & {
+  wide: number
+  /** How high its walls are, how far back its roof goes, and how far up the drawing does */
+  high: number
+  roof: number
+  reach: number
+  flat?: true
+  /** How far along its door is, if people can go in */
+  door?: number
+  /** It has the town's colours for a home */
+  home?: true
+  /** It has its own walls and roof, whatever the town's are like */
+  plain?: true
+  sign?: { words: string; wide: number; up: number; back: string; ink: string }
+}
+/** Something that stands in a street. Its foot is at 0, 0 */
+export type StreetThing = Painted & {
+  /** How far its drawing goes: left, up, right and down */
+  reach: [left: number, up: number, right: number, down: number]
+  /** How many tiles each side of its middle it stands on */
+  beside: number
+  /** Nobody minds if a tree hides it */
+  small?: true
+  /** It hides an animal behind it */
+  hides?: true
+  /** Where the town's flag flies from */
+  flag?: [x: number, y: number]
+  words?: { text: string; x: number; y: number; size: number; fill: string }
+}
+
 /** What a wall looks like close up: lines of mortar, blocks of stone, or patches in thin plaster */
 export type Wall =
   | { kind: 'courses'; high: number; wide: number; dark: string; alpha: number }
@@ -481,6 +518,8 @@ export type WorldFile = {
   landmarks: Record<string, Landmark>
   /** How each town looks, by the name of its plan */
   townLooks: Record<string, TownLook>
+  buildings: Record<string, Building>
+  street: Record<string, StreetThing>
   music: Music
   words: Words
   routes: RouteSeed[]

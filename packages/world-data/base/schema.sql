@@ -487,6 +487,98 @@ CREATE TABLE house_marks (
   PRIMARY KEY (plan, n)
 ) STRICT;
 
+-- The buildings that every town can have. Each stands on 0, and it's drawn from its left edge
+CREATE TABLE buildings (
+  id TEXT PRIMARY KEY,
+  wide INTEGER NOT NULL CHECK (wide > 0),
+  -- How high its walls are, and how far back its roof goes
+  high INTEGER NOT NULL CHECK (high > 0),
+  roof INTEGER NOT NULL CHECK (roof > 0),
+  flat TEXT CHECK (flat = 'yes'),
+  -- How far along its door is. Without one, nobody can go in
+  door INTEGER CHECK (door BETWEEN 0 AND wide),
+  -- How far up the drawing goes
+  reach INTEGER NOT NULL CHECK (reach >= high),
+  -- The player's own, which has the town's colours for a home
+  home TEXT CHECK (home = 'yes'),
+  -- It has its own walls and roof, whatever the town's are like
+  plain TEXT CHECK (plain = 'yes'),
+  -- The words on its front, how wide their board is and how far up, and its colours
+  sign TEXT,
+  sign_wide INTEGER CHECK ((sign_wide IS NULL) = (sign IS NULL)),
+  sign_up INTEGER CHECK ((sign_up IS NULL) = (sign IS NULL)),
+  sign_back TEXT CHECK ((sign_back IS NULL) = (sign IS NULL)),
+  sign_ink TEXT CHECK ((sign_ink IS NULL) = (sign IS NULL))
+) STRICT;
+
+-- The colour each look paints each part, counted from 0. All of them have a `wall`, a `shade` and a
+-- `roof`
+CREATE TABLE building_colours (
+  building TEXT NOT NULL REFERENCES buildings,
+  look INTEGER NOT NULL CHECK (look >= 0),
+  part TEXT NOT NULL CHECK (part NOT GLOB '#*'),
+  colour TEXT NOT NULL CHECK (colour GLOB '#*' AND length(colour) IN (4, 7)),
+  PRIMARY KEY (building, look, part)
+) STRICT;
+
+-- The shapes on its front, from the back to the front. A fill or a stroke is a colour, or the name of
+-- a part in `building_colours`
+CREATE TABLE building_marks (
+  building TEXT NOT NULL REFERENCES buildings,
+  n INTEGER NOT NULL CHECK (n > 0),
+  d TEXT NOT NULL,
+  fill TEXT,
+  stroke TEXT CHECK ((stroke IS NULL) <> (fill IS NULL)),
+  width REAL CHECK ((width IS NULL) = (stroke IS NULL)),
+  alpha REAL CHECK (alpha BETWEEN 0 AND 1),
+  PRIMARY KEY (building, n)
+) STRICT;
+
+-- What can stand in a street. Its foot is at 0, 0
+CREATE TABLE street_things (
+  id TEXT PRIMARY KEY,
+  -- How far the drawing goes from its foot
+  left_reach INTEGER NOT NULL CHECK (left_reach > 0),
+  up_reach INTEGER NOT NULL CHECK (up_reach > 0),
+  right_reach INTEGER NOT NULL CHECK (right_reach > 0),
+  down_reach INTEGER NOT NULL CHECK (down_reach >= 0),
+  -- How many tiles each side of its middle it stands on
+  beside INTEGER NOT NULL CHECK (beside >= 0),
+  -- Nobody minds if a tree hides it
+  small TEXT CHECK (small = 'yes'),
+  -- It hides an animal behind it
+  hides TEXT CHECK (hides = 'yes'),
+  -- Where the town's flag flies from
+  flag_x INTEGER,
+  flag_y INTEGER CHECK ((flag_y IS NULL) = (flag_x IS NULL)),
+  -- Words on it, centred on a point, and how big they are
+  words TEXT,
+  words_x REAL CHECK ((words_x IS NULL) = (words IS NULL)),
+  words_y REAL CHECK ((words_y IS NULL) = (words IS NULL)),
+  words_size REAL CHECK ((words_size IS NULL) = (words IS NULL)),
+  words_colour TEXT CHECK ((words_colour IS NULL) = (words IS NULL))
+) STRICT;
+
+-- Some come in a few looks, counted from 0. This is the colour each one paints each part
+CREATE TABLE street_colours (
+  thing TEXT NOT NULL REFERENCES street_things,
+  look INTEGER NOT NULL CHECK (look >= 0),
+  part TEXT NOT NULL CHECK (part NOT GLOB '#*'),
+  colour TEXT NOT NULL CHECK (colour GLOB '#*' AND length(colour) IN (4, 7)),
+  PRIMARY KEY (thing, look, part)
+) STRICT;
+
+CREATE TABLE street_marks (
+  thing TEXT NOT NULL REFERENCES street_things,
+  n INTEGER NOT NULL CHECK (n > 0),
+  d TEXT NOT NULL,
+  fill TEXT,
+  stroke TEXT CHECK ((stroke IS NULL) <> (fill IS NULL)),
+  width REAL CHECK ((width IS NULL) = (stroke IS NULL)),
+  alpha REAL CHECK (alpha BETWEEN 0 AND 1),
+  PRIMARY KEY (thing, n)
+) STRICT;
+
 -- Each building's left side, and the row it stands on. Its door opens on the row below
 CREATE TABLE plan_buildings (
   plan TEXT NOT NULL REFERENCES plans,
@@ -499,7 +591,7 @@ CREATE TABLE plan_buildings (
 -- What's in the street. Some things come in a few kinds
 CREATE TABLE plan_things (
   plan TEXT NOT NULL REFERENCES plans,
-  thing TEXT NOT NULL,
+  thing TEXT NOT NULL REFERENCES street_things,
   x INTEGER NOT NULL,
   y INTEGER NOT NULL,
   -- How big it's drawn, out of 100
