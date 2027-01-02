@@ -34,8 +34,8 @@ Chosen option: "Numbered data releases in Postgres", because Luke asked for the 
 - [`packages/game/src/base.ts`](../../packages/game/src/base.ts) names each file by a hash of its contents, and a data release is a list of names. The device keeps the files and asks for what it lacks.
 - Each build adds its own data release the first time anyone asks for it.
 - **World data is released by itself** (Luke, 2027-01-01). It has its own number, and its release publishes it to the live database without deploying the website or updating the apps ([0038](0038-number-the-releases.md)). To go back, revert the change and release that. `pnpm --filter @far-afield/api publish-data` is what the release runs.
-- **`FORMAT` goes up when a file changes shape.** It's 4 today. A page only takes data releases in a format it can read, so one that was open before keeps working.
-- Old data releases stay, because a photo's proof names the one it was taken with ([0016](0016-the-server-takes-the-best-photos-again.md)).
+- **`FORMAT` goes up when a file changes shape, or when new code needs something that old files don't have.** It's 5 today. A page only takes data releases in a format it can read, so one that was open before keeps working. A device keeps files in an older format only to save getting them again, and plays once it has the new ones.
+- Old data releases stay, because a photo's proof names the one it was taken with ([0016](0016-the-server-takes-the-best-photos-again.md)). When something has moved out of code since, the server fills it in from its own build.
 - Without a database, the server hands out the data release that came with its build.
 
 ### Consequences
@@ -59,5 +59,5 @@ Chosen option: "Numbered data releases in Postgres", because Luke asked for the 
 ## Still open
 
 - **Release world data by itself.** Today each build adds its own, and `publish-data` is run by hand.
-- **Move the rest into the data.** Map outlines, sizes, neighbours and landscapes are there already. Still in code, so that changing one needs a release of the website: town plans and how each town looks, landmarks, most drawing shapes and colours, how each landscape grows and its weather, each place's music, when each animal calls, what each piece of kit does, clothes, words such as "pride", the numbers that balance the game, and the words of quests. So are the outlines of locked places, which are files beside the page. [#44](https://github.com/lukeocodes/far-afield/issues/44)
+- **Move the rest into the data.** Map outlines, sizes, neighbours and landscapes are there already. Still in code, so that changing one needs a release of the website: how each town looks, landmarks, most drawing shapes and colours, how each landscape grows and its weather, each place's music, when each animal calls, what each piece of kit does, clothes, words such as "pride", the numbers that balance the game, and the words of quests. So are the outlines of locked places, which are files beside the page. [#44](https://github.com/lukeocodes/far-afield/issues/44)
 - **Fetch a country when it's needed.** A device gets every open one when the game loads, which won't suit many countries. It still has to work offline ([0025](0025-keep-the-whole-page-for-offline-play.md)). [#44](https://github.com/lukeocodes/far-afield/issues/44)

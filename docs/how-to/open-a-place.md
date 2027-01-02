@@ -19,7 +19,7 @@ Change the files below with [`pnpm world-data edit`](../../packages/world-data/R
 3. **Wildlife.** [Add its animals and plants](add-an-animal-or-plant.md), so that every area has something in every kind of spot all year. Towns need farm animals and pets.
 4. **Towns.** Each one needs:
    - A row in `towns.csv`, which names its plan and its landmark
-   - Streets in [`plans.ts`](../../packages/world/src/plans.ts)
+   - Streets, buildings and fields in `plans.csv` and `plan-*.csv`. Copy a town's and change them
    - Houses, roofs, fences and a flag in [`local.ts`](../../packages/drawing/src/local.ts)
    - A landmark in [`landmarks.ts`](../../packages/drawing/src/landmarks.ts). Choose an older one if the country protects pictures of recent buildings
    - A view in `views.csv`, with its animals in `view-animals.csv`, which is the picture people see of it when they choose where to go

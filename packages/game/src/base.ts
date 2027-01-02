@@ -8,8 +8,11 @@ import { type Guide, guideTo } from './data.ts'
  * has each release of it. A device keeps the latest, and gets only the files that have changed.
  */
 
-/** How the files are laid out. Raise it if older code couldn't read them, and it keeps the last it can. */
-export const FORMAT = 4
+/**
+ * How the files are laid out. Raise it if older code couldn't read new files, or newer code needs
+ * something that old files don't have.
+ */
+export const FORMAT = 5
 
 /** What's in each file */
 export type Base = {

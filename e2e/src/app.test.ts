@@ -8,7 +8,7 @@ import { createPostgresStore, makingTables, type Query } from '@far-afield/api/p
 import { createMemoryStore, type Store } from '@far-afield/api/store'
 import * as spec from '@far-afield/api-spec/generated/zod.gen'
 import { pretendLife } from '@far-afield/dev/pretend-life'
-import { dataOf, openBase } from '@far-afield/game/base'
+import { dataOf, FORMAT, openBase, releaseOf } from '@far-afield/game/base'
 import { idOf, makeKey } from '@far-afield/game/key'
 import { boxAt, membersOf } from '@far-afield/game/meet'
 import { createNature } from '@far-afield/game/nature'
@@ -841,8 +841,43 @@ describe('in Postgres', () => {
   })
 })
 
+describe('with data from before town plans were in it', () => {
+  const { plans, ...world } = JSON.parse(files.world ?? '')
+  const older: Files = { ...files, world: JSON.stringify(world) }
+
+  it('checks old photos with the plans from this build', async () => {
+    const db = new PGlite()
+    const query = on(db)
+    const bases = postgresBases(query, files)
+    await bases.latest(FORMAT)
+    await addRelease(query, older)
+    const { name } = await releaseOf(older)
+    expect(JSON.parse((await bases.files(name))?.world ?? '')).toEqual({ ...world, plans })
+    await db.close()
+  })
+
+  it('gets new data before it plays, and only the files that are different', async () => {
+    const disk = memoryDisk()
+    const release = await releaseOf(older)
+    await disk.write({
+      base: release,
+      ...Object.fromEntries(
+        Object.entries(release.files).map(([name, { hash }]) => [`file/${hash}`, older[name]]),
+      ),
+    })
+    const start = vi.fn()
+    const watch = { start, came: () => {} }
+    await expect(latestBase(disk, watch, () => Promise.reject(new TypeError()))).rejects.toThrow()
+    expect((await latestBase(disk, watch, send)).files).toEqual(files)
+    expect(start).toHaveBeenCalledWith(Buffer.byteLength(files.world ?? ''), false)
+    // Now it can play without a connection
+    const offline = await latestBase(disk, watch, () => Promise.reject(new TypeError()))
+    expect(offline.files).toEqual(files)
+  })
+})
+
 it('hands out base data that can be kept, and only in a layout the page can read', async () => {
-  const latest = await send('/api/base?format=4')
+  const latest = await send(`/api/base?format=${FORMAT}`)
   expect(latest.headers.get('netlify-cdn-cache-control')).toContain('durable')
   const release = await latest.json()
   const file = await send(`/api/base/${release.files.world.hash}`)

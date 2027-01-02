@@ -230,6 +230,68 @@ CREATE TABLE map_ways_before (
   FOREIGN KEY (edition, map) REFERENCES maps_before
 ) STRICT;
 
+-- Where everything goes in a town. All of it's counted in tiles, from the top left
+CREATE TABLE plans (
+  id TEXT PRIMARY KEY,
+  size INTEGER NOT NULL CHECK (size > 0),
+  -- The side the sea's on, and the first tile of it. It's only wet if boats leave from there
+  sea_side TEXT CHECK (sea_side IN ('N', 'E', 'S')),
+  sea_at INTEGER CHECK ((sea_at IS NULL) = (sea_side IS NULL)),
+  -- A small lake: its middle, and how far it reaches across and down
+  loch_x REAL,
+  loch_y REAL CHECK ((loch_y IS NULL) = (loch_x IS NULL)),
+  loch_across REAL CHECK ((loch_across IS NULL) = (loch_x IS NULL)),
+  loch_down REAL CHECK ((loch_down IS NULL) = (loch_x IS NULL)),
+  -- Somewhere with too much wind for many trees
+  bare TEXT CHECK (bare = 'yes'),
+  -- The row of the road out, which is always to the west
+  out INTEGER NOT NULL,
+  start_x INTEGER NOT NULL,
+  start_y INTEGER NOT NULL
+) STRICT;
+
+-- Paved from one corner to another
+CREATE TABLE plan_streets (
+  plan TEXT NOT NULL REFERENCES plans,
+  x0 INTEGER NOT NULL,
+  y0 INTEGER NOT NULL,
+  x1 INTEGER NOT NULL CHECK (x1 >= x0),
+  y1 INTEGER NOT NULL CHECK (y1 >= y0),
+  PRIMARY KEY (plan, x0, y0, x1, y1)
+) STRICT;
+
+-- Each building's left side, and the row it stands on. Its door opens on the row below
+CREATE TABLE plan_buildings (
+  plan TEXT NOT NULL REFERENCES plans,
+  building TEXT NOT NULL,
+  x INTEGER NOT NULL,
+  "row" INTEGER NOT NULL,
+  PRIMARY KEY (plan, x, "row")
+) STRICT;
+
+-- What's in the street. Some things come in a few kinds
+CREATE TABLE plan_things (
+  plan TEXT NOT NULL REFERENCES plans,
+  thing TEXT NOT NULL,
+  x INTEGER NOT NULL,
+  y INTEGER NOT NULL,
+  -- How big it's drawn, out of 100
+  scale INTEGER CHECK (scale > 0),
+  look INTEGER CHECK (look >= 0),
+  PRIMARY KEY (plan, x, y)
+) STRICT;
+
+-- Fields, by the grass inside their fences, and the side their gate's on
+CREATE TABLE plan_pens (
+  plan TEXT NOT NULL REFERENCES plans,
+  x0 INTEGER NOT NULL,
+  y0 INTEGER NOT NULL,
+  x1 INTEGER NOT NULL CHECK (x1 > x0),
+  y1 INTEGER NOT NULL CHECK (y1 > y0),
+  gate TEXT NOT NULL CHECK (gate IN ('N', 'S')),
+  PRIMARY KEY (plan, x0, y0)
+) STRICT;
+
 CREATE TABLE towns (
   id TEXT PRIMARY KEY,
   map TEXT NOT NULL REFERENCES maps,
@@ -242,7 +304,7 @@ CREATE TABLE towns (
   draft TEXT NOT NULL CHECK (draft IN ('yes', 'no')),
   -- Its own landscape, if it isn't its map's
   grows TEXT REFERENCES biomes,
-  plan TEXT,
+  plan TEXT REFERENCES plans,
   landmark TEXT
 ) STRICT;
 

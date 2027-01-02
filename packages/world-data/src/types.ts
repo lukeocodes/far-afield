@@ -19,6 +19,28 @@ export type Topology = {
 
 export type PlaceSeed = { id: string; name: string; at: LonLat; maps: number; open: boolean }
 /** `nation` is the name of the part of its country it's in, such as Wales, if it has one */
+/** Where everything goes in a town. All of it's counted in tiles, from the top left. */
+export type Plan = {
+  size: number
+  /** The side the sea's on, and the first tile of it. It's only wet if boats leave from there */
+  sea?: { side: 'N' | 'E' | 'S'; at: number }
+  /** A small lake: its middle, and how far it reaches across and down */
+  loch?: [x: number, y: number, rx: number, ry: number]
+  /** Somewhere with too much wind for many trees */
+  bare?: true
+  /** Paved from one corner to another */
+  streets: [x0: number, y0: number, x1: number, y1: number][]
+  /** Each building's left side, and the row it stands on. Its door opens on the row below */
+  buildings: [id: string, x: number, row: number][]
+  /** What's in the street. Some things come in a few kinds */
+  street: [kind: string, x: number, y: number, scale?: number, look?: number][]
+  /** Fields, by the grass inside their fences, and the side their gate's on */
+  pens: [x0: number, y0: number, x1: number, y1: number, gate: 'N' | 'S'][]
+  /** The row of the road out, which is always to the west */
+  out: number
+  start: [x: number, y: number]
+}
+
 export type TownSeed = {
   id: string
   map: string
@@ -27,7 +49,7 @@ export type TownSeed = {
   /** What to call it. A camp is somewhere nobody lives */
   kind: 'city' | 'town' | 'village' | 'camp'
   at: LonLat
-  /** Its streets and its looks, from `packages/world/src/plans.ts`. Without one it's as every town was at first */
+  /** Its streets and its looks, by the name of its plan. Without one it's as every town was at first */
   plan?: string
   /** What it's famous for, which its plan has a drawing of */
   landmark?: string
@@ -181,6 +203,8 @@ export type WorldFile = {
   areas: { id: string; label: string }[]
   biomes: BiomeSeed[]
   towns: TownSeed[]
+  /** The streets of towns, by the names of their plans */
+  plans: Record<string, Plan>
   routes: RouteSeed[]
   seas: SeaSeed[]
   views: ViewSeed[]

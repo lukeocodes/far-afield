@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import { execSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { pretendLife } from '@far-afield/dev/pretend-life'
-import { dataOf, hashOf, openBase } from '@far-afield/game/base'
+import { dataOf, FORMAT, hashOf, openBase } from '@far-afield/game/base'
 import { livingAt } from '@far-afield/game/chapters'
 import { guideTo, landAt, type Where, whereIs } from '@far-afield/game/data'
 import { createNature } from '@far-afield/game/nature'
@@ -316,7 +316,7 @@ try {
   await step('starts with a title, and signs in with Life', async () => {
     // Hold one file back to see the bar part full, then lose it, and try again
     let lost = false
-    const { files } = await (await fetch(`${GAME}/api/base?format=4`)).json()
+    const { files } = await (await fetch(`${GAME}/api/base?format=${FORMAT}`)).json()
     await page.route(`**/api/base/${files['place-KE'].hash}`, async (route) => {
       if (lost) return route.continue()
       lost = true
@@ -1963,7 +1963,7 @@ try {
   })
 
   await step('gets new base data while it loads, and plays without a connection', async () => {
-    const release = await (await fetch(`${GAME}/api/base?format=4`)).json()
+    const release = await (await fetch(`${GAME}/api/base?format=${FORMAT}`)).json()
     const world = JSON.parse(
       await (await fetch(`${GAME}/api/base/${release.files.world.hash}`)).text(),
     )

@@ -60,7 +60,11 @@ export function postgresBases(query: Query, bundled: Files): Bases {
         [name],
       )
       if (!rows.length) return
-      return Object.fromEntries(rows.map(({ name: file, body }) => [file, body])) as Files
+      const old = Object.fromEntries(rows.map(({ name: file, body }) => [file, body])) as Files
+      // Some of the world was in the code when older releases were made. It's as it was, so it can
+      // come from this build
+      const world = { ...JSON.parse(bundled.world ?? '{}'), ...JSON.parse(old.world ?? '{}') }
+      return { ...old, world: JSON.stringify(world) }
     },
   }
 }

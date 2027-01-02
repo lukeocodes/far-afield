@@ -48,6 +48,6 @@ Something that moves out of code is starting data that was in the wrong place. I
 
 ## Still to move
 
-Plenty is still in code: towns, landmarks, most shapes and colours, how landscapes grow and their weather, music, animal calls, what kit does, clothes, the words for animals, the numbers that balance the game, and the words of quests. Correct those where they are, and put anything new in the data if the game can already read it from there. The PR that moves one of these takes it out of this section.
+Plenty is still in code: how each town looks, landmarks, most shapes and colours, how landscapes grow and their weather, music, animal calls, what kit does, clothes, the words for animals, the numbers that balance the game, and the words of quests. Correct those where they are, and put anything new in the data if the game can already read it from there. The PR that moves one of these takes it out of this section.
 
 `settings.json`, `drawings.json`, `world.json` and the outlines have no tables yet, so edit those files.
