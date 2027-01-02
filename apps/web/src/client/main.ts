@@ -303,7 +303,7 @@ async function run() {
   let getting: NonNullable<Options['onGetting']> = () => {
     const before = play.textContent
     const show = (part: number) => {
-      play.textContent = `Getting your maps… ${Math.round(part * 100)}%`
+      play.textContent = `Loading (${Math.floor(part * 100)}%)`
     }
     let bytes = meter(1, show)
     return {

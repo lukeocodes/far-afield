@@ -443,6 +443,7 @@ aside > * {
 
 .flight .way {
   display: grid;
+  font-variant-numeric: tabular-nums;
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 1rem;
   width: min(52rem, 100%);

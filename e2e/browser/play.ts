@@ -858,7 +858,7 @@ try {
     await sheet.locator('li', { hasText: 'Nairobi' }).getByRole('button', { name: /^Fly/ }).click()
     // Kenya comes to the device on the way
     const flight = game.getByRole('dialog', { name: 'Flying to Nairobi' })
-    await flight.getByRole('progressbar', { name: 'Getting Kenya ready' }).waitFor()
+    await flight.getByRole('progressbar', { name: 'Flight in progress' }).waitFor()
     await page.waitForTimeout(900)
     await picture('17-flight')
     await flight.waitFor({ state: 'hidden' })

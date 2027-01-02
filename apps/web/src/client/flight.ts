@@ -14,9 +14,7 @@ export function flightTo({ guide, me, outlines }: Context, to: string) {
   const there = guide.towns.get(to)
   const from = guide.towns.get(me.place)
   if (!from || !there) throw new Error(`There are no flights from ${me.place} to ${to}`)
-  const id = guide.placeOf(to)
-  const country = guide.say.place(guide.world.places.find((place) => place.id === id)?.name ?? '')
-  const words = el('p', { textContent: `Getting ${country} ready…` })
+  const words = el('p', { textContent: 'Flight in progress (0%)' })
   const { map, fly } = flightMap(
     { guide, outlines },
     {
@@ -28,7 +26,7 @@ export function flightTo({ guide, me, outlines }: Context, to: string) {
   )
   const bar = el('div', { className: 'way' }, map, words)
   bar.setAttribute('role', 'progressbar')
-  bar.setAttribute('aria-label', `Getting ${country} ready`)
+  bar.setAttribute('aria-label', 'Flight in progress')
   bar.setAttribute('aria-valuemin', '0')
   bar.setAttribute('aria-valuemax', '100')
   const screen = el(
@@ -54,7 +52,9 @@ export function flightTo({ guide, me, outlines }: Context, to: string) {
     at = Math.min(come, at + Math.max(0, now - last) / LEAST)
     last = now
     fly(at)
-    bar.setAttribute('aria-valuenow', `${Math.round(at * 100)}`)
+    const percent = Math.floor(at * 100)
+    words.textContent = `Flight in progress (${percent}%)`
+    bar.setAttribute('aria-valuenow', `${percent}`)
     if (at >= 1) return land()
     requestAnimationFrame(move)
   }
