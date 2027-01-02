@@ -1,6 +1,6 @@
 <!--
 Sections marked "optional" are for bigger or riskier changes. Delete any you don't need.
-A spelling or a single fact needs none of them.
+A spelling needs none of them. A changed fact needs only "Sources".
 Medium risk needs "If it goes wrong" and "Proof". High risk needs them all.
 -->
 
