@@ -6,7 +6,7 @@
   "always-update": true,
   "packages": {
     ".": {
-      "component": "web",
+      "component": "game",
       "exclude-paths": [".agents", ".github", "apps/graphics-maker", "docs", "e2e", "packages/dev"]
     },
     "apps/graphics-maker": {

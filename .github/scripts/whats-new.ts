@@ -29,7 +29,7 @@ export function lacksNews({ changed, added }: { changed: string[]; added: string
 
 if (import.meta.main) {
   const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
-  const [last] = git('tag', '--list', 'web-v*', '--sort=-version:refname', '--merged').split('\n')
+  const [last] = git('tag', '--list', 'game-v*', '--sort=-version:refname', '--merged').split('\n')
   // The first release has everything in it
   const since = last || git('hash-object', '-t', 'tree', '/dev/null')
   const files = (...args: string[]) =>
