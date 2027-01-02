@@ -1,0 +1,19 @@
+{
+  "callnote": 1,
+  "name": "Grey wolf",
+  "voice": {
+    "base": 588,
+    "pure": 0.9,
+    "rough": 0.05
+  },
+  "notes": [
+    {
+      "hz": [447, 665, 716, 678, 614, 435],
+      "ms": 4200,
+      "gap": 700,
+      "loud": 0.9
+    }
+  ],
+  "times": 2,
+  "rest": 900
+}

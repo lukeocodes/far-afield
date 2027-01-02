@@ -1,0 +1,46 @@
+{
+  "callnote": 1,
+  "name": "Song thrush",
+  "voice": {
+    "base": 2841,
+    "pure": 0.85,
+    "rough": 0.15
+  },
+  "notes": [
+    {
+      "hz": [2890, 2215],
+      "ms": 200,
+      "gap": 90,
+      "times": 3,
+      "loud": 0.9
+    },
+    {
+      "hz": [2408, 3660],
+      "ms": 100,
+      "gap": 80,
+      "times": 4,
+      "loud": 0.9
+    },
+    {
+      "hz": [3179, 2697],
+      "ms": 170,
+      "gap": 110,
+      "times": 2,
+      "loud": 0.8,
+      "flutter": {
+        "hz": 40,
+        "depth": 0.85
+      }
+    },
+    {
+      "hz": [3949, 2504],
+      "ms": 190,
+      "gap": 90,
+      "times": 3,
+      "loud": 0.9
+    }
+  ],
+  "times": 3,
+  "rest": 450,
+  "varies": true
+}

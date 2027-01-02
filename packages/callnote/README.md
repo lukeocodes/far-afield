@@ -20,7 +20,13 @@ Here's a cuckoo:
 }
 ```
 
-And here's how to play it:
+To hear it, and a few more that you can copy and change, open [the listening page](listen) from the root of the repo:
+
+```sh
+pnpm --filter @far-afield/callnote listen
+```
+
+And here's how to play one in your own code:
 
 ```ts
 import { problems } from '@far-afield/callnote/problems'
