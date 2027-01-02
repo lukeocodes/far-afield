@@ -1,11 +1,18 @@
 import { gameData, readSeeds } from '@far-afield/world-data/read'
+import type { Tradition } from '@far-afield/world-data/types'
 import { expect, test } from 'vitest'
 import { pluck } from './band.ts'
 import { BRIEFS, type Brief } from './briefs.ts'
 import { compose } from './compose.ts'
-import { MOODS, moodFor, TRADITIONS, type Tradition, traditionOf } from './traditions.ts'
+import { moodFor, traditionOf } from './traditions.ts'
 
 const data = gameData(readSeeds())
+const { music } = data.world
+const { traditions, moods } = music
+/** By where they're played, as they are in the briefs */
+const playedIn = Object.entries(music.homes).map(
+  ([home, id]) => [home, traditions[id] as Tradition] as const,
+)
 const maps = Object.values(data.places).flatMap((place) => place.maps)
 
 /** Lake Victoria's is used for the Mau Forest too */
@@ -22,28 +29,29 @@ test('everywhere open has music, and so does every landscape', () => {
     ...maps,
     ...data.world.towns.map(({ id }) => ({ id, biome: 'town' })),
   ]) {
-    expect(traditionOf(id), id).toBeDefined()
-    expect(MOODS[biome], biome).toBeDefined()
+    expect(traditionOf(music, id), id).toBeDefined()
+    expect(moods[biome], biome).toBeDefined()
   }
-  for (const { reach } of data.world.seas) expect(MOODS[reach]).toBeDefined()
+  for (const { reach } of data.world.seas) expect(moods[reach]).toBeDefined()
 })
 
 test('parts of a country have their own, and the longest id wins', () => {
-  expect(traditionOf('GB-SCT-T2')).toBe(TRADITIONS['GB-SCT'])
-  expect(traditionOf('GB-ENG-04')).toBe(TRADITIONS.GB)
-  expect(traditionOf('KE-18')).toBe(TRADITIONS['KE-18'])
-  expect(traditionOf('KE-05')).toBe(TRADITIONS.KE)
+  expect(traditionOf(music, 'GB-SCT-T2')).toBe(traditions.scottish)
+  expect(traditionOf(music, 'GB-ENG-04')).toBe(traditions.english)
+  expect(traditionOf(music, 'KE-18')).toBe(traditions.mijikenda)
+  expect(traditionOf(music, 'KE-05')).toBe(traditions.kenyan)
+  expect(traditionOf(music, 'KE-09')).toBe(traditions.luo)
 })
 
 const steps = (pitches: number[], home: number) =>
   new Set(pitches.map((pitch) => (((pitch - home) % 12) + 12) % 12))
 
 test('every place is described, and nothing plays that isn’t in the description', () => {
-  for (const [name, tradition] of Object.entries(TRADITIONS)) {
+  for (const [name, tradition] of playedIn) {
     const brief = briefOf(name)
     expect(tradition.kind === 'air' ? tradition.lead : tradition.plucked, name).toBe(brief.plays[0])
     const bar = tradition.step * (tradition.kind === 'air' ? tradition.bar : 12)
-    for (const [biome, mood] of Object.entries(MOODS)) {
+    for (const [biome, mood] of Object.entries(moods)) {
       if (['conifer', 'offshore', 'moorland', 'mountain'].includes(biome)) continue
       expect(bar / mood.pace, `${name} ${biome}`).toBeGreaterThanOrEqual(brief.bar[0])
       expect(bar / mood.pace, `${name} ${biome}`).toBeLessThanOrEqual(brief.bar[1])
@@ -52,12 +60,12 @@ test('every place is described, and nothing plays that isn’t in the descriptio
 })
 
 test('every piece keeps to its description, and is never too long, loud or busy', () => {
-  for (const [name, tradition] of Object.entries(TRADITIONS)) {
+  for (const [name, tradition] of playedIn) {
     const { plays, scales } = briefOf(name)
-    for (const biome of Object.keys(MOODS))
+    for (const biome of Object.keys(moods))
       for (const night of [false, true])
         for (let seed = 1; seed < 6; seed++) {
-          const mood = moodFor(biome, night)
+          const mood = moodFor(music, biome, night)
           const { notes, long } = compose(tradition, mood, chances(seed))
           const what = `${name} ${biome} ${seed}`
           expect(long, what).toBeGreaterThan(45)
@@ -85,7 +93,7 @@ test('every piece keeps to its description, and is never too long, loud or busy'
 })
 
 test('no two places have the same instrument with the same rhythm', () => {
-  const styles = [...new Set(Object.values(TRADITIONS))].map((each) =>
+  const styles = Object.values(traditions).map((each) =>
     each.kind === 'air'
       ? `${each.lead} ${JSON.stringify(each.rhythms)}`
       : `${each.plucked} ${JSON.stringify(each.lows)}`,
@@ -95,13 +103,13 @@ test('no two places have the same instrument with the same rhythm', () => {
 
 test('the same chances write the same piece, and others don’t', () => {
   const write = (seed: number) =>
-    compose(TRADITIONS.KE as never, moodFor('savanna', false), chances(seed))
+    compose(traditions.kenyan as Tradition, moodFor(music, 'savanna', false), chances(seed))
   expect(write(3)).toEqual(write(3))
   expect(write(3)).not.toEqual(write(4))
 })
 
 test('strings are only for some places', () => {
-  const played = Object.values(TRADITIONS).map((each) =>
+  const played = Object.values(traditions).map((each) =>
     each.kind === 'air' ? each.lead : each.plucked,
   )
   expect(new Set(played).size).toBeGreaterThanOrEqual(7)
@@ -109,8 +117,8 @@ test('strings are only for some places', () => {
 
 test('a pattern isn’t the same from one time round to the next', () => {
   for (const id of ['KE-08', 'KE-18', 'KE-T2']) {
-    const style = TRADITIONS[id] as Tradition
-    const mood = moodFor('town', false)
+    const style = traditionOf(music, id) as Tradition
+    const mood = moodFor(music, 'town', false)
     const cycle = (12 * style.step) / mood.pace
     const { notes } = compose(style, mood, chances(7))
     const again = notes.filter(({ voice, pitch, at }) =>

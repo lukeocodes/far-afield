@@ -10,6 +10,8 @@ import type {
   Landmark,
   Landscape,
   MapSeed,
+  Mood,
+  Music,
   PlaceFile,
   Plan,
   PlantSeed,
@@ -23,6 +25,7 @@ import type {
   Topology,
   TownLook,
   TownSeed,
+  Tradition,
   Tuned,
   ViewSeed,
   Wall,
@@ -89,6 +92,17 @@ export function readSeeds(folder = BASE) {
     instrumentTones: all('instrument_tones'),
     calls: all('calls'),
     callNotes: all('call_notes'),
+    scaleNotes: all('scale_notes'),
+    rhythmNotes: all('rhythm_notes'),
+    traditions: all('traditions'),
+    traditionHomes: all('tradition_homes'),
+    traditionScales: all('tradition_scales'),
+    traditionPool: all('tradition_pool'),
+    traditionChords: all('tradition_chords'),
+    traditionStrings: all('tradition_strings'),
+    traditionPatterns: all('tradition_patterns'),
+    traditionBeats: all('tradition_beats'),
+    moods: all('moods'),
     throats: all('throats'),
     throatTears: all('throat_tears'),
     throatMouths: all('throat_mouths'),
@@ -167,6 +181,7 @@ export function worldFile(seeds: Seeds): WorldFile {
       Object.values(plans).flatMap(({ buildings }) => buildings.map(([id]) => id)),
     ),
     townLooks: townLooksOf(seeds, Object.keys(plans)),
+    music: musicOf(seeds, open),
     routes: seeds.routes
       .filter((route) => open.has(placeOf(route.from)) && open.has(placeOf(route.to)))
       .map(({ from = '', to = '', kind }) => ({ from, to, kind: kind as RouteSeed['kind'] })),
@@ -593,6 +608,91 @@ function landmarksOf(seeds: Seeds, names: string[]): Record<string, Landmark> {
   )
 }
 /** How the towns with these plans look */
+/** Numbers in groups, such as the notes of each bar, by the column that says which group */
+function groupsOf(rows: Record<string, string>[], group: string, value: string): number[][] {
+  const groups = new Map<string | undefined, number[]>()
+  for (const row of rows)
+    groups.set(row[group], [...(groups.get(row[group]) ?? []), Number(row[value])])
+  return [...groups.values()]
+}
+
+/** The music of the places that are open */
+function musicOf(seeds: Seeds, open: Set<string | undefined>): Music {
+  const scales = rowsBy(seeds.scaleNotes, 'scale')
+  const rhythms = rowsBy(seeds.rhythmNotes, 'rhythm')
+  const modes = rowsBy(seeds.traditionScales, 'tradition')
+  const pool = rowsBy(seeds.traditionPool, 'tradition')
+  const chords = rowsBy(seeds.traditionChords, 'tradition')
+  const strings = rowsBy(seeds.traditionStrings, 'tradition', 'hand')
+  const patterns = rowsBy(seeds.traditionPatterns, 'tradition', 'hand')
+  const beats = rowsBy(seeds.traditionBeats, 'tradition', 'part')
+  const numbers = (rows: Record<string, string>[], column: string) =>
+    rows.map((row) => Number(row[column]))
+  const traditionOf = (row: Record<string, string>) => {
+    const { id, kind, lead, under, answers } = row
+    const shared = { root: Number(row.root), step: Number(row.step), level: Number(row.level) }
+    const stepsOf = (part: string) => numbers(beats(id, part), 'step')
+    const drum = stepsOf('drum')
+    if (kind === 'round')
+      return {
+        ...shared,
+        kind,
+        plucked: lead,
+        low: numbers(strings(id, 'low'), 'semitones'),
+        high: numbers(strings(id, 'high'), 'semitones'),
+        lows: groupsOf(patterns(id, 'low'), 'pattern', 'step'),
+        highs: groupsOf(patterns(id, 'high'), 'pattern', 'step'),
+        drum,
+        bell: stepsOf('bell'),
+      } as Tradition
+    const shaker = stepsOf('shaker')
+    return {
+      ...shared,
+      kind,
+      modes: modes(id).map(({ scale }) => numbers(scales(scale), 'semitones')),
+      pool: numbers(pool(id), 'note'),
+      bar: Number(row.bar),
+      rhythms: groupsOf(rhythms(row.rhythm), 'way', 'steps'),
+      chords: groupsOf(chords(id), 'phrase', 'chord'),
+      lead,
+      graces: Number(row.graces),
+      ...(under && { under }),
+      ...(answers && { answers }),
+      ...(row.drone && { drone: true }),
+      ...(row.falls && { falls: true }),
+      ...((drum.length > 0 || shaker.length > 0) && { beat: { drum, shaker } }),
+    } as Tradition
+  }
+  const homes = Object.fromEntries(
+    seeds.traditionHomes
+      .map(({ place, nation, map, town, tradition = '' }) => [
+        place || nation || map || town || '',
+        tradition,
+      ])
+      .filter(([home]) => open.has(placeOf(home))),
+  )
+  const played = new Set(Object.values(homes))
+  return {
+    homes,
+    traditions: Object.fromEntries(
+      seeds.traditions.filter(({ id }) => played.has(id)).map((row) => [row.id, traditionOf(row)]),
+    ),
+    moods: Object.fromEntries(
+      seeds.moods.map(({ land, drone, drums, ...row }): [string, Mood] => [
+        land ?? '',
+        {
+          full: Number(row.full),
+          pace: Number(row.pace),
+          shift: Number(row.shift),
+          echo: Number(row.echo),
+          ...(drone && { drone: true }),
+          ...(drums && { drums: true }),
+        },
+      ]),
+    ),
+  }
+}
+
 function landscapesOf(seeds: Seeds): Record<string, Landscape> {
   const growth = new Map(seeds.biomeGrowth.map((row) => [row.biome, growthOf(row)]))
   const coloursOf = rowsBy(seeds.landscapeColours, 'land')

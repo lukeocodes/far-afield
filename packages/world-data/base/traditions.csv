@@ -1,0 +1,9 @@
+id,kind,lead,under,answers,drone,falls,root,step,level,bar,rhythm,graces,about
+english,air,reed,reed,,,,50,0.36,1.45,6,waltz,0.15,"A country dance slowed down, on a concertina, in the old mode of a lot of English songs"
+scottish,air,pipes,,,yes,,52,0.3,1.2,8,strathspey,0.55,"Small pipes, on five notes over their drone. The short note comes first, which is what makes a strathspey sound Scottish"
+welsh,air,harp,voices,,,,53,0.34,1.1,6,waltz,0.1,"The harp has the tune, over a choir"
+northern-irish,air,flute,reed,,,,50,0.27,0.6,6,jig,0.5,"A jig at walking pace: a whistle, a concertina and a soft drum"
+kenyan,air,flute,,voices,,yes,48,0.2,0.85,12,call-and-answer,0.2,"A flute calls and a few people sing back, over a drum and a shaker. It's two against three, which is at the heart of a lot of East African drumming"
+luo,round,lyre,,,,,57,0.24,1.1,,,,"The Luo nyatiti, in its usual tuning of eight strings: A, B, D, E, E, G sharp, A and B. An ankle bell keeps three beats against the drum's two"
+mijikenda,round,bars,,,,,55,0.25,1,,,,"The coast forests are Mijikenda country, with wooden bars, a flute and shakers"
+taarab,round,oud,,,,,50,0.26,1.1,,,,"Mombasa shares its taarab, and its oud, with Arabia"

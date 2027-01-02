@@ -1,0 +1,17 @@
+land,full,pace,shift,echo,drone,drums
+savanna,0.62,0.9,0,0.42,,
+rainforest,0.85,1,0,0.3,,
+broadleaf,0.75,1,0,0.28,,
+conifer,0.55,0.85,-5,0.45,yes,
+farmland,0.75,1.02,0,0.24,,
+grassland,0.7,0.98,0,0.3,,
+downland,0.65,0.95,0,0.34,,
+heath,0.62,0.94,0,0.34,,
+moorland,0.5,0.85,-5,0.48,yes,
+mountain,0.48,0.82,-5,0.55,yes,
+fen,0.6,0.9,0,0.36,,
+sea-cliff,0.58,0.92,0,0.42,yes,
+temperate-rainforest,0.7,0.92,0,0.36,,
+town,0.8,1.05,0,0.16,,yes
+inshore,0.6,0.9,0,0.38,yes,
+offshore,0.45,0.8,-5,0.5,yes,
