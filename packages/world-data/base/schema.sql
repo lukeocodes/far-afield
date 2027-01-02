@@ -208,3 +208,118 @@ CREATE TABLE sea (
   lat REAL NOT NULL,
   boat INTEGER NOT NULL CHECK (boat > 0)
 ) STRICT;
+
+-- `look` holds a whole recipe, and `colours` a list. So do an animal's, in `wild`
+CREATE TABLE plants (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  scientific TEXT NOT NULL,
+  -- Its id at GBIF, which has records of where it grows
+  gbif INTEGER NOT NULL,
+  look TEXT NOT NULL,
+  colours TEXT NOT NULL,
+  -- How many there are, next to the others
+  many INTEGER NOT NULL CHECK (many > 0)
+) STRICT;
+
+CREATE TABLE plant_places (
+  plant TEXT NOT NULL REFERENCES plants,
+  place TEXT NOT NULL REFERENCES places,
+  PRIMARY KEY (plant, place)
+) STRICT;
+
+CREATE TABLE plant_biomes (
+  plant TEXT NOT NULL REFERENCES plants,
+  biome TEXT NOT NULL REFERENCES biomes,
+  PRIMARY KEY (plant, biome)
+) STRICT;
+
+-- The only maps it grows on, or the ones it doesn't. Without any, it's on all that suit it
+CREATE TABLE plant_maps (
+  plant TEXT NOT NULL REFERENCES plants,
+  map TEXT NOT NULL REFERENCES maps,
+  grows TEXT NOT NULL CHECK (grows IN ('yes', 'no')),
+  PRIMARY KEY (plant, map)
+) STRICT;
+
+CREATE TABLE plant_spots (
+  plant TEXT NOT NULL REFERENCES plants,
+  spot TEXT NOT NULL CHECK (spot IN ('wild', 'town', 'water', 'clump', 'shore', 'floating')),
+  PRIMARY KEY (plant, spot)
+) STRICT;
+
+CREATE TABLE kit (
+  id TEXT PRIMARY KEY,
+  -- Without one it can't be bought
+  shop TEXT,
+  kind TEXT NOT NULL,
+  name TEXT NOT NULL,
+  price INTEGER NOT NULL CHECK (price >= 0),
+  about TEXT NOT NULL,
+  -- A camera's or a lens's shortest and longest zoom
+  from_mm INTEGER,
+  to_mm INTEGER CHECK (to_mm >= from_mm),
+  -- A rod's or a boat's strength, or the photos on a roll
+  strength INTEGER
+) STRICT;
+
+-- What someone looks like in it. An outfit has several parts
+CREATE TABLE kit_wear (
+  kit TEXT NOT NULL REFERENCES kit,
+  part TEXT NOT NULL,
+  value TEXT NOT NULL,
+  PRIMARY KEY (kit, part)
+) STRICT;
+
+CREATE TABLE prices (
+  id TEXT PRIMARY KEY,
+  coins INTEGER NOT NULL CHECK (coins >= 0),
+  about TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE jobs (
+  id TEXT PRIMARY KEY,
+  text TEXT NOT NULL,
+  rule TEXT NOT NULL,
+  pay INTEGER NOT NULL CHECK (pay > 0)
+) STRICT;
+
+CREATE TABLE achievements (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  about TEXT NOT NULL,
+  rule TEXT NOT NULL,
+  -- Something to wear that comes with it
+  gift TEXT REFERENCES kit
+) STRICT;
+
+-- A picture of a town's countryside or of a sea, so its id is a town's or a sea's
+CREATE TABLE views (
+  id TEXT PRIMARY KEY,
+  map TEXT NOT NULL,
+  day INTEGER NOT NULL CHECK (day BETWEEN 1 AND 366),
+  hour REAL NOT NULL CHECK (hour BETWEEN 0 AND 24),
+  -- The least it has to show
+  wide INTEGER NOT NULL,
+  tall INTEGER NOT NULL,
+  about TEXT
+) STRICT;
+
+-- What's in a view, and how far from its middle
+CREATE TABLE view_animals (
+  view TEXT NOT NULL REFERENCES views,
+  animal TEXT NOT NULL REFERENCES animals,
+  x INTEGER NOT NULL,
+  y INTEGER NOT NULL,
+  -- They face right unless they're turned round
+  facing TEXT CHECK (facing = 'W'),
+  PRIMARY KEY (view, x, y)
+) STRICT;
+
+-- The Wikipedia article about something
+CREATE TABLE articles (
+  kind TEXT NOT NULL CHECK (kind IN ('habitat', 'animal', 'landmark', 'area')),
+  id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  PRIMARY KEY (kind, id)
+) STRICT;
