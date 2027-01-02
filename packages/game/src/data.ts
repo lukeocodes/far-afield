@@ -54,6 +54,13 @@ export function guideTo({ world, places }: GameData) {
     mapBefore: (id: string, edition: number) =>
       (maps.get(id)?.edition ?? 1) === edition ? undefined : before.get(`${id}@${edition}`),
     towns,
+    /** The plans a town had before it was laid out again, by their editions */
+    plansBefore: (id: string) =>
+      new Map(
+        world.townsBefore
+          .filter(({ town }) => town === id)
+          .map((each) => [each.edition, each.plan]),
+      ),
     seas,
     kit,
     /** Everything there is to wear */
@@ -127,12 +134,9 @@ export type Where = MapSeed & {
   grows: string
   /** What that's like: its weather, its colours, and how it grows */
   landscape: Landscape
-  /** A town's own streets and looks, if it has them */
+  /** A town's streets and looks */
   plan?: string
 }
-
-/** Every town began the same, and the ones with a plan of their own are in their second edition */
-const PLANNED = 2
 
 function landscapeOf({ world }: Guide, id: string): Landscape {
   const landscape = world.landscapes[id]
@@ -155,7 +159,10 @@ export function whereIs(guide: Guide, id: string, edition?: number): Where | und
   if (!town || !wild) return
   const { part } = wild
   const grows = town.grows ?? wild.biome
-  const plan = edition && edition < PLANNED ? undefined : town.plan
+  const before = guide.plansBefore(id)
+  const latest = before.size + 1
+  const old = edition && before.get(edition)
+  const plan = old || town.plan
   return {
     id,
     part,
@@ -168,7 +175,8 @@ export function whereIs(guide: Guide, id: string, edition?: number): Where | und
     kind: 'town',
     grows,
     landscape: landscapeOf(guide, grows),
-    ...(plan && { plan, edition: PLANNED }),
+    ...(plan && { plan }),
+    ...(!old && latest > 1 && { edition: latest }),
   }
 }
 
@@ -189,20 +197,20 @@ export function landAt(guide: Guide, where: Where): Land {
     if (!growth) throw new Error(`Nothing grows in ${where.grows} yet`)
     return grow(where, growth, plants)
   }
-  const routes = guide.routesFrom(where.id)
-  const plan = where.plan && guide.world.plans[where.plan]
-  const looks = where.plan && guide.world.townLooks[where.plan]
+  const { world } = guide
+  const named = where.plan ?? ''
+  const plan = world.plans[named] ?? world.plansBefore[named]
+  if (!plan) throw new Error(`${where.id} has no streets`)
+  const looks = world.townLooks[named]
   const land = growTown(where, {
-    sea: where.sea,
-    trains: routes.some(({ kind }) => kind === 'train'),
     port: guide.seasFrom(where.id).length > 0,
     wild: where.nextTo[0]?.to ?? '',
     biome: where.grows,
     plants,
-    ...(plan && { plan }),
-    buildings: guide.world.buildings,
-    street: guide.world.street,
-    landmarks: guide.world.landmarks,
+    plan,
+    buildings: world.buildings,
+    street: world.street,
+    landmarks: world.landmarks,
   })
   return looks ? { ...land, looks } : land
 }

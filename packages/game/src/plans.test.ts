@@ -1,5 +1,4 @@
 import { TILE } from '@far-afield/world/land'
-import { firstPlan } from '@far-afield/world/plans'
 import { hashOf } from '@far-afield/world/random'
 import { articlesFile, gameData, readSeeds } from '@far-afield/world-data/read'
 import { expect, it } from 'vitest'
@@ -101,7 +100,7 @@ it('has farm animals in fields, inside the fence, and pets in the streets', () =
 })
 
 it('has every building that a town can have, and everything in its streets', () => {
-  const { buildings, street, landmarks, plans } = guide.world
+  const { buildings, street, landmarks, plans, plansBefore } = guide.world
   for (const { looks, marks } of Object.values({ ...buildings, ...street })) {
     const named = marks.map((each) => ('stroke' in each ? each.stroke : each.fill))
     // Every part that's named has a colour in each look
@@ -110,11 +109,7 @@ it('has every building that a town can have, and everything in its streets', () 
       for (const colours of looks) expect(colours).toHaveProperty(part)
     }
   }
-  for (const plan of [
-    ...Object.values(plans),
-    firstPlan('E', true, true),
-    firstPlan('', false, false),
-  ]) {
+  for (const plan of Object.values({ ...plans, ...plansBefore })) {
     for (const [id] of plan.buildings) expect({ ...buildings, ...landmarks }).toHaveProperty(id)
     for (const [id] of plan.street) expect(street).toHaveProperty(id)
   }

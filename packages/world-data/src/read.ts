@@ -71,6 +71,7 @@ export function readSeeds(folder = BASE) {
     before: all('maps_before'),
     seaBefore: all('map_sea_before'),
     waysBefore: all('map_ways_before'),
+    townsBefore: all('towns_before'),
     plans: all('plans'),
     landmarks: all('landmarks'),
     landmarkMarks: all('landmark_marks'),
@@ -211,6 +212,14 @@ export function worldFile(seeds: Seeds): WorldFile {
     seeds,
     seeds.towns.filter((town) => open.has(placeOf(town.id))).map(({ plan = '' }) => plan),
   )
+  const townsBefore = seeds.townsBefore
+    .filter(({ town }) => open.has(placeOf(town)))
+    .map(({ edition, town = '', plan = '' }) => ({ edition: Number(edition), town, plan }))
+  const plansBefore = plansOf(
+    seeds,
+    townsBefore.map(({ plan }) => plan),
+  )
+  const everyPlan = { ...plans, ...plansBefore }
   return {
     places: seeds.places.map((place) => ({
       id: place.id ?? '',
@@ -228,11 +237,13 @@ export function worldFile(seeds: Seeds): WorldFile {
       .filter((town) => open.has(placeOf(town.id)))
       .map((town) => townOf(seeds, town, townSea(town.id))),
     plans,
+    plansBefore,
+    townsBefore,
     landmarks: landmarksOf(
       seeds,
-      Object.values(plans).flatMap(({ buildings }) => buildings.map(([id]) => id)),
+      Object.values(everyPlan).flatMap(({ buildings }) => buildings.map(([id]) => id)),
     ),
-    townLooks: townLooksOf(seeds, Object.keys(plans)),
+    townLooks: townLooksOf(seeds, Object.keys(everyPlan)),
     buildings: buildingsOf(seeds),
     street: streetOf(seeds),
     music: musicOf(seeds, open),
@@ -684,6 +695,7 @@ function plansOf(seeds: Seeds, names: string[]): Record<string, Plan> {
             loch: numbers(row, 'loch_x', 'loch_y', 'loch_across', 'loch_down') as Plan['loch'],
           }),
           ...(row.bare && { bare: true }),
+          ...(row.overgrown && { overgrown: true }),
           streets: streets(row.id).map(
             (each) => numbers(each, 'x0', 'y0', 'x1', 'y1') as Plan['streets'][0],
           ),

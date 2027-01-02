@@ -495,9 +495,10 @@ describe('a map that’s been redrawn', () => {
     for (const id of ['KE-15', 'GB-ENG-10'])
       expect(whereIs(guide, id, 1)).toEqual(whereIs(guide, id))
   })
-  it('is the same for a town, which had the same streets as the rest at first', () => {
+  it('is the same for a town, which had other streets at first', () => {
     const [now, then] = [whereIs(guide, 'GB-ENG-T1'), whereIs(guide, 'GB-ENG-T1', 1)]
-    expect([now?.plan, then?.plan]).toEqual(['london', undefined])
+    expect([now?.plan, then?.plan]).toEqual(['london', 'first-east-rail'])
+    expect([now?.edition, then?.edition]).toEqual([2, undefined])
     expect(whereIs(guide, 'GB-ENG-T1', now?.edition)).toEqual(now)
   })
   it('has every animal that old photos were taken of', () => {

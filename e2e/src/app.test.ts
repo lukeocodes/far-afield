@@ -842,7 +842,7 @@ describe('in Postgres', () => {
 })
 
 describe('with data from before town plans were in it', () => {
-  const { plans, ...world } = JSON.parse(files.world ?? '')
+  const { plans, plansBefore, townsBefore, ...world } = JSON.parse(files.world ?? '')
   const older: Files = { ...files, world: JSON.stringify(world) }
 
   it('checks old photos with the plans from this build', async () => {
@@ -852,7 +852,12 @@ describe('with data from before town plans were in it', () => {
     await bases.latest(FORMAT)
     await addRelease(query, older)
     const { name } = await releaseOf(older)
-    expect(JSON.parse((await bases.files(name))?.world ?? '')).toEqual({ ...world, plans })
+    expect(JSON.parse((await bases.files(name))?.world ?? '')).toEqual({
+      ...world,
+      plans,
+      plansBefore,
+      townsBefore,
+    })
     await db.close()
   })
 
