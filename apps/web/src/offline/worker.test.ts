@@ -56,12 +56,14 @@ function release(name: string, site: Record<string, string>, store: CacheStorage
     location: new URL(HERE),
   }
   startWorker(sw as never, kept, store, get as unknown as typeof fetch)
+  const addRoutes = vi.fn(async () => {})
   const wait = (type: string) =>
     new Promise((done, fail) =>
-      runs[type]?.({ waitUntil: (until: Promise<unknown>) => until.then(done, fail) }),
+      runs[type]?.({ waitUntil: (until: Promise<unknown>) => until.then(done, fail), addRoutes }),
     )
   return {
     get,
+    addRoutes,
     live,
     install: () => wait('install'),
     activate: () => wait('activate'),
@@ -102,6 +104,10 @@ describe('playing without a connection', () => {
     expect(one.ask('/api/base?format=4')).toBeUndefined()
     expect(one.ask('/', 'POST')).toBeUndefined()
     expect(one.ask('/site.webmanifest')).toBeUndefined()
+    expect(one.addRoutes).toHaveBeenCalledExactlyOnceWith({
+      condition: { urlPattern: '/api/*' },
+      source: 'network',
+    })
   })
 
   it('gets only what changed, and keeps one release back for pages still open', async () => {
