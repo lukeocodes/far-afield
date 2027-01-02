@@ -1,0 +1,3 @@
+id,left_reach,up_reach,right_reach,down_reach,cover_across,cover_down,cover_up,spreads,turns
+rock,36,34,36,10,28,14,14,yes,
+sign,32,64,42,6,,,,,yes

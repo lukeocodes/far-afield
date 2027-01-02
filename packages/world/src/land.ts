@@ -4,6 +4,7 @@ import type {
   Landmark,
   MapSeed,
   PlantSeed,
+  Scenery,
   Side,
   StreetThing,
   TownLook,
@@ -44,6 +45,8 @@ export type Thing = {
   /** The same for any other building, and for something in the street */
   building?: Building | undefined
   piece?: StreetThing | undefined
+  /** And for anything else that isn't a plant, such as a rock */
+  scenery?: Scenery | undefined
 }
 
 /** What can be walked through, slowly */

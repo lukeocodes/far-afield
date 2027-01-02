@@ -375,6 +375,40 @@ CREATE TABLE map_ways_before (
   FOREIGN KEY (edition, map) REFERENCES maps_before
 ) STRICT;
 
+-- What stands on any map besides plants, such as a rock
+CREATE TABLE scenery (
+  id TEXT PRIMARY KEY,
+  -- How far the drawing goes from its foot
+  left_reach INTEGER NOT NULL CHECK (left_reach > 0),
+  up_reach INTEGER NOT NULL CHECK (up_reach > 0),
+  right_reach INTEGER NOT NULL CHECK (right_reach > 0),
+  down_reach INTEGER NOT NULL CHECK (down_reach >= 0),
+  -- The part that hides an animal: half its width and height, and how high up its middle is
+  cover_across INTEGER CHECK (cover_across > 0),
+  cover_down INTEGER CHECK (cover_down > 0 AND (cover_down IS NULL) = (cover_across IS NULL)),
+  cover_up INTEGER CHECK ((cover_up IS NULL) = (cover_across IS NULL)),
+  -- There's more of it past the edge of the map
+  spreads TEXT CHECK (spreads = 'yes'),
+  -- Its second look is its first, pointing the other way
+  turns TEXT CHECK (turns = 'yes')
+) STRICT;
+
+-- The shapes of each look, from the back to the front, in the names of colours that landscapes
+-- have. Each is filled or it's a line, and one with a shade has its shadow along one side
+CREATE TABLE scenery_marks (
+  thing TEXT NOT NULL REFERENCES scenery,
+  look INTEGER NOT NULL CHECK (look >= 0),
+  n INTEGER NOT NULL CHECK (n > 0),
+  d TEXT NOT NULL,
+  fill TEXT,
+  stroke TEXT CHECK ((stroke IS NULL) <> (fill IS NULL)),
+  width REAL CHECK ((width IS NULL) = (stroke IS NULL)),
+  shade TEXT CHECK (shade IS NULL OR fill IS NOT NULL),
+  dx REAL CHECK ((dx IS NULL) = (shade IS NULL)),
+  dy REAL CHECK ((dy IS NULL) = (shade IS NULL)),
+  PRIMARY KEY (thing, look, n)
+) STRICT;
+
 -- Where everything goes in a town. All of it's counted in tiles, from the top left
 CREATE TABLE plans (
   id TEXT PRIMARY KEY,
