@@ -2,11 +2,7 @@
 
 [Open an issue](https://github.com/lukeocodes/far-afield/issues/new/choose) first. Then [run the game](run-the-game.md), so that you can see what you're adding.
 
-Files are in [`packages/world-data/base`](../../packages/world-data/base), and [`types.ts`](../../packages/world-data/src/types.ts) explains every column. Don't change them there. Run `pnpm world-data edit` and change the copies in `packages/world-data/edit`. Copy the row of something similar and change it. Then this turns your changes into a migration, and tells you if an id doesn't exist:
-
-```sh
-pnpm world-data save add-otters
-```
+Files are in [`packages/world-data/base`](../../packages/world-data/base), and [`types.ts`](../../packages/world-data/src/types.ts) explains every column. Each has a table in `schema.sql`, which refuses an id that doesn't exist. Copy the row of something similar and change it.
 
 ## An animal
 
@@ -42,4 +38,4 @@ Every base stands for one real kind of animal, so a horse and a zebra share one.
 
 ## Before you send it
 
-Run `pnpm world-data save` if you haven't, then `pnpm test`, and find it in the game. Put your sources in the PR.
+Run `pnpm test`, then find it in the game. Put your sources in the PR.

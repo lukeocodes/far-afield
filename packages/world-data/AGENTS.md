@@ -28,23 +28,19 @@ A table in code with a row for each country, town, landscape, animal, plant or p
 
 ## Rules
 
-1. **Change data with a migration.** The seeds are the starting data, and migrations are every change since.
-2. **A migration on `main` is finished.** Correct a mistake with another one.
-3. **Seeds only change when migrations are flattened into them**, in a PR that does nothing else. The data is exactly the same before and after.
-4. **Ids are for good.** Correct a row, and never delete one or use its id for something else. Photos and saves point at them.
-5. **Old data stays.** A photo is drawn and scored with the data it was taken with.
-6. **Older clients have to cope.** Add columns and leave the old ones working. If an older client can't read the new data, raise `FORMAT`, so that it keeps the last it can.
-7. **Raw data only.** What people read comes from Wikipedia. Keep the article's title, and no descriptions.
-8. **Hypernormalise it.** Store each thing once, one value to a column. Join things with a link table: the fox is one row, each landscape is one row, and a table between them holds only the two ids, once for each landscape the fox lives in. Split up JSON and `key=value` text the same way. An outline's path is one value.
-9. **Data comes from a source**, and the [`firm-up`](../../.agents/skills/firm-up/SKILL.md) skill says how.
+1. **Change data by editing the seeds.** Git keeps the history, so there are no migrations.
+2. **Ids are for good.** Correct a row, and never delete one or use its id for something else. Photos and saves point at them.
+3. **Old data stays.** A photo is drawn and scored with the data it was taken with.
+4. **Older clients have to cope.** Add columns and leave the old ones working. If an older client can't read the new data, raise `FORMAT`, so that it keeps the last it can.
+5. **Raw data only.** What people read comes from Wikipedia. Keep the article's title, and no descriptions.
+6. **Hypernormalise it.** Store each thing once, one value to a column. Join things with a link table: the fox is one row, each landscape is one row, and a table between them holds only the two ids, once for each landscape the fox lives in. Split up JSON and `key=value` text the same way. An outline's path is one value.
+7. **Data comes from a source**, and the [`firm-up`](../../.agents/skills/firm-up/SKILL.md) skill says how.
 
 If a change seems to need data in code, stop and ask Luke.
 
-## Making a migration
+## Adding a table
 
-Write one in `base/migrations` by hand, or let `pnpm world-data` write it. The [README](README.md#change-something) has the steps. A test compares your branch with `main`, and fails if a seed's data or a finished migration has changed.
-
-Something that moves out of code is starting data that was in the wrong place. If it needs a new table, add the table to `schema.sql` and its rows as a seed file. If it's a new column on a table that's already there, use a migration.
+Everything has a table in `base/schema.sql`, and the build fails if a row breaks one. Give anything new its own table, and a file with the same name. A test compares your branch with `main`, and fails if an id has gone.
 
 ## Still to move
 

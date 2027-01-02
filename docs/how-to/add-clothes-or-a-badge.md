@@ -1,6 +1,6 @@
 # Add clothes or a badge
 
-[Open an issue](https://github.com/lukeocodes/far-afield/issues/new/choose) first. Then run `pnpm world-data edit`, which puts the files to change in `packages/world-data/edit`. When you're done, `pnpm world-data save add-a-hat` [makes a migration](../../packages/world-data/README.md#change-something) from them.
+[Open an issue](https://github.com/lukeocodes/far-afield/issues/new/choose) first. Files are in [`packages/world-data/base`](../../packages/world-data/base).
 
 ## Clothes
 

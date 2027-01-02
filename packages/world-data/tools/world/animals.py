@@ -25,7 +25,7 @@ LINKS = {
 
 
 def write(name, header, rows):
-    with open(os.path.join(HERE, f"../../edit/{name}.csv"), "w", encoding="utf-8", newline="") as file:
+    with open(os.path.join(HERE, f"../../base/{name}.csv"), "w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(header)
         writer.writerows(rows)

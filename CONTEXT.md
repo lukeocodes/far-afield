@@ -6,9 +6,8 @@ What we call things. Some code still uses older words, and changes when it's spl
 
 | Word           | Means                                                      | Instead of        |
 | -------------- | ---------------------------------------------------------- | ----------------- |
-| Seeds          | The text files the world data starts from                  |                   |
-| Migration      | A small SQL file that changes the world data               |                   |
-| World data     | What the seeds and migrations make, and players are sent   | "base data"       |
+| Seeds          | The text files people edit                                 |                   |
+| World data     | What the game makes from the seeds and sends to players    | "base data"       |
 | Release        | A numbered version of the game                             |                   |
 | Data release   | A set of world data with its own number. Always both words |                   |
 | Drawing        | Anything the game draws from code                          | "art"             |

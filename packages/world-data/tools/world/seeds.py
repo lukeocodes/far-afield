@@ -16,7 +16,7 @@ import shapely
 import topojson
 
 import maps as map_files
-from world import BASE, CACHE, EDIT, HERE, km2, polygons, read, rows
+from world import CACHE, HERE, SEEDS, km2, polygons, read, rows
 
 warnings.filterwarnings("ignore")
 RELEASED = {"GB", "KE"}
@@ -50,7 +50,7 @@ SETTLEMENTS = {
 
 
 def write(name, header, lines):
-    with open(os.path.join(EDIT, name), "w", encoding="utf-8", newline="") as file:
+    with open(os.path.join(SEEDS, name), "w", encoding="utf-8", newline="") as file:
         out = csv.writer(file, lineterminator="\n")
         out.writerow(header)
         out.writerows(lines)
@@ -66,7 +66,7 @@ def outline(shapes, tolerance, digits):
 
 
 def save(path, data):
-    with open(os.path.join(BASE, path), "w", encoding="utf-8") as file:
+    with open(os.path.join(SEEDS, path), "w", encoding="utf-8") as file:
         json.dump(data, file, separators=(",", ":"), ensure_ascii=False)
         file.write("\n")
 
@@ -198,8 +198,8 @@ def main():
     hubs = shapely.get_coordinates(airports.geometry.values)
     provinces = read("ne_10m_admin_1_states_provinces")
     region_shapes = defaultdict(list)
-    parts = rows(os.path.join(EDIT, "region-parts.csv"))
-    for r in rows(os.path.join(EDIT, "regions.csv")):
+    parts = rows(os.path.join(SEEDS, "region-parts.csv"))
+    for r in rows(os.path.join(SEEDS, "regions.csv")):
         for field, value in ((p["field"], p["value"]) for p in parts if p["region"] == r["id"]):
             region_shapes[r["place"]].append((r["id"], light(shapely.union_all(shapes_of(provinces, r["place"], field, value) if field != "area" else [crimea()]))))
 
@@ -311,7 +311,7 @@ def main():
          "next_to": out[i][0], "draft": "yes" if m["draft"] else "no"} for i, m in enumerate(maps)])
     write("towns.csv", ["id", "map", "name", "lon", "lat", "kind", "airport", "draft"], towns)
 
-    os.makedirs(os.path.join(BASE, "outlines"), exist_ok=True)
+    os.makedirs(os.path.join(SEEDS, "outlines"), exist_ok=True)
     jobs = defaultdict(dict)
     for m in maps:
         jobs[m["place"]][m["id"]] = m["shape"]
