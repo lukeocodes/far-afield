@@ -52,12 +52,9 @@ describe('the world', () => {
     expect(['GB-ENG', 'GB-SCT', 'GB-WLS', 'GB-NIR', 'KE'].map(size)).toEqual([27, 13, 7, 6, 19])
   })
 
-  it('only names parts and places that exist', () => {
-    const places = new Set(ids(seeds.places))
+  it('only names parts that exist', () => {
     const parts = new Set([...ids(seeds.nations), ...ids(seeds.regions), ''])
     for (const map of seeds.maps) expect(parts, map.id).toContain(map.part)
-    for (const row of seeds.decisions)
-      if (row.shown_in) expect(places, row.id).toContain(row.shown_in)
   })
 
   it('lets you walk back the way you came', () => {
@@ -67,9 +64,10 @@ describe('the world', () => {
   })
 
   it('never puts a way out in the sea', () => {
+    const wet = new Set(seeds.mapSea.map(({ map, side }) => `${map} ${side}`))
     for (const map of seeds.maps)
       for (const { to, side } of ways(map)) {
-        expect(map.sea, `${map.id} to ${to}`).not.toContain(side)
+        expect(wet.has(`${map.id} ${side}`), `${map.id} to ${to}`).toBe(false)
       }
   })
 

@@ -16,7 +16,7 @@ You can do this on GitHub, without installing anything.
    | A plant's name, or how common it is                  | `plants.csv`                                                                        |
    | How a plant looks                                    | `plant-looks.csv` or `plant-colours.csv`                                            |
    | Where a plant grows                                  | `plant-places.csv`, `plant-biomes.csv`, `plant-maps.csv` or `plant-spots.csv`       |
-   | What an animal sounds like                           | `sounds.csv`                                                                        |
+   | What an animal sounds like                           | `sounds.csv` or `sound-notes.csv`                                                   |
    | The name of an area                                  | `maps.csv`                                                                          |
    | A town                                               | `towns.csv`                                                                         |
    | A flight or a train                                  | `routes.csv`                                                                        |

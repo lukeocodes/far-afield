@@ -1,11 +1,12 @@
-"""Read and write the maps. Their ways to each other are in a file of their own, and here each map has
-them as `next_to`, such as `KE-05@E38 KE-06@S50`."""
+"""Read and write the maps. Their ways to each other and the sides that are sea are in files of their
+own. Here each map has them as `next_to`, such as `KE-05@E38 KE-06@S50`, and `sea`, such as `NE`."""
 
 import csv, os
 from collections import defaultdict
 
 SEEDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../base")
-HEADER = ["id", "place", "part", "name", "biome", "size", "lon", "lat", "sea", "draft"]
+HEADER = ["id", "place", "part", "name", "biome", "size", "lon", "lat", "draft"]
+SEA = ["map", "side"]
 WAY = ["map", "to", "side", "along"]
 
 
@@ -15,12 +16,17 @@ def load(before=False, folder=SEEDS):
     ways = defaultdict(list)
     for w in _read(folder, "map-ways", before):
         ways[key(w, "map")].append(f"{w['to']}@{w['side']}{w['along']}")
-    return [{**r, "next_to": " ".join(ways[key(r, "id")])} for r in _read(folder, "maps", before)]
+    sea = defaultdict(str)
+    for s in _read(folder, "map-sea", before):
+        sea[key(s, "map")] += s["side"]
+    return [{**r, "sea": sea[key(r, "id")], "next_to": " ".join(ways[key(r, "id")])} for r in _read(folder, "maps", before)]
 
 
 def save(maps, before=False, folder=SEEDS):
     edition = ["edition"] if before else []
     _write(folder, "maps", before, edition + HEADER, maps)
+    _write(folder, "map-sea", before, edition + SEA, [
+        {**{e: m[e] for e in edition}, "map": m["id"], "side": side} for m in maps for side in m["sea"]])
     _write(folder, "map-ways", before, edition + WAY, [
         {**{e: m[e] for e in edition}, "map": m["id"], "to": to, "side": where[0], "along": where[1:]}
         for m in maps for to, where in (way.split("@") for way in m["next_to"].split())])

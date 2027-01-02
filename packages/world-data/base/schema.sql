@@ -1,5 +1,5 @@
 -- The world data's tables. Each one is filled from the seed file with its name, in this order.
--- A file that isn't here yet is still read as it is (docs/decisions/0014).
+-- Why they're split up so much: docs/decisions/0014.
 
 CREATE TABLE places (
   id TEXT PRIMARY KEY CHECK (length(id) = 2),
@@ -138,8 +138,34 @@ CREATE TABLE nations (
 CREATE TABLE regions (
   id TEXT PRIMARY KEY,
   place TEXT NOT NULL REFERENCES places,
+  name TEXT NOT NULL
+) STRICT;
+
+-- The pieces of Natural Earth's outlines that a region is made of
+CREATE TABLE region_parts (
+  region TEXT NOT NULL REFERENCES regions,
+  field TEXT NOT NULL CHECK (field IN ('iso_3166_2', 'region', 'area')),
+  value TEXT NOT NULL,
+  PRIMARY KEY (region, field, value)
+) STRICT;
+
+-- Names and disputed places, with what we decided and why
+CREATE TABLE decisions (
+  id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
-  made_of TEXT NOT NULL
+  kind TEXT NOT NULL CHECK (kind IN ('area', 'label', 'name')),
+  shown_in TEXT REFERENCES places,
+  label TEXT,
+  decision TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  un_position TEXT NOT NULL
+) STRICT;
+
+-- What Natural Earth calls each piece of a disputed place
+CREATE TABLE decision_shapes (
+  decision TEXT NOT NULL REFERENCES decisions,
+  shape TEXT NOT NULL,
+  PRIMARY KEY (decision, shape)
 ) STRICT;
 
 CREATE TABLE maps (
@@ -151,8 +177,14 @@ CREATE TABLE maps (
   size TEXT NOT NULL CHECK (size IN ('small', 'medium', 'large')),
   lon REAL NOT NULL,
   lat REAL NOT NULL,
-  sea TEXT CHECK (sea NOT GLOB '*[^NESW]*'),
   draft TEXT NOT NULL CHECK (draft IN ('yes', 'no'))
+) STRICT;
+
+-- The sides of a map that are sea
+CREATE TABLE map_sea (
+  map TEXT NOT NULL REFERENCES maps,
+  side TEXT NOT NULL CHECK (side IN ('N', 'E', 'S', 'W')),
+  PRIMARY KEY (map, side)
 ) STRICT;
 
 -- Where you can walk from a map, and how far along that side the way out is, out of 100
@@ -176,9 +208,16 @@ CREATE TABLE maps_before (
   size TEXT NOT NULL CHECK (size IN ('small', 'medium', 'large')),
   lon REAL NOT NULL,
   lat REAL NOT NULL,
-  sea TEXT CHECK (sea NOT GLOB '*[^NESW]*'),
   draft TEXT NOT NULL CHECK (draft IN ('yes', 'no')),
   PRIMARY KEY (edition, id)
+) STRICT;
+
+CREATE TABLE map_sea_before (
+  edition INTEGER NOT NULL,
+  map TEXT NOT NULL,
+  side TEXT NOT NULL CHECK (side IN ('N', 'E', 'S', 'W')),
+  PRIMARY KEY (edition, map, side),
+  FOREIGN KEY (edition, map) REFERENCES maps_before
 ) STRICT;
 
 CREATE TABLE map_ways_before (
@@ -201,11 +240,17 @@ CREATE TABLE towns (
   kind TEXT NOT NULL CHECK (kind IN ('city', 'town', 'village', 'camp')),
   airport TEXT CHECK (length(airport) = 3),
   draft TEXT NOT NULL CHECK (draft IN ('yes', 'no')),
-  -- Its own sea and landscape, if they aren't its map's
-  sea TEXT CHECK (sea NOT GLOB '*[^NESW]*'),
+  -- Its own landscape, if it isn't its map's
   grows TEXT REFERENCES biomes,
   plan TEXT,
   landmark TEXT
+) STRICT;
+
+-- The sides of a town that are sea, if they aren't its map's
+CREATE TABLE town_sea (
+  town TEXT NOT NULL REFERENCES towns,
+  side TEXT NOT NULL CHECK (side IN ('N', 'E', 'S', 'W')),
+  PRIMARY KEY (town, side)
 ) STRICT;
 
 -- The only maps, nations and towns it's in, or the ones it isn't. Without any, it's wherever
@@ -227,8 +272,7 @@ CREATE TABLE routes (
   "from" TEXT NOT NULL REFERENCES towns,
   "to" TEXT NOT NULL REFERENCES towns,
   kind TEXT NOT NULL CHECK (kind IN ('flight', 'train')),
-  source TEXT,
-  checked TEXT NOT NULL CHECK (checked IN ('yes', 'no'))
+  source TEXT
 ) STRICT;
 
 CREATE TABLE sea (
@@ -328,17 +372,44 @@ CREATE TABLE prices (
 CREATE TABLE jobs (
   id TEXT PRIMARY KEY,
   text TEXT NOT NULL,
-  rule TEXT NOT NULL,
+  -- What counts towards it, and how many it takes. `counts` and `progressOf` in the game read it
+  what TEXT NOT NULL,
+  times INTEGER CHECK (times > 0),
   pay INTEGER NOT NULL CHECK (pay > 0)
+) STRICT;
+
+-- What has to be true of each one that counts
+CREATE TABLE job_needs (
+  job TEXT NOT NULL REFERENCES jobs,
+  need TEXT NOT NULL,
+  value TEXT NOT NULL,
+  PRIMARY KEY (job, need, value)
 ) STRICT;
 
 CREATE TABLE achievements (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   about TEXT NOT NULL,
-  rule TEXT NOT NULL,
+  -- What counts towards it, and how many it takes. `counts` and `progressOf` in the game read it
+  what TEXT NOT NULL,
+  times INTEGER CHECK (times > 0),
   -- Something to wear that comes with it
   gift TEXT REFERENCES kit
+) STRICT;
+
+-- As for a job. Two lines with the same need mean that either will do
+CREATE TABLE achievement_needs (
+  achievement TEXT NOT NULL REFERENCES achievements,
+  need TEXT NOT NULL,
+  value TEXT NOT NULL,
+  PRIMARY KEY (achievement, need, value)
+) STRICT;
+
+-- The animals it takes, where it's each of a few
+CREATE TABLE achievement_animals (
+  achievement TEXT NOT NULL REFERENCES achievements,
+  animal TEXT NOT NULL REFERENCES animals,
+  PRIMARY KEY (achievement, animal)
 ) STRICT;
 
 -- A picture of a town's countryside or of a sea, so its id is a town's or a sea's
@@ -370,4 +441,32 @@ CREATE TABLE articles (
   id TEXT NOT NULL,
   title TEXT NOT NULL,
   PRIMARY KEY (kind, id)
+) STRICT;
+
+-- What each animal sounds like. See tools/sounds/README.md
+CREATE TABLE sounds (
+  id TEXT PRIMARY KEY REFERENCES animals,
+  call TEXT NOT NULL,
+  -- The space between its harmonics in hertz, or 0 if it's only a noise
+  base INTEGER NOT NULL CHECK (base >= 0),
+  times INTEGER NOT NULL CHECK (times > 0),
+  rest INTEGER NOT NULL,
+  pure REAL NOT NULL CHECK (pure BETWEEN 0 AND 1),
+  rough REAL NOT NULL CHECK (rough BETWEEN 0 AND 1),
+  varies TEXT CHECK (varies = 'yes'),
+  far INTEGER CHECK (far > 0),
+  pitch TEXT NOT NULL CHECK (pitch IN ('described', 'check', 'measured'))
+) STRICT;
+
+CREATE TABLE sound_notes (
+  animal TEXT NOT NULL REFERENCES sounds,
+  n INTEGER NOT NULL CHECK (n > 0),
+  -- The path its pitch takes, in hertz: `300-340-320`
+  pitches TEXT NOT NULL CHECK (pitches NOT GLOB '*[^0-9-]*'),
+  ms INTEGER NOT NULL CHECK (ms > 0),
+  gap INTEGER NOT NULL,
+  times INTEGER CHECK (times > 1),
+  loud REAL CHECK (loud BETWEEN 0 AND 1),
+  flutter INTEGER CHECK (flutter > 0),
+  PRIMARY KEY (animal, n)
 ) STRICT;

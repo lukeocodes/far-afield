@@ -1,5 +1,5 @@
 /**
- * Puts descriptions of animals' calls into `base/sounds.csv`, with their pitch corrected from
+ * Puts descriptions of animals' calls into `base/sounds.csv` and `base/sound-notes.csv`, with their pitch corrected from
  * recordings where there are clear ones. See README.md, which is beside this.
  *
  *     node add.ts described.json [measured.json]
@@ -35,9 +35,15 @@ type Measured = { hz: number; clear: number; n: number }
 const [described = '', measured] = process.argv.slice(2)
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
 const real: Record<string, Measured> = measured ? read(measured) : {}
-const FILE = `${import.meta.dirname}/../../base/sounds.csv`
-const COLUMNS = 'id,call,notes,base,times,rest,pure,rough,varies,far,pitch'.split(',')
-const rows = new Map(parseCsv(readFileSync(FILE, 'utf8')).map((row) => [row.id ?? '', row]))
+const BASE = `${import.meta.dirname}/../../base`
+const COLUMNS = 'id,call,base,times,rest,pure,rough,varies,far,pitch'.split(',')
+const NOTES = 'animal,n,pitches,ms,gap,times,loud,flutter'.split(',')
+type Row = Record<string, string>
+const load = (name: string) => parseCsv(readFileSync(`${BASE}/${name}.csv`, 'utf8'))
+const rows = new Map(load('sounds').map((row) => [row.id ?? '', row]))
+const notes = new Map<string, Row[]>()
+for (const note of load('sound-notes'))
+  notes.set(note.animal ?? '', [...(notes.get(note.animal ?? '') ?? []), note])
 
 /** The pitch of it on the whole */
 function middleOf({ phrase }: Described) {
@@ -55,6 +61,7 @@ const counts = { described: 0, measured: 0, check: 0, silent: 0 }
 for (const one of read(described) as Described[]) {
   if (one.silent) {
     rows.delete(one.id)
+    notes.delete(one.id)
     counts.silent++
     continue
   }
@@ -74,19 +81,22 @@ for (const one of read(described) as Described[]) {
     }
   }
   counts[pitch]++
-  const notes = one.phrase.map(({ hz, ms, gap = 0, loud = 1, repeat = 1, flutter = 0 }) =>
-    [
-      hz.map((each) => Math.round(Math.min(14_000, each * by))).join('-'),
-      `:${Math.round(ms)}+${Math.round(gap)}`,
-      repeat > 1 ? `x${repeat}` : '',
-      loud < 1 ? `*${Number(loud.toFixed(2))}` : '',
-      flutter > 0 ? `~${Math.round(flutter)}` : '',
-    ].join(''),
+  notes.set(
+    one.id,
+    one.phrase.map(({ hz, ms, gap = 0, loud = 1, repeat = 1, flutter = 0 }, i) => ({
+      animal: one.id,
+      n: `${i + 1}`,
+      pitches: hz.map((each) => Math.round(Math.min(14_000, each * by))).join('-'),
+      ms: `${Math.round(ms)}`,
+      gap: `${Math.round(gap)}`,
+      times: repeat > 1 ? `${repeat}` : '',
+      loud: loud < 1 ? `${Number(loud.toFixed(2))}` : '',
+      flutter: flutter > 0 ? `${Math.round(flutter)}` : '',
+    })),
   )
   rows.set(one.id, {
     id: one.id,
     call: one.call,
-    notes: notes.join(' '),
     base: `${Math.round(one.base * by)}`,
     times: `${one.times}`,
     rest: `${Math.round(one.rest ?? 0)}`,
@@ -98,8 +108,20 @@ for (const one of read(described) as Described[]) {
   })
 }
 const cell = (text = '') => (/[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text)
-const lines = [...rows.values()]
-  .sort((a, b) => ((a.id ?? '') < (b.id ?? '') ? -1 : 1))
-  .map((row) => COLUMNS.map((name) => cell(row[name])).join(','))
-writeFileSync(FILE, `${[COLUMNS.join(','), ...lines].join('\n')}\n`)
+const save = (name: string, columns: string[], lines: Row[]) =>
+  writeFileSync(
+    `${BASE}/${name}.csv`,
+    `${[columns, ...lines.map((row) => columns.map((column) => cell(row[column])))].map((line) => line.join(',')).join('\n')}\n`,
+  )
+const ids = [...rows.keys()].sort((a, b) => (a < b ? -1 : 1))
+save(
+  'sounds',
+  COLUMNS,
+  ids.map((id) => rows.get(id) ?? {}),
+)
+save(
+  'sound-notes',
+  NOTES,
+  ids.flatMap((id) => notes.get(id) ?? []),
+)
 console.log(counts)

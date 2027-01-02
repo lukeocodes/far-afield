@@ -1,0 +1,34 @@
+achievement,need,value
+three-star,stars,3
+ten-sharp,stars,3
+two-kinds,many,2
+four-kinds,many,4
+rare,rarity,Rare
+very-rare,rarity,Very rare
+lifetime,rarity,Once in a lifetime
+legend,group,Legendary
+night,when,night
+dusk,when,dusk
+snow,season,snow
+rains,season,rains
+town,home,town
+insects,group,Insect
+mammals-10,group,Mammal
+mammals-50,group,Mammal
+reptiles,group,Reptile
+amphibians,group,Amphibian
+birds-10,group,Bird
+birds-50,group,Bird
+birds-150,group,Bird
+owls,word,owl
+first-fish,group,Fish
+fish-20,group,Fish
+giant,group,Fish
+giant,cm,150
+big-catch,cm,200
+sea,home,sea
+whales,word,whale
+whales,word,dolphin
+whales,word,orca
+whales,word,porpoise
+kenya,of,KE
