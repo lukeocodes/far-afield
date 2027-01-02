@@ -51,5 +51,5 @@ Only `livesAt` in [`packages/game/src/meet.ts`](../../packages/game/src/meet.ts)
 
 ## Still open
 
-- **Change `livesAt`** before a place well south of the equator opens.
+- **Change `livesAt`** before a place well south of the equator opens. In the plan for releases, the first are in Africa, in release season 4 ([0044](0044-open-the-world-in-eight-seasons.md)). [#141](https://github.com/lukeocodes/far-afield/issues/141)
 - **Kenya needs care.** `wild.csv` only knows `summer` and `winter`. Seven of Kenya's animals are marked `winter`, for visitors from the north who are there from October to March. Much of Kenya is south of the equator, so simply turning the year round there would bring them at the wrong time. Visitors need a way to say which months they come, or whose winter it is.

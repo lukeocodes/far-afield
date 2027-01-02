@@ -10,6 +10,7 @@ What we call things. Some code still uses older words, and changes when it's spl
 | World data     | What the game makes from the seeds and sends to players    | "base data"       |
 | Release        | A numbered version of the game                             |                   |
 | Data release   | A set of world data with its own number. Always both words |                   |
+| Release season | One of the eight parts of the world that open in turn      | "season"          |
 | Drawing        | Anything the game draws from code                          | "art"             |
 | Graphics maker | The app that lets anyone make their own pictures           |                   |
 | Game logic     | How the game plays, which is `packages/game`               | "rules", "engine" |

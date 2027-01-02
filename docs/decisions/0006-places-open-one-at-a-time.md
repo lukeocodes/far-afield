@@ -1,7 +1,7 @@
 ---
 
 status: accepted
-date: 2027-01-01
+date: 2027-01-02
 decision-makers: Luke Oliff
 ---
 
@@ -52,7 +52,7 @@ Chosen option: "Show every place, and open them one by one", because Luke asked 
 
 ## Still open
 
-- Which place opens next hasn't been decided.
+- **Which place opens next.** [0044](0044-open-the-world-in-eight-seasons.md) proposes an order for the parts of the world, with mainland Europe after the UK. The order of places inside each one hasn't been decided.
 - **Kenya isn't up to the UK's standard yet.** The script chose its 19 areas, and they have two landscapes between them. The UK has 53 areas, chosen by hand, in eleven. [#45](https://github.com/lukeocodes/far-afield/issues/45)
 - **Animals' seasons have to be fixed before a place south of the equator opens**, other than those near it ([0040](0040-seasons-come-from-where-a-place-is.md)).
 - 95 of the 249 places have no official animal in `animals.csv`. [#42](https://github.com/lukeocodes/far-afield/issues/42)
