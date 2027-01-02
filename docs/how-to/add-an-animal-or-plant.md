@@ -2,11 +2,11 @@
 
 [Open an issue](https://github.com/lukeocodes/far-afield/issues/new/choose) first. Then [run the game](run-the-game.md), so that you can see what you're adding.
 
-Files are in [`packages/world-data/base`](../../packages/world-data/base), and [`types.ts`](../../packages/world-data/src/types.ts) explains every column. Copy the row of something similar and change it.
+Files are in [`packages/world-data/base`](../../packages/world-data/base), and [`types.ts`](../../packages/world-data/src/types.ts) explains every column. Some have a table in `schema.sql` too, which refuses an id that doesn't exist. Copy the row of something similar and change it.
 
 ## An animal
 
-1. **Say what it is** with a row in `animals.csv`. Most are there already, with the countries they live in, so look first.
+1. **Say what it is** with a row in `animals.csv`. Most are there already, so look first. Say where it lives with a row in `animal-places.csv` for each country, and one in `animal-biomes.csv` for each landscape.
 2. **Put it in a country** with a row in `wild.csv`. This says which landscapes it's in, what kind of spot it uses, when it's about, how long it is and how shy. If it lives in two open countries, it needs a row for each.
 3. **Say how it looks** in the same row. `look` is a base and some features, and `colours` are in the base's own order. These show what you can choose:
 

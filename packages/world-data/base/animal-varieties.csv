@@ -1,0 +1,224 @@
+animal,variety
+northern-giraffe,Nubian
+northern-giraffe,Kordofan
+northern-giraffe,West African
+southern-giraffe,South African
+southern-giraffe,Angolan
+plains-zebra,Grant's
+plains-zebra,Burchell's
+mountain-zebra,Cape
+mountain-zebra,Hartmann's
+lion,African
+lion,Asiatic
+lion,White
+leopard,African
+leopard,Indian
+leopard,Sri Lankan
+leopard,Amur
+leopard,Persian
+leopard,Black
+cheetah,Southeast African
+cheetah,Asiatic
+cheetah,King
+blue-wildebeest,Blue
+blue-wildebeest,White-bearded
+impala,Common
+impala,Black-faced
+bongo,Lowland
+bongo,Mountain
+african-buffalo,Cape
+african-buffalo,Forest
+bontebok,Bontebok
+bontebok,Blesbok
+eastern-gorilla,Mountain
+eastern-gorilla,Eastern lowland
+common-ostrich,Red-necked
+common-ostrich,Masai
+common-ostrich,Southern
+panther-chameleon,Ambilobe
+panther-chameleon,Nosy Be
+panther-chameleon,Ambanja
+red-fox,Red
+red-fox,Silver
+red-fox,Cross
+arctic-fox,White
+arctic-fox,Blue
+grey-wolf,Eurasian
+grey-wolf,Iberian
+grey-wolf,Arctic
+grey-wolf,Indian
+grey-wolf,Black
+brown-bear,Eurasian
+brown-bear,Grizzly
+brown-bear,Kodiak
+brown-bear,Kamchatka
+brown-bear,Syrian
+tiger,Bengal
+tiger,Siberian
+tiger,Sumatran
+stoat,Summer coat
+stoat,Ermine
+elk-wapiti,Rocky Mountain
+elk-wapiti,Tule
+elk-wapiti,Roosevelt
+moose,Eurasian
+moose,Alaskan
+reindeer-caribou,Mountain
+reindeer-caribou,Svalbard
+reindeer-caribou,Barren-ground
+reindeer-caribou,Peary
+wild-boar,European
+wild-boar,Indian
+wild-boar,Ryukyu
+sika-deer,Hokkaido
+sika-deer,Honshu
+sika-deer,Formosan
+argali,Altai
+argali,Marco Polo
+argali,Tibetan
+wild-yak,Black
+wild-yak,Golden
+onager,Mongolian
+onager,Persian
+saiga-antelope,Russian
+saiga-antelope,Mongolian
+giant-panda,Black and white
+giant-panda,Qinling brown
+red-panda,Himalayan
+red-panda,Chinese
+red-squirrel,Red
+red-squirrel,Black
+mountain-hare,Summer coat
+mountain-hare,Winter coat
+walrus,Atlantic
+walrus,Pacific
+tawny-owl,Grey
+tawny-owl,Brown
+rock-ptarmigan,Summer
+rock-ptarmigan,Winter
+rock-ptarmigan,Svalbard
+common-adder,Zigzag
+common-adder,Black
+european-mantis,Green
+european-mantis,Brown
+asian-elephant,Indian
+asian-elephant,Sri Lankan
+asian-elephant,Sumatran
+asian-elephant,Bornean
+takin,Mishmi
+takin,Golden
+takin,Bhutan
+lar-gibbon,Dark
+lar-gibbon,Pale
+asian-paradise-flycatcher,White
+asian-paradise-flycatcher,Rufous
+orchid-mantis,Pink
+orchid-mantis,White
+koala,Northern
+koala,Southern
+eastern-quoll,Fawn
+eastern-quoll,Black
+dingo,Ginger
+dingo,Black and tan
+gouldian-finch,Black-headed
+gouldian-finch,Red-headed
+gouldian-finch,Yellow-headed
+green-tree-python,Green
+green-tree-python,Yellow young
+green-tree-python,Blue
+white-lipped-island-pit-viper,Green
+white-lipped-island-pit-viper,Blue
+white-lipped-island-pit-viper,Yellow
+southern-giant-petrel,Dark
+southern-giant-petrel,White
+antarctic-fur-seal,Brown
+antarctic-fur-seal,Blonde
+american-bison,Plains
+american-bison,Wood
+white-tailed-deer,Northern
+white-tailed-deer,Key
+bighorn-sheep,Rocky Mountain
+bighorn-sheep,Desert
+american-black-bear,Black
+american-black-bear,Cinnamon
+american-black-bear,Kermode
+eastern-grey-squirrel,Grey
+eastern-grey-squirrel,Black
+eastern-grey-squirrel,White
+snowshoe-hare,Summer
+snowshoe-hare,Winter
+wild-turkey,Eastern
+wild-turkey,Merriam's
+wild-turkey,Rio Grande
+spotted-owl,Northern
+spotted-owl,Mexican
+snow-goose,White
+snow-goose,Blue
+gyrfalcon,White
+gyrfalcon,Grey
+gyrfalcon,Dark
+eastern-tiger-swallowtail,Yellow
+eastern-tiger-swallowtail,Dark
+jaguar,Spotted
+jaguar,Black
+bald-uakari,Red
+bald-uakari,White
+lesser-rhea,Patagonian
+lesser-rhea,Puna
+mangrove-warbler,Yellow
+mangrove-warbler,Mangrove
+mangrove-warbler,Golden
+eyelash-viper,Yellow
+eyelash-viper,Green
+eyelash-viper,Brown
+strawberry-poison-frog,Red
+strawberry-poison-frog,Blue jeans
+strawberry-poison-frog,Green
+strawberry-poison-frog,Yellow
+golden-poison-frog,Yellow
+golden-poison-frog,Mint
+golden-poison-frog,Orange
+dyeing-poison-frog,Blue
+dyeing-poison-frog,Yellow-striped
+domestic-cat,Siamese
+domestic-cat,Turkish Angora
+domestic-cat,Manx
+domestic-cattle,Zebu
+domestic-cattle,Spanish fighting bull
+domestic-cattle,Swiss brown
+domestic-cattle,Hungarian grey
+domestic-cattle,Highland
+domestic-cattle,Jersey
+domestic-cattle,Guernsey
+domestic-cattle,Friesian
+domestic-chicken,Gallic rooster
+domestic-dog,Bulldog
+domestic-dog,Kangal
+domestic-dog,Pharaoh hound
+domestic-dog,Canaan
+domestic-dog,Xoloitzcuintli
+domestic-dog,Pungsan
+domestic-dog,Dalmatian
+domestic-dog,Irish wolfhound
+domestic-dog,Greenland
+domestic-dog,Alabai
+domestic-dog,Sarplaninac
+domestic-horse,Karabakh
+domestic-horse,Canadian
+domestic-horse,Fjord
+domestic-horse,Akhal-Teke
+domestic-horse,Icelandic
+domestic-horse,Lipizzaner
+domestic-horse,Lusitano
+domestic-horse,Basotho
+domestic-horse,Mustang
+domestic-sheep,Faroe
+domestic-sheep,Loaghtan
+kob,Ugandan
+kob,White-eared
+mouflon,Cypriot
+ringed-seal,Saimaa
+sable-antelope,Giant sable
+water-buffalo,Carabao
+wild-goat,Bezoar
+wild-goat,Cretan

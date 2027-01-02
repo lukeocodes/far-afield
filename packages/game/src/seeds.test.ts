@@ -1,9 +1,9 @@
+import { parseCsv } from '@far-afield/world-data/csv'
 import { filesFrom } from '@far-afield/world-data/plugin'
 import {
   drawingsFile,
   gameData,
   nextTo,
-  parseCsv,
   placeFile,
   readSeeds,
   worldFile,
@@ -18,7 +18,6 @@ const KINDS = 'open grass flowers tree water song town inshore offshore'.split('
 const ids = (rows: Record<string, string>[]) => rows.map((row) => row.id ?? '')
 const maps = new Map(seeds.maps.map((map) => [map.id ?? '', map]))
 const neighbours = (map?: Record<string, string>) => nextTo(map?.next_to).map((way) => way.to)
-const words = (text = '') => text.split(' ').filter(Boolean)
 
 it('reads commas and quotes inside a cell', () => {
   expect(parseCsv('a,b\n"x, ""y""",\n,z\n')).toEqual([
@@ -60,10 +59,6 @@ describe('the world', () => {
     for (const map of seeds.maps) {
       expect(biomes, map.id).toContain(map.biome)
       expect(parts, map.id).toContain(map.part)
-    }
-    for (const animal of seeds.animals) {
-      for (const biome of words(animal.biomes)) expect(biomes, animal.id).toContain(biome)
-      for (const place of words(animal.places)) expect(places, animal.id).toContain(place)
     }
     for (const row of seeds.decisions)
       if (row.shown_in) expect(places, row.id).toContain(row.shown_in)
