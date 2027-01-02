@@ -487,7 +487,17 @@ export async function createHome(options: Options) {
       void (await Promise.all(animals.map((id) => bringHere([drawingFileName(id)])))),
     /** Get one they've been to, if it isn't here yet */
     fetch: async (country: string) => void (await bringHere(without([country]))),
-    async begin(body: { town: string; looks?: object }): Promise<Acted> {
+    /**
+     * Get some towns ready that they could begin in, one after another. What's in each only goes as
+     * far as the device, and into the game when they're there.
+     */
+    async ready(towns: string[]): Promise<void> {
+      for (const town of towns) {
+        await bringHere(without([town.slice(0, 2)]))
+        await base.save(drawingsIn(town))
+      }
+    },
+    async begin(body: { town: string; looks?: object; waited?: number }): Promise<Acted> {
       const { town } = body
       const begun = await within(town, [], () => saves.begin(mine, body))
       await remember()

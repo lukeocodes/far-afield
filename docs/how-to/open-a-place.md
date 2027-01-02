@@ -19,7 +19,7 @@ Send each step as its own PR. An agent can use the [`firm-up`](../../.agents/ski
 3. **Wildlife.** [Add its animals and plants](add-an-animal-or-plant.md), so that every area has something in every kind of spot all year. Towns need farm animals and pets.
 4. **Towns.** Each one needs:
    - A row in `towns.csv`, which names its plan and its landmark
-   - A row in `start-towns.csv`, for the one town in the country where new games start. It also needs three animals in `start-animals.csv` that live in its streets, and its `about` in `views.csv` should be about them
+   - A row in `start-towns.csv`, for the one town in the country where new games start. The first row is the town behind signing up and making a character, which Luke picks for each release. Move a town to the top to make it that one. Each start also needs three animals in `start-animals.csv` that live in its streets, and its `about` in `views.csv` should be about them
    - Streets, buildings and fields in `plans.csv` and `plan-*.csv`. Copy a town's and change them
    - How it looks in `town-looks.csv`: roofs, walls, chimneys, a fence from `fences.csv`, and a flag, which is drawn in `flag-marks.csv`
    - A house in `houses.csv` and `house-*.csv`, in a few sets of colours

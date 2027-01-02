@@ -2774,7 +2774,18 @@ canvas.portrait {
   height: 12rem;
 }
 
-/* Looking round each country for somewhere to start: its town, with everything else over that */
+/* What's over the map comes in with the camera, once they've just begun */
+.hud.arriving {
+  animation: arrive 0.6s 0.7s ease-out backwards;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Each step of starting: everything's over the map, which is drawn underneath as it is in the game */
 .sheet:has(.starting) {
   position: fixed;
   width: 100vw;
@@ -2784,7 +2795,11 @@ canvas.portrait {
   margin: 0;
   border: 0;
   border-radius: 0;
-  background: var(--canvas);
+  background: none;
+}
+
+.sheet:has(.starting)::backdrop {
+  background: none;
 }
 
 .sheet:has(.starting) header {
@@ -2816,23 +2831,27 @@ canvas.portrait {
   --main: var(--brass);
   --main-low: #a97519;
   --main-words: #1d1206;
+  --paper: var(--canvas);
+  --card: var(--canvas-high);
+  --edge: var(--canvas-high);
 
   position: relative;
+  height: 100%;
   overflow: hidden;
   touch-action: pan-y;
 }
 
+/* Its edges are what the heading and the panel cover, so that the landmark keeps clear of them */
 .starting .view {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  padding: calc(4.2rem + var(--safe-top)) 0 calc(10.5rem + var(--safe-bottom));
+  visibility: hidden;
 }
 
-.starting .view canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.starting:has(.set-up) .view {
+  padding-bottom: 3rem;
+  padding-left: calc(39rem + var(--safe-left));
 }
 
 .panel-over {
@@ -2977,8 +2996,19 @@ canvas.portrait {
   text-align: center;
 }
 
+/* The largest text makes it taller before it runs out of room to be in a row */
+@media (min-width: 68.01rem) and (max-width: 84rem) {
+  html[data-text="largest"] .starting .view {
+    padding-bottom: calc(24.5rem + var(--safe-bottom));
+  }
+}
+
 /* No room for it all in a row, so it's across the bottom, in reach of a thumb */
 @media (max-width: 68rem) {
+  .starting .view {
+    padding-bottom: calc(24.5rem + var(--safe-bottom));
+  }
+
   .panel-over {
     right: 0;
     bottom: 0;
@@ -3032,6 +3062,10 @@ canvas.portrait {
 
 /* A short phone still has to show some of the town */
 @media (max-width: 68rem) and (max-height: 42rem) {
+  .starting .view {
+    padding-bottom: calc(20.8rem + var(--safe-bottom));
+  }
+
   .panel-over {
     gap: 0.4rem;
     padding-top: 0.7rem;
@@ -3053,6 +3087,10 @@ canvas.portrait {
 
 /* On its side, a phone has hardly any height to spare */
 @media (max-height: 30rem) {
+  .starting .view {
+    padding-bottom: calc(6rem + var(--safe-bottom));
+  }
+
   .panel-over {
     grid-template:
       "before which lives start after" auto
@@ -3092,40 +3130,59 @@ canvas.portrait {
   }
 }
 
-/* Making a character: them on one side, and what to choose on the other */
-.sheet:has(.maker) {
-  height: min(50rem, 100dvh - 1.5rem - var(--clear-down));
+/* A panel with what there is to read or choose on one side, and them in the town on the other */
+.set-up {
+  /* Close up, they go past the bottom of the screen, and the panel doesn't */
+  --under: calc(1.5rem + var(--safe-bottom));
+
+  position: absolute;
+  inset: calc(5.6rem + var(--safe-top)) calc(1.5rem + var(--safe-right)) 0
+    calc(1.5rem + var(--safe-left));
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 36rem) minmax(0, 1fr);
+  align-items: end;
+  gap: 1.5rem;
 }
 
-.inside:has(> .maker) {
-  flex: 1;
-  grid-template-rows: minmax(0, 1fr);
-  min-height: 0;
+.step {
+  display: grid;
+  grid-area: 1 / 1;
+  gap: 0.9rem;
+  max-height: calc(100% - var(--under));
+  margin-bottom: var(--under);
+  padding: 1.4rem;
+  overflow-y: auto;
+  border-radius: 0.9rem;
+  background: var(--canvas);
+  box-shadow: 0 0.6rem 2rem rgb(0 0 0 / 0.4);
+  color: var(--thread);
+}
+
+.step .main {
+  min-height: 3.2rem;
+  padding-inline: 1.6rem;
+}
+
+.choosing {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  align-self: stretch;
+  gap: 0;
   padding: 0;
   overflow: hidden;
 }
 
-.maker {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr);
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-}
-
 .stage {
   position: relative;
-  overflow: hidden;
-  background: #b5cb92;
+  grid-area: 1 / 2;
+  align-self: stretch;
+  min-height: 0;
 }
 
-.stage .land,
 .stage .figure {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.stage .figure {
+  /* As far down as the buttons, which would hide their feet */
+  inset: 0 0 calc(3.6rem + var(--under));
   cursor: grab;
   touch-action: none;
 }
@@ -3134,34 +3191,15 @@ canvas.portrait {
   cursor: grabbing;
 }
 
-/* The corners of a viewfinder */
-.corners {
-  --mark: linear-gradient(#fffaf0, #fffaf0);
-
-  position: absolute;
-  inset: 0.9rem;
-  background:
-    var(--mark) 0 0 / 1.5rem 3px,
-    var(--mark) 0 0 / 3px 1.5rem,
-    var(--mark) 100% 0 / 1.5rem 3px,
-    var(--mark) 100% 0 / 3px 1.5rem,
-    var(--mark) 0 100% / 1.5rem 3px,
-    var(--mark) 0 100% / 3px 1.5rem,
-    var(--mark) 100% 100% / 1.5rem 3px,
-    var(--mark) 100% 100% / 3px 1.5rem;
-  background-repeat: no-repeat;
-  pointer-events: none;
-}
-
 .stage .name {
   position: absolute;
-  top: 1.5rem;
-  left: 1.5rem;
-  max-width: calc(100% - 3rem);
+  top: 0;
+  left: 0;
+  max-width: 100%;
   padding: 0.2rem 0.7rem;
   overflow: hidden;
   border-radius: 0.4rem;
-  background: rgb(24 39 32 / 0.75);
+  background: rgb(24 39 32 / 0.82);
   color: var(--thread);
   font-family: var(--display);
   font-weight: 700;
@@ -3172,10 +3210,11 @@ canvas.portrait {
 
 .stage .tools {
   position: absolute;
-  right: 1.5rem;
-  bottom: 1.5rem;
-  left: 1.5rem;
+  right: 0;
+  bottom: var(--under);
+  left: 0;
   display: flex;
+  justify-content: center;
   gap: 0.5rem;
   pointer-events: none;
 }
@@ -3195,7 +3234,6 @@ canvas.portrait {
 }
 
 .tools .lucky {
-  margin-left: auto;
   padding: 0 0.9rem 0 0.7rem;
 }
 
@@ -3203,18 +3241,12 @@ canvas.portrait {
   color: var(--brass);
 }
 
-.choosing {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .maker-tabs {
   display: flex;
   gap: 0.2rem;
   padding: 0 0.6rem;
   overflow-x: auto;
-  background: var(--canvas);
+  border-bottom: 1px solid var(--edge);
   scrollbar-width: none;
 }
 
@@ -3250,7 +3282,7 @@ canvas.portrait {
 
 .maker-tabs [aria-selected="true"],
 .maker-tabs [aria-selected="true"] .icon {
-  background: var(--paper);
+  background: var(--card);
   color: var(--accent);
 }
 
@@ -3365,46 +3397,80 @@ button.pick {
   gap: 0.5rem 1rem;
   padding: 0.7rem 1rem;
   border-top: 1px solid var(--edge);
-  background: var(--card);
 }
 
-/* Them above what there is to choose, across the whole of a phone */
-@media (max-width: 44rem) {
-  .sheet:has(.maker) {
-    width: 100vw;
-    max-width: none;
-    height: 100dvh;
-    max-height: none;
-    margin: 0;
-    padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
-    border: 0;
-    border-radius: 0;
-    background: var(--canvas);
+/* Them above the panel, which is across the bottom of a phone */
+@media (max-width: 68rem) and (max-aspect-ratio: 1) {
+  .starting:has(.set-up) .view {
+    padding-bottom: calc(24.5rem + var(--safe-bottom));
+    padding-left: 0;
   }
 
-  .maker {
-    grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
-    grid-template-columns: minmax(0, 1fr);
+  .set-up {
+    --under: 0rem;
+
+    inset: calc(4.6rem + var(--safe-top)) 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
   }
 
-  .corners {
-    inset: 0.6rem;
+  /* With the largest text there's more to read than fits, so it scrolls and they're still there */
+  .stage {
+    flex: 1 1 0;
+    min-height: 5rem;
+  }
+
+  .step {
+    min-height: 0;
+    margin-top: auto;
+  }
+
+  .maker .stage {
+    flex-grow: 2;
+  }
+
+  .maker .choosing {
+    flex: 3 1 0;
+  }
+
+  .step:not(.choosing) {
+    max-height: calc(100% - 3rem);
+    padding: 1.1rem calc(1rem + var(--safe-right)) calc(1rem + var(--safe-bottom))
+      calc(1rem + var(--safe-left));
+  }
+
+  .step {
+    border-radius: 0.9rem 0.9rem 0 0;
+  }
+
+  .choosing {
+    padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+  }
+
+  .step .main {
+    width: 100%;
   }
 
   .stage .name {
-    top: 1.1rem;
-    left: 1.1rem;
+    left: calc(0.6rem + var(--safe-left));
   }
 
   .stage .tools {
-    right: 1.1rem;
-    bottom: 1.1rem;
-    left: 1.1rem;
+    right: calc(0.6rem + var(--safe-right));
+    bottom: 0.6rem;
+    left: calc(0.6rem + var(--safe-left));
+    justify-content: start;
+  }
+
+  .tools .lucky {
+    margin-left: auto;
   }
 
   .maker-tabs {
-    padding: 0 0.3rem;
     gap: 0;
+    padding: 0 0.3rem;
   }
 
   .maker-tabs button {
@@ -3412,52 +3478,45 @@ button.pick {
     font-size: 0.78rem;
   }
 
-  .panel {
-    padding: 0.8rem;
-    background: var(--paper);
-  }
-
+  .panel,
   .foot {
-    gap: 0.5rem;
     padding-inline: 0.8rem;
   }
+}
 
-  .foot button:not(.main) {
-    padding-inline: 0.7rem;
+@media (max-width: 68rem) and (max-height: 42rem) and (max-aspect-ratio: 1) {
+  .starting:has(.set-up) .view {
+    padding-bottom: calc(22.6rem + var(--safe-bottom));
+  }
+}
+
+/* A phone on its side, or a small tablet */
+@media (max-width: 68rem) and (min-aspect-ratio: 1) {
+  .starting:has(.set-up) .view {
+    padding-bottom: 1rem;
+    padding-left: calc(60vw + var(--safe-left));
   }
 
-  .foot > .main:only-child {
-    flex: 1;
+  .set-up {
+    --under: calc(0.6rem + var(--safe-bottom));
+
+    inset: calc(4.4rem + var(--safe-top)) calc(0.6rem + var(--safe-right)) 0
+      calc(0.6rem + var(--safe-left));
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 0.6rem;
   }
 }
 
 /* On its side, a phone has hardly any height to spare */
 @media (max-height: 30rem) {
-  .sheet:has(.maker) {
-    width: 100vw;
-    max-width: none;
-    height: 100dvh;
-    max-height: none;
-    margin: 0;
-    padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
-    border: 0;
-    border-radius: 0;
-    background: var(--canvas);
-  }
-
-  .sheet:has(.maker) header {
-    min-height: 2.9rem;
-    padding-block: 0.1rem;
+  .set-up {
+    top: calc(4.1rem + var(--safe-top));
   }
 
   .maker-tabs button {
     min-height: 2.9rem;
     padding: 0;
     font-size: 0.78rem;
-  }
-
-  .panel {
-    background: var(--paper);
   }
 
   .foot {

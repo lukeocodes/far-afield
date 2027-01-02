@@ -1,14 +1,13 @@
 import type { Guide } from '@far-afield/game/data'
 import { button, el } from '@far-afield/ui/dom'
-import { drawArea } from './area-scene.ts'
+import type { TownBehind } from './behind.ts'
 import type { Context } from './context.ts'
 import { cutOut } from './cut-out.ts'
 import { icon } from './icons.ts'
 import { keyed } from './reach.ts'
-import { isCalm } from './settings.ts'
 
-/** How long the next town takes to slide in, in milliseconds */
-const SLIDE = 320
+/** How long getting a town can take before they're told about it, in milliseconds */
+const SLOW = 400
 /** The dark of an animal nobody's photographed yet */
 const SHAPE = '#1c2a22'
 
@@ -19,16 +18,19 @@ const SHAPE = '#1c2a22'
  */
 export function startPicker(
   { guide, drawings }: Pick<Context, 'guide' | 'drawings'>,
+  behind: TownBehind,
   /** Start there. What it throws is for them to read */
   choose: (town: string) => Promise<void>,
   /** What went wrong, in words */
   problemOf: (error: unknown) => string,
 ) {
   const { starts } = guide
-  let at = 0
+  let at = Math.max(
+    0,
+    starts.findIndex(({ town }) => town.id === behind.town),
+  )
   let busy = false
   let frame = 0
-  const view = el('div', { className: 'view' })
   const town = el('h3')
   const country = el('p', { className: 'country' })
   const about = el('p', { className: 'about' })
@@ -61,25 +63,7 @@ export function startPicker(
     start,
     el('p', { className: 'later', textContent: 'You can travel to the others later.' }),
   )
-  const element = el('div', { className: 'starting' }, view, panel)
-
-  /** The town's landmark, in whatever the heading and the panel leave clear */
-  function picture(): HTMLCanvasElement {
-    const canvas = el('canvas')
-    const name = starts[at]?.town.name ?? ''
-    canvas.setAttribute('role', 'img')
-    canvas.setAttribute('aria-label', `${name}, as it is in the game`)
-    const sharp = Math.min(2, devicePixelRatio || 1)
-    const box = view.getBoundingClientRect()
-    canvas.width = Math.round(box.width * sharp)
-    canvas.height = Math.round(box.height * sharp)
-    const heading = element.closest('.sheet')?.querySelector('header')?.getBoundingClientRect()
-    const top = Math.max(0, (heading?.bottom ?? box.top) - box.top)
-    const bottom = Math.max(0, box.bottom - panel.getBoundingClientRect().top)
-    const id = starts[at]?.town.id
-    if (id) drawArea(canvas, guide, id, true, { top: top * sharp, bottom: bottom * sharp })
-    return canvas
-  }
+  const element = el('div', { className: 'starting' }, behind.element, panel)
 
   function animals() {
     lives.replaceChildren(
@@ -115,26 +99,8 @@ export function startPicker(
     // Drawing a town takes a moment, so its words come first
     cancelAnimationFrame(frame)
     frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => show(by))
+      frame = requestAnimationFrame(() => behind.show(starts[at]?.town.id ?? '', by))
     })
-  }
-
-  function show(by: number) {
-    if (!view.clientWidth) return
-    const [old, next] = [view.lastElementChild, picture()]
-    view.replaceChildren(...(old ? [old] : []), next)
-    if (isCalm() || !old) return old?.remove()
-    const slide = (each: Element, from: number, to: number) =>
-      each.animate([{ transform: `translateX(${from}%)` }, { transform: `translateX(${to}%)` }], {
-        duration: SLIDE,
-        easing: 'cubic-bezier(0.3, 0, 0.2, 1)',
-        fill: 'both',
-      })
-    slide(old, 0, -100 * by)
-    slide(next, 100 * by, 0).finished.then(
-      () => old.remove(),
-      () => {},
-    )
   }
 
   async function go() {
@@ -142,24 +108,21 @@ export function startPicker(
     if (!now || busy) return
     busy = true
     for (const each of [before, after, start]) each.disabled = true
-    problem.textContent = `Loading ${guide.say.place(now.town.name)}…`
+    // It's usually here already, and then there's no time to read this
+    const slow = setTimeout(() => {
+      problem.textContent = `Loading ${guide.say.place(now.town.name)}…`
+    }, SLOW)
     try {
       await choose(now.town.id)
+      clearTimeout(slow)
     } catch (error) {
+      clearTimeout(slow)
       problem.textContent = problemOf(error)
       for (const each of [before, after, start]) each.disabled = false
       start.focus()
     }
     busy = false
   }
-
-  let drawn = ''
-  new ResizeObserver(() => {
-    const size = `${view.clientWidth}x${view.clientHeight}`
-    if (!view.clientWidth || !view.clientHeight || size === drawn) return
-    drawn = size
-    view.replaceChildren(picture())
-  }).observe(view)
 
   let from: { x: number; y: number } | undefined
   element.addEventListener('pointerdown', ({ pointerType, clientX: x, clientY: y }) => {

@@ -4,14 +4,13 @@ import { FACINGS, type Facing, person } from '@far-afield/drawing/person'
 import { startersIn } from '@far-afield/game/clothes'
 import { button, el } from '@far-afield/ui/dom'
 import type { KitSeed, People } from '@far-afield/world-data/types'
-import { backdrop } from './backdrop.ts'
+import type { TownBehind } from './behind.ts'
 import type { Context } from './context.ts'
 import { type IconName, icon } from './icons.ts'
-import { isCalm } from './settings.ts'
 
 /** What to look at, in the units people are drawn in: the middle's height, and how much shows */
 type Shot = { up: number; tall: number; facing: Facing; across?: number }
-const WHOLE: Shot = { up: 66, tall: 185, facing: 'SE' }
+const WHOLE: Shot = { up: 62, tall: 162, facing: 'SE' }
 const HEAD: Shot = { up: 95, tall: 82, facing: 'SE' }
 /** How much has to fit across, so a narrow screen shows more above and below */
 const ACROSS = 68
@@ -91,74 +90,36 @@ const follow = (people: People, shot: Shot, looks: Looks): Shot =>
     ? { ...shot }
     : { ...shot, up: (shot.up - (shot.up > 50 ? sunkBy(looks) : 0)) * sizeOf(people, looks) }
 
-/** Themselves, out of doors, who moves closer to whatever's being chosen and turns when dragged. */
-function stage(context: Pick<Context, 'guide' | 'who'>, looks: Looks, tools: Node[]) {
-  const { name } = context.who
-  const land = backdrop(context.guide)
-  const figure = el('canvas', { className: 'figure' })
+/** The part of the screen with them in it, close up, who moves closer to whatever's being chosen and turns when dragged. */
+function stage(
+  { guide, who }: Pick<Context, 'guide' | 'who'>,
+  behind: TownBehind,
+  looks: Looks,
+  tools: Node[],
+) {
+  const { people } = guide.world
+  const figure = el('div', { className: 'figure' })
   figure.setAttribute('role', 'img')
   figure.setAttribute('aria-label', 'You, as you look now')
   const element = el(
     'section',
     { className: 'stage', ariaLabel: 'How you look' },
-    land.canvas,
     figure,
-    el('div', { className: 'corners' }),
-    name && el('p', { className: 'name', textContent: name }),
+    who.name && el('p', { className: 'name', textContent: who.name }),
     el('div', { className: 'tools' }, ...tools),
   )
-  let shot = WHOLE
-  let now = { up: WHOLE.up, tall: WHOLE.tall }
-  let turned = FACINGS.indexOf(WHOLE.facing)
-  /** Nobody can see their hair through a hat */
-  let hatless = false
-  let frame = 0
-
-  const draw = () => {
-    if (!figure.height) return
-    const worn = hatless ? { ...looks, hat: 'none' } : looks
-    take(context.guide.world.people, figure, worn, { ...now, facing: FACINGS[turned] as Facing })
-    land.move(now.up, WHOLE.up, WHOLE.tall / now.tall)
-  }
-  const go = () => {
-    cancelAnimationFrame(frame)
-    const to = follow(context.guide.world.people, shot, looks)
-    to.tall = Math.min(
-      WHOLE.tall,
-      Math.max(
-        to.tall,
-        ((shot.across ?? ACROSS) * element.clientHeight) / (element.clientWidth || 1),
-      ),
+  let tab = TABS[0] as Tab
+  let turned = 0
+  const go = () =>
+    behind.near(
+      { shot: { across: ACROSS, ...follow(people, tab.shot, looks) }, stage: figure },
+      // Nobody can see their hair through a hat
+      { facing: FACINGS[turned] as Facing, hatless: tab.name === 'Hair' },
     )
-    const from = now
-    const began = performance.now()
-    const still = isCalm() || (from.up === to.up && from.tall === to.tall)
-    const next = (time: number) => {
-      const part = still ? 1 : Math.min(1, Math.max(0, (time - began) / 320))
-      const eased = 1 - (1 - part) ** 3
-      now = {
-        up: from.up + (to.up - from.up) * eased,
-        tall: from.tall + (to.tall - from.tall) * eased,
-      }
-      draw()
-      if (part < 1 && element.isConnected) frame = requestAnimationFrame(next)
-    }
-    next(began)
-  }
   const turn = (by: number) => {
     turned = (turned + by + FACINGS.length) % FACINGS.length
-    draw()
+    behind.changed(FACINGS[turned])
   }
-
-  new ResizeObserver(() => {
-    const dots = Math.min(2, devicePixelRatio || 1)
-    const { clientWidth, clientHeight } = element
-    if (!clientWidth || !clientHeight) return
-    figure.width = clientWidth * dots
-    figure.height = clientHeight * dots
-    land.draw(figure.width, figure.height, WHOLE.up, WHOLE.tall)
-    go()
-  }).observe(element)
 
   // An eighth of a turn for about a thumb's width
   let held: number | undefined
@@ -181,10 +142,9 @@ function stage(context: Pick<Context, 'guide' | 'who'>, looks: Looks, tools: Nod
     element,
     turn,
     changed: go,
-    look(tab: Tab) {
-      shot = tab.shot
-      hatless = tab.name === 'Hair'
-      turned = FACINGS.indexOf(shot.facing)
+    look(next: Tab) {
+      tab = next
+      turned = FACINGS.indexOf(tab.shot.facing)
       go()
     },
   }
@@ -211,12 +171,13 @@ export function surprise(people: People, starters: KitSeed[]): Looks {
 }
 
 /**
- * Where someone chooses how they look, once, when they start: themselves on one side, and on the
- * other a tab for each part of them, with every choice drawn on them. It changes `looks` as they
+ * Where someone chooses how they look, once, when they start: themselves in the town, and a panel
+ * with a tab for each part of them, with every choice drawn on them. It changes `looks` as they
  * go. After that they can only change their clothes.
  */
 export function maker(
   context: Pick<Context, 'guide' | 'who'>,
+  behind: TownBehind,
   looks: Looks,
   foot: Node[],
 ): HTMLElement {
@@ -257,7 +218,11 @@ export function maker(
   undo.disabled = true
   const lucky = button('', () => change(surprise(people, starters)), 'lucky')
   lucky.append(icon('dice'), 'Surprise me')
-  const view = stage(context, looks, [tool('Turn round', 'spin', () => view.turn(1)), undo, lucky])
+  const view = stage(context, behind, looks, [
+    tool('Turn round', 'spin', () => view.turn(1)),
+    undo,
+    lucky,
+  ])
 
   /** One thing to choose, as a picture of them with it or as a dab of colour */
   function field(part: string): HTMLElement {
@@ -351,8 +316,14 @@ export function maker(
 
   return el(
     'div',
-    { className: 'maker' },
+    { className: 'maker set-up' },
     view.element,
-    el('div', { className: 'choosing' }, list, panel, el('div', { className: 'foot' }, ...foot)),
+    el(
+      'div',
+      { className: 'choosing step' },
+      list,
+      panel,
+      el('div', { className: 'foot' }, ...foot),
+    ),
   )
 }

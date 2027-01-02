@@ -137,6 +137,10 @@ export class Scene {
   private snow = { ground: 0, top: 0, side: 0 }
   /** Whether someone's watching it move, and where its light comes from */
   private live = false
+  /** What to make the town's pictures for, if it isn't how they're drawn */
+  private sharp: number | undefined
+  /** The most pieces of ground to keep */
+  most = 24
   private quality = FULL
   private lean!: Light
   /** How many more pictures can be made before this one has to be on screen */
@@ -249,6 +253,8 @@ export class Scene {
       shakes?: Map<object, number>
       /** How much to draw. Anything that's kept is drawn in full */
       quality?: Quality
+      /** What to make the town's pictures for, instead of `dots`. While the view gets closer, it saves making them again each time */
+      sharp?: number | undefined
     } = {},
   ) {
     const { weather: outside = true, still = false } = options
@@ -263,6 +269,7 @@ export class Scene {
     // Cloud hides the sun, and what little shadow's left is faint
     const light = { ...sun, dark: sun.dark * (1 - 0.86 * (weather?.cloud ?? 0)) }
     this.live = options.live === true
+    this.sharp = options.sharp
     this.beyond = options.beyond === true
     const { lamps, falling, banks } = this.quality
     this.lean = light
@@ -359,7 +366,7 @@ export class Scene {
   private drawPieces(context: CanvasRenderingContext2D, view: View, dots: number) {
     const { x, y, wide, tall } = view
     // Close up, the ground goes a little soft, as it would through a lens
-    const sharp = Math.min(3, Math.round(dots * 64) / 64)
+    const sharp = Math.min(3, Math.round((this.sharp ?? dots) * 64) / 64)
     const long = PIECE * TILE
     const last = this.land.size / PIECE - 1
     // One more all round, for a view that goes past the edge
@@ -405,10 +412,10 @@ export class Scene {
           break ahead
         }
     for (const key of this.pieces.keys()) {
-      if (this.pieces.size <= 24) break
+      if (this.pieces.size <= this.most) break
       this.pieces.delete(key)
     }
-    trim(this.under, 24)
+    trim(this.under, this.most)
   }
 
   /** Whether there's time to make a picture now. The first costs what it costs, so there's always one. */
@@ -463,7 +470,7 @@ export class Scene {
 
   /** The dots for each unit of a drawing, in a few sizes so that sprites can be shared */
   private sharpness(item: Item, dots: number): number {
-    const wanted = dots * item.scale
+    const wanted = ((item.thing && this.sharp) || dots) * item.scale
     const step = 2 ** (Math.ceil(Math.log2(wanted) * 2) / 2)
     const [left, up, right, down] = item.reach
     return Math.min(step, 1400 / Math.max(left + right, up + down))
@@ -576,7 +583,7 @@ export class Scene {
   ): Kept {
     const now = performance.now()
     const { painted, snow, kept } = this
-    const like = `${this.beyond},${k},${light},${painted},${snow.top},${snow.side}`
+    const like = `${this.beyond},${this.sharp ? '' : k},${light},${painted},${snow.top},${snow.side}`
     const old = kept.get(name)
     if (
       old?.like === like &&

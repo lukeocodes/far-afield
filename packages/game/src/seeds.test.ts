@@ -101,6 +101,7 @@ describe('towns and routes', () => {
   it('starts a game in one town for each open country, and counts the UK as four', () => {
     const { starts } = guideTo(gameData(seeds))
     const named = starts.map(({ town, country }) => `${town.name}, ${country}`)
+    // The first is behind signing up and making a character, and Luke picks it for each release
     expect(named).toEqual([
       'London, England',
       'Edinburgh, Scotland',
