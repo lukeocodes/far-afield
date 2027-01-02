@@ -180,10 +180,12 @@ export type Where = MapSeed & {
   plan?: string
 }
 
-function landscapeOf({ world }: Guide, id: string): Landscape {
+/** What a landscape is like, or what it was like when it grew another way */
+function landscapeOf({ world }: Guide, id: string, edition?: number): Landscape {
   const landscape = world.landscapes[id]
   if (!landscape) throw new Error(`Nothing says what ${id} is like`)
-  return landscape
+  const before = edition && landscape.growthBefore?.[edition]
+  return before ? { ...landscape, growth: before } : landscape
 }
 
 /** Somewhere as it is now, or as it was in an older edition of its map or its streets. */
@@ -194,7 +196,7 @@ export function whereIs(guide: Guide, id: string, edition?: number): Where | und
       ...map,
       kind: guide.seas.has(id) ? 'sea' : 'map',
       grows: map.biome,
-      landscape: landscapeOf(guide, map.biome),
+      landscape: landscapeOf(guide, map.biome, map.growth),
     }
   const town = guide.towns.get(id)
   const wild = guide.maps.get(town?.map ?? '')
@@ -235,9 +237,18 @@ export function landAt(guide: Guide, where: Where): Land {
   const land = growAt(guide, where)
   const things = land.things.map((each) => {
     const scenery = guide.world.scenery[each.kind]
+    const { run } = each
+    if (run && !run.gate && guide.world.fences?.[run.fence]?.kind === 'stones')
+      return { ...each, run: { ...run, wall: true as const } }
     return scenery ? { ...each, scenery } : each
   })
-  return { ...land, things }
+  const { clearViews, fences } = guide.world
+  return {
+    ...land,
+    things,
+    ...(clearViews && { clearViews }),
+    ...(where.edges && fences && { fences }),
+  }
 }
 function growAt(guide: Guide, where: Where): Land {
   if (where.kind === 'sea') return growSea(where)

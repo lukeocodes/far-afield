@@ -1,3 +1,4 @@
 {
-  "minutesPerGameDay": 24
+  "minutesPerGameDay": 24,
+  "clearViews": true
 }

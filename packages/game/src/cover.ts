@@ -13,17 +13,20 @@ export function perchOf(tree: Thing | undefined): [number, number] {
 /** A thing that someone could be behind, or that could hide an animal */
 export type Cover = Pick<
   Thing,
-  'kind' | 'x' | 'y' | 'scale' | 'plant' | 'landmark' | 'building' | 'piece' | 'scenery'
+  'kind' | 'x' | 'y' | 'scale' | 'plant' | 'landmark' | 'building' | 'piece' | 'scenery' | 'run'
 >
 /** How high buildings are drawn, roofs and all. Landmarks say how high they are */
 const ROOF = 300
+/** And how high a wall round a field is */
+const WALL = 36
 /**
  * What something in a town hides, as a box: half its width, and how high it is. Nothing's hidden by
  * an arch, which people walk through.
  */
-function blockOf({ landmark, building, piece }: Cover): readonly [number, number] | undefined {
+function blockOf({ landmark, building, piece, run }: Cover): readonly [number, number] | undefined {
   if (landmark) return [landmark.arch ? 0 : landmark.wide / 2, landmark.high]
   if (building) return [building.wide / 2, ROOF]
+  if (run?.wall) return [Math.abs(run.dx) / 2 + 8, WALL - run.dy]
   return piece?.hides && [piece.reach[0], piece.reach[1]]
 }
 

@@ -36,6 +36,9 @@ Chosen option: "Grow each map from its line in `maps.csv`", because a line of te
 - The sea is on the sides where it really is.
 - **Towns are the exception.** Chosen option: "A plan for each". Each open town has one in [`plans.csv`](../../packages/world-data/base/plans.csv) and the `plan-*.csv` files for its streets, buildings and landmark ([#59](https://github.com/lukeocodes/life-games/pull/59)).
 - **Maps have editions.** When a map's line changes, the old one goes in [`maps-before.csv`](../../packages/world-data/base/maps-before.csv), and its old ways and sea in [`map-ways-before.csv`](../../packages/world-data/base/map-ways-before.csv) and [`map-sea-before.csv`](../../packages/world-data/base/map-sea-before.csv). A photo says which edition it was taken in and is drawn with that. Towns have [`towns-before.csv`](../../packages/world-data/base/towns-before.csv), which says what plan each one had in an older edition, for the same reason.
+- **How a landscape grows has editions too.** Maps grow the newest one in `biome-growth.csv`. Each line in `maps-before.csv` says which one it grew, so thinning out a wood takes no trees from old photos.
+- **Most landscapes are open enough to take photos in** (Luke, 2027-01-02). Woods keep thick patches with clearings between them, and fields are wider. Rainforest stays as thick as it really is.
+- **Every field has something round it: along both sides of a path, following its bends, and between it and the next** (Luke, 2027-01-02). [`map-edges.csv`](../../packages/world-data/base/map-edges.csv) says whether that's a hedge, a fence or a wall, from what each area really has. [`packages/world/src/lanes.ts`](../../packages/world/src/lanes.ts) puts them up, with a gate into each field. People can push through a hedge, and use the gate for the rest.
 - `VERSION` in `land.ts` has to go up if a change there would move a tree or a river. It's still 1.
 
 ### Consequences

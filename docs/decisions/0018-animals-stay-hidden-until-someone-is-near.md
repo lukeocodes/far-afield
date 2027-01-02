@@ -15,6 +15,7 @@ Finding an animal is most of the game. If animals are in plain sight it's a shoo
 
 - "Walking about the game i never once had an encounter" (Luke, 2026-12-31).
 - It should feel like watching wildlife: slow down, mind the wind, wear the right clothes.
+- "I had problems with such dense trees I rarely got a photo" (Luke, 2027-01-02).
 - New players shouldn't be sent after something they haven't the kit for.
 
 ## Considered Options
@@ -39,6 +40,7 @@ Finding an animal is most of the game. If animals are in plain sight it's a shoo
 Chosen options: "One small badge" ([#55](https://github.com/lukeocodes/life-games/pull/55)), "By the animal's size" ([#49](https://github.com/lukeocodes/life-games/pull/49)), and "The view stays as it is", all Luke's. He disliked the view zooming in (Luke, 2026-12-30).
 
 - Something is at each spot about two times in three, and it changes every six hours of the game ([`packages/game/src/meet.ts`](../../packages/game/src/meet.ts)). Nothing's shown until someone is near.
+- **Animals are only where nothing in front hides them**, in thick jungle too, so people have a chance of a clear photo (Luke, 2027-01-02). [`packages/game/src/spots.ts`](../../packages/game/src/spots.ts) checks each spot against the trees, bushes, rocks and buildings in front of it. Before, more than one in four in a British wood was hidden, and two in five in a rainforest. World data says to do this with `clearViews`, so photos from older data are still checked against the old spots.
 - The badge has a paw, a bird, a fish or a whale's tail ([`src/client/signs.ts`](../../apps/web/src/client/signs.ts)). **Without the kit for it, it's grey and at half strength**, and says what's needed. The arrow at the edge of the screen only points to what someone has the kit for.
 - A mouse shows itself from about 115 units away and a giraffe from about 315.
 - **Small birds need binoculars** to be found, and then a camera (Luke, 2026-12-31). Singing ones are heard first.
@@ -52,7 +54,7 @@ Chosen options: "One small badge" ([#55](https://github.com/lukeocodes/life-game
 
 ### Confirmation
 
-[`packages/game/src/play.test.ts`](../../packages/game/src/play.test.ts) checks that there's something a short walk from where people arrive and that every open animal can be found somewhere. [`packages/game/src/fear.test.ts`](../../packages/game/src/fear.test.ts) and [`src/client/signs.test.ts`](../../apps/web/src/client/signs.test.ts) cover the rest.
+[`packages/game/src/play.test.ts`](../../packages/game/src/play.test.ts) checks that there's something a short walk from where people arrive, that every open animal can be found somewhere, and that nothing hides them. [`packages/game/src/fear.test.ts`](../../packages/game/src/fear.test.ts) and [`src/client/signs.test.ts`](../../apps/web/src/client/signs.test.ts) cover the rest.
 
 ## Pros and Cons of the Options
 

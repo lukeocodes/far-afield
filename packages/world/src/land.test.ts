@@ -18,7 +18,8 @@ import { seasonOf } from './season'
 
 const seeds = readSeeds()
 const { landscapes } = worldFile(seeds)
-const growthOf = (map: MapSeed) => landscapes[map.biome]?.growth as Growth
+const growthOf = ({ biome, growth }: MapSeed) =>
+  (landscapes[biome]?.growthBefore?.[growth ?? ''] ?? landscapes[biome]?.growth) as Growth
 const maps = seeds.places
   .filter((place) => place.released === 'yes')
   .flatMap((place) => {
@@ -31,8 +32,9 @@ const first = seeds.places
   .flatMap((place) => {
     const file = placeFile(seeds, place.id ?? '')
     if (!file.open) return []
-    const rows = file.before?.length ? file.before : file.maps
-    return rows.map((map) => ({ ...map, plants: file.plants }))
+    const before = (file.before ?? []).filter(({ edition = 1 }) => edition === 1)
+    const same = file.maps.filter(({ id }) => !before.some((map) => map.id === id))
+    return [...before, ...same].map((map) => ({ ...map, plants: file.plants }))
   })
 const lands = new Map(maps.map((map) => [map.id, grow(map, growthOf(map), map.plants)]))
 const landOf = (map: MapSeed) => lands.get(map.id) as Land
@@ -75,22 +77,56 @@ it('grows the same map every time', () => {
   const [one] = maps
   if (!one) throw new Error('No maps')
   expect(print(grow(one, growthOf(one), one.plants))).toBe(print(landOf(one)))
-  // If this changes, everything in old photos would move. Raise VERSION in land.ts, then update it.
+  // If this changes, everything in old photos would move. Put the old growth in an edition instead.
   const bare = (land: Land) => ({ ...land, things: land.things.map(({ plant, ...rest }) => rest) })
   expect(
     hashOf(first.map((map) => print(bare(grow(map, growthOf(map), map.plants)))).join()),
-  ).toMatchInlineSnapshot(`4270227988`)
+  ).toMatchInlineSnapshot(`525777914`)
 })
 
-it('puts hedges round fields, with a way into nearly all of them', () => {
-  const land = landOf(maps.find(({ id }) => id === 'GB-ENG-23') as MapSeed)
-  const { fields, size } = land
-  const all = reached(land)
-  const sown = [...(fields ?? [])].flatMap((crop, tile) =>
-    crop && !land.solid[tile] ? [tile] : [],
-  )
-  expect(sown.length / size ** 2).toBeGreaterThan(0.3)
-  expect(sown.filter((tile) => all.has(tile)).length / sown.length).toBeGreaterThan(0.9)
+describe('farmland', () => {
+  const farms = maps.filter(({ edges }) => edges)
+  it('has something round its fields wherever there are any', () => {
+    expect(farms.map(({ id }) => id)).toEqual(
+      maps.filter(({ biome }) => biome === 'farmland').map(({ id }) => id),
+    )
+  })
+
+  it('has a gate into nearly every field, by a path or through the next', () => {
+    for (const map of farms) {
+      const land = landOf(map)
+      const all = reached(land)
+      const sown = [...(land.fields ?? [])].flatMap((crop, tile) =>
+        crop && !land.solid[tile] ? [tile] : [],
+      )
+      expect(sown.length / land.size ** 2, map.id).toBeGreaterThan(0.2)
+      expect(sown.filter((tile) => all.has(tile)).length / sown.length, map.id).toBeGreaterThan(0.9)
+      expect(land.things.filter(({ kind }) => kind === 'gate').length, map.id).toBeGreaterThan(5)
+    }
+  })
+
+  it('has an edge along most of each path, and no crops in between', () => {
+    let [edged, all] = [0, 0]
+    for (const map of farms) {
+      const { size, path, solid, fields, wet, start } = landOf(map)
+      for (let y = 6; y < size - 6; y++)
+        for (let x = 6; x < size - 6; x++) {
+          const tile = y * size + x
+          if (!path[tile]) continue
+          for (const next of [1, -1, size, -size]) expect(fields?.[tile + next]).toBe(0)
+          // Where the path goes straight on, look to each side of it
+          const across =
+            path[tile + 1] && path[tile - 1] && !path[tile + size] && !path[tile - size]
+          if (!across || Math.hypot(x * TILE - start.x, y * TILE - start.y) < 300) continue
+          for (const by of [-2, 2]) {
+            if ((wet[(y + by) * (size + 1) + x] ?? 0) > -20) continue
+            all++
+            edged += solid[tile + by * size] ?? 0
+          }
+        }
+    }
+    expect(edged / all).toBeGreaterThan(0.6)
+  })
 })
 
 it('stands cliffs over the sea, which nobody walks off, with coves between them', () => {
@@ -167,7 +203,9 @@ describe('every open map', () => {
     for (const map of maps) {
       const land = landOf(map)
       const middle = (n: number) => (Math.floor(n / TILE) + 0.5) * TILE
-      for (const { kind, x, y } of land.things) {
+      for (const { kind, x, y, run } of land.things) {
+        // A fence stands between tiles, and nobody's stopped by an open gate
+        if (run) continue
         const [cx, cy] = [middle(x), middle(y)]
         const edge = Math.min(cx, cy, land.size * TILE - cx, land.size * TILE - cy) / TILE
         // The thick growth round the edge still keeps everyone in

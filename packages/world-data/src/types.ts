@@ -202,6 +202,8 @@ export type Landscape = {
   colours: Record<string, Record<string, string>>
   /** Only landscapes in open places have one */
   growth?: Growth
+  /** How it grew in older editions, for the maps that had them */
+  growthBefore?: Record<string, Growth>
 }
 /** How a landscape grows. Numbers are out of 255 unless they say otherwise. */
 export type Growth = {
@@ -248,6 +250,10 @@ export type MapSeed = {
   nextTo: { to: string; side: Side; along: number }[]
   /** Which edition of the map it is, if it's been redrawn. Photos keep the one they were taken on */
   edition?: number
+  /** What's round its fields, if it has any, and how many in every so many have it */
+  edges?: { fence: string; hedge: boolean; many: number }[]
+  /** Which edition of its landscape's growth it had, if that isn't the newest */
+  growth?: number
 }
 
 /** An animal in one place: what it is, and how to find it there */
@@ -643,6 +649,10 @@ export type WorldFile = {
   outline: Topology
   /** Real minutes for each day in the game */
   minutesPerGameDay: number
+  /** What can be round a field */
+  fences?: Record<string, Fence>
+  /** Whether animals keep to where nothing's in front of them. Data from before they did hasn't got it */
+  clearViews?: boolean
 }
 
 export type OpenPlace<Animal = AnimalSeed> = {

@@ -1,5 +1,6 @@
 import type {
   Building,
+  Fence,
   Growth,
   Landmark,
   MapSeed,
@@ -9,6 +10,7 @@ import type {
   StreetThing,
   TownLook,
 } from '@far-afield/world-data/types'
+import { type Lanes, lanesOn, type Run } from './lanes.ts'
 import { growingOn, type Low, lowOn } from './plants.ts'
 import { hashOf, noise, roll } from './random.ts'
 
@@ -47,6 +49,8 @@ export type Thing = {
   piece?: StreetThing | undefined
   /** And for anything else that isn't a plant, such as a rock */
   scenery?: Scenery | undefined
+  /** And for a length of what's round a field */
+  run?: Run | undefined
 }
 
 /** What can be walked through, slowly */
@@ -74,6 +78,8 @@ export type Land = {
   doors?: { id: string; x: number; y: number }[]
   /** Fields with animals in, in a town, by the tiles inside their fences */
   pens?: [x0: number, y0: number, x1: number, y1: number][]
+  /** What the fences and walls round those fields look like, by id */
+  fences?: Record<string, Fence>
   /** What's growing in the field on each tile, from 1, or 0 where there's no field */
   fields?: Uint8Array
   /** How near the foot of a sea cliff each corner is. Above -38 it's the cliff's face */
@@ -89,13 +95,15 @@ export type Land = {
   ways: Way[]
   /** Which grasses and flowers grow on each tile */
   low?: Low
+  /** Whether animals keep to where nothing's in front of them */
+  clearViews?: boolean
   /** Where someone stands if they didn't walk in */
   start: { x: number; y: number }
 }
 
 /** Grow a whole map from its line in the seeds. The same line always grows the same map. */
 export function grow(
-  map: Pick<MapSeed, 'id' | 'biome' | 'size' | 'sea' | 'nextTo'>,
+  map: Pick<MapSeed, 'id' | 'biome' | 'size' | 'sea' | 'nextTo' | 'edges'>,
   growth: Growth,
   plants: PlantSeed[] = [],
 ): Land {
@@ -173,6 +181,21 @@ export function grow(
 
   const fields = growth.fields ? fieldsOn(seed, size, growth.fields) : undefined
 
+  const lanes =
+    fields && map.edges?.length
+      ? lanesOn(
+          seed,
+          size,
+          TILE,
+          path,
+          (x, y) => Math.min(x, y, size - 1 - x, size - 1 - y) < EDGE || wetness(x, y) > -7,
+          fields.where,
+          middle,
+          map.edges,
+        )
+      : undefined
+  if (fields && lanes) sowOnce(fields.grows, lanes)
+
   // Everything that stands up
   const solid = new Uint8Array(size * size)
   const soft = new Uint8Array(size * size)
@@ -195,6 +218,20 @@ export function grow(
     solid[y * size + x] = 1
     const edge = Math.min(x, y, size - 1 - x, size - 1 - y)
     if (kind === 'bush' && edge >= EDGE) soft[y * size + x] = SHRUB
+  }
+  const edgeWith = ({ tiles }: Lanes, x: number, y: number) => {
+    const tile = y * size + x
+    const edge = tiles.get(tile)
+    if (!edge) return
+    solid[tile] = 1
+    if (!edge.hedge) return
+    const tree = roll(seed + 95, x, y, 100) < 7
+    stand(tree ? 'tree' : 'bush', x, y, (tree ? 76 : 84) + roll(seed + 63, x, y, 22))
+    const within = (n: number, tile: number) =>
+      Math.max(tile * TILE + 1, Math.min(tile * TILE + TILE - 1, n))
+    const bush = things.at(-1) as Thing
+    bush.x = within(edge.at[0], x)
+    bush.y = within(edge.at[1], y)
   }
   for (let y = 0; y < size; y++)
     for (let x = 0; x < size; x++) {
@@ -222,7 +259,11 @@ export function grow(
         continue
       }
       if (depth > -14 || nearPath(x, y)) continue
-      const hedge = fields?.hedge(x, y)
+      if (lanes) {
+        edgeWith(lanes, x, y)
+        if (lanes.verge[tile] || lanes.open.has(tile) || lanes.tiles.has(tile)) continue
+      }
+      const hedge = !lanes && fields?.hedge(x, y)
       if (hedge) {
         if (hedge === 'tree') stand('tree', x, y, 80 + roll(seed + 63, x, y, 30))
         else stand('bush', x, y, 74 + roll(seed + 63, x, y, 26))
@@ -249,6 +290,8 @@ export function grow(
       else if (roll(seed + 75, x, y, 1000) < (growth.bushes ?? 12))
         stand('bush', x, y, 70 + roll(seed + 63, x, y, 50))
     }
+  for (const { x, y, run } of lanes?.runs ?? [])
+    things.push({ kind: run.gate ? 'gate' : 'fence', look: 0, x, y, scale: 100, run })
   for (const way of ways) {
     const [x, y] = beside(way)
     const old = things.findIndex(
@@ -290,6 +333,25 @@ export function grow(
   }
 }
 
+/** Give each piece of land the crop that most of it had, and the grass beside a path none. */
+function sowOnce(grows: Uint8Array, { parcel, verge }: Lanes) {
+  const many = new Map<number, number[]>()
+  for (const [tile, n] of parcel.entries()) {
+    const crops = many.get(n) ?? Array.from({ length: CROPS + 1 }, () => 0)
+    many.set(n, crops)
+    crops[grows[tile] as number] = (crops[grows[tile] as number] as number) + 1
+  }
+  const size = Math.sqrt(parcel.length)
+  // What's under an edge, or on a bank, goes with the land beside it
+  const near = [0, 1, size, -1, -size, 2, 2 * size, -2, -2 * size]
+  for (const tile of parcel.keys()) {
+    const beside = near.find((by) => parcel[tile + by])
+    const crops = many.get(parcel[tile + (beside ?? 0)] as number) as number[]
+    if (verge[tile]) grows[tile] = 0
+    else if (beside !== undefined) grows[tile] = crops.indexOf(Math.max(...crops))
+  }
+}
+
 /** Share the land out into fields in rows, like bricks, with a copse in place of one here and there. */
 function fieldsOn(seed: number, size: number, wide: number) {
   const deep = wide - 3
@@ -314,7 +376,7 @@ function fieldsOn(seed: number, size: number, wide: number) {
     if ((right || down) && gate >= gap && gate < gap + 3) return
     return roll(seed + 95, x, y, 100) < 7 ? 'tree' : 'bush'
   }
-  return { grows, hedge }
+  return { grows, hedge, where }
 }
 
 /** The tile for a way out's sign: a little way in, and off the path. */
