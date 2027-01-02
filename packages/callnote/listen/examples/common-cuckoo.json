@@ -1,0 +1,24 @@
+{
+  "callnote": 1,
+  "name": "Common cuckoo",
+  "voice": {
+    "base": 500,
+    "pure": 0.97,
+    "rough": 0.03
+  },
+  "notes": [
+    {
+      "hz": [541, 590, 566],
+      "ms": 170,
+      "gap": 190,
+      "loud": 0.9
+    },
+    {
+      "hz": [455, 463, 447],
+      "ms": 300,
+      "loud": 0.8
+    }
+  ],
+  "times": 7,
+  "rest": 650
+}

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { problems } from './problems.ts'
 
@@ -13,6 +13,15 @@ test('every example in the documents is a Callnote', () => {
     )
     expect(examples.length, file).toBeGreaterThan(0)
     for (const example of examples) expect(problems(example), file).toEqual([])
+  }
+})
+
+test('every animal on the listening page is a Callnote with a name', () => {
+  const folder = new URL('../listen/examples/', import.meta.url)
+  for (const file of readdirSync(folder)) {
+    const example = JSON.parse(readFileSync(new URL(file, folder), 'utf8'))
+    expect(problems(example), file).toEqual([])
+    expect(example.name, file).toBeTruthy()
   }
 })
 

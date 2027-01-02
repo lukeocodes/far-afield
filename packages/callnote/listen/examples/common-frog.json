@@ -1,0 +1,23 @@
+{
+  "callnote": 1,
+  "name": "Common frog",
+  "voice": {
+    "base": 175,
+    "pure": 0.2,
+    "rough": 0.8
+  },
+  "notes": [
+    {
+      "hz": [432, 515, 494],
+      "ms": 480,
+      "gap": 500,
+      "loud": 0.5,
+      "flutter": {
+        "hz": 30,
+        "depth": 0.85
+      }
+    }
+  ],
+  "times": 5,
+  "rest": 500
+}

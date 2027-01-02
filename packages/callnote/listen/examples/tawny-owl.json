@@ -1,0 +1,46 @@
+{
+  "callnote": 1,
+  "name": "Tawny owl",
+  "voice": {
+    "tone": [1, 0.012, 0.006],
+    "breath": 0.07,
+    "around": 4,
+    "start": 0.06,
+    "stop": 0.12
+  },
+  "notes": [
+    {
+      "hz": [784, 880, 880, 831, 698],
+      "ms": 900,
+      "gap": 3300,
+      "shape": "swell"
+    },
+    {
+      "hz": [740, 740],
+      "ms": 110,
+      "gap": 550,
+      "loud": 0.4,
+      "shape": "swell"
+    },
+    {
+      "hz": [740, 784, 831],
+      "ms": 550,
+      "loud": 0.65,
+      "shape": "rise",
+      "flutter": {
+        "hz": 11,
+        "depth": 0.8
+      },
+      "vibrato": {
+        "hz": 11,
+        "semitones": 0.3
+      }
+    },
+    {
+      "hz": [831, 880, 880, 831, 698],
+      "ms": 1050,
+      "loud": 1,
+      "shape": "swell"
+    }
+  ]
+}

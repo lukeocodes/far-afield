@@ -1,0 +1,18 @@
+{
+  "callnote": 1,
+  "name": "Red fox",
+  "voice": {
+    "base": 650,
+    "pure": 0.25,
+    "rough": 0.8
+  },
+  "notes": [
+    {
+      "hz": [1000, 1500, 1400, 900],
+      "ms": 750,
+      "gap": 300
+    }
+  ],
+  "times": 3,
+  "rest": 2300
+}

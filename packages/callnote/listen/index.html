@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Listen to a Callnote</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font: 1rem / 1.5 system-ui, sans-serif;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      button {
+        font: inherit;
+        padding: 0.4rem 0.8rem;
+      }
+      #animals {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      label {
+        display: block;
+        margin: 1.5rem 0 0.25rem;
+      }
+      textarea {
+        box-sizing: border-box;
+        width: 100%;
+        height: 24rem;
+        font: 0.875rem / 1.5 ui-monospace, monospace;
+      }
+      #says {
+        min-height: 3rem;
+        white-space: pre-line;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Listen to a Callnote</h1>
+    <p>Choose an animal to hear it. Then change its numbers and play it again.</p>
+    <div id="animals"></div>
+    <label for="call">Its Callnote</label>
+    <textarea id="call" spellcheck="false"></textarea>
+    <p>
+      <button id="play" type="button">Play</button>
+      <button id="stop" type="button">Stop</button>
+    </p>
+    <p id="says" role="status"></p>
+    <script type="module" src="./listen.ts"></script>
+  </body>
+</html>
