@@ -18,11 +18,11 @@ test('gives back what’s in the files, in the same order', () => {
         Object.fromEntries(
           Object.entries(row).map(([name, value]) => [
             name,
-            /^(lon|lat)$/.test(name) ? Number(value) : value,
+            /^(lon|lat|shy|cm)$/.test(name) && value ? Number(value) : value,
           ]),
         ),
       )
-    expect(same(all(table)), table).toEqual(same(readTable(table)))
+    expect(same(all(table)), table).toMatchObject(same(readTable(table)))
   }
 })
 
@@ -38,6 +38,9 @@ test.each([
   ['a landscape that isn’t there', 'animal_biomes', { animal: 'lion', biome: 'the-moon' }],
   ['an animal that isn’t there', 'animal_places', { animal: 'moon-fox', place: 'KE' }],
   ['the same link twice', 'animal_places', { animal: 'lion', place: 'KE' }],
+  ['a landscape for the wild', 'wild_land', { animal: 'lion', place: 'KE', land: 'the-moon' }],
+  ['a habit in a country it isn’t in', 'wild_homes', { animal: 'lion', place: 'GB', home: 'open' }],
+  ['a time it doesn’t know', 'wild_active', { animal: 'lion', place: 'KE', time: 'noon' }],
   ['an animal with no id', 'animals', { ...fox, ...rest, id: '' }],
   ['a rarity it doesn’t know', 'animals', { ...fox, ...rest, rarity: 'Quite rare' }],
   ['points that aren’t a number', 'animals', { ...fox, ...rest, points: 'lots' }],

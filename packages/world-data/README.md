@@ -16,7 +16,8 @@ Everything Far Afield knows about the world, as plain text you can read and corr
 | `base/schema.sql`       | The tables that some of these files fill. They refuse an id that doesn't exist, a value a column can't have, and the same row twice                            |
 | `base/animals.csv`      | Every animal, and how rare it is                                                                                                                               |
 | `base/animal-*.csv`     | Links from each animal to the landscapes and countries it lives in, the countries whose national animal it is, the ones it's best known in, and its varieties  |
-| `base/wild.csv`         | Each animal in an open place: when and where to find it, how shy it is, how long it is and how to draw it                                                      |
+| `base/wild.csv`         | Each animal in an open place: how it's seen, how shy it is, how long it is and how to draw it                                                                  |
+| `base/wild-*.csv`       | The landscapes, kinds of spot and times of day each of those is found in                                                                                       |
 | `base/sounds.csv`       | What each animal sounds like, for the game to play. [How to add one](tools/sounds/README.md)                                                                   |
 | `base/plants.csv`       | Trees, bushes, grasses, reeds, ferns and flowers: how to draw each, the landscapes and maps it grows on, whether it likes water or towns, and how common it is |
 | `base/drawings.json`    | Animals drawn by hand. The rest are drawn from `wild.csv`                                                                                                      |
@@ -36,7 +37,7 @@ Rows marked `draft` were named by a script and nobody has checked them. In `deci
 
 Every plant's scientific name in `plants.csv` was matched with GBIF, which has records of it in that country. The maps, flowering times and how common each is are from general knowledge.
 
-The lengths, habits and homes in `wild.csv` are written from general knowledge, and nobody has checked each one against a source yet.
+The lengths, habits and homes in `wild.csv` and `wild-*.csv` are written from general knowledge, and nobody has checked each one against a source yet.
 
 ## Making them again
 
@@ -60,7 +61,7 @@ Unzip [Ecoregions2017](https://storage.googleapis.com/teow2016/Ecoregions2017.zi
 2. Run `python areas.py .cache GB`. If the country's already open, add `--released`, so that old maps go into `maps-before.csv` and old photos still look as they did.
 3. Keep an area's id if it's the same place, even if its name or its edges change. New ones get new ids.
 4. If there's a new landscape, give it a row in `biomes.csv`, a way to grow in `packages/world/src/biomes.ts` and colours in `packages/drawing/src/palette.ts`. Landscapes belong to no country, so the next one can use them too.
-5. Say what lives there in `wild.csv` and what grows there in `plants.csv`, and give each new area and landscape a line in `articles.csv`.
+5. Say what lives there in `wild.csv` and `wild-*.csv` and what grows there in `plants.csv`, and give each new area and landscape a line in `articles.csv`.
 
 The tests say if anything's missing, such as a kind of spot with no animals.
 
