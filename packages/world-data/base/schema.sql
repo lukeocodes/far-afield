@@ -903,8 +903,32 @@ CREATE TABLE look_options (
   patch_size REAL CHECK (patch_size > 0),
   -- What it looks like by itself, in a shop
   picture TEXT REFERENCES pictures,
+  -- How tall a height is, where 1 is middling, or how far a chest comes out
+  size REAL CHECK (size >= 0) CHECK ((size IS NOT NULL) = (part IN ('height', 'chest'))),
+  -- Hair that goes over someone's ears, and hair with a scarf or beads in it
+  covers_ears TEXT CHECK (covers_ears = 'yes') CHECK (covers_ears IS NULL OR part = 'hair'),
+  scarf TEXT CHECK (scarf = 'yes') CHECK (scarf IS NULL OR part = 'hair'),
+  -- Dyed hair, which few people who are made by chance have
+  treat TEXT CHECK (treat = 'yes') CHECK (treat IS NULL OR part = 'hairColour'),
+  -- Where it goes among the choices, if that isn't where it is in this list
+  place INTEGER CHECK (place > 0),
   PRIMARY KEY (part, id),
   CHECK (cloth IS NULL OR colour IS NULL)
+) STRICT;
+
+-- How wide each build is from the front, and how deep it is from the side
+CREATE TABLE builds (
+  part TEXT NOT NULL CHECK (part = 'shape'),
+  option TEXT NOT NULL,
+  shoulders REAL NOT NULL CHECK (shoulders > 0),
+  chest REAL NOT NULL CHECK (chest > 0),
+  waist REAL NOT NULL CHECK (waist > 0),
+  hips REAL NOT NULL CHECK (hips > 0),
+  chest_deep REAL NOT NULL CHECK (chest_deep > 0),
+  waist_deep REAL NOT NULL CHECK (waist_deep > 0),
+  hips_deep REAL NOT NULL CHECK (hips_deep > 0),
+  PRIMARY KEY (part, option),
+  FOREIGN KEY (part, option) REFERENCES look_options
 ) STRICT;
 
 -- The colours of the patches on a coat, which take turns

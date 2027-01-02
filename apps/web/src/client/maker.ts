@@ -1,6 +1,6 @@
 import { paint } from '@far-afield/drawing/pen'
 import type { Looks } from '@far-afield/drawing/person'
-import { FACINGS, type Facing, HEIGHTS, person } from '@far-afield/drawing/person'
+import { FACINGS, type Facing, person } from '@far-afield/drawing/person'
 import { startersIn } from '@far-afield/game/clothes'
 import { button, el } from '@far-afield/ui/dom'
 import type { KitSeed, People } from '@far-afield/world-data/types'
@@ -53,20 +53,16 @@ const AIDS: Record<string, Partial<Crop>> = {
   'hearing-aid': { up: 91, tall: 44, without: { ...BARE, aid: '', hair: 'buzz-cut' } },
   'prosthetic-leg': { up: 24, tall: 70, without: { aid: '', legs: 'shorts' } },
 }
-/** The seeds put where everyone starts first. These read better from one end to the other. */
-const ORDER: Record<string, string[]> = {
-  height: ['shorter', 'short', 'middling', 'tall', 'taller'],
-  skin: [2, 3, 1, 4, 5, 6, 7, 8].map((n) => `tone-${n}`),
-}
-
 /** Any others are for sale, or have to be earned */
 const GLASSES = ['none', 'glasses']
 
 const has = (people: People, looks: Looks, part: string) =>
   looks[part] || people[part]?.options[0]?.id || ''
+const chosen = (people: People, looks: Looks, part: string) =>
+  people[part]?.options.find(({ id }) => id === looks[part])
 /** A colour is only there to choose while it's the colour of something */
-const matters = (looks: Looks, part: string): boolean =>
-  part !== 'scarfColour' || ['headscarf', 'braids'].includes(looks.hair ?? '')
+const matters = (people: People, looks: Looks, part: string): boolean =>
+  part !== 'scarfColour' || chosen(people, looks, 'hair')?.scarf === true
 
 /** Draw someone so that a shot fills the height of a canvas. */
 function take(people: People, canvas: HTMLCanvasElement, looks: Looks, { up, tall, facing }: Shot) {
@@ -87,13 +83,13 @@ function thumb(upright: boolean): HTMLCanvasElement {
 }
 
 /** How far someone's head is from where it is on someone of middling height, standing up */
-const sizeOf = (looks: Looks) => HEIGHTS[looks.height ?? ''] ?? 1
+const sizeOf = (people: People, looks: Looks) => chosen(people, looks, 'height')?.size ?? 1
 const sunkBy = (looks: Looks) => ((looks.aid ?? '').split(' ').includes('wheelchair') ? 12 : 0)
 /** Follow whoever it is up or down, unless the shot has all of them in it. */
-const follow = (shot: Shot, looks: Looks): Shot =>
+const follow = (people: People, shot: Shot, looks: Looks): Shot =>
   shot.tall > 140
     ? { ...shot }
-    : { ...shot, up: (shot.up - (shot.up > 50 ? sunkBy(looks) : 0)) * sizeOf(looks) }
+    : { ...shot, up: (shot.up - (shot.up > 50 ? sunkBy(looks) : 0)) * sizeOf(people, looks) }
 
 /** Themselves, out of doors, who moves closer to whatever's being chosen and turns when dragged. */
 function stage(context: Pick<Context, 'guide' | 'who'>, looks: Looks, tools: Node[]) {
@@ -126,7 +122,7 @@ function stage(context: Pick<Context, 'guide' | 'who'>, looks: Looks, tools: Nod
   }
   const go = () => {
     cancelAnimationFrame(frame)
-    const to = follow(shot, looks)
+    const to = follow(context.guide.world.people, shot, looks)
     to.tall = Math.min(
       WHOLE.tall,
       Math.max(
@@ -204,7 +200,8 @@ export function surprise(people: People, starters: KitSeed[]): Looks {
   for (const part of ['shape', 'height', 'chest', 'skin', 'hair', 'hairColour'])
     looks[part] = any(people[part]?.options ?? []).id
   // Dyed hair is a treat, not every other person
-  if (Math.random() < 0.7) looks.hairColour = any((people.hairColour?.options ?? []).slice(0, 7)).id
+  if (Math.random() < 0.7)
+    looks.hairColour = any((people.hairColour?.options ?? []).filter(({ treat }) => !treat)).id
   const features = people.face?.options ?? []
   const some = [any(features).id, any(features).id].slice(0, Math.floor(Math.random() * 3))
   looks.face = [...new Set(some)].join(' ')
@@ -265,9 +262,8 @@ export function maker(
   /** One thing to choose, as a picture of them with it or as a dab of colour */
   function field(part: string): HTMLElement {
     const { name, options, many } = people[part] as People[string]
-    const order = ORDER[part]
     const can = options.filter(({ id }) => part !== 'glasses' || GLASSES.includes(id))
-    if (order) can.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+    can.sort((a, b) => (a.place ?? 0) - (b.place ?? 0))
     const set = el('fieldset', {}, el('legend', { textContent: name }))
     can.forEach(({ id, name: called, colour }, i) => {
       const label = part === 'skin' ? `Tone ${i + 1}` : called
@@ -292,13 +288,13 @@ export function maker(
       keepUp.push(() => {
         const crop = { ...CROPS[part], ...(part === 'aid' ? AIDS[id] : {}) } as Crop
         const shown = { ...looks, ...crop.without, [part]: id }
-        take(people, picture, shown, part === 'height' ? crop : follow(crop, shown))
+        take(people, picture, shown, part === 'height' ? crop : follow(people, crop, shown))
       })
       set.append(el('label', { className: 'pick' }, input, el('span', {}, picture, label)))
     })
     if (can.some(({ colour }) => !colour)) set.classList.add('pictures')
     keepUp.push(() => {
-      set.hidden = !matters(looks, part)
+      set.hidden = !matters(people, looks, part)
     })
     return set
   }

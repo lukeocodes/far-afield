@@ -46,30 +46,6 @@ export const facingOf = (dx: number, dy: number): Facing =>
 
 /** How far each foot is from where it rests: standing still, then four steps. */
 const STEPS = [0, 9, 0, -9, 0]
-/**
- * Each build, from the front and from the side: how wide it is at the shoulders, chest, waist and
- * hips, then how deep it is at the chest, waist and hips.
- */
-const BUILDS: Record<string, [number, number, number, number, number, number, number]> = {
-  medium: [13, 13, 11.5, 12.5, 8, 7.5, 8.5],
-  slim: [10, 9.5, 8, 9.5, 6, 5.5, 6.5],
-  straight: [11, 11, 11, 11, 7.5, 7.5, 8],
-  athletic: [17, 16, 11, 11.5, 9, 7.5, 8.5],
-  curvy: [12, 13, 9.5, 16.5, 9, 7.5, 11],
-  pear: [10.5, 11.5, 13, 18, 8, 9, 12],
-  stocky: [16, 16.5, 16.5, 16, 10, 11, 10.5],
-  broad: [19.5, 19.5, 16, 14.5, 11, 10, 9.5],
-  round: [13, 17.5, 21.5, 18.5, 11, 16, 13.5],
-  big: [18, 21.5, 24.5, 22, 13.5, 19, 16],
-}
-const CHESTS: Record<string, number> = { flat: 0, small: 1.8, medium: 3.4, full: 5.2 }
-export const HEIGHTS: Record<string, number> = {
-  shorter: 0.86,
-  short: 0.93,
-  tall: 1.06,
-  taller: 1.12,
-}
-
 export type Pose = {
   facing?: Facing
   /** 0 to stand still, and 1 to 4 for each part of a step */
@@ -142,10 +118,10 @@ export function person(
   /** On a bicycle with pedals. In a wheelchair, theirs clips to the front instead */
   const pedals = ride !== undefined && !seated
   const view = { front, side, at, near }
-  const [shoulders, chest, waist, hips, chestDeep, waistDeep, hipsDeep] = BUILDS[
-    has('shape')
-  ] as (typeof BUILDS)[string]
-  const bust = CHESTS[has('chest')] ?? 0
+  const build = (madeOf('shape') ?? people.shape?.options[0])?.build
+  if (!build) throw new Error('Nothing says how wide someone is')
+  const { shoulders, chest, waist, hips, chestDeep, waistDeep, hipsDeep } = build
+  const bust = madeOf('chest')?.size ?? 0
 
   type Layer = { near: number; marks: Mark[] }
   const layers: Layer[] = []
@@ -554,7 +530,16 @@ export function person(
 
   // Head, and the chair, then everything from the furthest to the nearest
 
-  const top = headOf({ has, wears, cold, front, side, at, near })
+  const top = headOf({
+    has,
+    wears,
+    coversEars: madeOf('hair')?.coversEars,
+    cold,
+    front,
+    side,
+    at,
+    near,
+  })
   // Long hair falls behind them when they face us, and down their back when they don't
   if (top.behind.length) put(front > 0.3 ? -30 : neck - 0.1, ...top.behind)
   put(neck - 0.2, top.neck)
@@ -584,7 +569,7 @@ export function person(
           { move: [1, 0, 0, 1, 0, -LIFT], marks: sorted(layers) },
         ]
       : sorted(layers)
-  const tall = HEIGHTS[has('height')] ?? 1
+  const tall = madeOf('height')?.size ?? 1
   return {
     marks: tall === 1 ? all : [{ move: [(1 + tall) / 2, 0, 0, tall, 0, 0], marks: all }],
     palette,
@@ -698,6 +683,8 @@ function cameraAt(x: number, y: number, front: number, side: number): Mark[] {
 type Heads = {
   has: (part: string) => string
   wears: (part: string, id: string) => boolean
+  /** Their hair goes over their ears */
+  coversEars: boolean | undefined
   cold: boolean
   front: number
   side: number
@@ -711,10 +698,9 @@ const headWide = (up: number) => {
   const [high, k] = up > 90 ? [13.2, 2] : [12.9, 2.4]
   return HEAD * (1 - Math.min(0.98, Math.abs(up - 90) / high) ** k) ** (1 / k)
 }
-const HIDES_EARS = ['headscarf', 'long', 'bob', 'afro', 'wavy', 'locs']
 
 /** A head is a ball. Things on it are placed by how far round and how high they are. */
-function headOf({ has, wears, cold, front, side, at }: Heads): {
+function headOf({ has, wears, coversEars, cold, front, side, at }: Heads): {
   marks: Mark[]
   /** Behind all of them, or down their back */
   behind: Mark[]
@@ -949,7 +935,7 @@ function headOf({ has, wears, cold, front, side, at }: Heads): {
     // Turned even halfway, their far ear's behind their head
     if (flat && side * s > 0) continue
     // Long hair's tucked behind an ear with a hearing aid in it
-    if (HIDES_EARS.includes(hair) && !(aid && s === aided && !scarf)) continue
+    if (coversEars && !(aid && s === aided && !scarf)) continue
     const [x, y] = on(s * 88, 90, 11.8)
     ears.push(dot(flat ? x - side : x, y, flat ? 2.8 : 2.2, 'skinS', 3.4))
   }
@@ -1165,7 +1151,7 @@ function headOf({ has, wears, cold, front, side, at }: Heads): {
       // Back to their ear, or to where it goes under their hair
       const [x, y, half] = nearest
       const s = Math.sign(side)
-      const [end] = on(s * (HIDES_EARS.includes(hair) ? -62 : -84), 92, HEAD)
+      const [end] = on(s * (coversEars ? -62 : -84), 92, HEAD)
       specs.push(line(`M${x - s * half} ${y - 0.6}L${end} ${y - 1}`, '#2f2d35', 1.3))
     }
   }
