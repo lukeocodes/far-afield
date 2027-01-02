@@ -2,7 +2,7 @@
 
 Only Luke can do this. Merging the release PR is the whole job.
 
-1. **Open the release PR.** It's called `chore: release main`, and it's updated after every merge. It lists what changed, and the next number for each part.
+1. **Open the release PR.** It's called `chore: release main`, and it's updated after every merge. It lists what changed, and the next number for the game and for the graphics maker.
 2. **Look at staging.** It already runs everything in the PR.
 3. **Wait for its checks.** They play the whole game, so they take a while. If `whats-new` fails, add a file to [`whats-new`](../../apps/web/whats-new/AGENTS.md) in another PR.
 4. **Merge it.** The releases appear on GitHub, and `production` moves forwards. Netlify then deploys each site that changed.

@@ -5,36 +5,12 @@
   "initial-version": "1.0.0",
   "always-update": true,
   "packages": {
-    "apps/web": {
-      "component": "web"
+    ".": {
+      "component": "web",
+      "exclude-paths": [".agents", ".github", "apps/graphics-maker", "docs", "e2e", "packages/dev"]
     },
     "apps/graphics-maker": {
       "component": "graphics-maker"
-    },
-    "services/api": {
-      "component": "api"
-    },
-    "packages/life": {
-      "component": "life"
-    },
-    "packages/world-data": {
-      "component": "world-data"
-    },
-    "packages/world": {
-      "component": "world"
-    },
-    "packages/drawing": {
-      "component": "drawing"
-    },
-    "packages/ui": {
-      "component": "ui"
-    },
-    "packages/game": {
-      "component": "game"
-    },
-    "packages/api-spec": {
-      "component": "api-spec"
     }
-  },
-  "plugins": ["node-workspace"]
+  }
 }
