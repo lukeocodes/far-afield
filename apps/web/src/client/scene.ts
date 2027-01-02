@@ -183,7 +183,7 @@ export class Scene {
     if (season === this.season && painted === this.painted && this.palette.g1) return false
     this.season = season
     this.painted = painted
-    this.palette = paletteFor(this.where.grows, painted)
+    this.palette = paletteFor(this.where.landscape, painted)
     return true
   }
 
@@ -358,7 +358,7 @@ export class Scene {
     const { painted, snow } = this
     const { lush } = this.quality
     const ground = snow.ground / 6
-    const palette = ground ? snowyFor(this.where.grows, this.palette, ground) : this.palette
+    const palette = ground ? snowyFor(this.where.landscape, this.palette, ground) : this.palette
     const keyOf = (px: number, py: number) =>
       `${px},${py},${sharp},${painted}${snow.ground},${lush}`
     const get = (px: number, py: number) => {

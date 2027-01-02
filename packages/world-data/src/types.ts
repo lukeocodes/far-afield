@@ -104,7 +104,7 @@ export type TownSeed = {
 }
 export type RouteSeed = { from: string; to: string; kind: 'flight' | 'train' }
 export type BiomeSeed = { id: string; name: string; colour: string }
-/** What a landscape is like to be in. Somewhere without one, such as the sea, is ordinary */
+/** What a landscape or a kind of sea is like */
 export type Landscape = {
   /** How often it rains, from 0 to 1 */
   wet: number
@@ -112,6 +112,8 @@ export type Landscape = {
   cooler?: number
   /** It never has fog */
   clear?: true
+  /** In each season, and in `all` of them. Only the sea and landscapes in open places have any */
+  colours: Record<string, Record<string, string>>
   /** Only landscapes in open places have one */
   growth?: Growth
 }
@@ -285,7 +287,7 @@ export type WorldFile = {
   /** Areas whose status isn't settled. They belong to no place. */
   areas: { id: string; label: string }[]
   biomes: BiomeSeed[]
-  /** What each landscape is like, by its id */
+  /** What each landscape is like, and each kind of sea, by its id */
   landscapes: Record<string, Landscape>
   towns: TownSeed[]
   /** The streets of towns, by the names of their plans */

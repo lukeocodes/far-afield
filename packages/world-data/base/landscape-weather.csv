@@ -1,4 +1,4 @@
-biome,wet,cooler,fog
+land,wet,cooler,fog
 rainforest,0.5,,yes
 dry-forest,0.3,,yes
 tropical-pine,0.4,,yes
@@ -22,3 +22,5 @@ mountain,0.48,5,yes
 fen,0.34,,yes
 sea-cliff,0.4,,yes
 temperate-rainforest,0.52,,yes
+inshore,0.35,,yes
+offshore,0.35,,yes

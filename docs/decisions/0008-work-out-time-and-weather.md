@@ -38,7 +38,7 @@ Chosen option: "Work it out from the day, the hour and the place", because there
 
 - Everyone in the same place shares the time. Waiting from the menu adds hours for that player only.
 - [`packages/world/src/clock.ts`](../../packages/world/src/clock.ts) has the sun's real height for the place and day, so shadows, dawn and seasons differ between London and Nairobi.
-- [`packages/world/src/weather.ts`](../../packages/world/src/weather.ts) gives wind, cloud, rain, snow, fog and storms, and how much snow is lying. How often it rains in each landscape, and how cold it is there, is in [`biome-weather.csv`](../../packages/world-data/base/biome-weather.csv). Wind comes first: it runs from light to a strong gale, and the rest follows it (Luke, 2026-12-31).
+- [`packages/world/src/weather.ts`](../../packages/world/src/weather.ts) gives wind, cloud, rain, snow, fog and storms, and how much snow is lying. How often it rains in each landscape, and how cold it is there, is in [`landscape-weather.csv`](../../packages/world-data/base/landscape-weather.csv). Wind comes first: it runs from light to a strong gale, and the rest follows it (Luke, 2026-12-31).
 - Which animals are about should go by the place's own seasons too, and doesn't yet ([0040](0040-seasons-come-from-where-a-place-is.md)).
 - Weather matters to play. Wind carries scent and hides footsteps, rain wets people, and rain, snow and fog hide them ([0018](0018-animals-stay-hidden-until-someone-is-near.md), [0022](0022-one-walking-speed.md)).
 - What the picture desk wants and when fish come back go by real time, so waiting can't hurry them.
@@ -46,7 +46,7 @@ Chosen option: "Work it out from the day, the hour and the place", because there
 ### Consequences
 
 - Good, because time and weather cost nothing to keep and work offline.
-- Bad, because **changing the sums in `weather.ts`, or a row in `biome-weather.csv`, changes the weather in old photos.**
+- Bad, because **changing the sums in `weather.ts`, or a row in `landscape-weather.csv`, changes the weather in old photos.**
 - Bad, because it isn't the weather outside today, only what's likely there at that time of year.
 
 ### Confirmation

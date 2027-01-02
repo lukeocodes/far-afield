@@ -43,7 +43,12 @@ test.each([
     'biome_growth',
     { biome: 'desert', spacing: '0', cover: '1', lakes: '1', river: '0', rocks: '1' },
   ],
-  ['rain more often than always', 'biome_weather', { biome: 'inshore', wet: '2', fog: 'yes' }],
+  ['rain more often than always', 'landscape_weather', { land: 'inshore', wet: '2', fog: 'yes' }],
+  [
+    'a colour in no season',
+    'landscape_colours',
+    { land: 'fen', season: 'monsoon', part: 'leaf', colour: '#000000' },
+  ],
   ['the same link twice', 'animal_places', { animal: 'lion', place: 'KE' }],
   ['a landscape for the wild', 'wild_land', { animal: 'lion', place: 'KE', land: 'the-moon' }],
   ['a habit in a country it isn’t in', 'wild_homes', { animal: 'lion', place: 'GB', home: 'open' }],
