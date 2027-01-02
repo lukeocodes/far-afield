@@ -6,6 +6,7 @@ import { membersOf } from '@far-afield/game/meet'
 import type { Photo } from '@far-afield/game/save'
 import type { SpotKind } from '@far-afield/game/spots'
 import type { Land } from '@far-afield/world/land'
+import type { ViewSeed } from '@far-afield/world-data/types'
 import { animalItem, catchItems, clumpItems, type Item, personItem, Scene } from './scene.ts'
 
 /** How faintly a photo shows whatever the person taking it was under or behind */
@@ -128,28 +129,34 @@ export function isCold(scene: Scene, day: number): boolean {
   return scene.season === 'snow'
 }
 
-/** The picture on the title: someone photographing elephants and a giraffe at the end of the day */
+/** The picture on the title: someone with their camera up, and what they're photographing */
 export function drawPoster(canvas: HTMLCanvasElement, guide: Guide, drawings: Drawings) {
-  const scene = sceneOf(guide, 'KE-15')
+  const { map, day, hour, wide, animals } = guide.view('title')
+  const scene = sceneOf(guide, map)
   const { x, y } = scene.land.start
-  const wide = 620
   const view = { x: x - wide / 2, y: y - 210, wide, tall: (wide * canvas.height) / canvas.width }
-  const put = (id: string, dx: number, dy: number, flip = false): Item[] => {
-    const animal = guide.animals.get(id)
-    if (!animal) return []
-    const scale = scaleOf(animal.look, animal.colours, animal.cm)
-    const member = { look: animal.look, x: x + dx, y: y + dy, up: 0, flip, scale }
-    return [animalItem(member, animal.colours, drawings)]
-  }
   const items = [
-    ...put('masai-giraffe', 60, -40, true),
-    ...put('african-elephant-savanna', 170, 20, true),
-    ...put('plains-zebra', 10, 40, true),
-    ...put('superb-starling', -90, 80, false),
+    ...posed(guide, animals, x, y, drawings),
     personItem(guide.world.people, {}, x - 190, y + 70, 'E', { arms: 'camera' }),
   ]
   const context = canvas.getContext('2d') as CanvasRenderingContext2D
   const dots = canvas.width / wide
   context.setTransform(dots, 0, 0, dots, -view.x * dots, -view.y * dots)
-  scene.draw(context, view, dots, { day: 30, hour: 17.4 }, items, { weather: false })
+  scene.draw(context, view, dots, { day, hour }, items, { weather: false })
 }
+
+/** The animals in a picture, round its middle */
+export const posed = (
+  guide: Guide,
+  animals: ViewSeed['animals'],
+  x: number,
+  y: number,
+  drawings: Drawings,
+): Item[] =>
+  animals.flatMap(({ id, x: dx, y: dy, flip }) => {
+    const animal = guide.animals.get(id)
+    if (!animal) return []
+    const { look, colours, cm } = animal
+    const scale = scaleOf(look, colours, cm)
+    return [animalItem({ look, x: x + dx, y: y + dy, up: 0, flip, scale }, colours, drawings)]
+  })

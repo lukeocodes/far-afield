@@ -2,7 +2,7 @@ import { buildName, releaseNumber } from '@far-afield/api-spec/build-name'
 import { headersFor } from '@far-afield/api-spec/headers'
 import { isLive, siteOf } from '@far-afield/api-spec/where'
 import { gameApi, pretendLifePlugin } from '@far-afield/dev/vite'
-import { baseFiles, seedData, seedFiles } from '@far-afield/world-data/plugin'
+import { baseFiles, noWorldData, seedData, seedFiles } from '@far-afield/world-data/plugin'
 import { readSeeds } from '@far-afield/world-data/read'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { keptFiles } from './src/offline/kept.ts'
@@ -50,6 +50,7 @@ export default defineConfig(({ command, mode }) => {
       siteAddress(),
       seedFiles(),
       seedData(),
+      noWorldData(),
       keptFiles(),
       gameApi(async (load) => {
         const { createApp } = (await load(

@@ -1125,7 +1125,9 @@ CREATE TABLE achievement_animals (
   PRIMARY KEY (achievement, animal)
 ) STRICT;
 
--- A picture of a town's countryside or of a sea, so its id is a town's or a sea's
+-- A picture of a town's countryside or of a sea, so its id is a town's or a sea's. The rest are
+-- the one on the title, the one behind someone making their character, which has nobody else in
+-- it, and the one that the camera shop zooms in on
 CREATE TABLE views (
   id TEXT PRIMARY KEY,
   map TEXT NOT NULL,

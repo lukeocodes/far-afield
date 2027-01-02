@@ -24,6 +24,8 @@ Ask whether a place, an animal or a thing could have a different one. If it coul
 
 Code never names one place, animal or thing. `if (town === 'london')` means something is missing from the data: add a column for it. The same goes for kit, so waders have a row that says they keep water out, and code reads the row.
 
+The build stops if the page has the name of an animal, a plant, a landscape or anywhere on the map in quotes, or a map's id. Read it from the guide instead.
+
 A table in code with a row for each country, town, landscape, animal, plant or piece of kit is data in the wrong place.
 
 ## Rules

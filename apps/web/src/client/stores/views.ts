@@ -1,4 +1,4 @@
-import { type Drawings, scaleOf } from '@far-afield/drawing/beasts'
+import type { Drawings } from '@far-afield/drawing/beasts'
 import { townReach, townThing } from '@far-afield/drawing/buildings'
 import { type Mark, type Palette, paint } from '@far-afield/drawing/pen'
 import { boat, person } from '@far-afield/drawing/person'
@@ -9,8 +9,8 @@ import { type Land, TILE } from '@far-afield/world/land'
 import type { AnimalSeed, KitSeed, ViewSeed, WorldFile } from '@far-afield/world-data/types'
 import type { Context } from '../context.ts'
 import { cutOut } from '../cut-out.ts'
-import { drawPhoto, sceneOf } from '../photo.ts'
-import { animalItem, sailorItem } from '../scene.ts'
+import { drawPhoto, posed, sceneOf } from '../photo.ts'
+import { sailorItem } from '../scene.ts'
 
 type Draw = (canvas: HTMLCanvasElement) => void
 
@@ -193,15 +193,7 @@ function drawView(
   const dots = Math.min(made.width / view.wide, made.height / view.tall)
   const [wide, tall] = [made.width / dots, made.height / dots]
   const part = { x: x - wide / 2, y: y - tall * down, wide, tall }
-  const items = view.animals.flatMap(({ id, x: dx, y: dy, flip }) => {
-    const each = guide.animals.get(id)
-    if (!each) return []
-    const { look, colours, cm } = each
-    const scale = scaleOf(look, colours, cm)
-    return [
-      animalItem({ look, x: x + dx, y: y + dy, up: 0, flip, scale } as never, colours, drawings),
-    ]
-  })
+  const items = posed(guide, view.animals, x, y, drawings)
   if (sea)
     items.push(
       sailorItem(guide.world.people, me.looks, x - view.wide * 0.22, y + 16, 'E', sea.boat),
@@ -225,18 +217,5 @@ export function viewOf(context: Context, id: string): HTMLCanvasElement {
 export const zoomed = (context: Context, mm: number, words: string) =>
   picture(`zoomed ${mm}`, words, (made) => {
     const wide = 35_244 / mm
-    const animals = [{ id: 'red-deer', x: 0, y: 0, flip: false }]
-    drawView(
-      made,
-      context,
-      {
-        map: 'GB-ENG-05',
-        day: 140,
-        hour: 10,
-        wide,
-        tall: wide * 0.5,
-        animals,
-      },
-      0.75,
-    )
+    drawView(made, context, { ...context.guide.view('zoom'), wide, tall: wide * 0.5 }, 0.75)
   })
