@@ -16,6 +16,7 @@ import type { Items } from './effects.ts'
 import { wordsFrom } from './words.ts'
 
 export type Guide = ReturnType<typeof guideTo>
+export type RarityOf = Guide['rarityOf']
 
 /** The seeds, arranged for looking things up. */
 export function guideTo({ world, places }: GameData) {
@@ -44,6 +45,7 @@ export function guideTo({ world, places }: GameData) {
     for (const animal of place.animals) if (!animals.has(animal.id)) animals.set(animal.id, animal)
   const over = shores(maps)
   const say = wordsFrom(world.words)
+  const rarities = new Map(world.rarities.map((each) => [each.id, each]))
 
   return {
     world,
@@ -62,6 +64,12 @@ export function guideTo({ world, places }: GameData) {
     start: { kit: kitAtStart, coins: world.rewards.start },
     /** Every species once, however many places it's in */
     animals,
+    /** What it means for an animal to be as rare as it is */
+    rarityOf: ({ rarity }: Pick<AnimalSeed, 'rarity'>) => {
+      const found = rarities.get(rarity)
+      if (!found) throw new Error(`Nothing says how rare ${rarity} is`)
+      return found
+    },
     animalsIn: (place: string) => places[place]?.animals ?? [],
     plantsIn: (place: string) => places[place]?.plants ?? [],
     /** The place a map or a town is in: `KE` for `KE-05`, and for the sea off Mombasa */

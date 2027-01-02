@@ -2,7 +2,7 @@ import { boxFor, reachOf, scaleOf } from '@far-afield/drawing/beasts'
 import { lightAt, type Moment } from '@far-afield/world/clock'
 import { type Land, TILE } from '@far-afield/world/land'
 import { roll } from '@far-afield/world/random'
-import type { AnimalSeed, MapSeed, Rarity } from '@far-afield/world-data/types'
+import type { AnimalSeed, MapSeed, RaritySeed } from '@far-afield/world-data/types'
 import { hides, perchOf } from './cover.ts'
 import { isSong, type SpotKind, STANDS } from './spots.ts'
 
@@ -19,23 +19,13 @@ export function whenAt(moment: Moment, [, latitude]: MapSeed['at']): When {
   return height > 9 ? 'day' : height < -7 ? 'night' : 'dusk'
 }
 
-const ODDS: [Rarity, number][] = [
-  ['Once in a lifetime', 15],
-  ['Very rare', 260],
-  ['Rare', 1100],
-  ['Uncommon', 2600],
-  ['Common', 10_000],
-]
-const TIERS = ODDS.map(([rarity]) => rarity).reverse()
-
-/** How rare a thing is, from a number up to 9,999. */
-export function tierOf(n: number): Rarity {
+/** How rare a thing is, from a number up to 9,999. `rarities` has the commonest first. */
+export function tierOf(rarities: RaritySeed[], n: number): RaritySeed | undefined {
   let sum = 0
-  for (const [rarity, odds] of ODDS) {
+  return rarities.toReversed().find(({ odds }) => {
     sum += odds
-    if (n < sum) return rarity
-  }
-  return 'Common'
+    return n < sum
+  })
 }
 
 type Where = Pick<MapSeed, 'id' | 'biome' | 'sea' | 'at' | 'nextTo'>
@@ -96,11 +86,16 @@ function onMap(maps: string[], id: string, any = false): boolean {
 }
 
 /** Pick one that's as rare as asked, or else the nearest to it that lives here. */
-export function pickOne(animals: AnimalSeed[], tier: Rarity, n: number): AnimalSeed | undefined {
-  const at = TIERS.indexOf(tier)
-  const order = [...TIERS.slice(0, at + 1).reverse(), ...TIERS.slice(at + 1, 4)]
-  for (const rarity of order) {
-    const some = animals.filter((animal) => animal.rarity === rarity)
+export function pickOne(
+  animals: AnimalSeed[],
+  rarities: RaritySeed[],
+  tier: RaritySeed | undefined,
+  n: number,
+): AnimalSeed | undefined {
+  const at = rarities.findIndex((each) => each === tier)
+  const rarer = rarities.slice(at + 1).filter(({ secret }) => !secret)
+  for (const { id } of [...rarities.slice(0, at + 1).reverse(), ...rarer]) {
+    const some = animals.filter((animal) => animal.rarity === id)
     if (some.length) return some[n % some.length]
   }
   return

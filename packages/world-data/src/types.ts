@@ -230,6 +230,26 @@ export type PlantSeed = {
   /** How many there are, next to the others */
   many: number
 }
+/** What being this rare means */
+export type RaritySeed = {
+  id: Rarity
+  /** How often an animal is this rare, out of 10,000 */
+  odds: number
+  /** How many out of 100 of its bites are hooked, the soonest in seconds, and how many more it might take */
+  bites: [hooked: number, soonest: number, more: number]
+  /** How much likelier it is to be one that an area is known for */
+  knownFor: number
+  /** Coins on top for a quest to find one */
+  questBonus: number
+  /** Anybody could go out and find one */
+  everyday: boolean
+  /** People tell stories about seeing one */
+  rumoured: boolean
+  inQuests: boolean
+  /** Nobody's told about it until they've found one */
+  secret: boolean
+}
+
 export type Rarity = 'Common' | 'Uncommon' | 'Rare' | 'Very rare' | 'Once in a lifetime'
 
 export type KitSeed = {
@@ -482,6 +502,8 @@ export type WorldFile = {
   quests: Record<string, QuestWords>
   prices: Record<string, number>
   rewards: Rewards
+  /** The commonest first */
+  rarities: RaritySeed[]
   jobs: JobSeed[]
   achievements: AchievementSeed[]
   outline: Topology

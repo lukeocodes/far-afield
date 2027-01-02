@@ -115,6 +115,19 @@ test.each([
   ['clothes that fly', 'wear_effects', { part: 'feet', value: 'waders', effect: 'flies' }],
   ['a title for no quest', 'quest_titles', { story: 'x', n: '1', title: 'Lost' }],
   ['a first step twice', 'quest_steps', { story: 'dark', n: '1', words: 'Go' }],
+  [
+    'a fish that gets hooked too often',
+    'rarities',
+    {
+      id: 'x',
+      odds: '1',
+      hooked: '101',
+      soonest_bite: '1',
+      longer_bite: '1',
+      known_for: '0',
+      quest_bonus: '0',
+    },
+  ],
   ['a reward for nothing the game knows', 'rewards', { id: 'x', amount: '1', about: 'Luck' }],
   ['a price below nothing', 'prices', { id: 'x', coins: '-1', about: 'Free money' }],
   [

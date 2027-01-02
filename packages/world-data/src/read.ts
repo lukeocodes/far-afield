@@ -144,6 +144,7 @@ export function readSeeds(folder = BASE) {
     questStories: all('quest_stories'),
     questTitles: all('quest_titles'),
     questSteps: all('quest_steps'),
+    rarities: all('rarities'),
     prices: all('prices'),
     rewards: all('rewards'),
     jobs: all('jobs'),
@@ -269,6 +270,17 @@ export function worldFile(seeds: Seeds): WorldFile {
     rewards: Object.fromEntries(
       seeds.rewards.map(({ id, amount }) => [id, Number(amount)]),
     ) as Rewards,
+    rarities: seeds.rarities.map((row) => ({
+      id: row.id as Rarity,
+      odds: Number(row.odds),
+      bites: [Number(row.hooked), Number(row.soonest_bite), Number(row.longer_bite)],
+      knownFor: Number(row.known_for),
+      questBonus: Number(row.quest_bonus),
+      everyday: row.everyday === 'yes',
+      rumoured: row.rumoured === 'yes',
+      inQuests: row.in_quests === 'yes',
+      secret: row.secret === 'yes',
+    })),
     jobs: seeds.jobs.map((row) => ({
       id: row.id ?? '',
       text: row.text ?? '',

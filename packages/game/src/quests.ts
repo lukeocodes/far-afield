@@ -79,7 +79,7 @@ function within(
   const rod = strength(guide, kit, 'rod')
   return livesOn(guide.animalsIn(guide.placeOf(place)), where, kinds).filter((animal) => {
     const { seen, cm, fight } = animal
-    if (!isQuarry(animal)) return false
+    if (!isQuarry(animal, guide.rarityOf)) return false
     if (seen === 'rod' ? fight > rod : cm < (canDo(guide.kit, kit, 'close-up') ? 2 : 28))
       return false
     if (seen === 'binoculars' && !canDo(guide.kit, kit, 'small-birds')) return false
@@ -124,7 +124,6 @@ function tell(
   return { title: fill(title), story: fill(story), steps: steps.map(fill), bonus }
 }
 
-const BONUS: Record<string, number> = { Uncommon: 40, Rare: 120 }
 const last = (name: string) => name.toLowerCase().split(/[ -]/).at(-1) ?? ''
 
 type Theme = (making: Making, place: string) => Draft | undefined
@@ -150,7 +149,7 @@ const THEMES: Record<string, Theme> = {
     return {
       ...told,
       steps: [go(place, steps[0]), find(animal, place, steps[1], ' when=night')],
-      bonus: told.bonus + (BONUS[animal.rarity] ?? 0),
+      bonus: told.bonus + guide.rarityOf(animal).questBonus,
     }
   },
 
@@ -169,7 +168,7 @@ const THEMES: Record<string, Theme> = {
     return {
       ...told,
       steps: [go(place, steps[0]), find(animal, place, steps[1], ' when=dusk')],
-      bonus: told.bonus + (BONUS[animal.rarity] ?? 0),
+      bonus: told.bonus + guide.rarityOf(animal).questBonus,
     }
   },
 
@@ -177,7 +176,7 @@ const THEMES: Record<string, Theme> = {
   rumour(making, place) {
     const { guide, save, pick, roll } = making
     const animal = pick(
-      within(making, place, (each) => each.rarity !== 'Common' && !save.best[each.id]),
+      within(making, place, (each) => guide.rarityOf(each).rumoured && !save.best[each.id]),
     )
     if (!animal) return
     const { steps, ...told } = tell(
@@ -194,7 +193,7 @@ const THEMES: Record<string, Theme> = {
     return {
       ...told,
       steps: [go(place, steps[0]), find(animal, place, steps[1])],
-      bonus: told.bonus + (BONUS[animal.rarity] ?? 0),
+      bonus: told.bonus + guide.rarityOf(animal).questBonus,
     }
   },
 
@@ -317,7 +316,7 @@ const THEMES: Record<string, Theme> = {
     return {
       ...told,
       steps: [go(place, steps[0]), find(animal, place, steps[1])],
-      bonus: told.bonus + (BONUS[animal.rarity] ?? 0),
+      bonus: told.bonus + guide.rarityOf(animal).questBonus,
     }
   },
 
@@ -342,7 +341,7 @@ const THEMES: Record<string, Theme> = {
     return {
       ...told,
       steps: [go(place, steps[0]), find(animal, place, steps[1])],
-      bonus: told.bonus + (BONUS[animal.rarity] ?? 0),
+      bonus: told.bonus + guide.rarityOf(animal).questBonus,
     }
   },
 
@@ -363,7 +362,7 @@ const THEMES: Record<string, Theme> = {
     return {
       ...told,
       steps: [go(sea.id, steps[0]), find(animal, sea.id, steps[1])],
-      bonus: told.bonus + (BONUS[animal.rarity] ?? 0),
+      bonus: told.bonus + guide.rarityOf(animal).questBonus,
     }
   },
 
@@ -531,7 +530,7 @@ export function canFinish({ guide, kindsOn }: Asking, { steps, step }: Quest): b
     const where = whereIs(guide, place)
     if (!where || !target) return !!where
     return livesOn(guide.animalsIn(guide.placeOf(place)), where, [...kindsOn(place)]).some(
-      (animal) => animal.id === target && isQuarry(animal),
+      (animal) => animal.id === target && isQuarry(animal, guide.rarityOf),
     )
   })
 }

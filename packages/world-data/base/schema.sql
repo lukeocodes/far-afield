@@ -81,6 +81,30 @@ CREATE TABLE animal_groups (
   feels TEXT NOT NULL
 ) STRICT;
 
+-- How rare an animal can be, with the commonest first
+CREATE TABLE rarities (
+  id TEXT PRIMARY KEY,
+  -- How often an animal is this rare, out of 10,000. They add up to 10,000
+  odds INTEGER NOT NULL CHECK (odds > 0),
+  -- For fish: how many out of 100 bites are hooked, the soonest that one bites in seconds, and how
+  -- many more it might take
+  hooked INTEGER NOT NULL CHECK (hooked BETWEEN 1 AND 100),
+  soonest_bite INTEGER NOT NULL CHECK (soonest_bite > 0),
+  longer_bite INTEGER NOT NULL CHECK (longer_bite > 0),
+  -- How much likelier it is to be one that an area is known for
+  known_for REAL NOT NULL CHECK (known_for >= 0),
+  -- Coins on top for a quest to find one
+  quest_bonus INTEGER NOT NULL CHECK (quest_bonus >= 0),
+  -- The picture desk's list always has one of these, which anybody could go out and find
+  everyday TEXT CHECK (everyday = 'yes'),
+  -- People tell stories about seeing one
+  rumoured TEXT CHECK (rumoured = 'yes'),
+  -- Quests can ask for one
+  in_quests TEXT CHECK (in_quests = 'yes'),
+  -- Nobody's told about it until they've found one
+  secret TEXT CHECK (secret = 'yes')
+) STRICT;
+
 CREATE TABLE animals (
   id TEXT PRIMARY KEY CHECK (id GLOB '[a-z]*' AND id NOT GLOB '*[^a-z0-9-]*'),
   name TEXT NOT NULL,
@@ -89,7 +113,7 @@ CREATE TABLE animals (
   "group" TEXT NOT NULL REFERENCES animal_groups,
   kind TEXT NOT NULL CHECK (kind IN ('Wild', 'Farm or pet', 'Extinct', 'Legendary')),
   rarity TEXT NOT NULL
-    CHECK (rarity IN ('Common', 'Uncommon', 'Rare', 'Very rare', 'Once in a lifetime')),
+    REFERENCES rarities,
   points INTEGER NOT NULL,
   shore TEXT CHECK (shore = 'yes'),
   lives_in TEXT

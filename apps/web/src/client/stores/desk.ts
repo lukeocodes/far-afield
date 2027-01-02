@@ -32,7 +32,7 @@ export function openDesk(shop: Desk, sort: keyof typeof SORTS = 'best') {
   const again = () => openDesk(shop, sort)
   const place = guide.placeOf(me.place)
   const here = guide.animalsIn(place)
-  const wants = wantsAt(context.now(), guide.world.minutesPerGameDay, place, here)
+  const wants = wantsAt(context.now(), guide.world.minutesPerGameDay, place, here, guide.rarityOf)
   const { rewards } = guide.world
   const times = (id: string) => timesFor(wants, guide.animals.get(id), rewards)
   const sell = async (n?: number) => {

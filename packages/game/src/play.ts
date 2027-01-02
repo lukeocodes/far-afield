@@ -463,7 +463,13 @@ export function createPlay(data: GameData) {
       const { save, now, body } = turn
       inTown(turn)
       const place = guide.placeOf(save.place)
-      const wants = wantsAt(now, guide.world.minutesPerGameDay, place, guide.animalsIn(place))
+      const wants = wantsAt(
+        now,
+        guide.world.minutesPerGameDay,
+        place,
+        guide.animalsIn(place),
+        guide.rarityOf,
+      )
       const unsold = save.unsold.filter(({ n }) => body.n === undefined || n === body.n)
       if (!unsold.length) throw new Refusal(400, 'nothing_to_sell')
       // The list may have changed while they were looking at the prices

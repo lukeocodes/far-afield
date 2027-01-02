@@ -155,7 +155,7 @@ describe('finding and photographing', () => {
     expect(later.again).toBe('new')
     await post('go', { by: 'walk', to: 'GB-ENG-T1' })
     const before = (await post('use', { camera: 'first-camera' })).me
-    const wants = wantsAt(now, 24, 'GB', guide.animalsIn('GB'))
+    const wants = wantsAt(now, 24, 'GB', guide.animalsIn('GB'), guide.rarityOf)
     const { total } = worthOf(before, guide.world.rewards, (id) =>
       timesFor(wants, guide.animals.get(id), guide.world.rewards),
     )
