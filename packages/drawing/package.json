@@ -11,5 +11,8 @@
   "dependencies": {
     "@far-afield/world": "workspace:*",
     "@far-afield/world-data": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "8.4.4"
   }
 }

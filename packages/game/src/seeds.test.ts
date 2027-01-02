@@ -1,8 +1,8 @@
+import { gameData } from '@far-afield/drawing/files'
 import { parseCsv } from '@far-afield/world-data/csv'
 import { filesFrom } from '@far-afield/world-data/plugin'
 import {
   drawingsFile,
-  gameData,
   placeFile,
   readSeeds,
   waysFrom,

@@ -1,3 +1,4 @@
+import { gameData } from '@far-afield/drawing/files'
 import { middleOf, poseOf } from '@far-afield/game/catch'
 import { guideTo, landAt, whereIs } from '@far-afield/game/data'
 import { timesFor, wantsAt } from '@far-afield/game/desk'
@@ -6,7 +7,7 @@ import { createPlay, type Me } from '@far-afield/game/play'
 import { Refusal } from '@far-afield/game/refusal'
 import { type Save, worthOf } from '@far-afield/game/save'
 import { isSong, type Spot, spotsOn } from '@far-afield/game/spots'
-import { gameData, readSeeds } from '@far-afield/world-data/read'
+import { readSeeds } from '@far-afield/world-data/read'
 import type { AnimalSeed } from '@far-afield/world-data/types'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { type Disk, memoryDisk } from './disk.ts'
@@ -76,7 +77,7 @@ async function shoot(spot: Spot, away = 60) {
   if (!animal) throw new Error(found.animal)
   const [first] = membersOf(animal, spot, found.seed, land)
   if (!first) throw new Error('Nothing in the group')
-  const [left, top, right, bottom] = boxAt(first, animal.colours)
+  const [left, top, right, bottom] = boxAt(first)
   now += 1000
   const photo = await post('photo', {
     notes: [found.note],

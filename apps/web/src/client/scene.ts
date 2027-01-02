@@ -1,8 +1,7 @@
-import { type Drawings, drawAnimal } from '@far-afield/drawing/beasts'
 import type { Box } from '@far-afield/drawing/box'
 import { drawLandmark, landmarkReach, townReach, townThing } from '@far-afield/drawing/buildings'
 import { drawGround, overhead, PIECE } from '@far-afield/drawing/ground'
-import { bendOf, drawLiving, plantReach } from '@far-afield/drawing/living'
+import { bendOf, plantPicture, plantReach } from '@far-afield/drawing/living'
 import { paletteFor, snowyFor } from '@far-afield/drawing/palette'
 import { type Mark, type Palette, paint } from '@far-afield/drawing/pen'
 import type { Looks } from '@far-afield/drawing/person'
@@ -14,6 +13,7 @@ import {
   person,
   RIDER_REACH,
 } from '@far-afield/drawing/person'
+import { type Drawings, drawnAs, type Picture } from '@far-afield/drawing/picture'
 import { poseOf } from '@far-afield/game/catch'
 import { type Cover, isOver, LEANING } from '@far-afield/game/cover'
 import type { Where } from '@far-afield/game/data'
@@ -39,7 +39,7 @@ import {
   type Weather,
   weatherAt,
 } from '@far-afield/world/weather'
-import type { People } from '@far-afield/world-data/types'
+import type { AnimalSeed, People } from '@far-afield/world-data/types'
 import { FULL, type Quality } from './quality.ts'
 import { drawWeather } from './sky.ts'
 
@@ -152,7 +152,7 @@ export class Scene {
         key: `${plant?.id ?? kind}${look}`,
         drawing: () =>
           plant
-            ? drawLiving(plant.look, plant.colours, { season: this.painted, seed: look })
+            ? plantPicture(plant.look, plant.colours, { season: this.painted, seed: look })
             : {
                 marks: landmark
                   ? drawLandmark(landmark)
@@ -935,15 +935,10 @@ function tintAt(height: number, weather?: Weather, still?: boolean): string | un
 
 // Things to put in a scene
 
-const pictures = new Map<string, ReturnType<typeof drawAnimal>>()
-/** An animal's drawing, made once. */
-export function pictureOf(look: string, colours: string[], drawings: Drawings) {
-  const key = `${look}|${colours}`
-  let picture = pictures.get(key)
-  if (!picture) {
-    picture = drawAnimal(look, colours, drawings)
-    pictures.set(key, picture)
-  }
+/** An animal's drawing, from the world data */
+export function pictureOf(look: string, colours: string[], drawings: Drawings): Picture {
+  const picture = drawings[drawnAs(look, colours)]
+  if (!picture) throw new Error(`There's no drawing of ${look}`)
   return picture
 }
 
@@ -1053,7 +1048,7 @@ export function catchItems(
   { land }: Scene,
   people: People,
   looks: Looks,
-  fish: { look: string; colours: string[]; cm: number },
+  fish: Pick<AnimalSeed, 'look' | 'colours' | 'box' | 'cm'>,
   { x, y }: { x: number; y: number },
   cold: boolean,
   drawings: Drawings,
@@ -1104,7 +1099,7 @@ export function clumpItems(
   return [
     {
       key: `clump ${plant.id}${look}`,
-      drawing: () => drawLiving(plant.look, plant.colours, { season, seed: look }),
+      drawing: () => plantPicture(plant.look, plant.colours, { season, seed: look }),
       reach: plantReach(plant.look, look),
       x,
       y,

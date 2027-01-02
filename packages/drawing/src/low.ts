@@ -2,7 +2,7 @@ import { type Land, seaTiles, TILE, wetPast } from '@far-afield/world/land'
 import type { LowPlace } from '@far-afield/world/plants'
 import { roll } from '@far-afield/world/random'
 import type { Season } from '@far-afield/world/season'
-import { drawLiving } from './living.ts'
+import { plantPicture } from './living.ts'
 import { type Mark, type Palette, paint } from './pen.ts'
 import { mix } from './plants.ts'
 
@@ -24,7 +24,7 @@ function smallOne(look: string, colours: string[], season: Season, seed: number,
   const key = [look, colours, season, seed, full].join()
   let drawing = small.get(key)
   if (!drawing) {
-    drawing = drawLiving(`${look} full=${full}`, colours, { season, seed })
+    drawing = plantPicture(`${look} full=${full}`, colours, { season, seed })
     small.set(key, drawing)
   }
   return drawing

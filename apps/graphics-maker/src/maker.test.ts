@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import { type Drawings, drawAnimal } from '@far-afield/drawing/beasts'
+import { drawAnimal, type HandDrawn } from '@far-afield/drawing/beasts'
 import { bird, duck, fowl, owl, pelican, raptor, wader } from '@far-afield/drawing/birds'
 import { CLIMBERS } from '@far-afield/drawing/climbers'
 import * as fishes from '@far-afield/drawing/fishes'
@@ -35,7 +35,7 @@ import { surprise } from './surprise'
 import { toSvg } from './svg'
 
 const base = `${import.meta.dirname}/..`
-const drawings: Drawings = JSON.parse(drawingsFile())
+const drawings: HandDrawn = JSON.parse(drawingsFile())
 const seeds = readSeeds()
 const alive = everythingAlive(seeds)
 const maker = makerOf({ drawings, people: peopleOf(seeds) })

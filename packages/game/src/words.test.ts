@@ -1,4 +1,5 @@
-import { gameData, readSeeds } from '@far-afield/world-data/read'
+import { gameData } from '@far-afield/drawing/files'
+import { readSeeds } from '@far-afield/world-data/read'
 import { expect, it } from 'vitest'
 import { guideTo } from './data'
 

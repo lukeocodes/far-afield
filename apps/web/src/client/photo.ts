@@ -1,4 +1,4 @@
-import { type Drawings, scaleOf } from '@far-afield/drawing/beasts'
+import { type Drawings, scaleOf } from '@far-afield/drawing/picture'
 import { frameFor, PHOTO_SHAPE } from '@far-afield/game/camera'
 import { middleOf, poseOf } from '@far-afield/game/catch'
 import { type Guide, landAt, type Where, whereIs } from '@far-afield/game/data'
@@ -156,7 +156,7 @@ export const posed = (
   animals.flatMap(({ id, x: dx, y: dy, flip }) => {
     const animal = guide.animals.get(id)
     if (!animal) return []
-    const { look, colours, cm } = animal
-    const scale = scaleOf(look, colours, cm)
-    return [animalItem({ look, x: x + dx, y: y + dy, up: 0, flip, scale }, colours, drawings)]
+    const { look, box, colours, cm } = animal
+    const scale = scaleOf(box, cm)
+    return [animalItem({ look, box, x: x + dx, y: y + dy, up: 0, flip, scale }, colours, drawings)]
   })

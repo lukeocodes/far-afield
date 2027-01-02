@@ -1,5 +1,6 @@
+import { gameData } from '@far-afield/drawing/files'
 import { ACROSS, blocked, TILE } from '@far-afield/world/land'
-import { gameData, readSeeds } from '@far-afield/world-data/read'
+import { readSeeds } from '@far-afield/world-data/read'
 import { describe, expect, it } from 'vitest'
 import { frameFor } from './camera'
 import { judgeCatch, middleOf, poseOf } from './catch'
@@ -125,7 +126,7 @@ describe('animals can always be photographed well by someone who gets close, wha
       if (['river', 'surf', 'shoal'].includes(spot.kind)) continue
       for (const animal of livesAt(animals, where, spot.kind, 'day', 190).slice(0, 3)) {
         const members = membersOf(animal, spot, 7, land)
-        const [left, top, right, bottom] = boxAt(members[0] as Member, animal.colours)
+        const [left, top, right, bottom] = boxAt(members[0] as Member)
         const w = Math.max(20, (right - left) / fullShare(animal.cm))
         const frame = { x: (left + right) / 2, y: (top + bottom) / 2, w, h: w }
         const standing = [0, 30, -30, 60, -60, 90, -90].flatMap((dx) =>
@@ -223,7 +224,7 @@ describe('judging a photo', () => {
     if (!first) throw new Error('None')
     // The leaves of a fig tree in front, over the back of one and nearly all of the other
     const [one, other] = [first, { ...first, x: 1150, y: 940 }]
-    const [left, top, right, bottom] = boxAt(one, buffalo.colours)
+    const [left, top, right, bottom] = boxAt(one)
     const tree = { kind: 'tree', plant, look: 0, x: other.x, y: 1034, scale: 100 }
     const near = { ...tree, x: left - 30, y: top + 125 }
     const land = { ...flat, things: [tree, near] } as never

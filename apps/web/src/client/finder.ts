@@ -104,7 +104,7 @@ export class Finder {
     if (tool === 'camera') {
       const [first] = subject?.members ?? []
       const { held } = to
-      const box = first && subject ? boxAt(first, subject.animal.colours) : undefined
+      const box = first && subject ? boxAt(first) : undefined
       this.aim = held ? middleOf(held.pose.all) : box ? middleOf(box) : { x: me.x, y: me.y - 60 }
       this.away = held ? awayFrom(held.pose) : subject ? Math.min(700, subject.away) : 160
       // Halfway, because finding the right zoom is up to them
@@ -499,7 +499,7 @@ export class Finder {
       const film = does(context.guide.kit.get(context.me.camera), 'film')
       const left = context.me.film.left || (context.me.film.rolls ? 24 : 0)
       const group = this.nearest()
-      const box = group?.members[0] && boxAt(group.members[0], group.animal.colours)
+      const box = group?.members[0] && boxAt(group.members[0])
       const { held, scene, me: from } = this.to
       const frame = this.frame
       const near = box && !held && Math.abs(this.aim.x - (box[0] + box[2]) / 2) < frame.w / 2

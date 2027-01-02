@@ -1,6 +1,5 @@
-import type { Drawings } from '@far-afield/drawing/beasts'
+import { drawLiving, type HandDrawn } from '@far-afield/drawing/beasts'
 import { type Box, boxOf } from '@far-afield/drawing/box'
-import { drawLiving } from '@far-afield/drawing/living'
 import type { Mark, Palette } from '@far-afield/drawing/pen'
 import { type Facing, type Pose, person } from '@far-afield/drawing/person'
 import { type Part, partsOf, SHAPES, type Shape } from '@far-afield/drawing/shapes'
@@ -61,7 +60,7 @@ const lookOf = (shape: string, parts: Recipe['parts']) =>
   )
 
 /** The game's own art: animals drawn by hand, and every way that people can look */
-export type Art = { drawings: Drawings; people: People }
+export type Art = { drawings: HandDrawn; people: People }
 export type Maker = ReturnType<typeof makerOf>
 
 /** Reads recipes, and draws them with the game's own art */

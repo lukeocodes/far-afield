@@ -1,6 +1,7 @@
 import type { Season } from '@far-afield/world/season'
-import { gameData, readSeeds } from '@far-afield/world-data/read'
+import { readSeeds } from '@far-afield/world-data/read'
 import { expect, it } from 'vitest'
+import { gameData } from './files.ts'
 import { paletteFor, snowyFor } from './palette.ts'
 
 const { landscapes, scenery, towns, townLooks } = gameData(readSeeds()).world

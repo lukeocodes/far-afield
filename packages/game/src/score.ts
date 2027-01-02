@@ -1,4 +1,4 @@
-import { reachOf } from '@far-afield/drawing/beasts'
+import { reachOf } from '@far-afield/drawing/picture'
 import type { Land } from '@far-afield/world/land'
 import type { AnimalSeed } from '@far-afield/world-data/types'
 import { hides, isOver, LEANING } from './cover.ts'
@@ -54,7 +54,7 @@ export function judge(frame: Frame, subjects: Subject[], land: Land, from?: Poin
     let best: Seen | undefined
     const who: string[] = []
     for (const [i, member] of members.entries()) {
-      const box = boxAt(member, animal.colours)
+      const box = boxAt(member)
       const shown = shownOf(frame, box, member.y, land, from)
       const share = Math.max((box[2] - box[0]) / frame.w, (box[3] - box[1]) / frame.h)
       if (shown < SEEN || share < full * LEAST) continue

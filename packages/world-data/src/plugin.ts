@@ -1,6 +1,5 @@
 import type { Plugin } from 'vite'
-import { type Files, placeFileName } from './files.ts'
-import { articlesFile, drawingsFile, placeFile, readSeeds, type Seeds, worldFile } from './read.ts'
+import { placeFile, readSeeds, type Seeds } from './read.ts'
 
 /** Files that sit beside the page: the outlines of places that aren't open, for the globe. */
 export function filesFrom(seeds: Seeds): Map<string, string> {
@@ -12,34 +11,7 @@ export function filesFrom(seeds: Seeds): Map<string, string> {
   )
 }
 
-/** The base data, which goes in the database. See `packages/game/src/base.ts` in the game. */
-export function baseFiles(seeds: Seeds): Files {
-  const open = seeds.places.flatMap(({ id = '' }) => {
-    const file = placeFile(seeds, id)
-    return file.open ? [[placeFileName(id), JSON.stringify(file)] as const] : []
-  })
-  return {
-    world: JSON.stringify(worldFile(seeds)),
-    drawings: drawingsFile(),
-    articles: JSON.stringify(articlesFile(seeds)),
-    ...Object.fromEntries(open),
-  }
-}
-
-/** Lets the server import the base data as `virtual:base-files`, so a build has it inside. */
-export function seedData(): Plugin {
-  const id = 'virtual:base-files'
-  return {
-    name: 'seed-data',
-    resolveId: (name) => (name === id ? `\0${id}` : undefined),
-    load: (name) =>
-      name === `\0${id}`
-        ? `export default JSON.parse(${JSON.stringify(JSON.stringify(baseFiles(readSeeds())))})`
-        : undefined,
-  }
-}
-
-/** What no page should have inside, because it comes from the database: names, and ids of places */
+/** What no page should have inside, because it comes from the database: names, and ids of places and animals */
 export function worldDataIn(code: string, seeds: Seeds): string[] {
   const names = (rows: Record<string, string>[]) => rows.flatMap(({ name }) => name ?? [])
   const ids = (rows: Record<string, string>[]) => rows.flatMap(({ id }) => id ?? [])
@@ -47,7 +19,7 @@ export function worldDataIn(code: string, seeds: Seeds): string[] {
   const known = new Set([
     ...[animals, towns, maps, sea, places, nations, plants, biomes].flatMap(names),
     ...animals.flatMap(({ scientific_name }) => scientific_name || []),
-    ...[towns, maps, sea].flatMap(ids),
+    ...[animals, towns, maps, sea].flatMap(ids),
   ])
   // Everything between one quote and the next, whether or not it's the start of some words
   const found = ['"', "'", '`'].flatMap((quote) =>

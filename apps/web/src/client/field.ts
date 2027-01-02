@@ -525,7 +525,7 @@ export class Field {
       if (fled || fear < 0.15) continue
       const [first] = members
       if (!first) continue
-      const y = boxAt(first, animal.colours)[1] - 12
+      const y = boxAt(first)[1] - 12
       context.globalAlpha = 1
       context.font = '800 26px system-ui, sans-serif'
       context.textAlign = 'center'

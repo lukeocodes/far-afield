@@ -1,6 +1,7 @@
+import { gameData } from '@far-afield/drawing/files'
 import { guideTo } from '@far-afield/game/data'
 import { isSong, isWater, type SpotKind } from '@far-afield/game/spots'
-import { gameData, readSeeds } from '@far-afield/world-data/read'
+import { readSeeds } from '@far-afield/world-data/read'
 import { expect, it } from 'vitest'
 import { Field } from './field'
 import { closeTo, NEAR, NEEDS, rustle } from './signs'

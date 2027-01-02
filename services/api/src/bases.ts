@@ -1,5 +1,6 @@
 import { FORMAT, type Release, releaseOf } from '@far-afield/game/base'
-import type { Files } from '@far-afield/world-data/files'
+import { type Files, PLACE } from '@far-afield/world-data/files'
+import type { AnimalFacts, AnimalSeed, OpenPlace } from '@far-afield/world-data/types'
 import type { Query } from './postgres.ts'
 
 /** Every release of the base data that there's been, and the files they're made of */
@@ -61,11 +62,40 @@ export function postgresBases(query: Query, bundled: Files): Bases {
       )
       if (!rows.length) return
       const old = Object.fromEntries(rows.map(({ name: file, body }) => [file, body])) as Files
-      // Some of the world was in the code when older releases were made. It's as it was, so it can
-      // come from this build
-      const world = { ...JSON.parse(bundled.world ?? '{}'), ...JSON.parse(old.world ?? '{}') }
-      return { ...old, world: JSON.stringify(world) }
+      return completed(old, bundled)
     },
+  }
+}
+
+/**
+ * Some of the world was in the code when older releases were made, and so was how much room each
+ * animal takes up. Those are as they were, so they can come from this build.
+ */
+export function completed(old: Files, bundled: Files): Files {
+  const world = { ...JSON.parse(bundled.world ?? '{}'), ...JSON.parse(old.world ?? '{}') }
+  const places = (files: Files) => Object.entries(files).filter(([name]) => name.startsWith(PLACE))
+  type Size = Pick<AnimalSeed, 'box' | 'partner'>
+  const byLook = new Map<string, Size>()
+  // For one whose look has been put right since
+  const byId = new Map<string, Size>()
+  for (const [, text] of places(bundled))
+    for (const { id, look, box, partner } of (JSON.parse(text) as OpenPlace).animals) {
+      const size = { box, ...(partner && { partner }) }
+      byLook.set(look, size)
+      byId.set(id, size)
+    }
+  return {
+    ...old,
+    world: JSON.stringify(world),
+    ...Object.fromEntries(
+      places(old).map(([name, text]) => {
+        const place = JSON.parse(text) as OpenPlace<AnimalFacts & Partial<AnimalSeed>>
+        const animals = place.animals?.map((each) =>
+          each.box ? each : { ...each, ...(byLook.get(each.look) ?? byId.get(each.id)) },
+        )
+        return [name, JSON.stringify({ ...place, animals })]
+      }),
+    ),
   }
 }
 

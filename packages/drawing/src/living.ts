@@ -1,14 +1,12 @@
 import type { Season } from '@far-afield/world/season'
-import { type Drawings, drawAnimal, type Picture } from './beasts.ts'
 import { type Box, boxOf } from './box.ts'
 import { drawHerb } from './herbs.ts'
 import { readLook } from './look.ts'
+import type { Picture } from './picture.ts'
 import { crownOf, drawPlant } from './plants.ts'
 
-export type Living = {
-  /** The hand-drawn animals. Plants don't need them */
-  drawings?: Drawings
-  /** The time of year, for plants. With none, blossom and fruit are both on show. */
+export type Growing = {
+  /** The time of year. With none, blossom and fruit are both on show. */
   season?: Season
   /** Which one of its kind it is. No two trees are quite alike. */
   seed?: number
@@ -23,13 +21,12 @@ function plantFrom(text: string, colours: string[], season?: Season, seed?: numb
 
 export const isPlant = (look: string) => PLANTS.includes(look.split(' ')[0] ?? '')
 
-/** Draw anything alive from its line of text, as it's written in the seeds. */
-export function drawLiving(
+/** Draw a plant from its line of text, as it's written in the seeds. */
+export function plantPicture(
   look: string,
   colours: string[],
-  { drawings = { parts: {}, drawings: {} }, season, seed }: Living = {},
+  { season, seed }: Growing = {},
 ): Picture {
-  if (!isPlant(look)) return drawAnimal(look, colours, drawings)
   const { marks, palette } = plantFrom(look, colours, season, seed)
   return { marks, palette, box: boxOf(marks) }
 }

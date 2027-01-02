@@ -1,4 +1,5 @@
-import { gameData, readSeeds } from '@far-afield/world-data/read'
+import { gameData } from '@far-afield/drawing/files'
+import { readSeeds } from '@far-afield/world-data/read'
 import { describe, expect, it } from 'vitest'
 import { guideTo } from './data'
 import { canDo, fitsSlot, isSwitched, itemFor, ownFor, wearsFor } from './effects'

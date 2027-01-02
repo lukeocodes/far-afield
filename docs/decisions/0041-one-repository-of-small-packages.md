@@ -41,7 +41,7 @@ Chosen options: "Apps, services and packages, as in Life" and "Move the code fir
 | `services/api`                  | The server                                                                                       | `game`, `drawing`, `world`, `world-data`, `api-spec`, `life`       |
 | `packages/world-data`           | The seeds, what reads them, and the Python tools that make them                                  | nothing                                                            |
 | `packages/world`                | Maps, weather and time                                                                           | `world-data`                                                       |
-| `packages/drawing`              | Animals, plants, people and scenery                                                              | `world`                                                            |
+| `packages/drawing`              | Animals, plants, people and scenery, and the world data files with the animals drawn             | `world`, `world-data`                                              |
 | `packages/game`                 | How the game plays, for the page and the server                                                  | `drawing`, `world`, `world-data`                                   |
 | `packages/api-spec`             | What the page and the server must agree on ([0042](0042-the-api-is-written-in-openapi-first.md)) | `game`, `life`                                                     |
 | `packages/ui`                   | Shared buttons, colours and text styles                                                          | nothing                                                            |

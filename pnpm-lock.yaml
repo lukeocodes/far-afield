@@ -261,6 +261,9 @@ importers:
       '@far-afield/dev':
         specifier: workspace:*
         version: link:../packages/dev
+      '@far-afield/drawing':
+        specifier: workspace:*
+        version: link:../packages/drawing
       '@far-afield/game':
         specifier: workspace:*
         version: link:../packages/game
@@ -331,6 +334,10 @@ importers:
       '@far-afield/world-data':
         specifier: workspace:*
         version: link:../world-data
+    devDependencies:
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)
 
   packages/game:
     dependencies:

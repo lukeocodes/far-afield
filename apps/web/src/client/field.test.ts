@@ -62,7 +62,16 @@ it('shows a big animal from further off than a small one', async () => {
       land: { size: 64, solid: new Uint8Array(64 * 64), things: [] },
       where: { kind: 'map', id: 'x' },
       noticedAt: Infinity,
-      animal: () => ({ id: 'a', name: 'A', look: 'lion', colours: [], cm, herd: 1, shy: 0 }),
+      animal: () => ({
+        id: 'a',
+        name: 'A',
+        look: 'lion',
+        box: [0, -170, 240, 0],
+        colours: [],
+        cm,
+        herd: 1,
+        shy: 0,
+      }),
       frighten() {},
       smell() {},
       context: {

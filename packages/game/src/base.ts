@@ -1,5 +1,5 @@
-import type { Drawings } from '@far-afield/drawing/beasts'
-import { type Files, PLACE } from '@far-afield/world-data/files'
+import type { Drawings } from '@far-afield/drawing/picture'
+import { DRAWINGS, type Files, PLACE } from '@far-afield/world-data/files'
 import type { Article, GameData, PlaceFile, WorldFile } from '@far-afield/world-data/types'
 import { type Guide, guideTo } from './data.ts'
 
@@ -12,11 +12,12 @@ import { type Guide, guideTo } from './data.ts'
  * How the files are laid out. Raise it if older code couldn't read new files, or newer code needs
  * something that old files don't have.
  */
-export const FORMAT = 5
+export const FORMAT = 6
 
 /** What's in each file */
 export type Base = {
   world: WorldFile
+  /** Every animal in the open places, finished */
   drawings: Drawings
   articles: Record<string, Article>
   /** The open places, by their ids */
@@ -59,15 +60,12 @@ export function openBase(files: Files): Base {
     if (text === undefined) throw new Error(`The base data has no ${name}`)
     return JSON.parse(text)
   }
+  const from = (start: string) => Object.keys(files).filter((name) => name.startsWith(start))
   return {
     world: read('world'),
-    drawings: read('drawings'),
+    drawings: Object.assign({}, ...from(DRAWINGS).map(read)),
     articles: read('articles'),
-    places: Object.fromEntries(
-      Object.keys(files)
-        .filter((name) => name.startsWith(PLACE))
-        .map((name) => [name.slice(PLACE.length), read(name)]),
-    ),
+    places: Object.fromEntries(from(PLACE).map((name) => [name.slice(PLACE.length), read(name)])),
   }
 }
 

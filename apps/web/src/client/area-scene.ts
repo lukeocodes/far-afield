@@ -1,5 +1,5 @@
-import type { Drawings } from '@far-afield/drawing/beasts'
 import { dice } from '@far-afield/drawing/pen'
+import type { Drawings } from '@far-afield/drawing/picture'
 import { type Guide, type Where, whereIs } from '@far-afield/game/data'
 import { type Spot, spotsOn } from '@far-afield/game/spots'
 import { el } from '@far-afield/ui/dom'
