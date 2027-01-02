@@ -128,6 +128,13 @@ test.each([
       quest_bonus: '0',
     },
   ],
+  ['a shape in no picture', 'picture_marks', { picture: 'x', n: '1', d: 'M0 0z', fill: '#fff' }],
+  ['a colour darker than black', 'dyes', { id: 'x', darker: '2' }],
+  [
+    'kit that nobody has drawn',
+    'kit',
+    { id: 'x', kind: 'tool', name: 'X', price: '1', about: 'X' },
+  ],
   ['a shape on no building', 'building_marks', { building: 'x', n: '1', d: 'M0 0z', fill: '#fff' }],
   [
     'something in the street that isn’t drawn',

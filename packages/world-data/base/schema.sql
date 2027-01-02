@@ -721,6 +721,36 @@ CREATE TABLE plant_spots (
   PRIMARY KEY (plant, spot)
 ) STRICT;
 
+-- Pictures of things to own, each in a square 64 across
+CREATE TABLE pictures (
+  id TEXT PRIMARY KEY
+) STRICT;
+
+-- The shapes in a picture, from the back to the front. A colour is written out, or it's the name of
+-- one in `dyes`, or it's `patch-1` and so on for the patches of whatever's in the picture. Each is
+-- filled or it's a line, and one with a shade has its shadow along one side, `dx` and `dy` away
+CREATE TABLE picture_marks (
+  picture TEXT NOT NULL REFERENCES pictures,
+  n INTEGER NOT NULL CHECK (n > 0),
+  d TEXT NOT NULL,
+  fill TEXT,
+  stroke TEXT CHECK ((stroke IS NULL) <> (fill IS NULL)),
+  width REAL CHECK ((width IS NULL) = (stroke IS NULL)),
+  alpha REAL CHECK (alpha BETWEEN 0 AND 1),
+  shade TEXT CHECK (shade IS NULL OR fill IS NOT NULL),
+  dx REAL CHECK ((dx IS NULL) = (shade IS NULL)),
+  dy REAL CHECK ((dy IS NULL) = (shade IS NULL)),
+  -- It doesn't go over the edge of the last shape that has a shade
+  inside TEXT CHECK (inside = 'yes') CHECK (inside IS NULL OR shade IS NULL),
+  PRIMARY KEY (picture, n)
+) STRICT;
+
+-- How much darker than its cloth each part of a piece of clothing is, from 0 to 1
+CREATE TABLE dyes (
+  id TEXT PRIMARY KEY,
+  darker REAL NOT NULL CHECK (darker BETWEEN 0 AND 1)
+) STRICT;
+
 -- The colours that cloth is dyed
 CREATE TABLE cloths (
   id TEXT PRIMARY KEY,
@@ -752,6 +782,8 @@ CREATE TABLE look_options (
   own_colour TEXT CHECK (own_colour GLOB '#*' AND length(own_colour) = 7),
   -- How big its patches are, next to the usual
   patch_size REAL CHECK (patch_size > 0),
+  -- What it looks like by itself, in a shop
+  picture TEXT REFERENCES pictures,
   PRIMARY KEY (part, id),
   CHECK (cloth IS NULL OR colour IS NULL)
 ) STRICT;
@@ -778,7 +810,9 @@ CREATE TABLE kit (
   from_mm INTEGER,
   to_mm INTEGER CHECK (to_mm >= from_mm),
   -- A rod's or a boat's strength, or the photos on a roll
-  strength INTEGER
+  strength INTEGER,
+  -- Clothes have one for each piece, in `look_options`
+  picture TEXT REFERENCES pictures CHECK ((picture IS NULL) = (kind = 'wear'))
 ) STRICT;
 
 -- What someone looks like in it. An outfit has several parts

@@ -17,7 +17,7 @@ Ask whether a place, an animal or a thing could have a different one. If it coul
 | Kenya's tunes, scales and instruments                              | Playing a tune on an instrument                |
 | A tawny owl's call, and that it calls at night                     | Making the sound, and choosing when to play it |
 | That lions are a "pride", and "deer" has no "s"                    | Putting the word in a sentence                 |
-| What a lens costs, and what waders do                              | Taking the coins, and keeping someone dry      |
+| What a lens costs and looks like, and what waders do               | Taking the coins, and keeping someone dry      |
 | The clothes, hair and colours people can choose                    | Dressing a person in them                      |
 | The odds of meeting a rare animal, and the coins people start with | The sums that use them                         |
 | The titles and words of quests                                     | How a quest works                              |
@@ -44,6 +44,6 @@ Everything has a table in `base/schema.sql`, and the build fails if a row breaks
 
 ## Still to move
 
-Plenty is still in code: most shapes and colours, such as those of animals, plants, fences and kit. Correct those where they are, and put anything new in the data if the game can already read it from there. The PR that moves one of these takes it out of this section.
+Plenty is still in code: most shapes and colours, such as those of animals, plants, people and fences. Correct those where they are, and put anything new in the data if the game can already read it from there. The PR that moves one of these takes it out of this section.
 
 `settings.json`, `drawings.json`, `world.json` and the outlines have no tables yet, so edit those files.

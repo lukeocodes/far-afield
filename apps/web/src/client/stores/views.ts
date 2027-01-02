@@ -94,23 +94,23 @@ export function front(world: Pick<WorldFile, 'buildings'>, kind: string): HTMLCa
   return canvas
 }
 
-export const goods = (id: string) =>
+export const goods = ({ guide }: Context, id: string) =>
   picture(`kit ${id}`, '', (made) => {
     // In the middle, whatever shape it's in
     const spare = Math.max(0, made.height / made.width - 1) * 32
-    stand(made, kitPicture(id), {}, [0, -spare, 64, 64 + spare])
+    stand(made, kitPicture(guide.world, id), {}, [0, -spare, 64, 64 + spare])
   })
 
 /** Something for sale: an outfit on someone, or one thing by itself */
 export function ware(context: Context, item: KitSeed): HTMLCanvasElement {
   const { wardrobe, world } = context.guide
   const [piece, ...others] = wardrobe.piecesIn(item.wear)
-  if (!piece) return goods(item.id)
+  if (!piece) return goods(context, item.id)
   if (others.length) return tried(context, item)
   return picture(`ware ${item.id}`, '', (made) => {
     const spare = Math.max(0, made.height / made.width - 1) * 32
     const { part, looks } = piece
-    stand(made, wearPicture(world.people, part, looks), {}, [0, -spare, 64, 64 + spare])
+    stand(made, wearPicture(world, part, looks), {}, [0, -spare, 64, 64 + spare])
   })
 }
 

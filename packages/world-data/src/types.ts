@@ -47,7 +47,7 @@ export type Plan = {
 export type Shape =
   | { fill: string; d: string; alpha?: number }
   | { stroke: string; d: string; width: number; alpha?: number }
-  | { fill: string; shade: string; body: string[]; dx: number; dy: number }
+  | { fill: string; shade: string; body: string[]; dx: number; dy: number; over?: Shape[] }
 /** What a town's famous for. It stands on 0, and it's drawn from its left edge */
 export type Landmark = {
   wide: number
@@ -302,6 +302,8 @@ export type KitSeed = {
   strength: number
   /** For clothes: what someone looks like in them, as in `people`. An outfit has several pieces */
   wear: Record<string, string>
+  /** Its picture, as in `pictures`. Clothes have one for each piece */
+  picture?: string
 }
 /** One thing someone can choose about a part of how they look */
 export type LookOption = {
@@ -312,6 +314,8 @@ export type LookOption = {
   own?: string
   /** The colours of the patches all over it, and how big they are next to the usual */
   patches?: { colours: string[]; size: number }
+  /** What it looks like by itself, as in `pictures` */
+  picture?: string
 }
 export type LookPart = {
   name: string
@@ -526,6 +530,10 @@ export type WorldFile = {
   seas: SeaSeed[]
   views: ViewSeed[]
   people: People
+  /** Things to own, each in a square 64 across. Clothes name `dyes` in place of their colours */
+  pictures: Record<string, Shape[]>
+  /** How much darker than its cloth each part of a piece of clothing is, from 0 to 1 */
+  dyes: Record<string, number>
   kit: KitSeed[]
   /** What everybody has when they begin */
   startKit: string[]

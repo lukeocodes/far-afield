@@ -69,7 +69,7 @@ export function till(shop: Shop, item: KitSeed, again: () => void): HTMLElement 
   return el(
     'section',
     { className: 'till beside', ariaLabel: item.name },
-    el('div', { className: 'shown-off' }, clothes ? tried(context, item) : goods(item.id)),
+    el('div', { className: 'shown-off' }, clothes ? tried(context, item) : goods(context, item.id)),
     el(
       'div',
       { className: 'words' },

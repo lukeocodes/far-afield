@@ -45,7 +45,7 @@ describe('the clothes there are', () => {
       const pieces = piecesIn(wear)
       expect(Object.assign({}, ...pieces.map(({ looks }) => looks)), id).toEqual(wear)
       for (const { part, looks } of pieces)
-        expect(wearPicture(people, part, looks).length, id).toBeGreaterThan(0)
+        expect(wearPicture(world, part, looks).length, id).toBeGreaterThan(0)
       // Anything that comes in several colours says which
       for (const { part, looks } of pieces) {
         const { dye, options } = people[part] ?? {}
