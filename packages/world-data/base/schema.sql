@@ -26,8 +26,8 @@ CREATE TABLE landscape_weather (
   fog TEXT NOT NULL CHECK (fog IN ('yes', 'no'))
 ) STRICT;
 
--- Only landscapes that are in open places, and the sea. What's `everywhere` is in all of them, unless
--- one has its own
+-- Every landscape and the sea. One that isn't in an open place only has its ground, `g1` to `g3`, for
+-- looking down on. What's `everywhere` is in all of them, unless one has its own
 CREATE TABLE landscape_colours (
   land TEXT NOT NULL,
   biome TEXT GENERATED ALWAYS AS (

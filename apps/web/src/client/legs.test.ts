@@ -1,8 +1,8 @@
 import type { Journey } from '@far-afield/game/ways'
 import type { LonLat } from '@far-afield/world-data/types'
-import { describe, expect, it } from 'vitest'
-import { facing, fitting, legsOf, shownAt, sizeAt, whereAt } from './legs'
-import { along, Globe, midst } from './projection'
+import { expect, it } from 'vitest'
+import { closeAt, comeAlong, feetFor, headingAt, legsOf, pointAt, shownAt, whereAt } from './legs'
+import { fromFlat } from './projection'
 
 const trip = (stops: LonLat[], by: Journey['by'] = ['flight']): Journey => ({
   places: stops.map((at, i) => ({ name: `Town ${i}`, at })),
@@ -14,49 +14,27 @@ const [LONDON, NAIROBI, DUBAI, ADDIS] = [
   [55.3, 25.2],
   [38.8, 9],
 ] as [LonLat, LonLat, LonLat, LonLat]
+const placeAt = (legs: ReturnType<typeof legsOf>, part: number) => {
+  const { leg, come } = whereAt(legs, part)
+  return fromFlat(pointAt(leg, come))
+}
 
-describe.each([
-  ['a wide window', 1200, 800],
-  ['a phone', 390, 800],
-])('on %s', (_, width, height) => {
-  it.each([
-    ['London to Nairobi', LONDON, NAIROBI],
-    ['London to Rome', LONDON, [12.5, 41.9]],
-    ['Tokyo to Los Angeles', [139.7, 35.7], [-118.2, 34.1]],
-  ] as [string, LonLat, LonLat][])('fills the window with %s', (_, from, to) => {
-    const way = along([from, to])
-    const globe = new Globe()
-    globe.radius = fitting(way, width, height)
-    globe.middle = [width / 2, height / 2]
-    globe.centre = midst([from, to])
-    const points = way.map((at) => globe.project(...at))
-    const room = points.map(([x, y]) => Math.min(x, width - x, y, height - y))
-    // All of it's there, and it goes right up to the room for words
-    expect(Math.min(...room)).toBeGreaterThan(50)
-    expect(Math.min(...room)).toBeLessThan(140)
-    // While they fly, the world covers the window however far it is
-    expect(sizeAt(legsOf(trip([from, to])), 0.5, width, height)).toBeGreaterThanOrEqual(
-      Math.hypot(width, height) / 2 - 0.001,
-    )
-  })
-
-  it('comes closer for a walk out of town, so its two ends are apart', () => {
-    const [belfast, lough] = [[-5.928, 54.594] as LonLat, [-5.96, 54.54] as LonLat]
-    const globe = new Globe()
-    globe.radius = fitting(along([belfast, lough]), 390, 780)
-    globe.centre = midst([belfast, lough])
-    const [[ax, ay], [bx, by]] = [globe.project(...belfast), globe.project(...lough)]
-    expect(Math.hypot(ax - bx, ay - by)).toBeCloseTo(130, 0)
-  })
-
-  it('goes closer for a shorter leg, without a jump', () => {
-    const legs = legsOf(trip([LONDON, DUBAI, ADDIS], ['flight', 'road']))
-    const sizes = Array.from({ length: 101 }, (_, i) => sizeAt(legs, i / 100, width, height))
-    expect(sizes[100]).toBeGreaterThan(sizes[0] as number)
-    sizes.slice(1).forEach((size, i) => {
-      expect(Math.abs(Math.log(size / (sizes[i] as number)))).toBeLessThan(0.1)
-    })
-  })
+it('looks from between two heights, and from higher up for a longer leg', () => {
+  const limits = [
+    ['flight', true, 10_000, 20_000],
+    ['flight', false, 5000, 10_000],
+    ['ferry', false, 2500, 5000],
+    ['train', false, 1000, 2500],
+    ['road', false, 1000, 2500],
+    ['walk', false, 500, 1000],
+  ] as const
+  for (const [by, isAbroad, low, high] of limits) {
+    const feet = [0, 20, 60, 100, 20_000].map((km) => feetFor(by, km, isAbroad))
+    expect([feet[0], feet.at(-1)]).toEqual([low, high])
+    expect(feet).toEqual(feet.toSorted((a, b) => a - b))
+  }
+  // Only a flight is any higher for going abroad
+  expect(feetFor('road', 200, true)).toBe(feetFor('road', 200))
 })
 
 it('gives a short leg long enough to see, and goes through every stop', () => {
@@ -65,14 +43,27 @@ it('gives a short leg long enough to see, and goes through every stop', () => {
   expect(legs.map(({ by }) => by)).toEqual(['flight', 'road'])
   const [flight, drive] = legs
   expect(drive?.ends).toBe(1)
-  expect((drive?.ends ?? 0) - (drive?.begins ?? 0)).toBeGreaterThan(0.2)
+  expect(drive?.lasts).toBeGreaterThan(2000)
   expect(drive?.begins).toBe(flight?.ends)
-  const at = (part: number) => whereAt(legs, part).come.at(-1)
-  expect(at(0)?.[1]).toBeCloseTo(51.5)
-  expect(at(drive?.begins ?? 0)?.[1]).toBeCloseTo(-1.3)
-  expect(at(1)?.[1]).toBeCloseTo(-2.5)
+  expect(placeAt(legs, 0)[1]).toBeCloseTo(51.5)
+  expect(placeAt(legs, drive?.begins ?? 0)[1]).toBeCloseTo(-1.3)
+  expect(placeAt(legs, 1)[1]).toBeCloseTo(-2.5)
   expect(whereAt(legs, 0.1).leg.by).toBe('flight')
   expect(whereAt(legs, 0.99).leg.by).toBe('road')
+})
+
+it('never takes long, however many legs there are', () => {
+  const legs = legsOf(trip([LONDON, NAIROBI, DUBAI, ADDIS, LONDON], Array(4).fill('flight')))
+  expect(legs.reduce((sum, { lasts }) => sum + lasts, 0)).toBeLessThanOrEqual(11_001)
+})
+
+it('goes closer for a lower leg, without a jump', () => {
+  const legs = legsOf({ ...trip([LONDON, DUBAI, [55, 25]], ['flight', 'road']), abroad: true })
+  const sizes = Array.from({ length: 201 }, (_, i) => closeAt(legs, i / 200))
+  expect(sizes[200]).toBeGreaterThan((sizes[0] as number) * 4)
+  sizes.slice(1).forEach((size, i) => {
+    expect(Math.abs(Math.log(size / (sizes[i] as number)))).toBeLessThan(0.3)
+  })
 })
 
 it('swaps one vehicle for the next where they change, and not where they don’t', () => {
@@ -90,13 +81,22 @@ it('turns at a place with no name, without stopping there', () => {
   journey.places = journey.places.map((place, i) => (i === 1 ? { ...place, name: '' } : place))
   const legs = legsOf(journey)
   expect(legs).toMatchObject([{ to: 'Town 2', by: 'ferry', begins: 0, ends: 1 }])
-  const way = legs[0]?.way ?? []
-  const turn = way.findIndex(([lon, lat]) => Math.hypot(lon - 55.3, lat - 25.2) < 0.001)
-  expect(turn).toBeGreaterThan(0)
+  const leg = legs[0] as (typeof legs)[0]
   // It faces east until it turns, and then west
-  const east = (part: number) => {
-    const [back, ahead] = facing(way, whereAt(legs, part).come)
-    return ahead[0] > back[0]
-  }
+  const east = (part: number) => headingAt(leg, part)[0] > 0
   expect([east(0), east(0.5), east(0.9), east(1)]).toEqual([true, true, false, false])
+  expect(comeAlong(leg, 0.5).at(-1)).toEqual(pointAt(leg, 0.5))
+})
+
+it('goes the short way over the edge of the map', () => {
+  const [leg] = legsOf(
+    trip(
+      [
+        [179, 50],
+        [-179, 51],
+      ],
+      ['ferry'],
+    ),
+  )
+  expect(leg?.line.at(-1)?.[0]).toBeCloseTo(181)
 })

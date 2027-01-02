@@ -12,7 +12,14 @@ export type Way = { legs: Leg[]; price: number }
 /** How someone gets to the next place on a journey */
 export type Going = Travel | 'walk'
 /** The places a journey goes through, and how they travel to each one after the first */
-export type Journey = { places: Stop[]; by: Going[] }
+export type Journey = {
+  places: Stop[]
+  by: Going[]
+  /** The maps it goes over, in order, if they go all the way by land */
+  over?: string[]
+  /** Whether it ends in another country */
+  abroad?: boolean
+}
 
 const BY_LEG: Record<string, Going> = { walk: 'walk', bus: 'road', boat: 'ferry', port: 'ferry' }
 
@@ -24,10 +31,33 @@ export function journeyTo(guide: Guide, from: string, to: string, by: string): J
   const at = (id: string) => guide.towns.get(id) ?? guide.maps.get(id)
   const [start, end] = [at(from), at(to)]
   if (!start || !end || from === to) return
+  const abroad = guide.placeOf(from) !== guide.placeOf(to)
   if (by !== 'flight' && by !== 'ferry' && by !== 'train')
-    return { places: [start, end], by: [BY_LEG[by] ?? 'road'] }
+    return {
+      places: [start, end],
+      by: [BY_LEG[by] ?? 'road'],
+      abroad,
+      ...(by !== 'boat' && by !== 'port' && { over: mapsBetween(guide, from, to) }),
+    }
   const legs = legsOn(guide.world.routes, from, to, by)
-  return { places: [start, ...legs.via, end], by: legs.by }
+  return { places: [start, ...legs.via, end], by: legs.by, abroad }
+}
+
+/** The fewest maps to go over on foot from one place to another, with the one each is on */
+function mapsBetween(guide: Guide, from: string, to: string): string[] {
+  const [start, end] = [from, to].map((id) => guide.towns.get(id)?.map ?? id) as [string, string]
+  const ways = [[start]]
+  const seen = new Set([start])
+  for (const way of ways) {
+    const last = way.at(-1) as string
+    if (last === end) return way
+    for (const { to: next } of guide.maps.get(last)?.nextTo ?? [])
+      if (!seen.has(next)) {
+        seen.add(next)
+        ways.push([...way, next])
+      }
+  }
+  return [start, end]
 }
 
 type Knows = { maps: string[]; kit: string[] }

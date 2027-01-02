@@ -467,6 +467,25 @@ aside > * {
   box-shadow: none;
 }
 
+/* All of the way on a small map, clear of the words */
+.crossing .chart .whole-way {
+  position: absolute;
+  inset: auto max(1rem, var(--safe-right)) calc(5.2rem + var(--safe-bottom)) auto;
+  width: 7.25rem;
+  height: 8.5rem;
+  border: 3px solid var(--canvas);
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+}
+
+@media (min-width: 48rem) {
+  .crossing .chart .whole-way {
+    inset: auto max(1.5rem, var(--safe-right)) max(1.5rem, var(--safe-bottom)) auto;
+    width: 10.5rem;
+    height: 12rem;
+  }
+}
+
 /* When they've played on two devices */
 .two-games {
   display: grid;

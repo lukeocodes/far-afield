@@ -198,7 +198,7 @@ export type Landscape = {
   cooler?: number
   /** It never has fog */
   clear?: true
-  /** In each season, and in `all` of them. Only the sea and landscapes in open places have any */
+  /** In each season, and in `all` of them. Landscapes that aren't in open places only have ground */
   colours: Record<string, Record<string, string>>
   /** Only landscapes in open places have one */
   growth?: Growth
@@ -597,6 +597,9 @@ export type WorldFile = {
   /** Areas whose status isn't settled. They belong to no place. */
   areas: { id: string; label: string }[]
   biomes: BiomeSeed[]
+  /** The middles of the maps in each landscape, so that any land can be drawn roughly: lon, lat, lon,
+   * lat… Older releases don't have any */
+  spots?: Record<string, number[]>
   /** What each landscape is like, and each kind of sea, by its id */
   landscapes: Record<string, Landscape>
   towns: TownSeed[]

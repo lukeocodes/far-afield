@@ -1,15 +1,12 @@
 import type { Going, Journey } from '@far-afield/game/ways'
 import { el } from '@far-afield/ui/dom'
 import type { Context } from './context.ts'
-import { crossingGlobe } from './crossing-globe.ts'
+import { fromAbove } from './from-above.ts'
 import type { Leg } from './legs.ts'
 import { meter } from './loading.ts'
 
-/** Long enough to watch them get there, however fast it comes, and a bit more for each change */
-const LEAST = 2200
-const MORE = 1100
-/** For going next door, which people do a lot */
-const SHORT = 1500
+/** How close to the end of what's come they start to slow down, as a share of the way */
+const SLOWS = 0.15
 
 const WORDS: Record<Going, [going: string, doing: string]> = {
   flight: ['Flying to', 'Flight in progress'],
@@ -20,14 +17,14 @@ const WORDS: Record<Going, [going: string, doing: string]> = {
 }
 
 /**
- * A journey on the map. If they're going somewhere new, what's in that country comes to the
+ * A journey, seen from above. If they're going somewhere new, what's in that country comes to the
  * device on the way, and they get as far as there is of it.
  */
-export function travel(context: Pick<Context, 'guide' | 'outlines' | 'me'>, journey: Journey) {
-  const isFar = journey.by.some((by) => by === 'flight' || by === 'train')
-  const least =
-    (isFar ? LEAST : SHORT) + MORE * journey.places.slice(1, -1).filter(({ name }) => name).length
-  const { map, move } = crossingGlobe(context, journey)
+export function travel(
+  context: Pick<Context, 'guide' | 'outlines' | 'me' | 'now'>,
+  journey: Journey,
+) {
+  const { map, move, lasts } = fromAbove(context, journey)
   const heading = el('h2')
   const words = el('p')
   const bar = el('div', { className: 'way' }, map, words)
@@ -55,7 +52,8 @@ export function travel(context: Pick<Context, 'guide' | 'outlines' | 'me'>, jour
   document.body.append(screen)
   screen.showModal()
 
-  /** How much has come, and how far along they are. They never go faster than `least` takes */
+  /** How much has come, and how far along they are. The trip always lasts as long as it should, and
+   * takes longer if what it needs is slower */
   let come = 0
   let at = 0
   let land = () => {}
@@ -63,7 +61,8 @@ export function travel(context: Pick<Context, 'guide' | 'outlines' | 'me'>, jour
   let last = performance.now()
   const step = (now: number) => {
     if (!screen.isConnected) return land()
-    at = Math.min(come, at + Math.max(0, now - last) / least)
+    const pace = come < 1 ? Math.min(1, (come - at) / SLOWS) : 1
+    at = Math.min(come, at + (Math.max(0, now - last) / lasts) * pace)
     last = now
     show(at)
     if (at >= 1) return land()
@@ -85,7 +84,7 @@ export function travel(context: Pick<Context, 'guide' | 'outlines' | 'me'>, jour
       if (worked) {
         bytes.done()
         // Frames stop while nobody's looking at the page, and the game shouldn't wait for them
-        await Promise.race([landed, new Promise((done) => setTimeout(done, least * 1.5))])
+        await Promise.race([landed, new Promise((done) => setTimeout(done, lasts * 1.5))])
       }
       screen.close()
       screen.remove()

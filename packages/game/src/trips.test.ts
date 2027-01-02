@@ -98,7 +98,10 @@ test('a flight goes by way of wherever it lands, whichever way they go', () => {
 })
 
 test('any way from one zone to another is on the map, in and out of towns too', () => {
-  const by = (from: string, to: string, way: string) => journeyTo(guide, from, to, way)?.by
+  const by = (from: string, to: string, way: string) => {
+    const journey = journeyTo(guide, from, to, way)
+    return journey && [...new Set(journey.by)]
+  }
   const sea = guide.seasFrom(MOMBASA)[0]?.id ?? ''
   expect(by(LONDON, NAIROBI, 'flight')).toEqual(['flight'])
   expect(by(LONDON, EDINBURGH, 'flight')).toEqual(['flight'])

@@ -12,7 +12,7 @@ You don't have to credit us, but we'd love it if you did. Please link to https:/
 
 Licence: Public domain
 
-Outlines, towns and airports. We changed them to make our maps.
+Outlines, towns, airports and railways. We changed them to make our maps.
 
 Disputed areas start from it too, and we changed them to follow the United Nations.
 

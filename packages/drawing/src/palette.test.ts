@@ -6,10 +6,22 @@ import { paletteFor, snowyFor } from './palette.ts'
 
 const { landscapes, scenery, towns, townLooks } = gameData(readSeeds()).world
 const SEASONS: Season[] = ['dry', 'rains', 'spring', 'summer', 'autumn', 'winter', 'snow']
-/** Those with a season have been painted. The rest are for places that aren't open yet */
+/** Those with trees have been painted. The rest only have the ground, for looking down on */
 const painted = Object.entries(landscapes).filter(
-  ([, { colours }]) => colours.all?.g1 || Object.keys(colours).length > 1,
+  ([, { colours }]) => colours.all?.leaf || Object.keys(colours).length > 1,
 )
+const unpainted = Object.values(landscapes).filter(
+  ({ colours }) => !colours.all?.leaf && Object.keys(colours).length === 1,
+)
+
+it('gives the ground its colours in every landscape, for looking down on', () => {
+  for (const { colours } of unpainted)
+    expect(colours.all).toMatchObject({
+      g1: expect.any(String),
+      g2: expect.any(String),
+      g3: expect.any(String),
+    })
+})
 
 it('gives every landscape its streets, bridges, signs and deep water, in every season', () => {
   expect(painted.length).toBeGreaterThan(towns.length)

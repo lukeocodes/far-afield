@@ -77,6 +77,19 @@ export class Globe {
   }
 }
 
+/** Where a point is on a flat map that keeps every shape, in degrees at the equator. Down is south */
+export function flatAt(lon: number, lat: number): Point {
+  // The poles are too far away to draw
+  const up = Math.max(-85, Math.min(85, lat))
+  return [lon, -Math.log(Math.tan(Math.PI / 4 + (up * RAD) / 2)) / RAD]
+}
+
+/** And back again */
+export const fromFlat = ([x, y]: Point): LonLat => [
+  wrap(x),
+  (2 * Math.atan(Math.exp(-y * RAD)) - Math.PI / 2) / RAD,
+]
+
 export const wrap = (lon: number) => ((((lon + 180) % 360) + 360) % 360) - 180
 
 export type Flat = {
@@ -171,17 +184,18 @@ export function along(places: LonLat[], steps = 48): LonLat[] {
   ]
 }
 
-/** As much of a way as they've come, from 0 to 1, ending exactly where they are. */
-export function soFar(way: LonLat[], part: number): LonLat[] {
-  const at = Math.max(0, Math.min(1, part)) * (way.length - 1)
-  const whole = Math.floor(at)
-  const [a, b] = [way[whole], way[whole + 1]]
-  const come = way.slice(0, whole + 1)
-  const t = at - whole
-  if (!a || !b || !t) return come
-  // The short way round, where the numbers jump from 180 to -180
-  const across = ((b[0] - a[0] + 540) % 360) - 180
-  return [...come, [a[0] + across * t, a[1] + (b[1] - a[1]) * t]]
+/** The same way with its corners cut off twice, as a road would go */
+export function rounded(way: LonLat[], times = 2): LonLat[] {
+  if (!times) return way
+  const part = (a: LonLat, b: LonLat, t: number): LonLat => [
+    a[0] + (b[0] - a[0]) * t,
+    a[1] + (b[1] - a[1]) * t,
+  ]
+  const cut = way.slice(1).flatMap((to, i) => {
+    const from = way[i] as LonLat
+    return [part(from, to, 0.25), part(from, to, 0.75)]
+  })
+  return rounded([way[0] as LonLat, ...cut, way.at(-1) as LonLat], times - 1)
 }
 
 /** The middle of some places on the globe, whichever side of it they're on */
