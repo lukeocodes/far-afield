@@ -482,10 +482,13 @@ try {
       await log.getByText(words).first().waitFor({ state: 'attached' })
     assert.doesNotMatch(await game.locator('.shown').innerText(), /point|coin/)
     // The photo leads to its page, and what they've earned leads to where it's listed
-    const name = await game.locator('.shown strong').first().innerText()
+    // With several in it, the book opens at whichever comes first in the book
+    const names = await game.locator('.shown strong').allInnerTexts()
     await game.locator('.shown button').click()
     await game.getByRole('dialog', { name: 'Guidebook' }).waitFor()
-    await sheet.locator('.animal-page h3').getByText(name, { exact: true }).waitFor()
+    const name = sheet.locator('.animal-page h3').first()
+    await name.waitFor()
+    assert(names.includes(await name.innerText()), `One of ${names.join(', ')}`)
     await sheet.locator('.stuck .polaroid').waitFor()
     await tap('Escape')
     await sheet.waitFor({ state: 'hidden' })
