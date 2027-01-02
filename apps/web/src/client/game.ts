@@ -212,6 +212,8 @@ export class Game {
   private quest = ''
   private readonly shown = el('div', { className: 'shown' })
   private shownUntil = 0
+  /** Waiting to open the guidebook at an animal that's new to them */
+  private opening = 0
   private strode = 0
   private readonly atlas: () => void
 
@@ -806,20 +808,22 @@ export class Game {
       const { photo, isNew } = answer
       const better = 'again' in answer && answer.again === 'better'
       const nameAt = (id: string) => guide.animals.get(id)?.name ?? ''
+      const openPage = () => {
+        clearTimeout(this.opening)
+        this.held.clear()
+        this.panels.openPageOf(photo, isNew)
+      }
+      // Long enough to see the photo they took first
+      if (isNew?.length) {
+        clearTimeout(this.opening)
+        this.opening = window.setTimeout(() => {
+          if (!this.paused && !this.going && !this.sheet.isOpen) openPage()
+        }, 1200)
+      }
       const starred = (n: number) => `${'★'.repeat(n)}${'☆'.repeat(3 - n)}`
       this.shown.replaceChildren(
         keyed(
-          el(
-            'button',
-            {
-              type: 'button',
-              onclick: () => {
-                this.held.clear()
-                this.panels.openPageOf(photo)
-              },
-            },
-            this.panels.print(photo, 560),
-          ),
+          el('button', { type: 'button', onclick: openPage }, this.panels.print(photo, 560)),
           'photo',
         ),
         ...photo.seen.map(({ id, stars }) =>

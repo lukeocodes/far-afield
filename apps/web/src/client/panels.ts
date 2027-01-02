@@ -494,7 +494,7 @@ export function createPanels(context: Context, sheet: Sheet, doing: Doing) {
     openKit: () => openKit(),
     openQuests: quests,
     openGuide: book.open,
-    openPageOf: book.openAt,
+    openPageOf: (photo: Photo, isNew?: string[]) => book.openAt(photo, undefined, isNew),
     openAlbum: () => void openAlbum(),
     openAchievements,
     print,

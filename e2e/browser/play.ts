@@ -301,6 +301,18 @@ async function standBy(id: string, kind: SpotKind, busy: number[] | undefined, a
 }
 
 try {
+  /** The guidebook opens by itself at an animal that's new to them. Close it again. */
+  const readNew = async () => {
+    await game.getByRole('dialog', { name: 'Guidebook' }).waitFor()
+    const name = sheet.locator('.animal-page h3').first()
+    await name.waitFor()
+    await sheet.locator('.stuck .polaroid').waitFor()
+    const read = await name.innerText()
+    await tap('Escape')
+    await sheet.waitFor({ state: 'hidden' })
+    return read
+  }
+
   await step('starts with a title, and signs in with Life', async () => {
     // Hold one file back to see the bar part full, then lose it, and try again
     let lost = false
@@ -470,6 +482,7 @@ try {
     await tap('r')
     await game.getByRole('button', { name: 'Take photo' }).click()
     await game.locator('.shown strong').first().waitFor()
+    const names = await game.locator('.shown strong').allInnerTexts()
     await page.waitForTimeout(400)
     await picture('9-photo')
     // There can be another that happened to be beside it
@@ -481,17 +494,15 @@ try {
     for (const words of ['Found: ', 'Photo taken: ', 'Wind from the'])
       await log.getByText(words).first().waitFor({ state: 'attached' })
     assert.doesNotMatch(await game.locator('.shown').innerText(), /point|coin/)
-    // The photo leads to its page, and what they've earned leads to where it's listed
-    // With several in it, the book opens at whichever comes first in the book
-    const names = await game.locator('.shown strong').allInnerTexts()
-    await game.locator('.shown button').click()
-    await game.getByRole('dialog', { name: 'Guidebook' }).waitFor()
-    const name = sheet.locator('.animal-page h3').first()
-    await name.waitFor()
-    assert(names.includes(await name.innerText()), `One of ${names.join(', ')}`)
-    await sheet.locator('.stuck .polaroid').waitFor()
-    await tap('Escape')
-    await sheet.waitFor({ state: 'hidden' })
+    // It's new to them, so the book opens at its page, and what they've earned leads to where it's
+    // listed. With several in it, the book opens at whichever comes first in the book
+    const read = await readNew()
+    assert(names.includes(read), `${read} is one of ${names.join(', ')}`)
+    // It isn't new any more, so another leaves them where they are
+    await game.getByRole('button', { name: 'Take photo' }).click()
+    await log.locator('li, p', { hasText: 'Photo taken' }).nth(1).waitFor({ state: 'attached' })
+    await page.waitForTimeout(1600)
+    assert(await sheet.isHidden(), 'The book stays shut for an animal they have')
     await picture('9-earned')
     await page.setViewportSize({ width: 390, height: 780 })
     await page.waitForTimeout(300)
@@ -731,6 +742,11 @@ try {
     await picture('15-long-lens')
     await game.getByRole('button', { name: 'Take photo' }).click()
     await game.locator('.shown strong').first().waitFor()
+    // Pressing the photo opens its page straight away, and then it doesn't open by itself as well
+    await game.locator('.shown button').dispatchEvent('click')
+    await readNew()
+    await page.waitForTimeout(1600)
+    assert(await sheet.isHidden(), 'The book opens once')
     await tap('Escape')
   })
 
@@ -785,6 +801,7 @@ try {
     assert.equal((await saved()).counts.photos, photos + 1)
     await page.waitForTimeout(500)
     await picture('17-catch')
+    await readNew()
     await tap('r')
     await tap('Escape')
     await game.locator('.log', { hasText: 'You let the fish go' }).waitFor()

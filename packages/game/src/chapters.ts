@@ -53,15 +53,17 @@ export function chaptersOf(guide: Guide, country: string, animals: AnimalSeed[])
 
 /**
  * Whose page a photo is on, which is the first if there are several. An animal's page has the best
- * photo of it, so one that isn't anyone's best goes with the first animal in it.
+ * photo of it, so one that isn't anyone's best goes with the first animal in it. Animals that are
+ * new to the player come before any other.
  */
 export function pageFor(
   chapters: Chapter[],
   { n, seen }: Pick<Photo, 'n' | 'seen'>,
   best: Save['best'],
+  isNew: string[] = [],
 ): string | undefined {
   const inIt = chapters
     .flatMap(({ animals }) => animals.map(({ id }) => id))
     .filter((id) => seen.some((each) => each.id === id))
-  return inIt.find((id) => best[id]?.n === n) ?? inIt[0]
+  return inIt.find((id) => isNew.includes(id)) ?? inIt.find((id) => best[id]?.n === n) ?? inIt[0]
 }

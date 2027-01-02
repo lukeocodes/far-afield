@@ -47,6 +47,11 @@ describe('whose page a photo is on', () => {
   it('is the first in the book that has it', () => {
     expect(pageFor(chapters, photo, { [third]: best(7), [second]: best(7) })).toBe(second)
   })
+  it('is the one that’s new to them before any other', () => {
+    const all = { [third]: best(7), [second]: best(7), [first]: best(7) }
+    expect(pageFor(chapters, photo, all, [third])).toBe(third)
+    expect(pageFor(chapters, photo, all, [third, second])).toBe(second)
+  })
   it('is the first animal in it when it’s nobody’s best', () => {
     expect(pageFor(chapters, photo, { [first]: best(3) })).toBe(first)
   })
