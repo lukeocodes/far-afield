@@ -1,9 +1,11 @@
 import type { Land } from '@far-afield/world/land'
 import { GATE_LOOK, GOING_AWAY } from '@far-afield/world/town'
-import { box, building, type Local, painted } from './built.ts'
+import { box, building, type Local, painted, put } from './built.ts'
 import { dice, fill, line, type Mark, shade } from './pen.ts'
 
 /** Drawing whatever makes one town look different from another. What those things are is world data. */
+
+type TownLook = NonNullable<Land['looks']>
 
 /** Courses of bricks or blocks, as thin lines of mortar */
 const courses =
@@ -38,24 +40,17 @@ const blocks =
     ]
   }
 
-const chimney = (x: number, y: number, brick: string, pots = 3): Mark[] => [
-  box(x, y - 34, pots * 12 + 6, 46, brick),
-  box(x - 3, y - 38, pots * 12 + 12, 8, shade(brick, -0.25)),
-  ...Array.from({ length: pots }, (_, i) => box(x + 5 + i * 12, y - 52, 8, 15, '#c9784f', 2)),
+type Chimneys = NonNullable<TownLook['chimneys']>
+const chimney = (x: number, y: number, { colour, pots, pot }: Chimneys): Mark[] => [
+  box(x, y - 34, pots * 12 + 6, 46, colour),
+  box(x - 3, y - 38, pots * 12 + 12, 8, shade(colour, -0.25)),
+  ...Array.from({ length: pots }, (_, i) => box(x + 5 + i * 12, y - 52, 8, 15, pot, 2)),
 ]
-const chimneys =
-  (brick: string, pots?: number) =>
-  (w: number, h: number, deep: number): Mark[] => [
-    ...chimney(14, -h - deep + 12, brick, pots),
-    ...(w > 260 ? chimney(w - 62, -h - deep + 12, brick, pots) : []),
-  ]
+const chimneys = (kind: Chimneys, w: number, h: number, deep: number): Mark[] => [
+  ...chimney(14, -h - deep + 12, kind),
+  ...(w > 260 ? chimney(w - 62, -h - deep + 12, kind) : []),
+]
 
-/** A tank on the roof, for when the water's off */
-const tank = (w: number, h: number, deep: number): Mark[] => [
-  box(w - 74, -h - deep - 22, 44, 40, '#2c3238', 6),
-  box(w - 78, -h - deep - 26, 52, 9, '#3c444b', 4),
-  box(w - 74, -h - deep - 6, 44, 4, '#4a535b'),
-]
 /** What's under the plaster shows where it's thin */
 const patches =
   (colour: string, alpha: number) =>
@@ -68,7 +63,6 @@ const patches =
     return [{ fill: colour, d: d.join(''), alpha }]
   }
 
-type TownLook = NonNullable<Land['looks']>
 type Wall = NonNullable<TownLook['wall']>
 
 const wallOf = (wall: Wall): NonNullable<Local['wall']> =>
@@ -79,16 +73,15 @@ const wallOf = (wall: Wall): NonNullable<Local['wall']> =>
       : patches(wall.dark, wall.alpha)
 
 /** What the buildings have in common in a town that looks like this */
-export function localTo({ home, roof, chimneys: on, tank: dry, wall }: TownLook): Local {
-  const pots = on && chimneys(on.colour, on.pots)
+export function localTo({ home, roof, chimneys: on, tank, wall }: TownLook): Local {
   return {
     home,
     roof,
     ...(wall && { wall: wallOf(wall) }),
     top: (w, h, deep) => [
-      ...(pots?.(w, h, deep) ?? []),
+      ...(on ? chimneys(on, w, h, deep) : []),
       // Only a big building has one
-      ...(dry && w >= 300 ? tank(w, h, deep) : []),
+      ...(tank && w >= 300 ? [put(tank, w, -h - deep)] : []),
     ],
   }
 }
@@ -117,8 +110,8 @@ const TUFTS = (from: number, to: number): string => {
 }
 
 /** A length of fence, a length that goes away from us, or an open gate. Each tile's 32 across */
-export function fence(look: number, kind: TownLook['fence'] = 'rail'): Mark[] {
-  const wood = kind === 'poles' ? '#8a6a48' : '#94704a'
+export function fence(look: number, kind: TownLook['fence']): Mark[] {
+  const { wood } = kind
   const pale = shade(wood, 0.22)
   const post = (x: number, y: number, high = 40): Mark[] => [
     box(x - 4, y - high, 8, high, wood, 2),
@@ -130,14 +123,13 @@ export function fence(look: number, kind: TownLook['fence'] = 'rail'): Mark[] {
       ...post(3, 0, 48),
       ...post(61, 0, 48),
       fill('M5 -42L22 -62V-26L5 -6z', shade(wood, -0.12)),
-      fill('M8 -34L19 -47V-41L8 -28zM8 -20L19 -33V-27L8 -14z', '#6f8a4a'),
+      fill('M8 -34L19 -47V-41L8 -28zM8 -20L19 -33V-27L8 -14z', kind.gateGrass),
     ]
   if (look > GOING_AWAY) {
     const long = (look - GOING_AWAY) * 32
-    if (kind === 'stone') return stoneAway(long)
-    const rails = kind === 'poles' ? [-32, -21, -10] : [-31, -16]
+    if (kind.kind === 'stones') return stoneAway(long, kind)
     return [
-      ...rails.map((y) => box(-2.5, y - long + 2, 5, long, shade(wood, -0.1))),
+      ...kind.rails.map(([, up]) => box(-2.5, -up - long + 2, 5, long, shade(wood, -0.1))),
       ...Array.from({ length: look - GOING_AWAY }, (_, i) =>
         post(0, -long + 32 * (i + 1) - 4),
       ).flat(),
@@ -145,53 +137,45 @@ export function fence(look: number, kind: TownLook['fence'] = 'rail'): Mark[] {
   }
   const long = look * 32
   const left = -long / 2
-  if (kind === 'stone') return stoneAcross(left, long)
-  const posts = Array.from({ length: look }, (_, i) => post(left + 16 + i * 32, 0)).flat()
-  if (kind === 'poles')
-    return [
-      ...[-33, -22, -11].map((y, i) =>
-        line(`M${left} ${y}q${long / 2} ${i % 2 ? 4 : -4} ${long} 0`, i % 2 ? pale : wood, 5),
-      ),
-      ...posts,
-      line(TUFTS(left + 6, -left), '#7f8f4a', 2.2),
-    ]
+  if (kind.kind === 'stones') return stoneAcross(left, long, kind)
+  const rails = kind.rails.flatMap(([up], i) =>
+    kind.kind === 'poles'
+      ? line(`M${left} ${-up}q${long / 2} ${i % 2 ? 4 : -4} ${long} 0`, i % 2 ? pale : wood, 5)
+      : [box(left, -up, long, 7, pale), box(left, -up + 5, long, 2, wood)],
+  )
   return [
-    box(left, -34, long, 7, pale),
-    box(left, -29, long, 2, wood),
-    box(left, -19, long, 7, pale),
-    box(left, -14, long, 2, wood),
-    ...posts,
-    line(TUFTS(left + 6, -left), '#6f9a4a', 2.2),
+    ...rails,
+    ...Array.from({ length: look }, (_, i) => post(left + 16 + i * 32, 0)).flat(),
+    line(TUFTS(left + 6, -left), kind.grass, 2.2),
   ]
 }
 
-const one = <T>(from: readonly T[], look: number): T => from[look % from.length] as T
-const STONE = ['#a8a297', '#979186', '#b8b2a5', '#8b867c'] as const
+const one = (from: string[], n: number) => from[Math.floor(n) % from.length] ?? ''
+type Stones = Extract<TownLook['fence'], { kind: 'stones' }>
 /** A wall with no mortar, and stones on end along its top */
-function stoneAcross(left: number, long: number): Mark[] {
+function stoneAcross(left: number, long: number, { gap, stones }: Stones): Mark[] {
   const roll = dice(long)
-  const marks = [box(left, -30, long, 32, '#77726a')]
+  const marks = [box(left, -30, long, 32, gap)]
   for (let row = 0; row < 3; row++)
     for (let x = left; x < left + long - 2; ) {
       const wide = Math.min(12 + roll() * 12, left + long - x)
-      marks.push(
-        box(x + 0.8, -9.5 - row * 10, wide - 1.6, 8.8, one(STONE, Math.floor(roll() * 4)), 3),
-      )
+      const colour = one(stones, roll() * stones.length)
+      marks.push(box(x + 0.8, -9.5 - row * 10, wide - 1.6, 8.8, colour, 3))
       x += wide
     }
   for (let x = left; x < left + long - 3; x += 8)
-    marks.push(box(x + 0.5, -40 + roll() * 3, 7, 12, one(STONE, Math.floor(roll() * 4)), 2))
+    marks.push(box(x + 0.5, -40 + roll() * 3, 7, 12, one(stones, roll() * stones.length), 2))
   return marks
 }
-function stoneAway(long: number): Mark[] {
+function stoneAway(long: number, { gap, stones }: Stones): Mark[] {
   const roll = dice(long + 1)
-  const marks = [box(-9, -32 - long + 2, 18, long + 30, '#77726a', 3)]
+  const marks = [box(-9, -32 - long + 2, 18, long + 30, gap, 3)]
   for (let y = -34 - long + 4; y < -36; y += 9)
-    marks.push(box(-8, y, 16, 8, one(STONE, Math.floor(roll() * 4)), 3))
+    marks.push(box(-8, y, 16, 8, one(stones, roll() * stones.length), 3))
   for (let row = 0; row < 3; row++)
     marks.push(
-      box(-8, -9.5 - row * 10, 9, 8.8, one(STONE, row), 3),
-      box(1.5, -9.5 - row * 10, 6.5, 8.8, one(STONE, row + 2), 3),
+      box(-8, -9.5 - row * 10, 9, 8.8, one(stones, row), 3),
+      box(1.5, -9.5 - row * 10, 6.5, 8.8, one(stones, row + 2), 3),
     )
   return marks
 }

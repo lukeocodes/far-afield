@@ -44,6 +44,6 @@ Everything has a table in `base/schema.sql`, and the build fails if a row breaks
 
 ## Still to move
 
-Plenty is still in code: most shapes and colours, such as those of animals, plants, people and fences. Correct those where they are, and put anything new in the data if the game can already read it from there. The PR that moves one of these takes it out of this section.
+Plenty is still in code: most shapes and colours, such as those of animals, plants and people. Correct those where they are, and put anything new in the data if the game can already read it from there. The PR that moves one of these takes it out of this section.
 
 `settings.json`, `drawings.json`, `world.json` and the outlines have no tables yet, so edit those files.

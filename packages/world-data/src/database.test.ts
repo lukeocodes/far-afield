@@ -128,6 +128,14 @@ test.each([
       quest_bonus: '0',
     },
   ],
+  ['a rail on no fence', 'fence_rails', { fence: 'x', n: '1', across: '30', away: '30' }],
+  ['a stone in no fence', 'fence_stones', { fence: 'x', n: '1', colour: '#ffffff' }],
+  [
+    'a stone wall with nothing between its stones',
+    'fences',
+    { id: 'x', kind: 'stones', wood: '#ffffff', gate_grass: '#ffffff' },
+  ],
+  ['a shape on no tank', 'tank_marks', { tank: 'x', n: '1', d: 'M0 0z', fill: '#fff' }],
   ['a shape in no picture', 'picture_marks', { picture: 'x', n: '1', d: 'M0 0z', fill: '#fff' }],
   ['a colour darker than black', 'dyes', { id: 'x', darker: '2' }],
   [

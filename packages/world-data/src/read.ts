@@ -7,6 +7,7 @@ import type {
   AnimalSeed,
   Article,
   Building,
+  Fence,
   GameData,
   Growth,
   Habit,
@@ -75,6 +76,11 @@ export function readSeeds(folder = BASE) {
     landmarkMarks: all('landmark_marks'),
     walls: all('walls'),
     flagMarks: all('flag_marks'),
+    fences: all('fences'),
+    fenceRails: all('fence_rails'),
+    fenceStones: all('fence_stones'),
+    tanks: all('tanks'),
+    tankMarks: all('tank_marks'),
     townLooks: all('town_looks'),
     houses: all('houses'),
     houseWalls: all('house_walls'),
@@ -909,11 +915,12 @@ function musicOf(seeds: Seeds, open: Set<string | undefined>): Music {
 function landscapesOf(seeds: Seeds): Record<string, Landscape> {
   const growth = new Map(seeds.biomeGrowth.map((row) => [row.biome, growthOf(row)]))
   const coloursOf = rowsBy(seeds.landscapeColours, 'land')
+  const everywhere = coloursOf('everywhere')
   return Object.fromEntries(
     seeds.landscapeWeather.map(({ land = '', wet, cooler, fog }) => {
       const grows = growth.get(land)
       const colours: Landscape['colours'] = {}
-      for (const { season = '', part = '', colour = '' } of coloursOf(land))
+      for (const { season = '', part = '', colour = '' } of [...everywhere, ...coloursOf(land)])
         colours[season] = { ...colours[season], [part]: colour }
       return [
         land,
@@ -951,6 +958,19 @@ const growthOf = ({
   ...(fields && { fields: Number(fields) }),
   ...(bridges && { bridges: true }),
 })
+function fenceOf(seeds: Seeds, row: Record<string, string>): Fence {
+  const { id = '', kind, wood = '', gate_grass: gateGrass = '', grass = '', gap = '' } = row
+  if (kind === 'stones')
+    return { kind, wood, gateGrass, gap, stones: linksOf(seeds.fenceStones, 'colour', 'fence')(id) }
+  const rails = rowsBy(seeds.fenceRails, 'fence')(id)
+  return {
+    kind: kind as 'rails' | 'poles',
+    wood,
+    gateGrass,
+    grass,
+    rails: rails.map(({ across, away }) => [Number(across), Number(away)]),
+  }
+}
 function townLooksOf(seeds: Seeds, names: string[]): Record<string, TownLook> {
   const walls = new Map(seeds.walls.map((row) => [row.id, wallOf(row)]))
   const wallNamed = (id?: string) => {
@@ -958,6 +978,8 @@ function townLooksOf(seeds: Seeds, names: string[]): Record<string, TownLook> {
     return wall ? { wall } : {}
   }
   const flags = rowsBy(seeds.flagMarks, 'flag')
+  const fences = new Map(seeds.fences.map((row) => [row.id, fenceOf(seeds, row)]))
+  const tanks = rowsBy(seeds.tankMarks, 'tank')
   const houses = new Map(seeds.houses.map((row) => [row.plan, row]))
   const [houseWalls, colours, marks] = [
     rowsBy(seeds.houseWalls, 'plan'),
@@ -991,10 +1013,12 @@ function townLooksOf(seeds: Seeds, names: string[]): Record<string, TownLook> {
         {
           home: [row.home ?? '', row.home_shade ?? ''],
           roof: [row.roof ?? '', row.roof_shade ?? ''],
-          fence: row.fence as TownLook['fence'],
+          fence: fences.get(row.fence) as Fence,
           ...wallNamed(row.wall),
-          ...(row.chimney && { chimneys: { colour: row.chimney, pots: Number(row.pots) } }),
-          ...(row.tank && { tank: true }),
+          ...(row.chimney && {
+            chimneys: { colour: row.chimney, pots: Number(row.pots), pot: row.pot ?? '' },
+          }),
+          ...(row.tank && { tank: tanks(row.tank).map(shapeOf) }),
           flag: flags(row.flag).map(shapeOf),
           house: houseOf(row.plan),
         },

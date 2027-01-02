@@ -53,7 +53,8 @@ export function townThing(
     return [put(marks, -built.wide / 2, 0)]
   }
   if (piece) return drawPiece(piece, look, town)
-  return kind === 'fence' ? fence(look, town?.fence) : undefined
+  // Towns had no fields at first
+  return kind === 'fence' && town ? fence(look, town.fence) : undefined
 }
 
 /** How far something in a town reaches from its foot: left, up, right and down */

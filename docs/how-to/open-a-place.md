@@ -20,7 +20,7 @@ Send each step as its own PR. An agent can use the [`firm-up`](../../.agents/ski
 4. **Towns.** Each one needs:
    - A row in `towns.csv`, which names its plan and its landmark
    - Streets, buildings and fields in `plans.csv` and `plan-*.csv`. Copy a town's and change them
-   - How it looks in `town-looks.csv`: roofs, walls, chimneys, fences and a flag, which is drawn in `flag-marks.csv`
+   - How it looks in `town-looks.csv`: roofs, walls, chimneys, a fence from `fences.csv`, and a flag, which is drawn in `flag-marks.csv`
    - A house in `houses.csv` and `house-*.csv`, in a few sets of colours
    - A landmark, with its size in `landmarks.csv` and its shapes in `landmark-marks.csv`. Put its id among the plan's buildings. Choose an older one if the country protects pictures of recent buildings
    - A view in `views.csv`, with its animals in `view-animals.csv`, which is the picture people see of it when they choose where to go

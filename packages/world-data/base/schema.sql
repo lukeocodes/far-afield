@@ -26,19 +26,25 @@ CREATE TABLE landscape_weather (
   fog TEXT NOT NULL CHECK (fog IN ('yes', 'no'))
 ) STRICT;
 
--- Only landscapes that are in open places, and the sea
+-- Only landscapes that are in open places, and the sea. What's `everywhere` is in all of them, unless
+-- one has its own
 CREATE TABLE landscape_colours (
   land TEXT NOT NULL,
-  biome TEXT GENERATED ALWAYS AS (nullif(nullif(land, 'inshore'), 'offshore')) REFERENCES biomes,
+  biome TEXT GENERATED ALWAYS AS (
+    nullif(nullif(nullif(land, 'inshore'), 'offshore'), 'everywhere')
+  ) REFERENCES biomes,
   season TEXT NOT NULL CHECK (
     season IN ('all', 'dry', 'rains', 'spring', 'summer', 'autumn', 'winter', 'snow')
   ),
-  -- The ground from light to dark is `g1` to `g4`. `S` is the shaded side and `L` the light one
+  -- The ground from light to dark is `g1` to `g4`. `S` is the shaded side and `L` the light one.
+  -- `plank` is a bridge, `pave` is a street, and `paveW` is a street under snow. The writing on a
+  -- sign is `ivory`. Deep water is part of the way from `water` to `deepest`, without its own `deep`
   part TEXT NOT NULL CHECK (
     part IN (
       'g1', 'g2', 'g3', 'g4', 'leaf', 'leafS', 'leafL', 'bark', 'water', 'waterL', 'deep',
       'flower', 'path', 'rock', 'rockS', 'cliff', 'cliffS', 'cliffL', 'crop1', 'rows1', 'crop2',
-      'rows2', 'crop3', 'rows3', 'crop4', 'rows4', 'crop5', 'rows5'
+      'rows2', 'crop3', 'rows3', 'crop4', 'rows4', 'crop5', 'rows5', 'barkS', 'sign', 'ivory',
+      'plank', 'plankS', 'pave', 'paveL', 'paveS', 'paveW', 'deepest'
     )
   ),
   colour TEXT NOT NULL CHECK (colour GLOB '#*' AND length(colour) = 7),
@@ -429,6 +435,50 @@ CREATE TABLE flag_marks (
   PRIMARY KEY (flag, n)
 ) STRICT;
 
+-- What's round a field. Its gate is always wood, with grass showing through
+CREATE TABLE fences (
+  id TEXT PRIMARY KEY,
+  -- Flat rails, bent poles, or a wall of stones with no mortar
+  kind TEXT NOT NULL CHECK (kind IN ('rails', 'poles', 'stones')),
+  wood TEXT NOT NULL CHECK (wood GLOB '#*' AND length(wood) = 7),
+  gate_grass TEXT NOT NULL CHECK (gate_grass GLOB '#*' AND length(gate_grass) = 7),
+  -- What grows along the bottom, and what's between the stones
+  grass TEXT CHECK (grass GLOB '#*' AND (grass IS NULL) = (kind = 'stones')),
+  gap TEXT CHECK (gap GLOB '#*' AND (gap IS NULL) = (kind <> 'stones'))
+) STRICT;
+
+-- How high up each rail or pole is, from the top: on a length that goes across, and on one that goes
+-- away from us
+CREATE TABLE fence_rails (
+  fence TEXT NOT NULL REFERENCES fences,
+  n INTEGER NOT NULL CHECK (n > 0),
+  across INTEGER NOT NULL CHECK (across > 0),
+  away INTEGER NOT NULL CHECK (away > 0),
+  PRIMARY KEY (fence, n)
+) STRICT;
+
+-- The colours its stones come in
+CREATE TABLE fence_stones (
+  fence TEXT NOT NULL REFERENCES fences,
+  n INTEGER NOT NULL CHECK (n > 0),
+  colour TEXT NOT NULL CHECK (colour GLOB '#*' AND length(colour) = 7),
+  PRIMARY KEY (fence, n)
+) STRICT;
+
+-- The water tanks on roofs, for when the water's off
+CREATE TABLE tanks (
+  id TEXT PRIMARY KEY
+) STRICT;
+
+-- The shapes a tank is made of, from the back to the front. The roof's top right corner is at 0, 0
+CREATE TABLE tank_marks (
+  tank TEXT NOT NULL REFERENCES tanks,
+  n INTEGER NOT NULL CHECK (n > 0),
+  d TEXT NOT NULL,
+  fill TEXT NOT NULL,
+  PRIMARY KEY (tank, n)
+) STRICT;
+
 -- What makes the town with each plan look different from another
 CREATE TABLE town_looks (
   plan TEXT PRIMARY KEY REFERENCES plans,
@@ -438,13 +488,14 @@ CREATE TABLE town_looks (
   roof TEXT NOT NULL,
   roof_shade TEXT NOT NULL,
   -- What's round its fields
-  fence TEXT NOT NULL CHECK (fence IN ('rail', 'stone', 'poles')),
+  fence TEXT NOT NULL REFERENCES fences,
   wall TEXT REFERENCES walls,
-  -- The colour of its chimneys, and how many pots are on each
+  -- The colour of its chimneys, how many pots are on each, and the pots' colour
   chimney TEXT,
   pots INTEGER CHECK (pots > 0 AND (pots IS NULL) = (chimney IS NULL)),
-  -- Big buildings have a water tank on the roof
-  tank TEXT CHECK (tank = 'yes'),
+  pot TEXT CHECK ((pot IS NULL) = (chimney IS NULL)),
+  -- What's on the roofs of big buildings
+  tank TEXT REFERENCES tanks,
   flag TEXT NOT NULL REFERENCES flags
 ) STRICT;
 

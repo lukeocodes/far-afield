@@ -99,17 +99,28 @@ export type Wall =
   | { kind: 'courses'; high: number; wide: number; dark: string; alpha: number }
   | { kind: 'blocks'; high: number; wide: number; light: string; dark: string }
   | { kind: 'patches'; dark: string; alpha: number }
+/** What's round a field. Its gate is always wood, with grass showing through */
+export type Fence = { wood: string; gateGrass: string } & (
+  | {
+      kind: 'rails' | 'poles'
+      /** What grows along the bottom */
+      grass: string
+      /** How high up each is, from the top, on a length that goes across and one that goes away */
+      rails: [across: number, away: number][]
+    }
+  | { kind: 'stones'; gap: string; stones: string[] }
+)
 /** What makes one town look different from another. Each pair of colours is lit, then in shadow */
 export type TownLook = {
   /** The player's own home */
   home: [string, string]
   roof: [string, string]
   /** What's round its fields */
-  fence: 'rail' | 'stone' | 'poles'
+  fence: Fence
   wall?: Wall
-  chimneys?: { colour: string; pots: number }
-  /** Big buildings have a water tank on the roof */
-  tank?: true
+  chimneys?: { colour: string; pots: number; pot: string }
+  /** The water tank on big buildings. The roof's top right corner is at 0, 0 */
+  tank?: Shape[]
   flag: Shape[]
   /** The houses nobody can go into */
   house: {
