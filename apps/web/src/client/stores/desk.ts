@@ -81,7 +81,7 @@ export function openDesk(shop: Desk, sort: keyof typeof SORTS = 'best') {
     el(
       'ul',
       {},
-      ...jobsOn(me.today.day, guide.world.jobs, me.kit).map((job) => {
+      ...jobsOn(me.today.day, guide.world.jobs, me.kit, guide.kit).map((job) => {
         const [done, all] = progressOfJob(job, me.today)
         const bar = el(
           'div',

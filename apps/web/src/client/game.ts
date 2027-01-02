@@ -3,8 +3,8 @@ import { TOWN_REACH, townThing } from '@far-afield/drawing/buildings'
 import { type Facing, facingOf } from '@far-afield/drawing/person'
 import { poseOf } from '@far-afield/game/catch'
 import { type Where, whereIs } from '@far-afield/game/data'
+import { canDo, does, isSwitched, ownFor } from '@far-afield/game/effects'
 import { boxAt, sightOf, whenAt } from '@far-afield/game/meet'
-import { SWITCHED } from '@far-afield/game/save'
 import { canReach, isSong, isWater, type Spot } from '@far-afield/game/spots'
 import { keepsOff, levelOf, paceOf, type Underfoot, wetAfter, wetWords } from '@far-afield/game/wet'
 import { button, count, el } from '@far-afield/ui/dom'
@@ -13,7 +13,7 @@ import { blocked, type Land, TILE, underfoot } from '@far-afield/world/land'
 import type { Season } from '@far-afield/world/season'
 import { landmarkSize } from '@far-afield/world/town'
 import { flashAt, type Weather, weatherAt, weatherWords } from '@far-afield/world/weather'
-import type { Side } from '@far-afield/world-data/types'
+import type { KitEffect, Side } from '@far-afield/world-data/types'
 import { type Caller, callers } from './calls.ts'
 import type { Surface } from './canvas.ts'
 import type { Context } from './context.ts'
@@ -510,10 +510,10 @@ export class Game {
         slot.append(el('kbd', { textContent: key }))
         slot.title = name ? `${name} (${key})` : 'Empty. Put something here from your kit'
         slot.setAttribute('aria-label', name ? `Slot ${i + 1}: ${name}` : `Slot ${i + 1}, empty`)
-        const on = SWITCHED.includes(id) ? !me.off.includes(id) : id && id === me.lens
+        const on = isSwitched(guide.kit.get(id)) ? !me.off.includes(id) : id && id === me.lens
         const up = this.finder?.tool === 'camera' ? me.camera : this.finder?.tool
         if (id && id === up) slot.setAttribute('aria-pressed', 'true')
-        else if (on !== '' && (SWITCHED.includes(id) || guide.kit.get(id)?.kind === 'lens'))
+        else if (on !== '' && (isSwitched(guide.kit.get(id)) || guide.kit.get(id)?.kind === 'lens'))
           slot.setAttribute('aria-pressed', String(Boolean(on)))
         return slot
       }),
@@ -612,9 +612,9 @@ export class Game {
         ? use({ lens: '' }, `${item.name} off`)
         : use({ lens: id }, `${item.name} on`))
     else if (item.kind === 'rod') this.fish()
-    else if (id === 'binoculars') this.raise('binoculars')
-    else if (SWITCHED.includes(id)) {
-      if (id === 'bicycle') return this.ride()
+    else if (does(item, 'small-birds')) this.raise('binoculars')
+    else if (isSwitched(item)) {
+      if (does(item, 'cycles')) return this.ride()
       const off = me.off.includes(id)
       void use(
         { off: off ? me.off.filter((each) => each !== id) : [...me.off, id] },
@@ -639,15 +639,15 @@ export class Game {
   private ride() {
     const { context } = this
     const { kit, off } = context.me
-    if (!kit.includes('bicycle'))
-      return context.tell('You need a bicycle. The outdoor shop sells them')
+    const bicycle = ownFor(context.guide.kit, kit, 'cycles')
+    if (!bicycle) return context.tell('You need a bicycle. The outdoor shop sells them')
     if (this.where.kind !== 'map')
       return context.tell(
         `You can’t cycle ${this.where.kind === 'sea' ? 'at sea' : `in the ${context.guide.towns.get(this.where.id)?.kind ?? 'town'}`}`,
       )
     play('put')
-    const on = off.includes('bicycle')
-    const next = on ? off.filter((id) => id !== 'bicycle') : [...off, 'bicycle']
+    const on = off.includes(bicycle)
+    const next = on ? off.filter((id) => id !== bicycle) : [...off, bicycle]
     void context
       .act('use', { off: next })
       .then((done) => done && context.tell(`${on ? 'On' : 'Off'} your bicycle`))
@@ -669,7 +669,7 @@ export class Game {
   private raise(tool: Tool, held?: Held) {
     if (this.sheet.isOpen) return
     this.fishing?.stop()
-    if (tool === 'binoculars' && !this.context.me.kit.includes('binoculars')) {
+    if (tool === 'binoculars' && !this.can('small-birds')) {
       this.context.tell('You need binoculars. The outdoor shop sells them')
       return
     }
@@ -928,7 +928,7 @@ export class Game {
       })
     }
     const song = field.nearest(me, isSong)
-    if (song && context.me.kit.includes('binoculars')) {
+    if (song && this.can('small-birds')) {
       const [nx, ny] = field.badgeAt(song.spot, performance.now())
       list.push({
         away: song.away,
@@ -1144,12 +1144,21 @@ export class Game {
     this.panels.enter(id)
   }
 
-  private uses = (id: string) =>
-    this.context.me.kit.includes(id) && !this.context.me.off.includes(id)
+  /** Whether something they have does this */
+  private can = (effect: KitEffect) => canDo(this.context.guide.kit, this.context.me.kit, effect)
+  /** And whether it's out */
+  private uses = (effect: KitEffect) => {
+    const { kit, off } = this.context.me
+    return canDo(
+      this.context.guide.kit,
+      kit.filter((id) => !off.includes(id)),
+      effect,
+    )
+  }
 
   private get cycling() {
     // They get off to push it through anything
-    return this.where.kind === 'map' && !this.amid && this.uses('bicycle')
+    return this.where.kind === 'map' && !this.amid && this.uses('cycles')
   }
 
   /** Notice what they're standing in, and get wetter or drier. */
@@ -1157,7 +1166,7 @@ export class Game {
     const { me, land, context } = this
     const before = this.amid
     this.amid = underfoot(land, me.x, me.y)
-    const dry = keepsOff(context.me.looks)
+    const dry = keepsOff(context.me.looks, context.guide.world.wearEffects)
     if (this.amid !== before) {
       if (this.amid === 'water')
         this.tellWading(
@@ -1184,7 +1193,11 @@ export class Game {
     const { me, land, cycling, amid: under } = this
     const actions = [...this.held.values()]
     const { push } = this.stick
-    const pace = paceOf(under, this.wet, keepsOff(this.context.me.looks))
+    const pace = paceOf(
+      under,
+      this.wet,
+      keepsOff(this.context.me.looks, this.context.guide.world.wearEffects),
+    )
     const left = (this.where.kind === 'sea' ? SAIL : (cycling ? CYCLE : WALK) * pace) * seconds
     let [dx, dy] = push ? [push.x, push.y] : [0, 0]
     for (const action of push ? [] : new Set(actions)) {
@@ -1404,7 +1417,7 @@ export class Game {
       [...field.items(scene, now), ...this.stops(), this.player(moment)],
       {
         me,
-        torch: this.uses('red-torch'),
+        torch: this.uses('lights'),
         still: isCalm(),
         live: true,
         beyond: true,
@@ -1568,7 +1581,7 @@ export class Game {
               animal: singer,
               near: 1 - bird.away / 900,
               // A bit quieter until they can look for it
-              loud: this.context.me.kit.includes('binoculars') ? 1 : 0.65,
+              loud: this.can('small-birds') ? 1 : 0.65,
               side: Math.max(-0.9, Math.min(0.9, (bird.spot.x - me.x) / 450)),
             }
           : undefined,

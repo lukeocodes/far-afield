@@ -1,3 +1,4 @@
+import { itemFor } from '@far-afield/game/effects'
 import { count, el } from '@far-afield/ui/dom'
 import {
   coins,
@@ -16,7 +17,7 @@ export function openPassport(shop: Shop) {
   const { context } = shop
   const { guide, me } = context
   const { world } = guide
-  const item = guide.kit.get('passport')
+  const item = itemFor(guide.kit, 'abroad')
   if (!item) return
   const { own, need, buy, back } = dealing(shop, item, () => openPassport(shop))
   const nameOf = (id: string) => world.places.find((place) => place.id === id)?.name ?? id
@@ -109,7 +110,7 @@ export function openPassport(shop: Shop) {
         el(
           'div',
           { className: 'words' },
-          el('div', { className: 'shown-off' }, goods('passport')),
+          el('div', { className: 'shown-off' }, goods(item.id)),
           el('div', {}, heading('Passport'), own ? yours() : price(item.price)),
           text(
             own

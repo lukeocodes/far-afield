@@ -246,6 +246,21 @@ export type KitSeed = {
   /** For clothes: what someone looks like in them, as in `CHOICES`. An outfit has several pieces */
   wear: Record<string, string>
 }
+/** What owning a thing does. `kit_effects` in the schema says what each one means */
+export type KitEffect =
+  | 'film'
+  | 'far-off'
+  | 'close-up'
+  | 'small-birds'
+  | 'bites'
+  | 'hides'
+  | 'lights'
+  | 'cycles'
+  | 'abroad'
+export type KitEffectSeed = { kit: string; effect: KitEffect }
+/** What clothes do while someone has them on */
+export type WearEffect = 'quiet' | 'blends-in' | 'rain' | 'water'
+export type WearEffectSeed = { part: string; value: string; effect: WearEffect }
 export type JobSeed = { id: string; text: string; rule: string; pay: number }
 export type AchievementSeed = {
   id: string
@@ -392,6 +407,8 @@ export type WorldFile = {
   seas: SeaSeed[]
   views: ViewSeed[]
   kit: KitSeed[]
+  kitEffects: KitEffectSeed[]
+  wearEffects: WearEffectSeed[]
   prices: Record<string, number>
   jobs: JobSeed[]
   achievements: AchievementSeed[]

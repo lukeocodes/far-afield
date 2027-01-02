@@ -1,6 +1,7 @@
 import { at as chance, hashOf } from '@far-afield/world/random'
 import type { AnimalSeed } from '@far-afield/world-data/types'
 import { type Guide, whereIs } from './data.ts'
+import { canDo, type Items, itemFor } from './effects.ts'
 import { livesOn } from './meet.ts'
 import { isQuarry } from './nature.ts'
 import { counts, type Facts, type News, pay, ruleFrom, type Save } from './save.ts'
@@ -79,8 +80,9 @@ function within(
   return livesOn(guide.animalsIn(guide.placeOf(place)), where, kinds).filter((animal) => {
     const { seen, cm, fight } = animal
     if (!isQuarry(animal)) return false
-    if (seen === 'rod' ? fight > rod : cm < (kit.includes('close-lens') ? 2 : 28)) return false
-    if (seen === 'binoculars' && !kit.includes('binoculars')) return false
+    if (seen === 'rod' ? fight > rod : cm < (canDo(guide.kit, kit, 'close-up') ? 2 : 28))
+      return false
+    if (seen === 'binoculars' && !canDo(guide.kit, kit, 'small-birds')) return false
     return test(animal)
   })
 }
@@ -210,7 +212,7 @@ const THEMES: Record<string, Theme> = {
   /** One they've met, done properly this time */
   portrait(making, place) {
     const { guide, save, pick } = making
-    const longer = save.kit.includes('long-lens')
+    const longer = canDo(guide.kit, save.kit, 'far-off')
     const animal = pick(
       within(making, place, ({ id, cm }) => {
         const stars = save.best[id]?.stars ?? 3
@@ -291,7 +293,7 @@ const THEMES: Record<string, Theme> = {
   /** Birds, for anyone with binoculars */
   wings(making, place) {
     const { guide, save, pick, roll } = making
-    if (!save.kit.includes('binoculars')) return
+    if (!canDo(guide.kit, save.kit, 'small-birds')) return
     const animal = pick(
       within(making, place, ({ id, seen }) => seen === 'binoculars' && !save.best[id]),
     )
@@ -507,7 +509,7 @@ function finish({ guide, save, ways }: Making, theme: string, draft: Draft, id: 
     step: 0,
     pay: 60 + 15 * draft.steps.length + 15 * Math.min(6, longest) + bonus,
     tickets: [...tickets],
-    ...(passport && !save.kit.includes('passport') ? { passport } : {}),
+    ...(passport && !canDo(guide.kit, save.kit, 'abroad') ? { passport } : {}),
   }
 }
 
@@ -523,7 +525,7 @@ export function canFinish({ guide, kindsOn }: Asking, { steps, step }: Quest): b
 }
 
 /** Follow one of the leads. */
-export function follow(save: Save, id: string): boolean {
+export function follow(save: Save, id: string, items: Items): boolean {
   const { quest } = save
   const chosen = quest.offers.find((each) => each.id === id)
   if (!chosen || quest.now) return false
@@ -531,7 +533,8 @@ export function follow(save: Save, id: string): boolean {
   quest.offers = []
   // Tickets they haven't used yet, such as the way home, are still good
   quest.tickets = [...new Set([...quest.tickets, ...chosen.tickets])].slice(-12)
-  if (chosen.passport && !save.kit.includes('passport')) save.kit.push('passport')
+  const passport = itemFor(items, 'abroad')
+  if (chosen.passport && passport && !canDo(items, save.kit, 'abroad')) save.kit.push(passport.id)
   return true
 }
 

@@ -1,5 +1,6 @@
-import { frameFor, isCloseUp, widthAt, zoomOf } from '@far-afield/game/camera'
+import { frameFor, widthAt, zoomOf } from '@far-afield/game/camera'
 import { awayFrom, middleOf, type Pose } from '@far-afield/game/catch'
+import { canDo, does } from '@far-afield/game/effects'
 import { boxAt } from '@far-afield/game/meet'
 import type { Landed } from '@far-afield/game/nature'
 import { CLEAR, shownOf, sizeIn } from '@far-afield/game/score'
@@ -120,7 +121,8 @@ export class Finder {
       tile(name, keyFor(action), picture, act)
     const drawn = (name: IconName) => icon(name)
     const other: Tool = tool === 'camera' ? 'binoculars' : 'camera'
-    const canSwap = !to.held && (other === 'camera' || context.me.kit.includes('binoculars'))
+    const canSwap =
+      !to.held && (other === 'camera' || canDo(context.guide.kit, context.me.kit, 'small-birds'))
     this.zoomer.setAttribute('aria-label', 'Zoom')
     const { canZoom } = this
     const lenses = context.guide.world.kit.filter(
@@ -294,11 +296,14 @@ export class Finder {
     return short * (long / short) ** (Number(this.zoomer.value) / 100)
   }
 
+  private get closeUp() {
+    const { guide, me } = this.to.context
+    return does(guide.kit.get(me.lens), 'close-up')
+  }
+
   /** How much the longer side of the photo would show */
   private get wide() {
-    return this.tool === 'binoculars'
-      ? BINOCULARS
-      : widthAt(this.away, this.mm, isCloseUp(this.to.context.me.lens))
+    return this.tool === 'binoculars' ? BINOCULARS : widthAt(this.away, this.mm, this.closeUp)
   }
 
   private get frame() {
@@ -554,7 +559,7 @@ export class Finder {
           ? 'Look for the bird under its badge, and hold it in the ring'
           : 'No birdsong near here'
     } else {
-      const film = context.me.camera === 'film-camera'
+      const film = does(context.guide.kit.get(context.me.camera), 'film')
       const left = context.me.film.left || (context.me.film.rolls ? 24 : 0)
       const group = this.nearest()
       const box = group?.members[0] && boxAt(group.members[0], group.animal.colours)

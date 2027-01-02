@@ -2,9 +2,10 @@ import type { Moment } from '@far-afield/world/clock'
 import type { Land } from '@far-afield/world/land'
 import { seasonOf } from '@far-afield/world/season'
 import type { AnimalSeed } from '@far-afield/world-data/types'
-import { frameFor, isCloseUp, widthAt, zoomOf } from './camera.ts'
+import { frameFor, widthAt, zoomOf } from './camera.ts'
 import { awayFrom, judgeCatch, poseOf } from './catch.ts'
 import { type Guide, type Where, whereIs } from './data.ts'
+import { does } from './effects.ts'
 import { membersOf, whenAt } from './meet.ts'
 import type { Facts, Photo, Save } from './save.ts'
 import { bonusOf, judge } from './score.ts'
@@ -72,7 +73,7 @@ export function compose(
   const frame = {
     x: aim.cx,
     y: aim.cy,
-    ...frameFor(widthAt(away, mm, isCloseUp(save.lens)), portrait),
+    ...frameFor(widthAt(away, mm, does(guide.kit.get(save.lens), 'close-up')), portrait),
   }
   const seen =
     held && pose
@@ -80,7 +81,7 @@ export function compose(
       : judge(frame, subjects, land, { x: aim.x, y: aim.y })
   if (!seen.length) return
 
-  const film = save.camera === 'film-camera'
+  const film = does(guide.kit.get(save.camera), 'film')
   const sum = seen.reduce((total, each) => total + each.points, 0)
   // The same animals again count once, at their best
   const who = `${where.id}:${

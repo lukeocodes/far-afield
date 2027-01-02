@@ -38,7 +38,7 @@ function playOut(player: string, town: string, many: number, choose: (from: Ques
       const { offers } = save.quest
       expect(offers.length).toBeGreaterThan(1)
       expect(new Set(offers.map(({ theme }) => theme)).size).toBe(offers.length)
-      expect(follow(save, offers[choose(offers) % offers.length]?.id ?? '')).toBe(true)
+      expect(follow(save, offers[choose(offers) % offers.length]?.id ?? '', guide.kit)).toBe(true)
       advance(asking, {}, START)
       continue
     }

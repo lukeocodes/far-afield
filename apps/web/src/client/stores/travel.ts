@@ -1,3 +1,4 @@
+import { canDo } from '@far-afield/game/effects'
 import { button, el } from '@far-afield/ui/dom'
 import { icon } from '../icons.ts'
 import { kmBetween } from '../projection.ts'
@@ -38,7 +39,7 @@ function journeys({ context, sheet, go }: Shop, kind: 'flight' | 'train') {
         in: to.nation || country,
         about: guide.world.views.find(({ id }) => id === to.id)?.about ?? '',
         km: `${Math.round(kmBetween(from.at, to.at)).toLocaleString('en-GB')} km`,
-        passport: abroad && !me.kit.includes('passport'),
+        passport: abroad && !canDo(guide.kit, me.kit, 'abroad'),
         need: Math.max(0, cost - me.coins),
         leave: () => void go(to.id, kind).then((went) => went && sheet.close()),
       }

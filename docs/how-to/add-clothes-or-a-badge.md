@@ -6,7 +6,8 @@
 
 1. Add a row to `kit.csv` with `wear` as its kind.
 2. Say what it looks like in `kit-wear.csv`, one part to a line, such as `hat` and `cap`, then `hatColour` and `red`. Something with several pieces is an outfit, and each piece can be worn with anything else. The choices are in `CHOICES` in [`person.ts`](../../packages/drawing/src/person.ts).
-3. Pick its shop:
+3. If it does something, such as keep the rain off, say so in `wear-effects.csv`. What it can do is in `wear_effects` in [`schema.sql`](../../packages/world-data/base/schema.sql).
+4. Pick its shop:
 
    | `shop`    | Where it is                                                 |
    | --------- | ----------------------------------------------------------- |

@@ -1,7 +1,8 @@
 import type { Looks } from '@far-afield/drawing/person'
 import { CHOICES } from '@far-afield/drawing/person'
 import { isOn, type Piece, piecesIn, piecesOf, WORN } from '@far-afield/game/clothes'
-import { fitsSlot, SLOTS, SWITCHED } from '@far-afield/game/save'
+import { does, fitsSlot, isSwitched } from '@far-afield/game/effects'
+import { SLOTS } from '@far-afield/game/save'
 import { button, count, el } from '@far-afield/ui/dom'
 import type { Context } from './context.ts'
 import { thingIcon, wearIcon } from './icons.ts'
@@ -288,10 +289,9 @@ export function createKit(context: Context, sheet: Sheet) {
     } else {
       const item = guide.kit.get(held.id)
       if (!item) return el('div')
-      const film =
-        item.id === 'film-camera'
-          ? `. ${me.film.left} left on this roll, ${count(me.film.rolls, 'new roll')}, and ${count(me.film.shots, 'photo')} to develop`
-          : ''
+      const film = does(item, 'film')
+        ? `. ${me.film.left} left on this roll, ${count(me.film.rolls, 'new roll')}, and ${count(me.film.shots, 'photo')} to develop`
+        : ''
       about = `${item.about}${item.mm[1] ? `. ${item.mm[0]}–${item.mm[1]} mm` : ''}${film}`
       if (item.kind === 'camera' && me.camera !== item.id)
         buttons.push(button('Carry this one', () => void use({ camera: item.id }), 'main'))
@@ -301,11 +301,11 @@ export function createKit(context: Context, sheet: Sheet) {
             ? button('Take it off', () => void takeOff('lens'))
             : button('Fit it', () => void use({ lens: item.id }), 'main'),
         )
-      if (SWITCHED.includes(item.id)) {
+      if (isSwitched(item)) {
         const off = me.off.includes(item.id)
         buttons.push(
           button(
-            item.id === 'bicycle'
+            does(item, 'cycles')
               ? off
                 ? 'Get on it'
                 : 'Get off it'

@@ -1,12 +1,14 @@
 import type { Looks } from '@far-afield/drawing/person'
+import type { WearEffectSeed } from '@far-afield/world-data/types'
+import { wearsFor } from './effects.ts'
 
 /** What someone has on that keeps the rain off, and the water out while they wade */
 export type Dry = { rain: boolean; water: boolean }
 
 /** Only what they're wearing counts, not what they own. */
-export const keepsOff = (looks: Looks): Dry => ({
-  rain: looks.coat === 'rain-jacket',
-  water: looks.feet === 'waders',
+export const keepsOff = (looks: Looks, clothes: WearEffectSeed[]): Dry => ({
+  rain: wearsFor(looks, clothes, 'rain'),
+  water: wearsFor(looks, clothes, 'water'),
 })
 
 /** How fast people go through each thing, as a share of walking on open ground */

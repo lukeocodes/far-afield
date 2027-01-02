@@ -1,8 +1,11 @@
+import { guideTo } from '@far-afield/game/data'
 import { isSong, isWater, type SpotKind } from '@far-afield/game/spots'
+import { gameData, readSeeds } from '@far-afield/world-data/read'
 import { expect, it } from 'vitest'
 import { Field } from './field'
 import { closeTo, NEAR, NEEDS, rustle } from './signs'
 
+const guide = guideTo(gameData(readSeeds()))
 const at = (i: number, kind: SpotKind, x: number) => ({ i, kind, x, y: 0 })
 const spots = [at(1, 'song', 200), at(2, 'river', -100), at(3, 'grass', 900)]
 const fieldWith = (kit: string[], live = spots) =>
@@ -10,14 +13,14 @@ const fieldWith = (kit: string[], live = spots) =>
     spots: live,
     signs: new Map(live.map((spot) => [spot.i, { spot }])),
     groups: [],
-    context: { me: { kit } },
+    context: { me: { kit }, guide },
   }) as Field
 const me = { x: 0, y: 0 }
 const view = { x: -50, y: -400, wide: 100, tall: 800 }
 
 it('asks for binoculars for every singing bird, and a rod for all water with fish', () => {
   for (const kind of ['grass', 'tree', 'song', 'shore', 'river', 'surf', 'shoal', 'town'] as const)
-    expect(NEEDS[kind]?.kit).toBe(isSong(kind) ? 'binoculars' : isWater(kind) ? 'rod' : undefined)
+    expect(NEEDS[kind]?.kit).toBe(isSong(kind) ? 'small-birds' : isWater(kind) ? 'rod' : undefined)
 })
 
 it('says what they need for the nearest thing they can’t follow, once its badge shows', () => {

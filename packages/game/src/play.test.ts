@@ -270,7 +270,7 @@ describe('jobs and achievements', () => {
 
   it('never sets a job without the kit for it', () => {
     for (let day = 0; day < 200; day++) {
-      const jobs = jobsOn(day, guide.world.jobs, ['first-camera'])
+      const jobs = jobsOn(day, guide.world.jobs, ['first-camera'], guide.kit)
       expect(new Set(jobs).size).toBe(3)
       for (const { rule } of jobs) expect(rule).not.toMatch(/Fish|film/)
     }
