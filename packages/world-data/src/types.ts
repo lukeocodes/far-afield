@@ -492,6 +492,14 @@ export type Words = {
   proper: string[]
   /** Names of places that have `the` before them in a sentence */
   the: string[]
+  /** Where to look for an animal, by its `home`, such as `in long grass` */
+  homes: Record<string, string>
+  /** When to look, by its `active` */
+  times: Record<string, string>
+  /** What to call several of each kind of town, in the order a heading lists them */
+  towns: { kind: string; several: string }[]
+  /** The names of habitats that aren't landscapes */
+  habitats: Record<string, string>
 }
 
 /** What a quest says, with words to fill in such as `{animal}` */

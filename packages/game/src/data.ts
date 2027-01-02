@@ -172,17 +172,12 @@ export function whereIs(guide: Guide, id: string, edition?: number): Where | und
   }
 }
 
-const ELSEWHERE: Record<string, string> = {
-  inshore: 'Inshore sea',
-  offshore: 'Open sea',
-  town: 'Towns and cities',
-}
-
 /** The habitat somewhere is, and what to call it */
 export function habitatOf(guide: Guide, id: string): { id: string; name: string } | undefined {
   const biome = whereIs(guide, id)?.biome
   if (!biome) return
-  const name = ELSEWHERE[biome] ?? guide.world.biomes.find((each) => each.id === biome)?.name
+  const { words, biomes } = guide.world
+  const name = words.habitats[biome] ?? biomes.find((each) => each.id === biome)?.name
   return name ? { id: biome, name } : undefined
 }
 

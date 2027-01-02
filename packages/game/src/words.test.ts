@@ -1,12 +1,12 @@
 import { gameData, readSeeds } from '@far-afield/world-data/read'
 import { expect, it } from 'vitest'
 import { guideTo } from './data'
-import { sortsOf } from './words'
 
 const { animals, say, world } = guideTo(gameData(readSeeds()))
 
 it('calls places what they are', () => {
-  const of = (...kinds: ('city' | 'town' | 'village')[]) => sortsOf(kinds.map((kind) => ({ kind })))
+  const of = (...kinds: ('city' | 'town' | 'village')[]) =>
+    say.sortsOf(kinds.map((kind) => ({ kind })))
   expect(of('city')).toBe('City')
   expect(of('town')).toBe('Town')
   expect(of('village', 'village')).toBe('Villages')
@@ -65,4 +65,14 @@ it('only lists names that a place has', () => {
 
 it('only sends words for animals in open places', () => {
   for (const id of Object.keys(world.words.animals)) expect(animals.has(id)).toBe(true)
+})
+
+it('says where and when to look for an animal', () => {
+  const look = (home: string[], active: string[]) => say.whereWords({ home, active })
+  expect(look(['grass'], ['any'])).toBe('in long grass')
+  expect(look(['grass', 'tree'], ['night'])).toBe('in long grass or in trees, at night')
+  expect(look(['open'], ['night', 'dusk'])).toBe('on open ground, at night, dawn or dusk')
+  expect(look(['town', 'pet'], ['day'])).toBe('in the streets, by day')
+  for (const animal of animals.values())
+    for (const home of animal.home) expect(world.words.homes[home], animal.id).toBeTruthy()
 })
