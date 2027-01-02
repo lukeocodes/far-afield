@@ -18,6 +18,7 @@ it('keeps the capitals of names inside names', () => {
   expect(say.plain('Red fox')).toBe('red fox')
   expect(say.plain('European hedgehog')).toBe('European hedgehog')
   expect(say.plain('Grevy’s zebra')).toBe('Grevy’s zebra')
+  expect(say.plain('Ripon barbel')).toBe('Ripon barbel')
   expect(say.aNamed('Otter')).toBe('an otter')
   expect(say.aNamed('European hedgehog')).toBe('a European hedgehog')
 })
@@ -28,6 +29,17 @@ it('says what several are called, whatever comes before it', () => {
   expect(say.many('Canada goose')).toBe('Canada geese')
   expect(say.many('greater sage-grouse')).toBe('greater sage-grouse')
   expect(say.many('wild boar')).toBe('wild boar')
+  expect(say.many('African golden wolf')).toBe('African golden wolves')
+  expect(say.many('aardwolf')).toBe('aardwolves')
+  expect(say.many('brown trout')).toBe('brown trout')
+})
+
+it('calls several of them a group, unless there’s a word that fits', () => {
+  const together = (id: string) => say.together(animals.get(id) as never)
+  expect(together('lion')).toBe('pride')
+  expect(together('wild-boar')).toBe('sounder')
+  // It isn’t a hog
+  expect(together('european-hedgehog')).toBe('group')
 })
 
 it('has a word for several of every animal, and a hint about each', () => {
