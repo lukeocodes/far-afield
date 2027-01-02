@@ -233,6 +233,11 @@ try {
     ] as const) {
       await tap(key)
       await titled(name)
+      // It opens where they left it, which is an animal's page if their photo was of a new one
+      if (name === 'Guidebook') {
+        await byLabel('Contents')
+        await sheet.locator('.number', { hasText: /^Page 1$/ }).waitFor({ state: 'attached' })
+      }
       await page.waitForTimeout(250)
       await picture(name.toLowerCase())
       if (await page.locator('.labels kbd').count()) await tap('x')
