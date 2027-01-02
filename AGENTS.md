@@ -6,7 +6,7 @@ A wildlife photography game set in the real world. People play it, so what's in 
 - Read the [decision records](docs/decisions) on your subject before you propose anything. They settle most questions.
 - A PR that changes a decision rewrites its record to match, as if it had always been so.
 - Every change comes with its test.
-- One small job per PR. Its description says the risk: low, medium or high.
+- One small job per PR. Write its description from [the template](.github/pull_request_template.md), even from the command line, and fill in the optional sections that its risk asks for.
 - **Only Luke approves, merges, deploys, or changes `.github` and `scripts/deploy`.** If your work needs one of those, stop and ask.
 - This repo is public. Keep secrets, account details and database names out of files, issues and PRs.
 
