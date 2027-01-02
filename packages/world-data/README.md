@@ -13,7 +13,9 @@ Everything Far Afield knows about the world, as plain text you can read and corr
 | `base/maps-before.csv`  | Maps as they were before they were redrawn. Photos say which edition of a map they were taken on, and are drawn with it                                        |
 | `base/towns.csv`        | Towns, and camps where nobody lives. Says which are cities, which plan each open one has, and its landmark                                                     |
 | `base/routes.csv`       | Flights and trains between open towns                                                                                                                          |
-| `base/animals.csv`      | Every animal, how rare it is and where it lives                                                                                                                |
+| `base/schema.sql`       | The tables that some of these files fill. They refuse an id that doesn't exist, a value a column can't have, and the same row twice                            |
+| `base/animals.csv`      | Every animal, and how rare it is                                                                                                                               |
+| `base/animal-*.csv`     | Links from each animal to the landscapes and countries it lives in, the countries whose national animal it is, the ones it's best known in, and its varieties  |
 | `base/wild.csv`         | Each animal in an open place: when and where to find it, how shy it is, how long it is and how to draw it                                                      |
 | `base/sounds.csv`       | What each animal sounds like, for the game to play. [How to add one](tools/sounds/README.md)                                                                   |
 | `base/plants.csv`       | Trees, bushes, grasses, reeds, ferns and flowers: how to draw each, the landscapes and maps it grows on, whether it likes water or towns, and how common it is |

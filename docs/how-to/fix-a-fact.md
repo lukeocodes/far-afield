@@ -7,7 +7,8 @@ You can do this on GitHub, without installing anything.
 
    | What's wrong                                                       | File                                                                                |
    | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-   | An animal's name, where in the world it lives, or how rare it is   | `animals.csv`                                                                       |
+   | An animal's name, or how rare it is                                | `animals.csv`                                                                       |
+   | Which countries or landscapes an animal lives in                   | `animal-places.csv` or `animal-biomes.csv`                                          |
    | Where an animal is in the game, when it's about, its size or looks | `wild.csv`                                                                          |
    | A plant                                                            | `plants.csv`                                                                        |
    | What an animal sounds like                                         | `sounds.csv`                                                                        |

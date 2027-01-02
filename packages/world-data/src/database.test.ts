@@ -1,0 +1,46 @@
+import { expect, test } from 'vitest'
+import { createDatabase } from './database.ts'
+import { readSchema, readTable } from './read.ts'
+
+/** The real data, with some more lines in one table */
+const withMore = (table: string, ...more: Record<string, string>[]) =>
+  createDatabase(readSchema(), (name) => [...readTable(name), ...(name === table ? more : [])])
+
+const fox = { id: 'moon-fox', name: 'Moon fox', scientific_name: '', group: 'Mammal' }
+const rest = { kind: 'Legendary', rarity: 'Rare', points: '100', shore: '', lives_in: '' }
+
+test('gives back what’s in the files, in the same order', () => {
+  const { all, tables } = withMore('')
+  expect(tables).toContain('animal_biomes')
+  for (const table of tables) {
+    const same = (rows: Record<string, string>[]) =>
+      rows.map((row) =>
+        Object.fromEntries(
+          Object.entries(row).map(([name, value]) => [
+            name,
+            /^(lon|lat)$/.test(name) ? Number(value) : value,
+          ]),
+        ),
+      )
+    expect(same(all(table)), table).toEqual(same(readTable(table)))
+  }
+})
+
+test('takes a new animal', () => {
+  expect(
+    withMore('animals', { ...fox, ...rest })
+      .all('animals')
+      .at(-1),
+  ).toMatchObject(fox)
+})
+
+test.each([
+  ['a landscape that isn’t there', 'animal_biomes', { animal: 'lion', biome: 'the-moon' }],
+  ['an animal that isn’t there', 'animal_places', { animal: 'moon-fox', place: 'KE' }],
+  ['the same link twice', 'animal_places', { animal: 'lion', place: 'KE' }],
+  ['an animal with no id', 'animals', { ...fox, ...rest, id: '' }],
+  ['a rarity it doesn’t know', 'animals', { ...fox, ...rest, rarity: 'Quite rare' }],
+  ['points that aren’t a number', 'animals', { ...fox, ...rest, points: 'lots' }],
+])('refuses %s, and says which line', (_, table, line) => {
+  expect(() => withMore(table, line)).toThrow(`${table} can't have`)
+})

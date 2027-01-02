@@ -1,4 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
+import { parseCsv } from './csv.ts'
+import { createDatabase } from './database.ts'
 import type {
   AnimalSeed,
   Article,
@@ -22,33 +24,27 @@ export type Seeds = ReturnType<typeof readSeeds>
 
 const BASE = `${import.meta.dirname}/../base`
 
-/** Plain CSV: quotes around anything with a comma, a quote or a line break in it. */
-export function parseCsv(text: string): Record<string, string>[] {
-  const rows: string[][] = [[]]
-  for (const [, quoted, plain, end] of text.matchAll(/(?:"((?:[^"]|"")*)"|([^",\n]*))(,|\n|$)/g)) {
-    rows.at(-1)?.push(quoted?.replaceAll('""', '"') ?? plain ?? '')
-    if (end !== ',') rows.push([])
-  }
-  const [header = [], ...lines] = rows.filter((row) => row.length > 1)
-  return lines.map((line) => Object.fromEntries(header.map((name, i) => [name, line[i] ?? ''])))
-}
+/** What the tables are called in the files: `animal_biomes` is in `animal-biomes.csv`. */
+export const readTable = (name: string, folder = BASE) =>
+  // Files keep plain apostrophes, and people see curly ones
+  parseCsv(readFileSync(`${folder}/${name.replaceAll('_', '-')}.csv`, 'utf8').replaceAll("'", '’'))
+export const readSchema = (folder = BASE) => readFileSync(`${folder}/schema.sql`, 'utf8')
 
 export function readSeeds(folder = BASE) {
-  // Files keep plain apostrophes, and people see curly ones
-  const csv = (name: string) =>
-    parseCsv(readFileSync(`${folder}/${name}.csv`, 'utf8').replaceAll("'", '’'))
+  const { all } = createDatabase(readSchema(folder), (name) => readTable(name, folder))
+  const csv = (name: string) => readTable(name, folder)
   const json = (name: string) => JSON.parse(readFileSync(`${folder}/${name}.json`, 'utf8'))
   return {
-    places: csv('places'),
+    places: all('places'),
     nations: csv('nations'),
     regions: csv('regions'),
     decisions: csv('decisions'),
-    biomes: csv('biomes'),
+    biomes: all('biomes'),
     maps: csv('maps'),
     before: csv('maps-before'),
     towns: csv('towns'),
     routes: csv('routes'),
-    animals: csv('animals'),
+    animals: all('animals'),
     wild: csv('wild'),
     sounds: csv('sounds'),
     plants: csv('plants'),

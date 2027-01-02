@@ -5,7 +5,7 @@
  *     node add.ts described.json [measured.json]
  */
 import { readFileSync, writeFileSync } from 'node:fs'
-import { parseCsv } from '../../src/read.ts'
+import { parseCsv } from '../../src/csv.ts'
 
 /** What someone, or an AI, writes for an animal */
 type Described = {
