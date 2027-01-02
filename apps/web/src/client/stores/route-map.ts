@@ -37,7 +37,7 @@ export function routeMap(
     const colour = (name: keyof Colours) => style.getPropertyValue(`--${name}`).trim()
     drawLand(brush, globe, context, colour)
     drawWays(brush, globe, from, to, colour(wayColour(by)), colour('halo'))
-    const passed = stops.map((stop) => ({ ...stop, chosen: false }))
+    const passed = stops.flatMap((stop) => (stop.name ? [{ ...stop, chosen: false }] : []))
     drawNames(brush, globe, [{ ...from, chosen: true }, ...to, ...passed], { w, h }, colour)
   }
   new ResizeObserver(draw).observe(canvas)

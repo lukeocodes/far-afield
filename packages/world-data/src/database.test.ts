@@ -66,6 +66,12 @@ test.each([
     'route_stops',
     { route: 'fly-london-nairobi', n: '1', town: 'AE-T99' },
   ],
+  [
+    'a stop that’s in a town and also somewhere else',
+    'route_stops',
+    { route: 'fly-london-nairobi', n: '1', town: 'AE-T1', lon: '1', lat: '1' },
+  ],
+  ['a stop that isn’t anywhere', 'route_stops', { route: 'fly-london-nairobi', n: '1' }],
   ['a plant on a map that isn’t there', 'plant_maps', { plant: 'ash', map: 'GB-99', grows: 'yes' }],
   [
     'a shape that’s filled and a line',

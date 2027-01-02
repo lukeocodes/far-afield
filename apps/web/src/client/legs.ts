@@ -3,7 +3,7 @@ import type { LonLat, Travel } from '@far-afield/world-data/types'
 import { along, Globe, kmAlong, midst, soFar } from './projection.ts'
 
 /** One part of a journey. It begins and ends at a share of the whole, from 0 to 1 */
-export type Leg = { way: LonLat[]; by: Travel; begins: number; ends: number }
+export type Leg = { to: string; way: LonLat[]; by: Travel; begins: number; ends: number }
 
 /** The biggest the globe gets, because the edges of countries are only so detailed */
 const CLOSEST = 20000
@@ -12,19 +12,35 @@ const LEAST = 0.6
 /** How much of a journey the view takes to get closer or further away at a stop */
 const EASE = 0.16
 
-/** The legs of a journey. Longer ones take longer, up to a point. */
+/**
+ * The legs of a journey, from each town to the next. Longer ones take longer, up to a point.
+ * Places without a name are only where a leg turns.
+ */
 export function legsOf({ places, by }: Journey): Leg[] {
-  const ways = by.map((_, i) => along([places[i]?.at as LonLat, places[i + 1]?.at as LonLat]))
-  const far = ways.map(kmAlong)
+  const legs: Pick<Leg, 'to' | 'way' | 'by'>[] = []
+  let points = places.slice(0, 1).map(({ at }) => at)
+  places.slice(1).forEach(({ name, at }, i) => {
+    points.push(at)
+    if (!name && i < by.length - 1) return
+    legs.push({ to: name, way: along(points), by: by[i] as Travel })
+    points = [at]
+  })
+  const far = legs.map(({ way }) => kmAlong(way))
   const whole = far.reduce((sum, km) => sum + km, 0) || 1
-  const shares = far.map((km) => Math.max(km / whole, LEAST / ways.length))
+  const shares = far.map((km) => Math.max(km / whole, LEAST / legs.length))
   const all = shares.reduce((sum, share) => sum + share, 0)
   let at = 0
-  return ways.map((way, i) => {
+  return legs.map((leg, i) => {
     const begins = at
-    at = i === ways.length - 1 ? 1 : at + (shares[i] as number) / all
-    return { way, by: by[i] as Travel, begins, ends: at }
+    at = i === legs.length - 1 ? 1 : at + (shares[i] as number) / all
+    return { ...leg, begins, ends: at }
   })
+}
+
+/** The bit of a way they're on now, to face along it */
+export function facing(way: LonLat[], come: LonLat[]): [LonLat, LonLat] {
+  const next = Math.max(1, Math.min(way.length, come.length) - 1)
+  return [way[next - 1] as LonLat, way[next] as LonLat]
 }
 
 /** Where they are some of the way there: the leg they're on, and the way they've come on it */

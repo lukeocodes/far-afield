@@ -7,7 +7,7 @@ import type { LonLat } from '@far-afield/world-data/types'
 import { Surface, wayColour } from './canvas.ts'
 import type { Context } from './context.ts'
 import { GlobeView } from './globe.ts'
-import { fitting, type Leg, legsOf, shownAt, sizeAt, whereAt } from './legs.ts'
+import { facing, fitting, type Leg, legsOf, shownAt, sizeAt, whereAt } from './legs.ts'
 import { midst } from './projection.ts'
 import { isCalm } from './settings.ts'
 import { shapesIn } from './shapes.ts'
@@ -62,22 +62,23 @@ export function crossingGlobe(
     draw(come, leg, 4.5)
     const near = places.flatMap(({ name, at }) => {
       const [x, y, z] = globe.project(...at)
-      return z > 0 ? [{ name, x, y }] : []
+      return name && z > 0 ? [{ name, x, y }] : []
     })
     for (const { x, y } of near) surface.dot(x, y, 5, colours.ink)
-    drawVehicle(leg, at)
+    drawVehicle(leg, come)
     for (const { name, x, y } of near) surface.label(name, x, y + 27, 16, 700)
   }
 
-  function drawVehicle({ way, by }: Leg, at: LonLat) {
+  function drawVehicle({ way, by }: Leg, come: LonLat[]) {
     const { context, colours } = surface
-    const [x, y] = view.globe.project(...at)
+    const [x, y] = view.globe.project(...(come.at(-1) as LonLat))
+    const [back, ahead] = facing(way, come)
     const vehicle = guide.world.vehicles?.[by]
     const marks = vehicle && guide.world.pictures[vehicle.picture]
     // Older world data has no pictures of them
     if (!marks) return surface.dot(x, y, 9, colours[wayColour(MODES[by])])
-    const [ax = 0, ay = 0] = view.globe.project(...(way[0] as LonLat))
-    const [bx = 0, end = 0] = view.globe.project(...(way.at(-1) as LonLat))
+    const [ax = 0, ay = 0] = view.globe.project(...back)
+    const [bx = 0, end = 0] = view.globe.project(...ahead)
     const size = (SIZES[vehicle.faces] / PICTURE) * shownAt(legs, part)
     context.save()
     context.translate(x, y)
@@ -91,11 +92,11 @@ export function crossingGlobe(
 
   return {
     map,
-    /** Go as far along the way as this, from 0 to 1. Gives back which leg that's on */
+    /** Go as far along the way as this, from 0 to 1. Gives back the leg that's on */
     move(come: number) {
       part = come
       surface.redraw(true)
-      return legs.indexOf(whereAt(legs, part).leg)
+      return whereAt(legs, part).leg
     },
   }
 }

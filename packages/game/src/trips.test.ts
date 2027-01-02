@@ -125,6 +125,10 @@ test('a ferry has its own price, its own line and its own map', () => {
   expect(price(LONDON)).toBe(made.world.prices['ferry-abroad'])
   expect(price(EDINBURGH)).toBe(made.world.prices.ferry)
   expect(journeyTo(made, LONDON, MOMBASA, 'ferry')?.by).toEqual(['ferry', 'ferry'])
+  // One that only turns on the way has no name there
+  seeds.routeStops = [{ route: `${LONDON}-${MOMBASA}`, n: '1', town: '', lon: '-10', lat: '45' }]
+  const round = journeyTo(guideTo(gameData(seeds)), LONDON, MOMBASA, 'ferry')
+  expect(round?.places[1]).toEqual({ name: '', at: [-10, 45] })
   expect(journeyTo(made, EDINBURGH, 'GB-SCT-T2', 'ferry')?.by).toEqual(['ferry'])
 
   const trips = newTrips(LONDON)
