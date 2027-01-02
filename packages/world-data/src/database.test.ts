@@ -38,6 +38,12 @@ test('takes a new animal', () => {
 test.each([
   ['a landscape that isn’t there', 'animal_biomes', { animal: 'lion', biome: 'the-moon' }],
   ['an animal that isn’t there', 'animal_places', { animal: 'moon-fox', place: 'KE' }],
+  [
+    'trees with no space between',
+    'biome_growth',
+    { biome: 'desert', spacing: '0', cover: '1', lakes: '1', river: '0', rocks: '1' },
+  ],
+  ['rain more often than always', 'biome_weather', { biome: 'inshore', wet: '2', fog: 'yes' }],
   ['the same link twice', 'animal_places', { animal: 'lion', place: 'KE' }],
   ['a landscape for the wild', 'wild_land', { animal: 'lion', place: 'KE', land: 'the-moon' }],
   ['a habit in a country it isn’t in', 'wild_homes', { animal: 'lion', place: 'GB', home: 'open' }],

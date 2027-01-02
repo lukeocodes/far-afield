@@ -104,6 +104,44 @@ export type TownSeed = {
 }
 export type RouteSeed = { from: string; to: string; kind: 'flight' | 'train' }
 export type BiomeSeed = { id: string; name: string; colour: string }
+/** What a landscape is like to be in. Somewhere without one, such as the sea, is ordinary */
+export type Landscape = {
+  /** How often it rains, from 0 to 1 */
+  wet: number
+  /** How many degrees colder it is for being high up */
+  cooler?: number
+  /** It never has fog */
+  clear?: true
+  /** Only landscapes in open places have one */
+  growth?: Growth
+}
+/** How a landscape grows. Numbers are out of 255 unless they say otherwise. */
+export type Growth = {
+  /** Tiles between trees */
+  spacing: number
+  /** How much of the land has trees on it */
+  cover: number
+  /** How much of the land is lakes and ponds */
+  lakes: number
+  /** How wide rivers are. 0 is none */
+  river: number
+  /** Out of 1,000 */
+  rocks: number
+  /** Out of 1,000 */
+  bushes?: number
+  /** How often there's a tree out in the open, where one could stand. Out of 100 */
+  lone?: number
+  /** What's thick round the edge. Woods, if it doesn't say */
+  edge?: 'bushes' | 'rocks'
+  /** How much of the land is bare rock and boulders */
+  crags?: number
+  /** What the land falls into the sea over, between its coves */
+  cliffs?: 'chalk' | 'rock'
+  /** Tiles across each field. Hedges go round them, with a gap for a gate */
+  fields?: number
+  /** Whether paths cross the water to anywhere big that it cuts off */
+  bridges?: true
+}
 /** Where to read about something: a Wikipedia title, and for a wild animal its scientific name */
 export type Article = { title: string; wild?: string }
 export type Side = 'N' | 'E' | 'S' | 'W'
@@ -247,6 +285,8 @@ export type WorldFile = {
   /** Areas whose status isn't settled. They belong to no place. */
   areas: { id: string; label: string }[]
   biomes: BiomeSeed[]
+  /** What each landscape is like, by its id */
+  landscapes: Record<string, Landscape>
   towns: TownSeed[]
   /** The streets of towns, by the names of their plans */
   plans: Record<string, Plan>

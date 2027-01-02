@@ -1,7 +1,6 @@
-import { placeFile, readSeeds } from '@far-afield/world-data/read'
-import type { MapSeed } from '@far-afield/world-data/types'
+import { placeFile, readSeeds, worldFile } from '@far-afield/world-data/read'
+import type { Growth, MapSeed } from '@far-afield/world-data/types'
 import { describe, expect, it } from 'vitest'
-import { GROWTH } from './biomes'
 import {
   blocked,
   CLIFF,
@@ -17,6 +16,8 @@ import {
 import { hashOf } from './random'
 
 const seeds = readSeeds()
+const { landscapes } = worldFile(seeds)
+const growthOf = (map: MapSeed) => landscapes[map.biome]?.growth as Growth
 const maps = seeds.places
   .filter((place) => place.released === 'yes')
   .flatMap((place) => {
@@ -32,7 +33,7 @@ const first = seeds.places
     const rows = file.before?.length ? file.before : file.maps
     return rows.map((map) => ({ ...map, plants: file.plants }))
   })
-const lands = new Map(maps.map((map) => [map.id, grow(map, map.plants)]))
+const lands = new Map(maps.map((map) => [map.id, grow(map, growthOf(map), map.plants)]))
 const landOf = (map: MapSeed) => lands.get(map.id) as Land
 
 /** Every tile someone can walk to from the middle. */
@@ -54,7 +55,7 @@ function reached(land: Land): Set<number> {
 
 it('knows how to grow every landscape that’s open', () => {
   expect(maps).toHaveLength(72)
-  for (const map of maps) expect(Object.keys(GROWTH), map.id).toContain(map.biome)
+  for (const map of maps) expect(growthOf(map), map.id).toBeDefined()
 })
 
 it('grows the same map every time', () => {
@@ -62,11 +63,11 @@ it('grows the same map every time', () => {
     hashOf([land.wet, land.path, land.solid, JSON.stringify(land.things)].join())
   const [one] = maps
   if (!one) throw new Error('No maps')
-  expect(print(grow(one, one.plants))).toBe(print(landOf(one)))
+  expect(print(grow(one, growthOf(one), one.plants))).toBe(print(landOf(one)))
   // If this changes, everything in old photos would move. Raise VERSION in land.ts, then update it.
   const bare = (land: Land) => ({ ...land, things: land.things.map(({ plant, ...rest }) => rest) })
   expect(
-    hashOf(first.map((map) => print(bare(grow(map, map.plants)))).join()),
+    hashOf(first.map((map) => print(bare(grow(map, growthOf(map), map.plants)))).join()),
   ).toMatchInlineSnapshot(`4270227988`)
 })
 

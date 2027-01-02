@@ -20,16 +20,16 @@ Every fact has a source, and its licence has to let people sell the data. The [`
 
 A photo is a few numbers, and the game draws and scores it again each time. So these change photos people already have:
 
-| Change                                                 | Keep the old ones right                                                                                                                                                        |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A map's line in the seeds, its ways or its sea         | Put the old line in `maps-before.csv`, and its old ways and sea in `map-ways-before.csv` and `map-sea-before.csv` ([0007](docs/decisions/0007-grow-each-map-from-one-line.md)) |
-| A town's streets, once photos have been taken there    | Add another edition of its plan, and leave the old one alone (0007)                                                                                                            |
-| How land grows, in `land.ts`                           | Raise `VERSION` there (0007)                                                                                                                                                   |
-| The sums for weather, time, or which animals are where | Ask Luke first ([0008](docs/decisions/0008-work-out-time-and-weather.md), [0016](docs/decisions/0016-the-server-takes-the-best-photos-again.md))                               |
-| How a photo is scored                                  | Only when something's broken ([0017](docs/decisions/0017-one-leaderboard-for-everyone.md))                                                                                     |
-| An id in the seeds                                     | Ids are for good. Correct the row, and keep its id                                                                                                                             |
-| The shape of a world data file                         | Raise `FORMAT` in `base.ts` ([0014](docs/decisions/0014-world-data-comes-in-data-releases.md))                                                                                 |
-| The shape of a save                                    | Older saves have to fit ([0034](docs/decisions/0034-convert-old-saves-once-apart-from-the-game.md))                                                                            |
+| Change                                                                                  | Keep the old ones right                                                                                                                                                        |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A map's line in the seeds, its ways or its sea                                          | Put the old line in `maps-before.csv`, and its old ways and sea in `map-ways-before.csv` and `map-sea-before.csv` ([0007](docs/decisions/0007-grow-each-map-from-one-line.md)) |
+| A town's streets, once photos have been taken there                                     | Add another edition of its plan, and leave the old one alone (0007)                                                                                                            |
+| How land grows, in `land.ts` or `biome-growth.csv`                                      | Raise `VERSION` there (0007)                                                                                                                                                   |
+| The sums for weather, time, or which animals are where, or a row in `biome-weather.csv` | Ask Luke first ([0008](docs/decisions/0008-work-out-time-and-weather.md), [0016](docs/decisions/0016-the-server-takes-the-best-photos-again.md))                               |
+| How a photo is scored                                                                   | Only when something's broken ([0017](docs/decisions/0017-one-leaderboard-for-everyone.md))                                                                                     |
+| An id in the seeds                                                                      | Ids are for good. Correct the row, and keep its id                                                                                                                             |
+| The shape of a world data file                                                          | Raise `FORMAT` in `base.ts` ([0014](docs/decisions/0014-world-data-comes-in-data-releases.md))                                                                                 |
+| The shape of a save                                                                     | Older saves have to fit ([0034](docs/decisions/0034-convert-old-saves-once-apart-from-the-game.md))                                                                            |
 
 ## Commits and PRs
 

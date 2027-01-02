@@ -5,7 +5,9 @@ import type {
   AnimalSeed,
   Article,
   GameData,
+  Growth,
   Landmark,
+  Landscape,
   MapSeed,
   PlaceFile,
   Plan,
@@ -44,6 +46,8 @@ export function readSeeds(folder = BASE) {
     regions: all('regions'),
     decisions: all('decisions'),
     biomes: all('biomes'),
+    biomeWeather: all('biome_weather'),
+    biomeGrowth: all('biome_growth'),
     maps: all('maps'),
     mapSea: all('map_sea'),
     ways: all('map_ways'),
@@ -142,6 +146,7 @@ export function worldFile(seeds: Seeds): WorldFile {
       .filter((row) => row.kind === 'area' && !row.shown_in)
       .map((row) => ({ id: row.id ?? '', label: row.label ?? '' })),
     biomes: seeds.biomes.map(({ id = '', name = '', colour = '' }) => ({ id, name, colour })),
+    landscapes: landscapesOf(seeds),
     towns: seeds.towns
       .filter((town) => open.has(placeOf(town.id)))
       .map((town) => townOf(seeds, town, townSea(town.id))),
@@ -508,6 +513,46 @@ function landmarksOf(seeds: Seeds, names: string[]): Record<string, Landmark> {
   )
 }
 /** How the towns with these plans look */
+function landscapesOf(seeds: Seeds): Record<string, Landscape> {
+  const growth = new Map(seeds.biomeGrowth.map((row) => [row.biome, growthOf(row)]))
+  return Object.fromEntries(
+    seeds.biomeWeather.map(({ biome = '', wet, cooler, fog }) => {
+      const grows = growth.get(biome)
+      return [
+        biome,
+        {
+          wet: Number(wet),
+          ...(cooler && { cooler: Number(cooler) }),
+          ...(fog === 'no' && { clear: true }),
+          ...(grows && { growth: grows }),
+        },
+      ]
+    }),
+  )
+}
+const growthOf = ({
+  bushes,
+  lone,
+  edge,
+  crags,
+  cliffs,
+  fields,
+  bridges,
+  ...row
+}: Record<string, string>): Growth => ({
+  spacing: Number(row.spacing),
+  cover: Number(row.cover),
+  lakes: Number(row.lakes),
+  river: Number(row.river),
+  rocks: Number(row.rocks),
+  ...(bushes && { bushes: Number(bushes) }),
+  ...(lone && { lone: Number(lone) }),
+  ...(edge && { edge: edge as 'bushes' | 'rocks' }),
+  ...(crags && { crags: Number(crags) }),
+  ...(cliffs && { cliffs: cliffs as 'chalk' | 'rock' }),
+  ...(fields && { fields: Number(fields) }),
+  ...(bridges && { bridges: true }),
+})
 function townLooksOf(seeds: Seeds, names: string[]): Record<string, TownLook> {
   const walls = new Map(seeds.walls.map((row) => [row.id, wallOf(row)]))
   const wallNamed = (id?: string) => {

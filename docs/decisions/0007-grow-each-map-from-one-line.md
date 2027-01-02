@@ -31,7 +31,7 @@ There are more than 2,800 maps, and a large one is 256 tiles across. They have t
 
 Chosen option: "Grow each map from its line in `maps.csv`", because a line of text, never as long as 250 characters, is enough for a whole place, and it comes out the same every time.
 
-- A line has a landscape, a size and where it is. Which sides are sea is in [`map-sea.csv`](../../packages/world-data/base/map-sea.csv), and where it joins the next maps is in [`map-ways.csv`](../../packages/world-data/base/map-ways.csv). [`packages/world/src/land.ts`](../../packages/world/src/land.ts) and [`packages/world/src/biomes.ts`](../../packages/world/src/biomes.ts) do the rest. There are 23 landscapes, and they belong to no country.
+- A line has a landscape, a size and where it is. Which sides are sea is in [`map-sea.csv`](../../packages/world-data/base/map-sea.csv), and where it joins the next maps is in [`map-ways.csv`](../../packages/world-data/base/map-ways.csv). How each landscape grows is in [`biome-growth.csv`](../../packages/world-data/base/biome-growth.csv), and [`packages/world/src/land.ts`](../../packages/world/src/land.ts) does the rest. There are 23 landscapes, and they belong to no country.
 - Chance comes from [`packages/world/src/random.ts`](../../packages/world/src/random.ts), which uses whole numbers only, because decimals can differ between a browser and a server.
 - The sea is on the sides where it really is.
 - **Towns are the exception.** Chosen option: "A plan for each". Each open town has one in [`plans.csv`](../../packages/world-data/base/plans.csv) and the `plan-*.csv` files for its streets, buildings and landmark ([#59](https://github.com/lukeocodes/life-games/pull/59)).
