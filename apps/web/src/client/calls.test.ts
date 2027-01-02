@@ -1,4 +1,4 @@
-import { middleOf, scoreOf } from '@far-afield/callnote/voice'
+import { middleOf } from '@far-afield/callnote/voice'
 import { gameData, readSeeds } from '@far-afield/world-data/read'
 import type { MapSeed } from '@far-afield/world-data/types'
 import { expect, test } from 'vitest'
@@ -15,7 +15,7 @@ const heard = (map: string, when: 'day' | 'night' | 'dusk', day: number, season:
 const everyone = Object.values(places).flatMap(({ animals }) => animals)
 
 test('every habit is of an animal in the game that makes a sound', () => {
-  const loud = new Set(everyone.filter(({ sound }) => sound).map(({ id }) => id))
+  const loud = new Set(everyone.filter(({ call }) => call).map(({ id }) => id))
   for (const id of Object.keys(HABITS)) expect(loud.has(id), id).toBe(true)
 })
 
@@ -25,8 +25,7 @@ test('only low calls come from far away, as they do outside', () => {
     for (const map of maps)
       for (const when of ['day', 'night', 'dusk'] as const)
         for (const { animal } of callers(animals, map, { when, day: 130, season: 'spring' })) {
-          const { score } = scoreOf(animal) ?? {}
-          expect(score && middleOf(score), animal.id).toBeLessThan(2000)
+          expect(middleOf(animal.call?.notes ?? []), animal.id).toBeLessThan(2000)
           many++
         }
   expect(many).toBeGreaterThan(1000)

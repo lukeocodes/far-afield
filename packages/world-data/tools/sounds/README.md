@@ -1,6 +1,6 @@
 # Sounds for more animals
 
-Nobody records anything. Someone, or an AI, describes an animal's call in numbers, and the game plays the description with Web Audio. All of them are in [`sounds.csv`](../../base/sounds.csv), and [Callnote](../../../callnote) plays them. An animal that isn't in there is silent.
+Nobody records anything. Someone, or an AI, describes an animal's call in numbers, and the game plays the description with Web Audio. All of them are in [`sounds.csv`](../../base/sounds.csv). [`read.ts`](../../src/read.ts) turns each into a [Callnote](../../../callnote/FORMAT.md), which is what the game plays. An animal that isn't in there is silent.
 
 ## 1. Describe them
 

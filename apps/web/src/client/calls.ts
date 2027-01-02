@@ -74,8 +74,8 @@ const SPOTS: SpotKind[] = [
 
 /** In metres. Anything quieter is never heard from far off, unless it has a habit above */
 const CARRIES = 500
-const carries = ({ id, sound }: AnimalSeed): boolean =>
-  !!sound && (!!HABITS[id] || (sound.far ?? 0) >= CARRIES)
+const carries = ({ id, call, far = 0 }: AnimalSeed): boolean =>
+  !!call && (!!HABITS[id] || far >= CARRIES)
 
 /** Birds roost at night, even ones that can be found then, unless they're known for it */
 const birdHours = ({ group, active }: AnimalSeed) =>

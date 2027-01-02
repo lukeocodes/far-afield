@@ -1,5 +1,5 @@
-import { laidOut, pitchAt, pitchesOf } from './perform.ts'
-import type { Score, Throat } from './types.ts'
+import { pitchAt, type Sung } from './perform.ts'
+import type { Throat } from './types.ts'
 
 /**
  * A voice made the way an animal makes one: puffs of air from the vocal folds, sent down a tube the
@@ -19,14 +19,13 @@ const between = (points: number[], part: number) => {
 
 /** It's a lot of sums, so it stops for breath now and then, and a phone can draw in between. */
 export function* voice(
-  score: Score,
+  notes: Sung[],
   throat: Throat,
   chance: () => number = Math.random,
 ): Generator<undefined, Float32Array<ArrayBuffer>> {
   const { mouths, tear } = throat
-  const sung = laidOut(score).map((one, i) => ({
+  const sung = notes.map((one, i) => ({
     ...one,
-    pitches: pitchesOf(one),
     mouth: mouths[Math.min(i, mouths.length - 1)] as number[],
     off: 1 + (chance() * 2 - 1) * 0.03,
   }))
@@ -79,10 +78,8 @@ export function* voice(
         const fall = Math.min(1, (1 - part) / 0.22)
         torn = between(tear, part)
         effort =
-          (one.loud ?? 1) *
-          Math.sin((Math.PI / 2) * rise) ** 2 *
-          Math.sin((Math.PI / 2) * fall) ** 1.3
-        hz = pitchAt(one.pitches, part) * one.off
+          one.loud * Math.sin((Math.PI / 2) * rise) ** 2 * Math.sin((Math.PI / 2) * fall) ** 1.3
+        hz = pitchAt(one.hz, part) * one.off
         shape(between(one.mouth, part))
       } else effort = 0
     }

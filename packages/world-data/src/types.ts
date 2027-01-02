@@ -1,4 +1,4 @@
-import type { Sound, Tuned } from '@far-afield/callnote/types'
+import type { Callnote } from '@far-afield/callnote/types'
 
 /** The files the page asks for. `read.ts` makes them from the seeds. */
 
@@ -197,9 +197,9 @@ export type AnimalSeed = {
   /** The starts of ids of maps it's on, or with a `-`, that it isn't */
   maps: string[]
   /** What it sounds like, unless it's silent */
-  sound?: Sound
-  /** Its call, if it's been tuned by ear. It wins over `sound` */
-  tuned?: Tuned
+  call?: Callnote
+  /** How many metres away it can be heard. It's only known for low ones, which carry */
+  far?: number
 }
 /** A tree or a bush, and where in a place it really grows */
 export type PlantSeed = {
