@@ -1,6 +1,6 @@
 import { type Drawings, drawAnimal } from '@far-afield/drawing/beasts'
 import type { Box } from '@far-afield/drawing/box'
-import { TOWN_REACH, townThing } from '@far-afield/drawing/buildings'
+import { drawLandmark, landmarkReach, TOWN_REACH, townThing } from '@far-afield/drawing/buildings'
 import { drawGround, overhead, PIECE } from '@far-afield/drawing/ground'
 import { bendOf, drawLiving, plantReach } from '@far-afield/drawing/living'
 import { paletteFor, snowyFor } from '@far-afield/drawing/palette'
@@ -79,7 +79,7 @@ export type Item = {
   /** How much of it's under water, so it isn't drawn */
   sunk?: number
   /** Trees and buildings let us see whoever's behind them */
-  thing?: Pick<Thing, 'kind' | 'x' | 'y' | 'scale' | 'plant'>
+  thing?: Pick<Thing, 'kind' | 'x' | 'y' | 'scale' | 'plant' | 'landmark'>
   shadow?: false
   /** The animals it's one of, if it's an animal on the map */
   group?: object
@@ -147,19 +147,23 @@ export class Scene {
     this.where = where
     this.land = land
     this.things = land.things.map((each) => {
-      const { kind, plant, look } = each
+      const { kind, plant, look, landmark } = each
       return {
         key: `${plant?.id ?? kind}${look}`,
         drawing: () =>
           plant
             ? drawLiving(plant.look, plant.colours, { season: this.painted, seed: look })
             : {
-                marks: townThing(kind, look, where.plan) ?? thing(kind, look),
+                marks: landmark
+                  ? drawLandmark(landmark)
+                  : (townThing(kind, look, where.plan) ?? thing(kind, look)),
                 palette: this.palette,
               },
         reach: plant
           ? plantReach(plant.look, look)
-          : (TOWN_REACH[kind] ?? REACH[kind] ?? [50, 50, 50, 10]),
+          : landmark
+            ? landmarkReach(landmark)
+            : (TOWN_REACH[kind] ?? REACH[kind] ?? [50, 50, 50, 10]),
         x: each.x,
         y: each.y,
         scale: each.scale / 100,
@@ -423,7 +427,7 @@ export class Scene {
     const { marks, palette } = item.drawing()
     paint(brush, marks, palette)
     // A roof slopes towards us, so more of it shows
-    const roof = BUILDINGS[item.thing?.kind ?? ''] ? 2.6 : 1
+    const roof = item.thing?.landmark || BUILDINGS[item.thing?.kind ?? ''] ? 2.6 : 1
     const unit = (dots / item.scale) * 1.7
     if (snowy) layOn(brush, picture, unit, top, item.flip ? -side : side, roof)
     // Its outline in one colour, small, to lay down as a shadow

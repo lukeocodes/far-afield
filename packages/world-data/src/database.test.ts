@@ -51,6 +51,11 @@ test.each([
   ['a way out at a corner', 'map_ways', { map: 'KE-01', to: 'GB-ENG-01', side: 'N', along: '95' }],
   ['a flight to nowhere', 'routes', { id: 'x', from: 'KE-T1', to: 'KE-T99', kind: 'flight' }],
   ['a plant on a map that isn’t there', 'plant_maps', { plant: 'ash', map: 'GB-99', grows: 'yes' }],
+  [
+    'a shape that’s filled and a line',
+    'landmark_marks',
+    { landmark: 'broch', n: '99', d: 'M0 0', fill: '#000000', stroke: '#000000', width: '1' },
+  ],
   ['two hats at once', 'kit_wear', { kit: 'safari', part: 'hat', value: 'cap' }],
   ['a price below nothing', 'prices', { id: 'x', coins: '-1', about: 'Free money' }],
   [

@@ -17,7 +17,6 @@ import { type SpotKind, spotsOn } from '@far-afield/game/spots'
 import { newTrips, travelled } from '@far-afield/game/trips'
 import { momentAt } from '@far-afield/world/clock'
 import { blocked, type Land, TILE, underfoot } from '@far-afield/world/land'
-import { BUILDINGS } from '@far-afield/world/town'
 import { weatherAt } from '@far-afield/world/weather'
 import { baseFiles } from '@far-afield/world-data/plugin'
 import { readSeeds } from '@far-afield/world-data/read'
@@ -1245,7 +1244,7 @@ try {
       await walkTo(id, { x: field.x, y: field.y }, 60)
       await page.waitForTimeout(600)
       assert.equal(await game.locator('.log').getByText('scared off').count(), 0)
-      const famous = land.things.find(({ kind }) => BUILDINGS[kind]?.high)
+      const famous = land.things.find(({ landmark }) => landmark)
       assert(famous)
       await skip((save) => (save.spot = [famous.x, famous.y + 40, 1]))
       await page.waitForTimeout(500)

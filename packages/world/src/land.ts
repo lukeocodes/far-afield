@@ -1,4 +1,4 @@
-import type { MapSeed, PlantSeed, Side } from '@far-afield/world-data/types'
+import type { Landmark, MapSeed, PlantSeed, Side } from '@far-afield/world-data/types'
 import { GROWTH } from './biomes.ts'
 import { growingOn, type Low, lowOn } from './plants.ts'
 import { hashOf, noise, roll } from './random.ts'
@@ -31,6 +31,8 @@ export type Thing = {
   scale: number
   /** Which kind of tree or bush it is */
   plant?: PlantSeed | undefined
+  /** What it's like, if it's what a town's famous for */
+  landmark?: Landmark | undefined
 }
 
 /** What can be walked through, slowly */

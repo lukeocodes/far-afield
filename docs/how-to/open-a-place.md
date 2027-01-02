@@ -21,7 +21,7 @@ Send each step as its own PR. An agent can use the [`firm-up`](../../.agents/ski
    - A row in `towns.csv`, which names its plan and its landmark
    - Streets, buildings and fields in `plans.csv` and `plan-*.csv`. Copy a town's and change them
    - Houses, roofs, fences and a flag in [`local.ts`](../../packages/drawing/src/local.ts)
-   - A landmark in [`landmarks.ts`](../../packages/drawing/src/landmarks.ts). Choose an older one if the country protects pictures of recent buildings
+   - A landmark, with its size in `landmarks.csv` and its shapes in `landmark-marks.csv`. Put its id among the plan's buildings. Choose an older one if the country protects pictures of recent buildings
    - A view in `views.csv`, with its animals in `view-animals.csv`, which is the picture people see of it when they choose where to go
 5. **Travel.** Add flights and trains that really run to `routes.csv`, and its seas to `sea.csv`. Each sea needs a view too.
 6. **Reading.** Give every area, town, landmark and sea a line in `articles.csv`.
