@@ -2,6 +2,30 @@
 
 Everything Far Afield knows about the world, as plain text you can read and correct.
 
+The files below are the seeds, which are the starting data. Every change since is a migration: a small SQL file in `base/migrations`, numbered in the order they run. The build fills the tables from the seeds, runs the migrations, and makes what players get from the result.
+
+## Change something
+
+For one or two facts, write the migration yourself. Give it the next number and a short name, such as `base/migrations/0007-hedgehogs-are-smaller.sql`:
+
+```sql
+UPDATE wild SET cm = 24 WHERE id = 'european-hedgehog' AND place = 'GB';
+```
+
+A table has its file's name, with `_` for `-`. For anything bigger, edit the tables as files:
+
+1. `pnpm world-data edit` puts every table, as it is today, in `packages/world-data/edit`. Git ignores that folder.
+2. Change the files there, by hand or with one of the tools.
+3. `pnpm world-data save add-otters` turns what you changed into a migration, and takes the folder away.
+
+It tells you if a row breaks a table, and keeps your edits so that you can correct them. You can change your own migration until it's on `main`. After that, correct it with another one.
+
+Don't delete anything that has an id, because photos and saves point at it.
+
+When there are too many migrations, `pnpm world-data flatten` puts them into the seeds. Send that as a PR of its own.
+
+## What's in the seeds
+
 | File                    | What's in it                                                                                                                                                                                            |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `base/places.csv`       | The 249 places on the ISO 3166-1 list. `released` says which ones are open                                                                                                                              |
@@ -46,12 +70,15 @@ The lengths, habits and homes in `wild.csv` and `wild-*.csv` are written from ge
 
 ## Making them again
 
-The maps, towns and outlines come from [`tools/world`](tools/world):
+The maps, towns and outlines come from [`tools/world`](tools/world). They change the tables in `edit`, and write the outlines straight into `base`:
 
 ```sh
+pnpm world-data edit
+cd packages/world-data/tools/world
 pip install -r requirements.txt
 python world.py .cache
 python seeds.py .cache
+pnpm world-data save draw-the-maps
 ```
 
 Unzip [Ecoregions2017](https://storage.googleapis.com/teow2016/Ecoregions2017.zip) into `.cache/eco` first. The rest downloads itself.
@@ -63,12 +90,12 @@ Unzip [Ecoregions2017](https://storage.googleapis.com/teow2016/Ecoregions2017.zi
 `world.py` finds areas by itself. For more of them, and real ones, choose them by hand as we did for the UK:
 
 1. List them in `tools/world/areas/GB.csv`, with a landscape, a size and a few points inside each. Everywhere goes to the nearest point. `areas/GB.json` has the country's parts and the few things a program can't see, such as ferries.
-2. Run `python areas.py .cache GB`. If the country's already open, add `--released`, so that old maps go into `maps-before.csv`, `map-ways-before.csv` and `map-sea-before.csv`, and old photos still look as they did.
+2. Run `pnpm world-data edit`, then `python areas.py .cache GB`. If the country's already open, add `--released`, so that old maps go into `maps-before.csv`, `map-ways-before.csv` and `map-sea-before.csv`, and old photos still look as they did.
 3. Keep an area's id if it's the same place, even if its name or its edges change. New ones get new ids.
 4. If there's a new landscape, give it a row in `biomes.csv`, a way to grow in `packages/world/src/biomes.ts` and colours in `packages/drawing/src/palette.ts`. Landscapes belong to no country, so the next one can use them too.
 5. Say what lives there in `wild.csv` and `wild-*.csv` and what grows there in `plants.csv` and `plant-*.csv`, and give each new area and landscape a line in `articles.csv`.
 
-The tests say if anything's missing, such as a kind of spot with no animals.
+Then save it all with `pnpm world-data save`. The tests say if anything's missing, such as a kind of spot with no animals.
 
 ## Where it comes from
 

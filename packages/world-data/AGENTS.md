@@ -40,6 +40,14 @@ A table in code with a row for each country, town, landscape, animal, plant or p
 
 If a change seems to need data in code, stop and ask Luke.
 
-## Until it's built
+## Making a migration
 
-Migrations don't exist yet, so edit the seeds. Everything has a table in `base/schema.sql`, and the build fails if a row breaks one. Give anything new its own table, and a file with the same name. Plenty is still in code: towns, landmarks, most shapes and colours, how landscapes grow and their weather, music, animal calls, what kit does, clothes, the words for animals, the numbers that balance the game, and the words of quests. Correct those where they are, and put anything new in the data if the game can already read it from there. The PR that adds migrations, or moves one of these, takes it out of this section.
+Write one in `base/migrations` by hand, or let `pnpm world-data` write it. The [README](README.md#change-something) has the steps. A test compares your branch with `main`, and fails if a seed's data or a finished migration has changed.
+
+Something that moves out of code is starting data that was in the wrong place. If it needs a new table, add the table to `schema.sql` and its rows as a seed file. If it's a new column on a table that's already there, use a migration.
+
+## Still to move
+
+Plenty is still in code: towns, landmarks, most shapes and colours, how landscapes grow and their weather, music, animal calls, what kit does, clothes, the words for animals, the numbers that balance the game, and the words of quests. Correct those where they are, and put anything new in the data if the game can already read it from there. The PR that moves one of these takes it out of this section.
+
+`settings.json`, `drawings.json`, `world.json` and the outlines have no tables yet, so edit those files.

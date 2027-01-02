@@ -28,7 +28,7 @@ The seeds ([0004](0004-the-world-is-plain-text-seeds.md)) become over a megabyte
 Chosen option: "Numbered data releases in Postgres", because Luke asked for the cloud's database to hold the seed data, and for the loading screen to make sure a device has the latest (Luke, 2027-01-01). It was built in [#27](https://github.com/lukeocodes/life-games/pull/27).
 
 - **The game is driven entirely by the database, and synced to the device** (Luke, 2027-01-01). Everything it draws comes from that data, maps included, and none of it ships in the game's files. Players only need a new client when the game's logic changes.
-- **The seeds are the version-controlled starting data, and migrations change it** (Luke, 2027-01-01). When there are too many, they're flattened into the seeds.
+- **The seeds are the version-controlled starting data, and migrations change it** (Luke, 2027-01-01). When there are too many, they're flattened into the seeds. Each one is a numbered SQL file in `base/migrations`, which the build runs after it fills the tables. It can't take an id away, and one that's on `main` can't change. Nothing keeps track of which have run, because every build starts again from the seeds.
 - **The data is hypernormalised** (Luke, 2027-01-01). Each thing is stored once, one value to a column. Things are joined by link tables: the fox is one row, each landscape is one row, and a table between them links the fox to each landscape it lives in. Links are by id, and the database refuses an id that isn't there. The files that devices get are made from those tables. [`schema.sql`](../../packages/world-data/base/schema.sql) has the tables, and each seed file is named after the one it fills. The build makes them in memory with SQLite, which comes with Node, and the live database only keeps the finished files (Luke, 2027-01-02). Saves stay in Postgres.
 - **The numbers that balance the game are data too, and so are the words of quests** (Luke, 2027-01-01). That's the odds of meeting a rare animal, or how many coins someone starts with. The sums that use them, and how a quest works, stay in code. A photo keeps the numbers it was scored with.
 - [`packages/game/src/base.ts`](../../packages/game/src/base.ts) names each file by a hash of its contents, and a data release is a list of names. The device keeps the files and asks for what it lacks.
@@ -47,7 +47,7 @@ Chosen option: "Numbered data releases in Postgres", because Luke asked for the 
 
 ### Confirmation
 
-[`e2e/src/app.test.ts`](../../e2e/src/app.test.ts) hands out data releases from a real Postgres in memory. [`src/client/loading.test.ts`](../../apps/web/src/client/loading.test.ts) checks the bar.
+[`e2e/src/app.test.ts`](../../e2e/src/app.test.ts) hands out data releases from a real Postgres in memory. [`src/client/loading.test.ts`](../../apps/web/src/client/loading.test.ts) checks the bar. [`change.test.ts`](../../packages/world-data/src/change.test.ts) compares the seeds and migrations with the ones on `main`.
 
 ## Pros and Cons of the Options
 
@@ -59,6 +59,5 @@ Chosen option: "Numbered data releases in Postgres", because Luke asked for the 
 ## Still open
 
 - **Release world data by itself.** Today each build adds its own, and `publish-data` is run by hand.
-- **Add migrations.** Today a release publishes whole files made from the seeds, and there are no migrations. [#44](https://github.com/lukeocodes/far-afield/issues/44)
 - **Move the rest into the data.** Map outlines, sizes, neighbours and landscapes are there already. Still in code, so that changing one needs a release of the website: town plans and how each town looks, landmarks, most drawing shapes and colours, how each landscape grows and its weather, each place's music, when each animal calls, what each piece of kit does, clothes, words such as "pride", the numbers that balance the game, and the words of quests. So are the outlines of locked places, which are files beside the page. [#44](https://github.com/lukeocodes/far-afield/issues/44)
 - **Fetch a country when it's needed.** A device gets every open one when the game loads, which won't suit many countries. It still has to work offline ([0025](0025-keep-the-whole-page-for-offline-play.md)). [#44](https://github.com/lukeocodes/far-afield/issues/44)

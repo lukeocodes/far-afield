@@ -8,3 +8,10 @@ export function parseCsv(text: string): Record<string, string>[] {
   const [header = [], ...lines] = rows.filter((row) => row.length > 1)
   return lines.map((line) => Object.fromEntries(header.map((name, i) => [name, line[i] ?? ''])))
 }
+
+const cell = (text = '') => (/[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text)
+
+export const writeCsv = (columns: string[], rows: Record<string, string>[]) =>
+  [columns, ...rows.map((row) => columns.map((column) => row[column]))]
+    .map((line) => `${line.map(cell).join()}\n`)
+    .join('')
