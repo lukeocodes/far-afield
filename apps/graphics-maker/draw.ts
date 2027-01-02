@@ -1,13 +1,12 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import type { Drawings } from '@far-afield/drawing/beasts'
 import { SHAPES } from '@far-afield/drawing/shapes'
-import { drawingsFile, readSeeds } from '@far-afield/world-data/read'
+import { drawingsFile, peopleOf, readSeeds } from '@far-afield/world-data/read'
 import { type Alive, everythingAlive } from './src/alive.ts'
 import { aboutOf, fileFor } from './src/files.ts'
 import { FOLDERS, keptIn, withPictures } from './src/kept.ts'
-import { draw, readRecipe, shapeOf } from './src/recipe.ts'
+import { makerOf } from './src/recipe.ts'
 import { toSvg } from './src/svg.ts'
 
 const HELP = `Draw anything alive in Far Afield, or something new, as an SVG or a PNG.
@@ -60,8 +59,10 @@ if (values.background && !/^#([\da-f]{3}|[\da-f]{6})$/i.test(values.background))
 
 if (values.all && !values.out) stop('--all makes hundreds of files, so say where with --out.')
 
-const alive = everythingAlive(readSeeds())
-const drawings: Drawings = JSON.parse(drawingsFile())
+const seeds = readSeeds()
+const alive = everythingAlive(seeds)
+const maker = makerOf({ drawings: JSON.parse(drawingsFile()), people: peopleOf(seeds) })
+const { shapeOf, readRecipe, draw } = maker
 
 if (values.list) list()
 else if (values.shapes) shapes()
@@ -76,7 +77,7 @@ function keep() {
     rmSync(`${root}/${folder}`, { recursive: true, force: true })
     mkdirSync(`${root}/${folder}`)
     for (const each of keptIn(folder, alive))
-      writeFileSync(`${root}/${folder}/${each.id}.svg`, fileFor(each, drawings))
+      writeFileSync(`${root}/${folder}/${each.id}.svg`, fileFor(each, maker))
   }
   const readme = `${root}/README.md`
   writeFileSync(readme, withPictures(readFileSync(readme, 'utf8'), alive))
@@ -117,7 +118,7 @@ async function save(things: Alive[]) {
   const { Resvg } = values.png ? await import('@resvg/resvg-js') : {}
   const folder = values.out ? resolve(here, values.out) : here
   for (const { id, name, kind, recipe } of things) {
-    const svg = toSvg(draw(readRecipe(recipe).recipe, drawings), {
+    const svg = toSvg(draw(readRecipe(recipe).recipe), {
       title: name,
       about: aboutOf(recipe),
       id,

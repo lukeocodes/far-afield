@@ -605,6 +605,51 @@ CREATE TABLE plant_spots (
   PRIMARY KEY (plant, spot)
 ) STRICT;
 
+-- The colours that cloth is dyed
+CREATE TABLE cloths (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  colour TEXT NOT NULL CHECK (colour GLOB '#*' AND length(colour) = 7)
+) STRICT;
+
+-- What people can choose about how someone looks. Clothes go on in this order
+CREATE TABLE look_parts (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('body', 'head', 'clothes')),
+  -- Any number of its options go together
+  many TEXT CHECK (many = 'yes'),
+  -- The part that says what colour this one is. A top's only choice is its colour
+  dye TEXT REFERENCES look_parts DEFERRABLE INITIALLY DEFERRED
+) STRICT;
+
+-- The first of each part is what someone has if nobody says
+CREATE TABLE look_options (
+  part TEXT NOT NULL REFERENCES look_parts,
+  id TEXT NOT NULL,
+  -- A cloth has its own name and colour
+  name TEXT CHECK ((name IS NULL) = (cloth IS NOT NULL)),
+  -- For skin and hair
+  colour TEXT CHECK (colour GLOB '#*' AND length(colour) = 7),
+  cloth TEXT REFERENCES cloths CHECK (cloth = id),
+  -- The only colour it comes in, if it can't be dyed
+  own_colour TEXT CHECK (own_colour GLOB '#*' AND length(own_colour) = 7),
+  -- How big its patches are, next to the usual
+  patch_size REAL CHECK (patch_size > 0),
+  PRIMARY KEY (part, id),
+  CHECK (cloth IS NULL OR colour IS NULL)
+) STRICT;
+
+-- The colours of the patches on a coat, which take turns
+CREATE TABLE look_patches (
+  part TEXT NOT NULL CHECK (part = 'coat'),
+  option TEXT NOT NULL,
+  n INTEGER NOT NULL CHECK (n > 0),
+  colour TEXT NOT NULL CHECK (colour GLOB '#*' AND length(colour) = 7),
+  PRIMARY KEY (part, option, n),
+  FOREIGN KEY (part, option) REFERENCES look_options
+) STRICT;
+
 CREATE TABLE kit (
   id TEXT PRIMARY KEY,
   -- Without one it can't be bought
@@ -625,7 +670,8 @@ CREATE TABLE kit_wear (
   kit TEXT NOT NULL REFERENCES kit,
   part TEXT NOT NULL,
   value TEXT NOT NULL,
-  PRIMARY KEY (kit, part)
+  PRIMARY KEY (kit, part),
+  FOREIGN KEY (part, value) REFERENCES look_options
 ) STRICT;
 
 -- What everybody has when they begin. They carry the camera
@@ -696,7 +742,8 @@ CREATE TABLE wear_effects (
     -- They keep the rain off, or the water out while someone wades
     'rain', 'water'
   )),
-  PRIMARY KEY (part, value, effect)
+  PRIMARY KEY (part, value, effect),
+  FOREIGN KEY (part, value) REFERENCES look_options
 ) STRICT;
 
 CREATE TABLE prices (

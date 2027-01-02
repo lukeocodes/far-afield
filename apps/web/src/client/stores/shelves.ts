@@ -1,4 +1,3 @@
-import { hasAll, piecesIn, piecesOf } from '@far-afield/game/clothes'
 import { button, el } from '@far-afield/ui/dom'
 import type { KitSeed } from '@far-afield/world-data/types'
 import { play } from '../sound.ts'
@@ -8,7 +7,8 @@ import { goods, tried, ware } from './views.ts'
 /** Shops with everything out on shelves, and whatever they've picked at the till */
 
 const isTheirs = ({ context: { me, guide } }: Shop, item: KitSeed) =>
-  me.kit.includes(item.id) || (item.kind === 'wear' && hasAll(piecesOf(me, guide.kit), item))
+  me.kit.includes(item.id) ||
+  (item.kind === 'wear' && guide.wardrobe.hasAll(guide.wardrobe.piecesOf(me), item))
 
 export function shelf(
   shop: Shop,
@@ -48,6 +48,7 @@ export function till(shop: Shop, item: KitSeed, again: () => void): HTMLElement 
   const { need, buy, back } = dealing(shop, item, again)
   const own = isTheirs(shop, item)
   const clothes = item.kind === 'wear'
+  const pieces = context.guide.wardrobe.piecesIn(item.wear).length
   const wait = el('button', {
     type: 'button',
     disabled: true,
@@ -76,8 +77,8 @@ export function till(shop: Shop, item: KitSeed, again: () => void): HTMLElement 
       text(`${item.about}.`),
       clothes &&
         soft(
-          piecesIn(item.wear).length > 1
-            ? `${piecesIn(item.wear).length} pieces, and each goes with anything else you have.`
+          pieces > 1
+            ? `${pieces} pieces, and each goes with anything else you have.`
             : 'It doesn’t take up a slot. Change whenever you like, in your kit.',
         ),
     ),

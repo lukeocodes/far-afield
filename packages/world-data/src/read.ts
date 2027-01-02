@@ -12,9 +12,11 @@ import type {
   KitEffect,
   Landmark,
   Landscape,
+  LookPart,
   MapSeed,
   Mood,
   Music,
+  People,
   PlaceFile,
   Plan,
   PlantSeed,
@@ -124,6 +126,10 @@ export function readSeeds(folder = BASE) {
     plantLooks: all('plant_looks'),
     plantColours: all('plant_colours'),
     plantSpots: all('plant_spots'),
+    cloths: all('cloths'),
+    lookParts: all('look_parts'),
+    lookOptions: all('look_options'),
+    lookPatches: all('look_patches'),
     kit: all('kit'),
     kitWear: all('kit_wear'),
     kitEffects: all('kit_effects'),
@@ -220,6 +226,7 @@ export function worldFile(seeds: Seeds): WorldFile {
         open.has(placeOf(seeds.sea.find((sea) => sea.id === id)?.town ?? map)),
       )
       .map((row) => viewOf(row, inView(row.id))),
+    people: peopleOf(seeds),
     kit: seeds.kit.map((row) => ({
       id: row.id ?? '',
       shop: row.shop ?? '',
@@ -689,6 +696,35 @@ function wordsOf(seeds: Seeds, open: Set<string | undefined>): Words {
     proper: seeds.properWords.map(({ word = '' }) => word),
     the: seeds.theNames.map(({ name = '' }) => name),
   }
+}
+
+/** Every way that someone can look */
+export function peopleOf(seeds: Seeds): People {
+  const options = rowsBy(seeds.lookOptions, 'part')
+  const patches = linksOf(seeds.lookPatches, 'colour', 'part', 'option')
+  const cloths = new Map(seeds.cloths.map((cloth) => [cloth.id, cloth]))
+  return Object.fromEntries(
+    seeds.lookParts.map(({ id: part = '', name = '', kind, many, dye }) => [
+      part,
+      {
+        name,
+        kind: kind as LookPart['kind'],
+        ...(many && { many: true }),
+        ...(dye && { dye }),
+        options: options(part).map(({ id = '', cloth, own_colour: own, patch_size, ...row }) => {
+          const { name = '', colour } = cloths.get(cloth) ?? row
+          const colours = patches(part, id)
+          return {
+            id,
+            name,
+            ...(colour && { colour }),
+            ...(own && { own }),
+            ...(colours.length && { patches: { colours, size: Number(patch_size || 1) } }),
+          }
+        }),
+      },
+    ]),
+  )
 }
 
 /** What each camera shows over the photo */

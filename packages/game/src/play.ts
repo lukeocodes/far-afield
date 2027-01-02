@@ -1,6 +1,6 @@
 import type { Looks } from '@far-afield/drawing/person'
 import type { GameData } from '@far-afield/world-data/types'
-import { dressed, looksFrom, piecesOf, startersIn } from './clothes.ts'
+import { startersIn } from './clothes.ts'
 import { timesFor, wantsAt } from './desk.ts'
 import { canDo, does, fitsSlot, isSwitched } from './effects.ts'
 import { sightOf } from './meet.ts'
@@ -84,14 +84,15 @@ export type Playing = ReturnType<typeof createPlay>
 export function createPlay(data: GameData) {
   const nature = createNature(data)
   const { guide, placeOf, kindsOn, momentOf, movesOn } = nature
-  const { world } = guide
+  const { world, wardrobe } = guide
   const rules: Rules = {
     jobs: world.jobs,
     achievements: world.achievements,
     animals: guide.animals,
     kit: guide.kit,
+    wardrobe,
   }
-  const clothesOf = (save: Save) => piecesOf(save, guide.kit)
+  const clothesOf = (save: Save) => wardrobe.piecesOf(save)
 
   /** Quests that can still be finished. Working it out grows their maps, so it's done once */
   const sound = new Set<string>()
@@ -419,7 +420,7 @@ export function createPlay(data: GameData) {
       if (item.kind !== 'film') {
         save.kit = save.kit.filter((id) => id !== item.id)
         save.slots = save.slots.map((id) => (id === item.id ? '' : id))
-        save.looks = looksFrom(save.looks, clothesOf(save))
+        save.looks = wardrobe.looksFrom(save.looks, clothesOf(save))
       }
       if (save.camera === item.id) save.camera = cameraIn(guide.startKit)
       if (save.lens === item.id) save.lens = ''
@@ -565,7 +566,7 @@ export function createPlay(data: GameData) {
 
     /** Change into other clothes that they have. */
     async looks({ save, body }: Turn) {
-      save.looks = dressed(save.looks, body.looks, clothesOf(save))
+      save.looks = wardrobe.dressed(save.looks, body.looks, clothesOf(save))
       return {}
     },
 
@@ -610,7 +611,7 @@ export function createPlay(data: GameData) {
         ) ?? starters[0]
       if (outfit) save.kit.push(outfit.id)
       const wear = { ...asked, hat: 'none', ...outfit?.wear }
-      save.looks = looksFrom(wear, clothesOf(save))
+      save.looks = wardrobe.looksFrom(wear, clothesOf(save))
       // Everyone begins on a bright morning
       const { hour } = momentOf(now, save, placeOf(town).where)
       save.waited = Math.round(((MORNING - hour + 24) % 24) * 100) / 100
@@ -621,13 +622,13 @@ export function createPlay(data: GameData) {
     /** Get a save ready for a request: a new day has new jobs. */
     ready(save: Save, player: string, now: number, action = '') {
       mustKnow(save)
-      migrate(save)
+      migrate(save, wardrobe)
       // A device's clock can be put back, and nobody should have to wait for it to catch up
       if (save.last > now) save.last = 0
       if (save.spot[2] > now) save.spot[2] = 0
       // An achievement can get its clothes after someone's earned it
       for (const each of world.achievements) giveGift(save, each)
-      save.looks = looksFrom(save.looks, clothesOf(save))
+      save.looks = wardrobe.looksFrom(save.looks, clothesOf(save))
       const { quest } = save
       // Nobody's sent after something that's moved away. What's paid for stays paid for
       const isSound = (each: Quest) => {

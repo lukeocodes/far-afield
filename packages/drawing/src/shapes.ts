@@ -1,5 +1,6 @@
+import type { People } from '@far-afield/world-data/types'
 import { HORNED, PATTERN_INK, PATTERNS } from './patterns.ts'
-import { CHOICES, type Facing } from './person.ts'
+import type { Facing } from './person.ts'
 
 /** One thing to choose about a drawing. With no `choices` and no `range`, it's either there or not. */
 export type Part = {
@@ -749,15 +750,16 @@ export const SHAPES: Record<string, Shape> = {
         { id: 'hold', name: 'Held out' },
       ],
     },
-    ...Object.entries(CHOICES).map(
-      ([word, { name, options, many }]): Part => ({
-        word,
-        name: name.replace(', as many as you like', ''),
-        choices: options.map(({ id, name }) => ({ id, name })),
-        ...(many ? { many } : {}),
-      }),
-    ),
   ),
 }
 // Horns fit the hand-drawn heads too
 for (const id of HORNED) SHAPES[id]?.parts.push(choice('horns', 'Horns', HORNS))
+
+/** What can be changed about a person, besides the way they stand */
+export const partsOf = (people: People): Part[] =>
+  Object.entries(people).map(([word, { name, options, many }]) => ({
+    word,
+    name: name.replace(', as many as you like', ''),
+    choices: options.map(({ id, name }) => ({ id, name })),
+    ...(many ? { many } : {}),
+  }))

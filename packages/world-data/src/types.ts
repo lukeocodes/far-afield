@@ -243,9 +243,34 @@ export type KitSeed = {
   mm: [number, number]
   /** A rod's or a boat's strength, or the photos on a roll */
   strength: number
-  /** For clothes: what someone looks like in them, as in `CHOICES`. An outfit has several pieces */
+  /** For clothes: what someone looks like in them, as in `people`. An outfit has several pieces */
   wear: Record<string, string>
 }
+/** One thing someone can choose about a part of how they look */
+export type LookOption = {
+  id: string
+  name: string
+  colour?: string
+  /** The only colour it comes in */
+  own?: string
+  /** The colours of the patches all over it, and how big they are next to the usual */
+  patches?: { colours: string[]; size: number }
+}
+export type LookPart = {
+  name: string
+  kind: 'body' | 'head' | 'clothes'
+  /** The first is what someone has if nobody says */
+  options: LookOption[]
+  /** Any number of these go together */
+  many?: true
+  /** The part that says what colour this one is */
+  dye?: string
+}
+/**
+ * Every way someone can look, by the part of them. They choose all but their clothes when they
+ * start, and clothes are things to own.
+ */
+export type People = Record<string, LookPart>
 /** A line that a camera shows over the photo before it's taken */
 export type ViewfinderMark = {
   kind: 'frame' | 'corners' | 'thirds' | 'box' | 'cross' | 'ring' | 'split'
@@ -416,6 +441,7 @@ export type WorldFile = {
   routes: RouteSeed[]
   seas: SeaSeed[]
   views: ViewSeed[]
+  people: People
   kit: KitSeed[]
   /** What everybody has when they begin */
   startKit: string[]

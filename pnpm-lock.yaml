@@ -328,6 +328,9 @@ importers:
       '@far-afield/world':
         specifier: workspace:*
         version: link:../world
+      '@far-afield/world-data':
+        specifier: workspace:*
+        version: link:../world-data
 
   packages/game:
     dependencies:

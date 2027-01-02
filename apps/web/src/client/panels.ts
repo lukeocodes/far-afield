@@ -166,7 +166,7 @@ export function createPanels(context: Context, sheet: Sheet, doing: Doing) {
 
   function openHome() {
     sheet.open('Home', [
-      el('div', { className: 'mirror' }, portrait(context.me.looks)),
+      el('div', { className: 'mirror' }, portrait(guide.world.people, context.me.looks)),
       button('Change your clothes', () => openKit('clothes', openHome), 'main'),
       el('h3', { textContent: 'Rest' }),
       waits(['dawn', 'dusk']),

@@ -11,6 +11,7 @@ import type {
   SeaSeed,
   WorldFile,
 } from '@far-afield/world-data/types'
+import { wardrobeOf } from './clothes.ts'
 import type { Items } from './effects.ts'
 import { wordsFrom } from './words.ts'
 
@@ -53,6 +54,8 @@ export function guideTo({ world, places }: GameData) {
     towns,
     seas,
     kit,
+    /** Everything there is to wear */
+    wardrobe: wardrobeOf(world.people, kit),
     /** How to say animals' names */
     say,
     /** What everybody has when they begin */

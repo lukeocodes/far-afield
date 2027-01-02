@@ -1,7 +1,7 @@
 import type { Looks } from '@far-afield/drawing/person'
 import { at, hashOf } from '@far-afield/world/random'
 import type { AchievementSeed, AnimalSeed, JobSeed } from '@far-afield/world-data/types'
-import { clothesBefore, countClothes } from './clothes.ts'
+import type { Wardrobe } from './clothes.ts'
 import { canDo, type Items, type Kit } from './effects.ts'
 import type { When } from './meet.ts'
 import type { Quest } from './quests.ts'
@@ -176,7 +176,7 @@ export function mustKnow({ v }: { v: number }) {
 }
 
 /** Bring a save from an older version up to date. */
-export function migrate(save: Save): Save {
+export function migrate(save: Save, wardrobe: Wardrobe): Save {
   const old = save as Partial<Save> & { steps?: string[] }
   if (!old.slots) {
     // All there was to hold in those days
@@ -187,7 +187,7 @@ export function migrate(save: Save): Save {
     if (save.kit.includes('camouflage')) save.looks.coat = 'camouflage-jacket'
   }
   if (!old.clothes) {
-    save.clothes = clothesBefore(save.looks)
+    save.clothes = wardrobe.clothesBefore(save.looks)
     save.kit.push('glasses')
     // Scarves and beads had the same colour as a hat
     if (save.looks.hatColour) save.looks.scarfColour ??= save.looks.hatColour
@@ -277,7 +277,7 @@ export function counts({ what, needs }: Rule, facts: Facts): boolean {
 export function progressOf(
   { id, rule }: Pick<AchievementSeed, 'id' | 'rule'>,
   save: Save,
-  { animals, kit }: Pick<Rules, 'animals' | 'kit'>,
+  { animals, wardrobe }: Pick<Rules, 'animals' | 'wardrobe'>,
 ): [number, number] {
   const parsed = ruleFrom(rule)
   const { what, of, needs, times } = parsed
@@ -301,7 +301,7 @@ export function progressOf(
       new Set(save.maps.filter((map) => map.startsWith('GB-')).map((map) => map.slice(0, 6))).size,
     stamps: () => Number(save.stamps.includes(needs.of ?? '')),
     earned: () => save.earned,
-    clothes: () => countClothes(save, kit),
+    clothes: () => wardrobe.countClothes(save),
   }[what]
   return [Math.min(times, n?.() ?? save.counts[what as keyof Save['counts']] ?? 0), times]
 }
@@ -320,6 +320,7 @@ export type Rules = {
   achievements: AchievementSeed[]
   animals: Map<string, AnimalSeed>
   kit: Items
+  wardrobe: Wardrobe
 }
 
 export function pay(save: Save, coins: number) {

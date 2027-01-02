@@ -2,6 +2,7 @@ import { type Mark, paint } from '@far-afield/drawing/pen'
 import { kitPicture, wearPicture } from '@far-afield/drawing/things'
 import type { Piece } from '@far-afield/game/clothes'
 import { el } from '@far-afield/ui/dom'
+import type { People } from '@far-afield/world-data/types'
 
 /** Line drawings for buttons, in the colour of the words beside them. Each is 24 across. */
 const LINES = {
@@ -105,5 +106,5 @@ function picture(marks: Mark[]): HTMLCanvasElement {
   return canvas
 }
 export const thingIcon = (id: string) => picture(kitPicture(id))
-export const wearIcon = ({ part, looks }: Piece) =>
-  picture(wearPicture(part, looks[part] ?? '', looks))
+export const wearIcon = (people: People, { part, looks }: Piece) =>
+  picture(wearPicture(people, part, looks))
