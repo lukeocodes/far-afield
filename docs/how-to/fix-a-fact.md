@@ -19,7 +19,7 @@ You can do this on GitHub, without installing anything.
    | What an animal sounds like                           | `sounds.csv` or `sound-notes.csv`                                                   |
    | The name of an area                                  | `maps.csv`                                                                          |
    | A town                                               | `towns.csv`                                                                         |
-   | A flight or a train                                  | `routes.csv`                                                                        |
+   | A flight, train or ferry                             | `routes.csv`                                                                        |
    | The page opens the wrong Wikipedia article           | `articles.csv`                                                                      |
    | A border, or what a country is called                | [Open an issue](https://github.com/lukeocodes/far-afield/issues/new/choose) instead |
 

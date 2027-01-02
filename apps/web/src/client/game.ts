@@ -92,7 +92,12 @@ const cap = (action: string) =>
   el('kbd', { className: 'cap', textContent: keyFor(action), ariaHidden: 'true' })
 
 /** Which door they come out of after each kind of journey */
-const ARRIVALS: Record<string, string> = { flight: 'airport', train: 'station', port: 'harbour' }
+const ARRIVALS: Record<string, string> = {
+  flight: 'airport',
+  train: 'station',
+  ferry: 'harbour',
+  port: 'harbour',
+}
 
 type Box = readonly [left: number, top: number, right: number, bottom: number]
 type Use = {

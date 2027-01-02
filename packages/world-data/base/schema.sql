@@ -784,7 +784,7 @@ CREATE TABLE routes (
   id TEXT PRIMARY KEY,
   "from" TEXT NOT NULL REFERENCES towns,
   "to" TEXT NOT NULL REFERENCES towns,
-  kind TEXT NOT NULL CHECK (kind IN ('flight', 'train')),
+  kind TEXT NOT NULL CHECK (kind IN ('flight', 'train', 'ferry')),
   source TEXT
 ) STRICT;
 

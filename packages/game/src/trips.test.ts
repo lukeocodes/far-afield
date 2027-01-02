@@ -113,3 +113,31 @@ test('there’s a picture of every way to travel', () => {
   for (const way of ['flight', 'train', 'road', 'ferry'] as const)
     expect(world.pictures[world.vehicles?.[way]?.picture ?? '']?.length, way).toBeGreaterThan(3)
 })
+
+test('a ferry has its own price, its own line and its own map', () => {
+  const seeds = readSeeds()
+  const ferry = (from: string, to: string) => ({ id: `${from}-${to}`, from, to, kind: 'ferry' })
+  // Made up, because no real one goes between two open towns yet
+  seeds.routes.push(ferry(LONDON, MOMBASA), ferry(EDINBURGH, 'GB-SCT-T2'))
+  seeds.routeStops = [{ route: `${LONDON}-${MOMBASA}`, n: '1', town: 'DZ-T1', onward: '' }]
+  const made = guideTo(gameData(seeds))
+  const price = (from: string) => made.routesFrom(from).find(({ kind }) => kind === 'ferry')?.price
+  expect(price(LONDON)).toBe(made.world.prices['ferry-abroad'])
+  expect(price(EDINBURGH)).toBe(made.world.prices.ferry)
+  expect(journeyTo(made, LONDON, MOMBASA, 'ferry')?.by).toEqual(['ferry', 'ferry'])
+  expect(journeyTo(made, EDINBURGH, 'GB-SCT-T2', 'ferry')?.by).toEqual(['ferry'])
+
+  const trips = newTrips(LONDON)
+  travelled(trips, MOMBASA, 'ferry')
+  const [line] = drawnFrom(made.world, trips, [LONDON, MOMBASA]).lines
+  expect(line).toMatchObject({ by: 's', via: [{ name: 'Algiers' }] })
+})
+
+test('every ferry goes from one harbour to another', () => {
+  const harbour = (id: string) =>
+    world.plans[guide.towns.get(id)?.plan ?? '']?.buildings.some(([each]) => each === 'harbour')
+  expect(harbour(LONDON)).toBe(true)
+  for (const { from, to, kind } of world.routes)
+    if (kind === 'ferry')
+      expect([harbour(from), harbour(to)], `${from} to ${to}`).toEqual([true, true])
+})

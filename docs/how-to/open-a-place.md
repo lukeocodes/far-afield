@@ -24,7 +24,7 @@ Send each step as its own PR. An agent can use the [`firm-up`](../../.agents/ski
    - A house in `houses.csv` and `house-*.csv`, in a few sets of colours
    - A landmark, with its size in `landmarks.csv` and its shapes in `landmark-marks.csv`. Put its id among the plan's buildings. Choose an older one if the country protects pictures of recent buildings
    - A view in `views.csv`, with its animals in `view-animals.csv`, which is the picture people see of it when they choose where to go
-5. **Travel.** Add flights and trains that really run to `routes.csv`, and its seas to `sea.csv`. Each sea needs a view too.
+5. **Travel.** Add flights, trains and ferries that really run to `routes.csv`, and its seas to `sea.csv`. Each sea needs a view too.
 6. **Reading.** Give every area, town, landmark and sea a line in `articles.csv`.
 7. **Music.** Follow [the guide to music](../../apps/web/src/client/music/README.md).
 8. **Open it.** Change `released` to `yes` in `places.csv`, and add a file to [`whats-new`](../../apps/web/whats-new/AGENTS.md). Do this last, in a PR of its own. Two achievements and some tests count every open map and town, so they change here too.

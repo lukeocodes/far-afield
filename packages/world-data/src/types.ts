@@ -184,7 +184,7 @@ export type Stop = { name: string; at: LonLat; onward?: Travel }
 export type RouteSeed = {
   from: string
   to: string
-  kind: 'flight' | 'train'
+  kind: 'flight' | 'train' | 'ferry'
   /** In order, from `from` to `to`. It isn't there if it goes straight there */
   via?: Stop[]
 }

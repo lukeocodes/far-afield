@@ -4,7 +4,7 @@ import { type Guide, legsOn } from './data.ts'
 /** One leg of a journey */
 export type Leg = {
   to: string
-  by: 'walk' | 'bus' | 'flight' | 'train' | 'boat' | 'port'
+  by: 'walk' | 'bus' | 'flight' | 'train' | 'ferry' | 'boat' | 'port'
   price: number
 }
 export type Way = { legs: Leg[]; price: number }
@@ -13,15 +13,16 @@ export type Way = { legs: Leg[]; price: number }
 export type Journey = { places: Stop[]; by: Travel[] }
 
 /**
- * A journey that's far enough to watch on a map: any flight, and any way into another country.
+ * A journey that's far enough to watch on a map: any flight or ferry, and any way into another country.
  * There's none for going round the country they're in by land.
  */
 export function journeyTo(guide: Guide, from: string, to: string, by: string): Journey | undefined {
   const at = (id: string) => guide.towns.get(id) ?? guide.maps.get(id)
   const [start, end] = [at(from), at(to)]
   const abroad = guide.placeOf(from) !== guide.placeOf(to)
-  if (!start || !end || (by !== 'flight' && !abroad)) return
-  if (by !== 'flight' && by !== 'train') return { places: [start, end], by: ['road'] }
+  if (!start || !end || (by !== 'flight' && by !== 'ferry' && !abroad)) return
+  if (by !== 'flight' && by !== 'ferry' && by !== 'train')
+    return { places: [start, end], by: ['road'] }
   const legs = legsOn(guide.world.routes, from, to, by)
   return { places: [start, ...legs.via, end], by: legs.by }
 }
@@ -93,6 +94,7 @@ const BY: Record<Leg['by'], string> = {
   bus: 'bus to',
   flight: 'fly to',
   train: 'train to',
+  ferry: 'ferry to',
   boat: 'sail to',
   port: 'back to',
 }

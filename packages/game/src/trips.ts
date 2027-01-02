@@ -65,8 +65,9 @@ export function drawnFrom(
     lines: trips.lines.flatMap(([a, b, by]) => {
       const [from, to] = [dots[a], dots[b]]
       if (!from || !to) return []
-      // Flights go by way of wherever they land
-      const via = by === 'a' ? legsOn(world.routes, from.id, to.id, 'flight').via : []
+      // Flights and ferries go by way of wherever they stop
+      const kind = by === 'a' ? 'flight' : 'ferry'
+      const via = by === 'l' ? [] : legsOn(world.routes, from.id, to.id, kind).via
       return [{ from, to, via, by, dotted: !from.stopped || !to.stopped }]
     }),
   }

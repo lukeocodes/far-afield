@@ -1,5 +1,6 @@
 import { canDo } from '@far-afield/game/effects'
 import { button, el } from '@far-afield/ui/dom'
+import type { RouteSeed } from '@far-afield/world-data/types'
 import { icon } from '../icons.ts'
 import { kmAlong } from '../projection.ts'
 import {
@@ -18,7 +19,7 @@ import { routeMap } from './route-map.ts'
 import { viewOf } from './views.ts'
 
 /** Everywhere they can go from here one way, what it costs, and what's stopping them */
-function journeys({ context, sheet, go }: Shop, kind: 'flight' | 'train') {
+export function journeys({ context, sheet, go }: Shop, kind: RouteSeed['kind']) {
   const { guide, me } = context
   const from = guide.towns.get(me.place)
   if (!from) return
@@ -48,10 +49,10 @@ function journeys({ context, sheet, go }: Shop, kind: 'flight' | 'train') {
   return { from, ways }
 }
 
-type Journey = NonNullable<ReturnType<typeof journeys>>['ways'][number]
+export type Journey = NonNullable<ReturnType<typeof journeys>>['ways'][number]
 
 /** The button that sets off, or says what they need first */
-function setOff(way: Journey, words: string): HTMLButtonElement {
+export function setOff(way: Journey, words: string): HTMLButtonElement {
   const press = button(way.passport ? 'You need a passport' : words, way.leave, 'main')
   press.disabled = way.passport || way.need > 0
   return keep(press, `go-${way.id}`)
