@@ -22,8 +22,8 @@ Ticket or spec:
 <!-- One row per acceptance criterion, copied from the ticket or spec. Mark anything untested "NOT TESTED" and say why. -->
 
 | Must be true | Code | Proof (test, command + result, screenshot) |
-|---|---|---|
-|  |  |  |
+| ------------ | ---- | ------------------------------------------ |
+|              |      |                                            |
 
 **Tested at commit:**
 **Checked by a person:** <!-- What they read or ran themselves, or "Nothing yet". -->
