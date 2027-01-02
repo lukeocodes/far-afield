@@ -47,7 +47,7 @@ Chosen option: "Numbered data releases in Postgres", because Luke asked for the 
 
 ### Confirmation
 
-[`e2e/src/app.test.ts`](../../e2e/src/app.test.ts) hands out data releases from a real Postgres in memory. [`src/client/loading.test.ts`](../../apps/web/src/client/loading.test.ts) checks the bar. [`ids.test.ts`](../../packages/world-data/src/ids.test.ts) checks that every id on `main` is still there.
+[`e2e/src/app.test.ts`](../../e2e/src/app.test.ts) hands out data releases from a real Postgres in memory. [`src/client/loading.test.ts`](../../apps/web/src/client/loading.test.ts) checks the bar. The build stops if `noWorldData`, in [`plugin.ts`](../../packages/world-data/src/plugin.ts), finds the name of an animal or a place in the page. [`ids.test.ts`](../../packages/world-data/src/ids.test.ts) checks that every id on `main` is still there.
 
 ## Pros and Cons of the Options
 

@@ -39,6 +39,41 @@ export function seedData(): Plugin {
   }
 }
 
+/** What no page should have inside, because it comes from the database: names, and ids of places */
+export function worldDataIn(code: string, seeds: Seeds): string[] {
+  const names = (rows: Record<string, string>[]) => rows.flatMap(({ name }) => name ?? [])
+  const ids = (rows: Record<string, string>[]) => rows.flatMap(({ id }) => id ?? [])
+  const { animals, towns, maps, sea, places, nations, plants, biomes } = seeds
+  const known = new Set([
+    ...[animals, towns, maps, sea, places, nations, plants, biomes].flatMap(names),
+    ...animals.flatMap(({ scientific_name }) => scientific_name || []),
+    ...[towns, maps, sea].flatMap(ids),
+  ])
+  // Everything between one quote and the next, whether or not it's the start of some words
+  const found = ['"', "'", '`'].flatMap((quote) =>
+    code.split(quote).filter((each) => known.has(each)),
+  )
+  return [...new Set(found)].sort()
+}
+
+/** Stops a build that would put world data in the page. */
+export function noWorldData(): Plugin {
+  return {
+    name: 'no-world-data',
+    apply: 'build',
+    generateBundle(_, bundle) {
+      const seeds = readSeeds()
+      for (const file of Object.values(bundle)) {
+        const found = file.type === 'chunk' ? worldDataIn(file.code, seeds) : []
+        if (found.length)
+          this.error(
+            `${file.fileName} has world data in it: ${found.join(', ')}. Read it from the guide instead`,
+          )
+      }
+    },
+  }
+}
+
 /** Turns the seeds into files beside the page. */
 export function seedFiles(): Plugin {
   return {

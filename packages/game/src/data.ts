@@ -83,6 +83,12 @@ export function guideTo({ world, places }: GameData) {
     placeOf: (id: string) => (seas.get(id)?.town ?? id).slice(0, 2),
     /** Whether you can get from one map to another without crossing the sea */
     overland: (a: string, b: string) => over.get(a) === over.get(b),
+    /** The picture of a town's countryside, a sea, or something else with this name */
+    view: (id: string) => {
+      const view = world.views.find((each) => each.id === id)
+      if (!view) throw new Error(`There's no picture called ${id}`)
+      return view
+    },
     townsOn: (map: string) => world.towns.filter((town) => town.map === map),
     seasFrom: (town: string) => world.seas.filter((sea) => sea.town === town),
     /** Flights and trains from a town, and what each costs */

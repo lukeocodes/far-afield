@@ -3,10 +3,6 @@ import { el } from '@far-afield/ui/dom'
 import { type Land, TILE } from '@far-afield/world/land'
 import { sceneOf } from './photo.ts'
 
-/** The New Forest, on a fine day when the trees are out */
-export const MAP = 'GB-ENG-05'
-const FINE = { day: 150, hour: 11 }
-
 /** Somewhere to stand with nothing in the way, and trees behind */
 export function clearing({ size, things, wet, path }: Land): { x: number; y: number } {
   let best = { x: (size * TILE) / 2, y: (size * TILE) / 2, score: -Infinity }
@@ -41,14 +37,15 @@ export function backdrop(guide: Guide) {
       if (canvas.width === width && canvas.height === height) return
       canvas.width = width
       canvas.height = height
-      const scene = sceneOf(guide, MAP)
+      const fine = guide.view('maker')
+      const scene = sceneOf(guide, fine.map)
       const at = clearing(scene.land)
       const k = height / tall
       const wide = width / k
       const [x, y] = [at.x - wide / 2, at.y - up - tall / 2]
       const brush = canvas.getContext('2d') as CanvasRenderingContext2D
       brush.setTransform(k, 0, 0, k, -x * k, -y * k)
-      scene.draw(brush, { x, y, wide, tall }, k, FINE, [], { weather: false, still: true })
+      scene.draw(brush, { x, y, wide, tall }, k, fine, [], { weather: false, still: true })
       // Their shadow, and a little haze so that they stand out
       brush.setTransform(1, 0, 0, 1, 0, 0)
       brush.fillStyle = 'rgb(238 244 222 / 0.28)'

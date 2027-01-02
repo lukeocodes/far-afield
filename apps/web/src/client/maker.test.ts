@@ -2,7 +2,7 @@ import { startersIn } from '@far-afield/game/clothes'
 import { guideTo, landAt, type Where, whereIs } from '@far-afield/game/data'
 import { gameData, readSeeds } from '@far-afield/world-data/read'
 import { describe, expect, it } from 'vitest'
-import { clearing, MAP } from './backdrop.ts'
+import { clearing } from './backdrop.ts'
 import { surprise } from './maker.ts'
 
 describe('making a character', () => {
@@ -23,7 +23,7 @@ describe('making a character', () => {
 
   it('stands them somewhere dry, with nothing in front of them', () => {
     const guide = guideTo(gameData(readSeeds()))
-    const land = landAt(guide, whereIs(guide, MAP) as Where)
+    const land = landAt(guide, whereIs(guide, guide.view('maker').map) as Where)
     const { x, y } = clearing(land)
     const over = land.things.filter(
       (each) => Math.abs(each.x - x) < 40 && each.y > y && each.y < y + 60,

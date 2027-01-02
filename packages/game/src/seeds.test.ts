@@ -113,10 +113,12 @@ it('has a picture of every open town and sea, of animals that live there', () =>
   const data = gameData(seeds)
   const guide = guideTo(data)
   const { views, towns, seas } = data.world
-  expect(views.map(({ id }) => id).toSorted()).toEqual(ids([...towns, ...seas] as never).toSorted())
+  expect(views.map(({ id }) => id).toSorted()).toEqual(
+    [...ids([...towns, ...seas] as never), 'title', 'maker', 'zoom'].toSorted(),
+  )
   for (const { id, map, animals } of views) {
     const where = whereIs(guide, map)
-    const here = livesOn(guide.animalsIn(guide.placeOf(id)), where as Where, KINDS)
+    const here = livesOn(guide.animalsIn(guide.placeOf(map)), where as Where, KINDS)
     for (const animal of animals) expect(ids(here as never), `${id} on ${map}`).toContain(animal.id)
   }
 })
